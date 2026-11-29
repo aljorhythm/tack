@@ -134,3 +134,6 @@ dist
 *.tmp
 *.temp
 *.out
+
+# installed agent skills — restored from skills-lock.json by `make skills`
+.claude/skills/
