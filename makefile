@@ -3,6 +3,10 @@ setup:
 	npm ci
 	npx playwright@1.55.0 install --with-deps chromium webkit
 	npm i -g local-ssl-proxy
+	npx -y skills install -y
+
+skills:
+	npx -y skills install -y
 
 format-check:
 	npx prettier --check .
