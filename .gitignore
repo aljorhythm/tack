@@ -140,3 +140,6 @@ dist
 
 # local dev database (scripts/dev.mjs)
 .dev-db/
+
+# local screenshots (tack-screenshot)
+screenshots/
