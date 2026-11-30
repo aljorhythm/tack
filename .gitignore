@@ -135,7 +135,7 @@ dist
 *.temp
 *.out
 
-# installed agent skills — restored from skills-lock.json by `make skills`
+# installed agent skills — restored from skills-lock.json by `tack-skills-install`
 .claude/skills/
 
 # local dev database (scripts/dev.mjs)

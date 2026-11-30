@@ -11,6 +11,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Make E2E tests hermetic: they tack real sites (google.com, springboot.com, ...) and the
         server fetches them, so runs take 1.5 to 35 min depending on the network. Stub external
         fetches in tests
+-   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `VERCEL_TOKEN`
+        (the user sets values; `tack-secrets-check` shows what's missing)
+-   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
 -   [ ] Project skills and agent setup, modelled on yat6 (`skills/` via skills CLI) and nolja
         (`.claude/skills/`, `AGENTS.md`, hooks)
     -   [ ] CLAUDE.md / AGENTS.md: how to run, test and ship, so an agent can work unaided
@@ -30,12 +33,14 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Later
 
--   [ ] Document the skills setup (cf. the Skills section of yat6's `development.md`)
 -   [ ] TypeScript conventions skill for tack (cf. yat6's `yat6-typescript`)
--   [ ] Configure Cloudinary env vars so `gather-evidence` can upload
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Secrets in Doppler: project `tack` (`doppler.yaml`, `tack-secrets-*` commands,
+        `tack-secrets` skill); Cloudinary lives once in project `shared` and `tack/dev` references
+        it
 
 -   [x] Export and import my tacks: download a versioned JSON file from my profile, import it into
         any account; import skips tacks already there (same url and created time)

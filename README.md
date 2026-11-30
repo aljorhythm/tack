@@ -39,6 +39,20 @@ HOST=https://... tack-e2e       # against a deployment (CI does this)
 HEADED=1 tack-e2e               # watch the browser
 ```
 
+## Secrets
+
+Secrets live in Doppler project `tack` (see [`doppler.yaml`](doppler.yaml)); secrets shared with
+other projects, like Cloudinary, live once in project `shared` and are referenced from `tack`. Local
+development needs none. Once per machine: `doppler login`, then `tack-secrets-setup`;
+`tack-secrets-check` lists which keys are present (names only). The `tack-secrets` skill has the
+rules.
+
+## Agent skills
+
+Pinned in [`skills-lock.json`](skills-lock.json) and installed into `.claude/skills/` (gitignored)
+by `tack-install`. Our own skills live in [`skills/`](skills/); after editing one, run
+`tack-skills-own`.
+
 ## Environment variables
 
 Both are optional locally:
