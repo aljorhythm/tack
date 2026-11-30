@@ -11,16 +11,12 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Make E2E tests hermetic: they tack real sites (google.com, springboot.com, ...) and the
         server fetches them, so runs take 1.5 to 35 min depending on the network. Stub external
         fetches in tests
--   [ ] Data archival
-    -   [ ] Check the prod MongoDB cluster still exists (idle free-tier clusters get paused) and
-            take a one-off backup now
-    -   [ ] Feature: download the entire data as a file
-    -   [ ] Feature: reimport from that file
-    -   [ ] Decide scope (per user vs whole database) and format (versioned JSON?)
--   [ ] AI dev loop basics
-    -   [ ] CLAUDE.md: how to run, test and ship, so an agent can work unaided
+-   [ ] Project skills and agent setup, modelled on yat6 (`skills/` via skills CLI) and nolja
+        (`.claude/skills/`, `AGENTS.md`, hooks)
+    -   [ ] CLAUDE.md / AGENTS.md: how to run, test and ship, so an agent can work unaided
     -   [ ] A way for the agent to run the app and see changes (cf. yat6's `yat6-preview`)
-    -   [ ] TDD conventions skill for tack (cf. yat6's `yat6-tdd`)
+    -   [ ] TDD conventions skill for tack (cf. yat6's `yat6-tdd`, nolja's `tdd`)
+-   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
 
@@ -40,6 +36,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Export and import my tacks: download a versioned JSON file from my profile, import it into
+        any account; import skips tacks already there (same url and created time)
 
 -   [x] `commands.sh` (as in yat6) replaces the makefile: `tack-*` commands on the `.nvmrc` Node
         version; CI and git hooks use it

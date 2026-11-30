@@ -20,6 +20,14 @@ export async function tacksCollection(): Promise<Collection<DbTack>> {
     return collection;
 }
 
+export async function createTacks(tacks: DbTack[]): Promise<number> {
+    if (tacks.length === 0) {
+        return 0;
+    }
+    const response = await (await tacksCollection()).insertMany(tacks);
+    return response.insertedCount;
+}
+
 export async function createTack(tack: DbTack): Promise<string | null> {
     const response = await (await tacksCollection()).insertOne(tack);
     return response.insertedId.toString();

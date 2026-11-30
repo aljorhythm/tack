@@ -10,6 +10,7 @@ describe("copy to clipboard", () => {
             rendered = render(
                 <Profile
                     key={null}
+                    isOwner={false}
                     user={{
                         id: "",
                         email: "",

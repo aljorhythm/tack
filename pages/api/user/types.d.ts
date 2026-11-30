@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { Tack } from "../tack/types";
+import { Archive, ImportResponse } from "../tack/archive";
 
 export type PopularTag = {
     tag: string;
@@ -23,6 +24,8 @@ interface User {
     addTack(createFrom: CreateTackFrom): Promise<CreateResponse>;
     getMyTacks: (query?: string | null) => Promise<Tack[]>;
     getSearchPrompts(): Promise<string[]>;
+    exportMyTacks(): Promise<Archive>;
+    importTacks(archive: unknown): Promise<ImportResponse>;
     toObject: () => UserType;
 }
 

@@ -1,4 +1,5 @@
 import { Tack } from "./tack/types";
+import { ImportResponse } from "./tack/archive";
 import { CreateTackFrom, SignUpResponse, UserEditTagResponse, UserType } from "./user/types";
 
 const api = {
@@ -88,6 +89,20 @@ const api = {
 
         const { id } = await response.json();
         return id;
+    },
+    async importTacks(archive: unknown): Promise<ImportResponse> {
+        const response = await fetch("/api/user/import", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(archive),
+        });
+        const data = await response.json();
+        if (response.status !== 200) {
+            throw new Error(data.error || "could not import");
+        }
+        return data;
     },
     async getMyTack(tackId: string): Promise<Tack> {
         const response = await fetch(`/api/user/tack/${tackId}`, {
