@@ -1,73 +1,54 @@
 #!/bin/sh
+# Runs the API and browser E2E tests.
+#
+#   make test-e2e                      local: builds, starts the app on $PORT with the
+#                                      local dev database, tests, then stops it
+#   make HOST=https://... test-e2e     against an existing deployment (CI uses this)
 
-HOST="${HOST:-https://localhost:3000}"
+PORT="${PORT:-3100}"
+HOST="${HOST:-}"
+
+if [ -z "$HOST" ]; then
+    HOST="http://localhost:$PORT"
+    if lsof -t -i:"$PORT" >/dev/null 2>&1; then
+        echo "port $PORT is in use; set PORT to a free one" >&2
+        exit 1
+    fi
+
+    npm run build || exit 1
+    npm run start:dev-db -- -p "$PORT" &
+    SERVER_PID=$!
+fi
 
 echo testing against $HOST
 
-if [ "$HOST" = "https://localhost:3000" ]; then
-    echo killing process on port 3000
-    kill $(lsof -t -i:3000) || true
-    while [[ -n $(lsof -t -i:3000) ]]; do
-        echo waiting kill
-        sleep 1
-    done
+cleanup() {
+    if [ -n "$SERVER_PID" ]; then
+        echo stopping local server
+        # the wrapper stops next and mongod on SIGTERM
+        pkill -TERM -f "with-dev-db.mjs next start" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null
+    fi
+}
+trap cleanup EXIT
 
-    echo killing process on port
-    kill $(lsof -t -i:3001) || true
-    while [[ -n $(lsof -t -i:3001) ]]; do
-        echo waiting kill
-        sleep 1
-    done
-
-    echo killing ssl proxy
-    kill $(pgrep local-ssl-proxy) || true
-
-    PORT=3001 npm run start -- --hostname=localhost &
-
-    echo proxying ssl
-    npx local-ssl-proxy --source 3000 --target 3001 &
-fi
-
-until $(curl --output /dev/null --head --fail -k $HOST); do
-
-    sleep 5
-    echo server is unreachable
-
+until curl --output /dev/null --silent --head --fail -k "$HOST"; do
+    sleep 2
+    echo waiting for server
 done
 
 if [ -z "$CI" ]; then
-
     echo detected non-ci environment
     PLAYWRIGHT_SLOW_MO=0
-
 fi
 
-cleanup() {
-    if [ "$HOST" = "https://localhost:3000" ]; then
-        echo killing process on port 3001
-        kill $(lsof -t -i:3001) || true
-
-        echo killing process on port 3000
-        kill $(lsof -t -i:3000) || true
-
-        echo killing ssl proxy
-        kill $(pgrep local-ssl-proxy) || true
-    fi
-}
-
 echo testing api
-TEST_HOST=$HOST npx playwright@^1.24.2 test ./api-tests --project=chromium || {
-    cleanup
+TEST_HOST=$HOST npx playwright test ./api-tests --project=chromium || {
     echo 'api test failed'
     exit 1
 }
 
 echo testing with browser
-TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright@^1.24.2 test ./e2e-tests || {
-    cleanup
+TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test ./e2e-tests || {
     echo 'e2e test failed'
     exit 1
 }
-
-cleanup
-

@@ -24,20 +24,23 @@
 
 # Contribution
 
-`make setup`
+Requires Node 22 (see `.nvmrc`). `make setup` installs dependencies, Playwright browsers and agent skills.
 
 ## Environment variables
 
-```
-MONGODB_URI=mongodb://localhost:27017
-AUTH_TOKEN_SECRET=somesecret
-```
+Both are optional locally:
+
+-   `MONGODB_URI`: if unset, `npm run dev` and `make test-e2e` start a local MongoDB 6.0 via
+    `mongodb-memory-server`, with data kept in `.dev-db/` (delete it to reset).
+-   `AUTH_TOKEN_SECRET`: defaults to a dev-only value locally.
 
 ## Development
 
-Example: Run development mode and tests
-
 ```
-make dev &
-TEST_HOST=http://localhost:3000 nodemon -e ts,tsx --exec CI=true npx playwright test api-tests --project=chromium
+npm run dev -- -p 3100            # app + local database
+make test-nowatch                 # unit tests
+make test-e2e                     # build, start on port 3100, run API + browser tests, stop
+PORT=3200 make test-e2e           # if 3100 is taken
+make HOST=https://... test-e2e    # against a deployment (CI does this)
+HEADED=1 make test-e2e            # watch the browser
 ```

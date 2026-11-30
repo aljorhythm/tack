@@ -32,7 +32,7 @@ export async function getText(url: string): Promise<string | null> {
     url = url.indexOf("://") === -1 ? "https://" + url : url;
 
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, { timeout: 5000 });
         const html = parse(await response.text());
         const body = html.querySelector("body");
         return body ? body.innerText.trim() : null;

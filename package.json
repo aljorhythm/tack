@@ -3,7 +3,8 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "dev": "NODE_OPTIONS='--inspect' next dev",
+        "dev": "node scripts/with-dev-db.mjs env NODE_OPTIONS=--inspect next dev",
+        "start:dev-db": "node scripts/with-dev-db.mjs next start",
         "build": "next build --debug",
         "start": "next start",
         "lint": "next lint",
@@ -58,6 +59,7 @@
         "jest": "^28.1.3",
         "jest-environment-jsdom": "^28.1.3",
         "jest-fetch-mock": "^3.0.3",
+        "mongodb-memory-server": "^10.4.3",
         "postcss": "^8.4.16",
         "prettier": "^2.7.1",
         "random-case": "^1.0.0",
