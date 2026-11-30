@@ -22,9 +22,9 @@ jobs:
               with:
                   node-version: 22
                   cache: "npm"
-            - run: make setup
-            - run: make test-nowatch
-            - run: make build
+            - run: source commands.sh && tack-install
+            - run: source commands.sh && tack-test
+            - run: source commands.sh && tack-build
             - name: Install Vercel CLI
               run: npm install --global vercel@latest
             - name: Pull Vercel Environment Information
@@ -38,7 +38,7 @@ jobs:
               id: url
               run: echo "preview-url=$(cat deployment-url.txt)" >> $GITHUB_OUTPUT
             - name: run e2e-test against ${{ steps.url.outputs.preview-url }}
-              run: make HOST=${{ steps.url.outputs.preview-url }} test-e2e
+              run: source commands.sh && HOST=${{ steps.url.outputs.preview-url }} tack-e2e
             - uses: actions/upload-artifact@v4
               if: always()
               continue-on-error: true
