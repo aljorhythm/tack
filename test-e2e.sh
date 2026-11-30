@@ -1,9 +1,9 @@
 #!/bin/sh
 # Runs the API and browser E2E tests.
 #
-#   make test-e2e                      local: builds, starts the app on $PORT with the
+#   tack-e2e                           local: builds, starts the app on $PORT with the
 #                                      local dev database, tests, then stops it
-#   make HOST=https://... test-e2e     against an existing deployment (CI uses this)
+#   HOST=https://... tack-e2e          against an existing deployment (CI uses this)
 
 PORT="${PORT:-3100}"
 HOST="${HOST:-}"
