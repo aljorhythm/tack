@@ -26,6 +26,11 @@
       "source": "./skills",
       "sourceType": "local",
       "computedHash": "28c9310ce872f0cd7c4d922ead9223a3e2cefdd4c9c9e8a39d5fe01cd1f1ec73"
+    },
+    "tack-tdd": {
+      "source": "./skills",
+      "sourceType": "local",
+      "computedHash": "6475f64e9952ed73a9ecd4e8ab4108e48d605e88bb2c9966d0a4ea763e34b353"
     }
   }
 }

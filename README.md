@@ -24,6 +24,9 @@
 
 # Contribution
 
+Read [development.md](development.md) first: practices, testing, vocabulary, layout and agent
+skills.
+
 Everyday commands are shell functions in [`commands.sh`](commands.sh). Source it (add the line to
 `~/.zshrc` to always have them), then run them from any directory. `tack-help` lists them all. They
 run on the Node version in `.nvmrc` (via [mise](https://mise.jdx.dev) when installed).
