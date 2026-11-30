@@ -137,3 +137,6 @@ dist
 
 # installed agent skills — restored from skills-lock.json by `make skills`
 .claude/skills/
+
+# local dev database (scripts/dev.mjs)
+.dev-db/
