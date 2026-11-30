@@ -39,10 +39,23 @@ tack-dev()       ( cd "$TACK_ROOT" && _tack_node npm run dev -- -p "${PORT:-3100
 tack-start()     ( cd "$TACK_ROOT" && tack-build && _tack_node npm run start:dev-db -- -p "${PORT:-3100}" )  # production build + local db
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 
+# ── secrets (Doppler project tack, see doppler.yaml and the tack-secrets skill) ─────────────────────────────
+tack-secrets-setup() ( cd "$TACK_ROOT" && doppler setup --no-interactive )         # link this checkout to Doppler tack/dev
+tack-secrets-check() (                                                             # which keys are present? (never prints values)
+  cd "$TACK_ROOT" || exit 1
+  command -v doppler >/dev/null || { echo "Needs the Doppler CLI: brew install dopplerhq/cli/doppler && doppler login" >&2; exit 1; }
+  _check() { doppler run -c "$1" -- bash -c 'shift; for k in "$@"; do
+      [[ -n "${!k:-}" && "${!k}" != *"\${"* ]] && echo "ok       $k" || { echo "missing  $k"; missing=1; }; done; exit ${missing:-0}' _ "$@"; }
+  echo "dev:"; _check dev CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET; dev=$?
+  echo "prd:"; _check prd MONGODB_URI AUTH_TOKEN_SECRET VERCEL_TOKEN
+  exit $dev                                                                        # only dev keys are required day to day
+)
+
 # ── agent skills ───────────────────────────────────────────────────────────────────────────────────────────
 tack-skills()         ( cd "$TACK_ROOT" && npx -y skills list )                    # project skills
 tack-skills-install() ( cd "$TACK_ROOT" && npx -y skills install -y )              # restore from skills-lock.json
 tack-skills-update()  ( cd "$TACK_ROOT" && npx -y skills update -p -y )            # newer third-party versions
+tack-skills-own()     ( cd "$TACK_ROOT" && npx -y skills add ./skills --skill '*' -a claude-code -y )  # re-copy ours after editing skills/
 
 tack-help() {
   cat <<'USAGE'
@@ -61,7 +74,10 @@ tack commands (source commands.sh to get them):
             tack-start            production build + local MongoDB
             tack-db-reset         empty the local database (.dev-db/); stop the server first
 
+  secrets   tack-secrets-setup    link this checkout to Doppler tack/dev    tack-secrets-check   keys present?
+
   skills    tack-skills           list        tack-skills-install   restore from skills-lock.json
+            tack-skills-own       re-copy our own skills after editing skills/
             tack-skills-update    newer third-party versions
 
   Commands run on the Node version in .nvmrc via mise. MONGODB_URI, if set, replaces the local database.

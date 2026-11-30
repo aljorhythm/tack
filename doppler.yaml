@@ -1,0 +1,5 @@
+# Doppler project for this repo's secrets. `tack-secrets-setup` links your checkout to it;
+# `doppler run -- <cmd>` injects the secrets into that one command. See the tack-secrets skill.
+setup:
+    - project: tack
+      config: dev

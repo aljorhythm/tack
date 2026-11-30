@@ -21,6 +21,11 @@
       "sourceType": "github",
       "skillPath": "skills/ship-changes/SKILL.md",
       "computedHash": "01bbe749a1deb775c72a09bb54d515606e67359d5d5e1c6150db600cc56856b2"
+    },
+    "tack-secrets": {
+      "source": "./skills",
+      "sourceType": "local",
+      "computedHash": "28c9310ce872f0cd7c4d922ead9223a3e2cefdd4c9c9e8a39d5fe01cd1f1ec73"
     }
   }
 }
