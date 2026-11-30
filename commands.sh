@@ -38,6 +38,22 @@ tack-format-check() ( cd "$TACK_ROOT" && _tack_node npx prettier --check . )
 tack-dev()       ( cd "$TACK_ROOT" && _tack_node npm run dev -- -p "${PORT:-3100}" )                  # dev server + local db → http://localhost:3100
 tack-start()     ( cd "$TACK_ROOT" && tack-build && _tack_node npm run start:dev-db -- -p "${PORT:-3100}" )  # production build + local db
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
+tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
+tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
+
+# ── PR evidence (Cloudinary keys via Doppler tack/dev → shared) ──────────────────────────────────────────────
+tack-evidence() (                                                                  # seed + screenshots of the running local app → Cloudinary → Markdown
+  cd "$TACK_ROOT" || exit 1
+  command -v doppler >/dev/null || { echo "Needs the Doppler CLI: brew install dopplerhq/cli/doppler && doppler login" >&2; exit 1; }
+  tack-seed >&2 || exit 1
+  files=$(tack-screenshot "$@") || exit 1
+  # Secrets exist only inside this doppler run; always signed mode (API key), never an unsigned preset.
+  doppler run -- bash -c '
+    unset CLOUDINARY_UPLOAD_PRESET; export EVIDENCE_FOLDER="${EVIDENCE_FOLDER:-tack}"
+    while IFS= read -r png; do
+      [ -n "$png" ] && .claude/skills/gather-evidence/scripts/upload-evidence.sh "$png" "tack $(basename "$png" .png) (demo data)"
+    done <<< "$1"' _ "$files"
+)
 
 # ── secrets (Doppler project tack, see doppler.yaml and the tack-secrets skill) ─────────────────────────────
 tack-secrets-setup() ( cd "$TACK_ROOT" && doppler setup --no-interactive )         # link this checkout to Doppler tack/dev
@@ -73,6 +89,11 @@ tack commands (source commands.sh to get them):
   run       tack-dev              dev server + local MongoDB → http://localhost:3100 (PORT to change)
             tack-start            production build + local MongoDB
             tack-db-reset         empty the local database (.dev-db/); stop the server first
+            tack-seed             demo user (demo / DemoPass123) + tacks in the running local app
+            tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/
+                                  (default: /profile/demo and /explore)
+
+  PRs       tack-evidence [path ...]   seed + screenshots → Cloudinary (keys via Doppler) → Markdown for the PR
 
   secrets   tack-secrets-setup    link this checkout to Doppler tack/dev    tack-secrets-check   keys present?
 

@@ -17,11 +17,17 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Project skills and agent setup, modelled on yat6 (`skills/` via skills CLI) and nolja
         (`.claude/skills/`, `AGENTS.md`, hooks)
     -   [ ] CLAUDE.md / AGENTS.md: how to run, test and ship, so an agent can work unaided
-    -   [ ] A way for the agent to run the app and see changes (cf. yat6's `yat6-preview`)
+-   [ ] Bug: imported tacks show oldest first. The profile sorts by `_id`, and import inserts in
+        file order (newest first). Sort by `created_at`, or insert oldest first. Fix before
+        importing a prod export (found with `tack-preview`)
 -   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
 
+-   [ ] Show which version is running: commit sha (short, linking to the commit on GitHub) and when
+        it was built/deployed, put nicely, e.g. a tooltip on the logo or a small muted footer.
+        Vercel sets `VERCEL_GIT_COMMIT_SHA` at build; bake sha and build time into the build
+        (`next.config.js` `env`), show `dev` locally. Also expose it on `/api/health`
 -   [ ] Update dependencies (Next.js, React, Playwright, etc. are ~3 years old)
 -   [ ] Verify the Vercel prod deploy still works
 -   [ ] Review CI workflows in `.github/`
@@ -36,6 +42,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] `tack-preview` skill: `tack-seed`, `tack-screenshot`, `tack-evidence`
 
 -   [x] `development.md` (as in yat6) and the `tack-tdd` skill
 
