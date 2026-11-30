@@ -2,6 +2,7 @@ import { Filter, ObjectId } from "mongodb";
 import { sanitizeTag } from "../tack/helpers";
 import {
     getTacksByUserId,
+    createTacks,
     updateTack,
     getTack,
     getMostCommonTagsByUserId,
@@ -15,6 +16,7 @@ import { CreateResponse, CreateTackFrom, PopularTag, User, UserType } from "./ty
 import validator from "validator";
 import { isValidPassword } from "./validation";
 import * as tacks from "../tack/tack";
+import { Archive, archiveKey, ImportResponse, parseArchive, toArchive } from "../tack/archive";
 
 type ConstructUserFrom = UserType;
 export class UserClass implements User {
@@ -90,6 +92,27 @@ export class UserClass implements User {
             filter = UserClass.queryToGetTacksFilter(query);
         }
         return await getTacksByUserId(this.id, filter);
+    }
+
+    async exportMyTacks(): Promise<Archive> {
+        return toArchive(this.username, await getTacksByUserId(this.id), new Date());
+    }
+
+    // Adds the archive's tacks to this user, skipping ones they already have.
+    async importTacks(archive: unknown): Promise<ImportResponse> {
+        const incoming = parseArchive(archive);
+        const seen = new Set((await getTacksByUserId(this.id)).map(archiveKey));
+        const toCreate: DbTack[] = [];
+        for (const tack of incoming) {
+            const key = archiveKey(tack);
+            if (seen.has(key)) {
+                continue;
+            }
+            seen.add(key);
+            toCreate.push({ ...tack, userId: new ObjectId(this.id) });
+        }
+        const imported = await createTacks(toCreate);
+        return { imported, skipped: incoming.length - imported };
     }
 
     toObject(): UserType {
