@@ -1,0 +1,147 @@
+# Development
+
+How we build tack. Read this before changing code.
+
+## Setup
+
+All everyday commands are shell functions in [`commands.sh`](commands.sh). **Source it** (add the
+line to `~/.zshrc` to always have them), then run them from any directory. `tack-help` lists them
+all:
+
+```sh
+source ~/tack/commands.sh
+```
+
+```sh
+tack-install          # first time: dependencies, Playwright browsers, agent skills, git hooks
+tack-watch            # TDD loop (unit tests on save)
+tack-check            # typecheck + unit tests — must pass before every commit
+tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
+tack-dev              # app + local MongoDB → http://localhost:3100
+```
+
+-   **Node 22** (`.nvmrc`). Commands run on it through mise, whatever your shell's default Node is.
+-   **No secrets needed locally.** `tack-dev` and `tack-e2e` start a local MongoDB 6.0 (data in
+    `.dev-db/`) and use a dev-only `AUTH_TOKEN_SECRET`. Real secrets live in Doppler; see the
+    `tack-secrets` skill.
+-   **Stack:** Next.js 12 (pages router, API routes with `next-connect`), React 18, TypeScript 4.7,
+    MongoDB driver 4.8, Tailwind. All about three years old; updating them is on [TODO.md](TODO.md).
+
+## Practices
+
+| Practice                      | What it means here                                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                       |
+| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                          |
+| **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `pages/api/tack/archive.ts`, `helpers.ts`). API handlers only parse the request, call the user, and shape the response. |
+| **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button.                                   |
+| **Validate at the boundary**  | Request bodies and uploaded files are checked field by field before use (`parseArchive`), and bad input is a 400 with a reason, not a 500. Don't `as`-cast outside data.                               |
+| **Tags are sanitized once**   | `sanitizeTag` (strip leading `#`, lowercase) on every way in: adding, editing, importing. Queries use the same rule.                                                                                   |
+| **No network in tests**       | New tests must not reach real websites. Some old ones still do (see Testing).                                                                                                                          |
+
+## Testing
+
+| Level    | Where                                            | Runs with                 | What                                                                                                                                            |
+| -------- | ------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit     | `**/*.test.ts(x)` next to the code (Jest, jsdom) | `tack-test`, `tack-watch` | Pure rules (tags, archive format) and React components with Testing Library. `fetch` is mocked globally (`jest.setup.js`).                      |
+| External | `**/*.test.external.ts` (Jest, node)             | `tack-test-external`      | Title and text fetching against real websites. Network-dependent by design; not part of `tack-check`.                                           |
+| API      | `api-tests/*.spec.ts` (Playwright `request`)     | `tack-e2e`                | HTTP endpoints against a running app and real MongoDB. Each test signs up its own user (`test-helpers/api-user.ts`), so tests never share data. |
+| Browser  | `e2e-tests/*.spec.ts` (Playwright)               | `tack-e2e`                | User journeys in Chromium (desktop), Pixel 4 and iPhone 11 (WebKit). `test-helpers/e2e-user.ts` gives a logged-in browser context.              |
+
+-   **Run API and browser tests against a production build** (`tack-e2e` does this). Against
+    `tack-dev` each page compiles on first hit and tests time out: 31 failures in 42 min, against 78
+    passes in 1.4 min on a build.
+-   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
+    `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
+-   **Known flake:** tests that add a real site (google.com, nextjs.com, …) make the server fetch it
+    for a title with a 300 ms timeout, so `navbar › should go to profile page with added tack`
+    sometimes fails. Stubbing external fetches is on [TODO.md](TODO.md); don't add more tests like
+    it.
+-   **CI** (`.github/workflows/main.yml`) runs only on pushes to `main`: install, unit tests, build,
+    deploy a Vercel preview, then API and browser tests against that preview. PRs get no checks yet
+    (TODO).
+
+## Ubiquitous language
+
+| Term                | Meaning                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                      |
+| **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                              |
+| **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                             |
+| **Query**           | Space-separated tags; a tack matches when it has **all** of them.                                                                               |
+| **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.             |
+| **Search prompts**  | Your four most-used tags, suggested in the navbar.                                                                                              |
+| **Explore**         | `/explore`: your tags with counts.                                                                                                              |
+| **Export / import** | A versioned JSON file of your tacks without ids (`pages/api/tack/archive.ts`). Import skips tacks you already have (same url and created time). |
+
+## Layout
+
+```text
+pages/                Next.js pages (server-rendered with getServerSideProps)
+  api/                API routes, one folder per concept:
+    tack/             Tack: domain.ts, persistence.ts, types.d.ts, archive.ts (export format), handlers
+    user/             User: domain.ts (UserClass, what a logged-in user can do), persistence.ts, handlers
+    notLoggedInUser/  what a visitor can do (read profiles)
+    token/            login → JWT
+    url/              fetching a url's title and text
+    external/         MongoDB connection
+    client.ts         browser-side API calls
+  request.ts          auth middleware: puts req.user on API requests and context.user on pages
+components/           React components (+ their tests)
+test-helpers/         sign-up/login and tack helpers shared by API and browser tests
+api-tests/            API tests (Playwright)
+e2e-tests/            browser tests (Playwright)
+scripts/              with-dev-db.mjs (local MongoDB for dev and e2e)
+skills/               source of our own agent skills
+commands.sh           everyday commands as tack-* shell functions (source it)
+```
+
+## Common changes
+
+-   **New thing a logged-in user can do:** add a method to the `User` interface
+    (`pages/api/user/types.d.ts`) and `UserClass` (`domain.ts`), keep its rules in a pure function
+    with unit tests, add a thin handler under `pages/api/`, and an API test that signs up its own
+    user.
+-   **New page or UI:** a browser test in `e2e-tests/` first; show owner-only controls from a
+    server-computed prop.
+-   **New field on a tack:** update `Tack` and `DbTack` (`pages/api/tack/types.d.ts`), the
+    converters in `persistence.ts`, and the export format in `archive.ts` (bump `ARCHIVE_VERSION`
+    only if old files can't be read).
+
+## Skills
+
+Agent skills for this repo are managed with the [`skills`](https://www.npmjs.com/package/skills) CLI
+and installed at project level, like dependencies and a lock file:
+
+-   **Committed:** `skills-lock.json`, which pins every skill (third-party ones to an exact commit),
+    and `skills/`, the source of our own skills.
+-   **Git-ignored:** `.claude/skills/`, the installed copies. `tack-install` restores them.
+
+```sh
+tack-skills            # what's installed
+tack-skills-install    # restore from skills-lock.json (fresh clone)
+tack-skills-own        # re-copy our own skills after editing skills/
+tack-skills-update     # newer third-party versions
+npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skill
+```
+
+### Installed (project level, in `skills-lock.json`)
+
+| Skill             | Source                     | Why we use it                                                                                 |
+| ----------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
+| `tack-tdd`        | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                    |
+| `tack-secrets`    | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.    |
+| `ship-changes`    | `aljorhythm/devtools`      | Commit, push and open the PR to repo conventions (GitHub via `gh`).                           |
+| `gather-evidence` | `aljorhythm/devtools`      | Screenshot the page and upload to Cloudinary for inline PR evidence. Keys via Doppler.        |
+| `playwright-cli`  | `microsoft/playwright-cli` | Drive a real browser to look at the app interactively. Automated checks live in `e2e-tests/`. |
+
+Our own skills are **copied** on install, so after editing `skills/<name>/SKILL.md` run
+`tack-skills-own` and commit `skills-lock.json` (its hash changes). Third-party skills run with full
+agent permissions: read a skill before adding it.
+
+### Considered, not installed
+
+| Skill                                               | Why not (yet)                                                                          |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| A `tack-typescript` conventions skill (like yat6's) | Wait for the dependency update; conventions for TS 4.7 / Next 12 would change with it. |
+| `gws-*` (Google Workspace)                          | tack doesn't use Google Sheets.                                                        |

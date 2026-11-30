@@ -1,0 +1,76 @@
+---
+name: tack-tdd
+description:
+    Test-driven development the tack way — failing test first, smallest change to pass, then
+    refactor — and which test level to use (unit, API, browser). Use for any code change in tack
+    (features, fixes, refactors, removals), or when deciding where a test belongs.
+---
+
+# tack TDD
+
+Every change starts with a test that fails for the right reason. Keep everything simple. The test
+levels, commands and practices are in [development.md](../../development.md).
+
+## When to use
+
+Any change to `pages/`, `components/` or `test-helpers/`: new behaviour, bug fix, refactor, or
+removing a feature.
+
+## Pick the level
+
+Use the lowest level that can show the behaviour:
+
+| The behaviour is…                                 | Test it in                        | Example                          |
+| ------------------------------------------------- | --------------------------------- | -------------------------------- |
+| A rule on plain data (parsing, tags, formats)     | **Unit**, next to a pure function | `pages/api/tack/archive.test.ts` |
+| What a component shows or does                    | **Unit**, Testing Library         | `components/tack-item.test.tsx`  |
+| An endpoint, a database rule, who can do what     | **API**, `api-tests/`             | `api-tests/archive.spec.ts`      |
+| A journey through pages (click, download, upload) | **Browser**, `e2e-tests/`         | `e2e-tests/archive.spec.ts`      |
+
+A feature usually needs one test per level it crosses, not every level. Put the edge cases in the
+unit test and keep API and browser tests to the main path, one failure and the access rule.
+
+## The loop
+
+1. **Red:** write one test that states the behaviour in tack's words (tack, tag, query, profile,
+   owner). Run it and **see it fail**, and check the failure is the one you expect, not an import
+   error or typo.
+    - Unit, one file: `tack-test archive`; on every save: `tack-watch`.
+    - API or browser, one file, against a running app (`tack-dev` in the background; the first hit
+      of each page compiles, so rerun once if a test times out cold):
+      `TEST_HOST=http://localhost:3100 npx playwright test api-tests/archive.spec.ts`.
+2. **Green:** the smallest change that passes. No options, parameters or abstractions the test
+   doesn't need.
+3. **Refactor** with the tests green. Delete what is no longer used.
+4. **Check** before calling anything done, and quote the results:
+    - `tack-check` (typecheck + unit tests).
+    - `tack-e2e` when an endpoint or page changed. It runs on a production build; that is the result
+      that counts.
+
+One behaviour per cycle. Don't write a batch of tests up front.
+
+## Rules
+
+-   **Each API or browser test signs up its own user** (`signUp` in `test-helpers/api-user.ts`,
+    `newContextSignUpAndLogin` in `test-helpers/e2e-user.ts`). Never depend on data from another
+    test.
+-   **Test the access rule** for anything owner-only: logged out gets 401 (API) or no control
+    (browser), and another user can't see or change it.
+-   **No real websites in new tests.** Use urls on the reserved `.invalid` domain, which never
+    resolves, so the title fetch fails fast:
+    `` `https://${faker.random.alphaNumeric(10)}.invalid/` ``. Don't assert on fetched titles. The
+    older tests that use real sites (and `faker.internet.url()`, which can be a real domain) are the
+    known flake.
+-   **Removing a feature counts too:** first change a test to expect its absence, watch it fail,
+    then delete the code.
+-   **Changing behaviour:** update the test first, watch it fail, then change the code.
+-   **Be honest:** if code was written before its test, say so and add the test straight away.
+
+## Test style
+
+-   Name tests as behaviours: "exported file can be imported into another account, and is
+    idempotent".
+-   Assert on plain data (`toEqual`) and on what a user sees (`toBeVisible`, `toHaveCount`), not on
+    CSS or markup.
+-   Locate elements by role or text, or by a class named for the thing (`.tack`, `.export-tacks`),
+    never by layout classes.
