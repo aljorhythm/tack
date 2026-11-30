@@ -18,29 +18,31 @@
 -   E2E and API testing with `playwright`
     -   extended matchers with `expect-playwright`
 -   styling with `tailwind.css`
--   workflow supported by `nodemon`, `makefile`
+-   workflow supported by `commands.sh` (`tack-*` shell functions)
 -   continuously deployed with `github actions`
 -   hosted in `vercel`
 
 # Contribution
 
-Requires Node 22 (see `.nvmrc`). `make setup` installs dependencies, Playwright browsers and agent skills.
+Everyday commands are shell functions in [`commands.sh`](commands.sh). Source it (add the line to
+`~/.zshrc` to always have them), then run them from any directory. `tack-help` lists them all. They
+run on the Node version in `.nvmrc` (via [mise](https://mise.jdx.dev) when installed).
+
+```sh
+source ~/tack/commands.sh
+tack-install                    # first time: dependencies, Playwright browsers, agent skills, git hooks
+tack-dev                        # app + local database → http://localhost:3100
+tack-check                      # typecheck + unit tests, before committing
+tack-e2e                        # build, start on port 3100, API + browser tests, stop
+PORT=3200 tack-e2e              # if 3100 is taken
+HOST=https://... tack-e2e       # against a deployment (CI does this)
+HEADED=1 tack-e2e               # watch the browser
+```
 
 ## Environment variables
 
 Both are optional locally:
 
--   `MONGODB_URI`: if unset, `npm run dev` and `make test-e2e` start a local MongoDB 6.0 via
-    `mongodb-memory-server`, with data kept in `.dev-db/` (delete it to reset).
+-   `MONGODB_URI`: if unset, `tack-dev` and `tack-e2e` start a local MongoDB 6.0 via
+    `mongodb-memory-server`, with data kept in `.dev-db/` (`tack-db-reset` empties it).
 -   `AUTH_TOKEN_SECRET`: defaults to a dev-only value locally.
-
-## Development
-
-```
-npm run dev -- -p 3100            # app + local database
-make test-nowatch                 # unit tests
-make test-e2e                     # build, start on port 3100, run API + browser tests, stop
-PORT=3200 make test-e2e           # if 3100 is taken
-make HOST=https://... test-e2e    # against a deployment (CI does this)
-HEADED=1 make test-e2e            # watch the browser
-```

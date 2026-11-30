@@ -11,8 +11,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Make E2E tests hermetic: they tack real sites (google.com, springboot.com, ...) and the
         server fetches them, so runs take 1.5 to 35 min depending on the network. Stub external
         fetches in tests
--   [ ] Node version: `.nvmrc` says 22 but mise picks up 26 here; make the repo select 22
-        automatically (e.g. `mise.toml`, or enable mise's idiomatic `.nvmrc` support)
 -   [ ] Data archival
     -   [ ] Check the prod MongoDB cluster still exists (idle free-tier clusters get paused) and
             take a one-off backup now
@@ -43,12 +41,15 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Done
 
+-   [x] `commands.sh` (as in yat6) replaces the makefile: `tack-*` commands on the `.nvmrc` Node
+        version; CI and git hooks use it
+
 -   [x] Run locally with no system installs: `npm run dev` starts a local MongoDB 6.0 via
         `mongodb-memory-server` (data in `.dev-db/`) and defaults `AUTH_TOKEN_SECRET`
 -   [x] Test suites pass locally: jest unit (16), API (18), E2E (78 across 3 devices) via
-        `make test-e2e`, which now builds and starts its own server on port 3100
+        `tack-e2e`, which now builds and starts its own server on port 3100
 
 -   [x] Track todos in this file
 -   [x] Install agent skills via `skills-lock.json`: `ship-changes`, `gather-evidence`
         (`aljorhythm/devtools`), `playwright-cli` (`microsoft/playwright-cli`); restore with
-        `make skills`
+        `tack-skills-install`
