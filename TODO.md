@@ -20,13 +20,14 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
+-   [ ] Pre-push hook: runs external tests (real websites), a build and the full E2E suite, so a
+        push takes 8+ min and can flake. Decide what belongs in it (e.g. `tack-check` + build) vs CI
 -   [ ] Update dependencies (Next.js, React, Playwright, etc. are ~3 years old)
 -   [ ] Verify the Vercel prod deploy still works
 -   [ ] Review CI workflows in `.github/`
 -   [ ] Review tooling against yat6: package manager (pnpm vs npm), test runner (vitest vs jest),
         secrets (doppler vs plain env vars)
 -   [ ] `getTitle` has a 300ms timeout, so most real sites get no title; revisit
--   [ ] Fix the 3 pre-existing prettier failures (`persistence.ts`, `README.md`, `globals.css`)
 
 ## Later
 
@@ -34,6 +35,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Pre-commit hook passes: prettier skips installed and generated folders, the debug-statement
+        check only scans app and test code
 
 -   [x] E2E tests don't use the internet: fixture pages served from `public/test-sites/`, other test
         tacks on `.invalid`
