@@ -13,9 +13,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET` (`VERCEL_TOKEN`
         done) (the user sets values; `tack-secrets-check` shows what's missing)
 -   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
--   [ ] Project skills and agent setup, modelled on yat6 (`skills/` via skills CLI) and nolja
-        (`.claude/skills/`, `AGENTS.md`, hooks)
-    -   [ ] CLAUDE.md / AGENTS.md: how to run, test and ship, so an agent can work unaided
 -   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
@@ -35,6 +32,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Project skills and agent setup (yat6/nolja style): `CLAUDE.md`, `development.md`,
+        `tack-tdd`, `tack-preview`, `tack-secrets`
 
 -   [x] Pre-commit hook passes: prettier skips installed and generated folders, the debug-statement
         check only scans app and test code
