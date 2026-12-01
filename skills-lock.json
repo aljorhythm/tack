@@ -22,6 +22,11 @@
       "skillPath": "skills/ship-changes/SKILL.md",
       "computedHash": "01bbe749a1deb775c72a09bb54d515606e67359d5d5e1c6150db600cc56856b2"
     },
+    "tack-preview": {
+      "source": "./skills",
+      "sourceType": "local",
+      "computedHash": "c4621868639f66c5da5e8a0d6026601e8c467dd6b913df70608e7d061fb18a6b"
+    },
     "tack-secrets": {
       "source": "./skills",
       "sourceType": "local",

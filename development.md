@@ -18,6 +18,9 @@ tack-watch            # TDD loop (unit tests on save)
 tack-check            # typecheck + unit tests — must pass before every commit
 tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
 tack-dev              # app + local MongoDB → http://localhost:3100
+tack-seed             # demo user (demo / DemoPass123) + tacks in the running app
+tack-screenshot       # desktop + phone screenshots as demo → screenshots/
+tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 ```
 
 -   **Node 22** (`.nvmrc`). Commands run on it through mise, whatever your shell's default Node is.
@@ -60,6 +63,11 @@ tack-dev              # app + local MongoDB → http://localhost:3100
 -   **CI** (`.github/workflows/main.yml`) runs only on pushes to `main`: install, unit tests, build,
     deploy a Vercel preview, then API and browser tests against that preview. PRs get no checks yet
     (TODO).
+
+**Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
+screenshots in its description, from the local app with demo data, never a real account
+(`tack-evidence`, see the `tack-preview` skill). Cloudinary keys come from Doppler (see the
+`tack-secrets` skill).
 
 ## Ubiquitous language
 
@@ -129,6 +137,7 @@ npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skil
 
 | Skill             | Source                     | Why we use it                                                                                 |
 | ----------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
+| `tack-preview`    | `./skills` (ours)          | Run the app with demo data, take desktop + phone screenshots, put them in the PR.             |
 | `tack-tdd`        | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                    |
 | `tack-secrets`    | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.    |
 | `ship-changes`    | `aljorhythm/devtools`      | Commit, push and open the PR to repo conventions (GitHub via `gh`).                           |
