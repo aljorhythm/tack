@@ -4,3 +4,11 @@ node_modules/
 .vscode
 
 skills-lock.json
+
+# generated or installed, not ours to format (prettier 2 does not read .gitignore)
+.claude/
+test-results/
+playwright-report/
+coverage/
+screenshots/
+.dev-db/

@@ -1,35 +1,26 @@
-#/bin/sh
+#!/bin/sh
+# Fails if app or test code has a leftover debug statement. Only checks our code: scripts/ are CLIs
+# whose output is the point, and installed skills, node_modules and build output aren't ours.
 
-found=$(grep -R --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.githooks --exclude-dir=.git 'console.log')
-found=$(echo "$found" | grep -v -E ./log.ts )
-count=$(echo "$found" | grep -e '^[^#]' | wc -l)
-echo console.log found: "$found"
-echo count: "$count"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
-if [ $count -ne 0 ]; then
-    echo remove "$count" console.log "statement(s)"
-    echo $(echo "$found" | tail --lines=+1)
-    exit 1
-fi
+DIRS="pages components test-helpers api-tests e2e-tests"
+FILES="log.ts"
+EXCLUDE_LOG="^./log.ts:|^log.ts:"
 
-found=$(grep -R --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.githooks --exclude-dir=.git 'page.pause')
-count=$(echo "$found" | grep -e '^[^#]' | wc -l)
-echo page.pause found: "$found"
-echo count: "$count"
+fail=0
+check() {
+    pattern=$1
+    found=$(grep -rn --include='*.ts' --include='*.tsx' --include='*.js' --include='*.mjs' "$pattern" $DIRS $FILES 2>/dev/null | grep -v -E "$2")
+    if [ -n "$found" ]; then
+        echo "remove $pattern:"
+        echo "$found"
+        fail=1
+    fi
+}
 
-if [ $count -ne 0 ]; then
-    echo remove "$count" page.pause "statement(s)"
-    echo $(echo "$found")
-    exit 1
-fi
+check 'console.log' "$EXCLUDE_LOG"
+check 'page.pause' '^$'
+check 'test.only' '^$'
 
-found=$(grep -R --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.githooks --exclude-dir=.git 'test.only')
-count=$(echo "$found" | grep -e '^[^#]' | wc -l)
-echo test.only found: "$found"
-echo count: "$count"
-
-if [ $count -ne 0 ]; then
-    echo remove "$count" test.only "statement(s)"
-    echo $(echo "$found")
-    exit 1
-fi
+exit $fail
