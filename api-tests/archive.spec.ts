@@ -62,6 +62,29 @@ test.describe("export and import my tacks", async () => {
         expect(sourceTacks.length).toBe(2);
     });
 
+    test("imported tacks are listed newest first, whatever order the file has", async ({
+        request,
+    }) => {
+        const { token } = await signUp(request);
+        const tack = (day: string) => ({
+            url: `https://${day}.invalid/`,
+            tags: ["imported"],
+            title: day,
+            created_at: `2026-11-${day}T10:00:00.000Z`,
+        });
+        const archive = { version: 1, tacks: [tack("10"), tack("28"), tack("03"), tack("15")] };
+        const imported = await request.post(`/api/user/import`, {
+            data: archive,
+            headers: { token },
+        });
+        expect(imported.ok()).toBeTruthy();
+
+        const listed: Tack[] = await (
+            await request.get(`/api/tack/tacks`, { headers: { token } })
+        ).json();
+        expect(listed.map((t) => t.title)).toEqual(["28", "15", "10", "03"]);
+    });
+
     test("rejects an invalid file", async ({ request }) => {
         const { token } = await signUp(request);
         const response = await request.post(`/api/user/import`, {
