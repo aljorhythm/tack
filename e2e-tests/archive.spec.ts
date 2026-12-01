@@ -1,15 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { faker } from "@faker-js/faker";
 import { readFile } from "fs/promises";
 import e2eTestHelper from "../test-helpers/e2e-user";
-import { createTack } from "../test-helpers/tacks";
+import { createTack, invalidUrl } from "../test-helpers/tacks";
 
 test.describe("export and import tacks", async () => {
     test("download my tacks from my profile and import them into another account", async ({
         browser,
     }) => {
         const source = await e2eTestHelper.newContextSignUpAndLogin(browser);
-        const urls = [faker.internet.url(), faker.internet.url()];
+        const urls = [invalidUrl(), invalidUrl()];
         await createTack(source.context.request, { inputString: `${urls[0]} #one #two` });
         await createTack(source.context.request, { inputString: `${urls[1]} #three` });
 
