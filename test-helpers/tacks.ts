@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { APIRequestContext } from "@playwright/test";
 import { type CreateTackFrom } from "../pages/api/user/types";
 
@@ -16,46 +17,53 @@ export async function createTacks(
     return await Promise.all(list.map((item) => createTack(request, item, token)));
 }
 
+// Tacks for tag and search tests. Their urls are on the reserved .invalid domain, which never resolves,
+// so the server's title fetch fails fast instead of reaching the internet.
 export type TestTack = { url: string; tags: string[] };
 
+// A url that never resolves, for tests that need a unique tack.
+export function invalidUrl(): string {
+    return `https://${faker.random.alphaNumeric(12)}.invalid/`;
+}
+
 export const google = {
-    url: "www.google.com",
+    url: "google.invalid",
     tags: ["search"],
 };
 export const java = {
-    url: "www.java.com",
+    url: "java.invalid",
     tags: ["programming"],
 };
 export const springboot = {
-    url: "www.springboot.com",
+    url: "springboot.invalid",
     tags: ["programming", "java", "framework"],
 };
 export const nextjs = {
-    url: "nextjs.com",
+    url: "nextjs.invalid",
     tags: ["javascript", "typescript", "framework", "frontend", "backend", "serverless"],
 };
 export const nodejs = {
-    url: "nodejs.com",
+    url: "nodejs.invalid",
     tags: ["javascript", "typescript"],
 };
 export const django = {
-    url: "django.com",
+    url: "django.invalid",
     tags: ["programming", "python", "framework"],
 };
 export const react = {
-    url: "react.com",
+    url: "react.invalid",
     tags: ["javascript", "typescript", "frontend"],
 };
 export const allenHolub = {
-    url: "allenholub.com",
+    url: "allenholub.invalid",
     tags: ["agile", "c++"],
 };
 export const daveFarley = {
-    url: "davefarley.com",
+    url: "davefarley.invalid",
     tags: ["agile", "devops", "continuous-delivery", "continuous-integration"],
 };
 export const jezHumble = {
-    url: "jeshumble.com",
+    url: "jeshumble.invalid",
     tags: ["devops", "continuous-delivery", "agile"],
 };
 

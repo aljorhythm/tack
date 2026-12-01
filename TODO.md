@@ -8,9 +8,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Now
 
--   [ ] Make E2E tests hermetic: they tack real sites (google.com, springboot.com, ...) and the
-        server fetches them, so runs take 1.5 to 35 min depending on the network. Stub external
-        fetches in tests
+-   [ ] WebKit (iPhone 11) E2E tests time out under heavy machine load (load average 9 to 13
+        locally). Look at waits in the specs, or fewer workers for WebKit
 -   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET` (`VERCEL_TOKEN`
         done) (the user sets values; `tack-secrets-check` shows what's missing)
 -   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
@@ -35,6 +34,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] E2E tests don't use the internet: fixture pages served from `public/test-sites/`, other test
+        tacks on `.invalid`
 
 -   [x] Tacks list newest first by `created_at` (imported tacks showed oldest first)
 

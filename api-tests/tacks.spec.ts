@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { test, expect, APIRequestContext } from "@playwright/test";
 import { type Tack } from "../pages/api/tack/types";
 import { type CreateResponse, type CreateTackFrom } from "../pages/api/user/types";
@@ -7,6 +6,7 @@ import randomCase from "random-case";
 import {
     createTack,
     createTestTacks,
+    invalidUrl,
     daveFarley,
     django,
     java,
@@ -52,7 +52,7 @@ test.describe.serial("tacks api", async () => {
     }
 
     test("should be able to add tack", async ({ request }) => {
-        const url = faker.internet.url();
+        const url = invalidUrl();
         await addTackHelper(
             request,
             url,
@@ -73,7 +73,7 @@ test.describe.serial("tacks api", async () => {
     });
 
     test("should be able to add tack with tags", async ({ request }) => {
-        const url = faker.internet.url();
+        const url = invalidUrl();
         const inputString = url + " #hello #there!";
 
         await addTackHelper(
@@ -111,7 +111,7 @@ test.describe.serial("tacks api", async () => {
         });
         expect(
             ((await gotGetResponse.json()) as Tack[]).some((t) => {
-                return t.url === "www.java.com";
+                return t.url === java.url;
             }),
         ).toBe(true);
     });

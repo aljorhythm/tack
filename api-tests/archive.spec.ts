@@ -1,8 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { test, expect } from "@playwright/test";
 import { type Tack } from "../pages/api/tack/types";
 import { type Archive, type ImportResponse } from "../pages/api/tack/archive";
-import { createTack } from "../test-helpers/tacks";
+import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 
 test.describe("export and import my tacks", async () => {
@@ -10,7 +9,7 @@ test.describe("export and import my tacks", async () => {
         request,
     }) => {
         const source = await signUp(request);
-        const urls = [faker.internet.url(), faker.internet.url()];
+        const urls = [invalidUrl(), invalidUrl()];
         await createTack(request, { inputString: `${urls[0]} #one #two` }, source.token);
         await createTack(request, { inputString: `${urls[1]} #three` }, source.token);
 

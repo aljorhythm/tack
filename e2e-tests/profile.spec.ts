@@ -1,6 +1,6 @@
 import { test, expect, BrowserContext } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
-import sites from "../pages/api/url/sites-data";
+import sites from "../test-helpers/test-sites";
 import { createTack, createTacks } from "../test-helpers/tacks";
 import retry from "async-retry";
 import { faker } from "@faker-js/faker";

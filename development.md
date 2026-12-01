@@ -56,10 +56,12 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     passes in 1.4 min on a build.
 -   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
     `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
--   **Known flake:** tests that add a real site (google.com, nextjs.com, …) make the server fetch it
-    for a title with a 300 ms timeout, so `navbar › should go to profile page with added tack`
-    sometimes fails. Stubbing external fetches is on [TODO.md](TODO.md); don't add more tests like
-    it.
+-   **No internet in tests.** Pages a test tacks for their title or text are served by the app
+    itself from `public/test-sites/` (`test-helpers/test-sites.ts`), so the server fetches from its
+    own host. Other test tacks use `.invalid` urls (`invalidUrl()` in `test-helpers/tacks.ts`),
+    which fail instantly. Only `*.test.external.ts` reaches real websites, on purpose.
+-   **Known flake:** under heavy machine load, WebKit (iPhone 11) browser tests can time out waiting
+    for an element. Rerun the failing file before suspecting the change.
 -   **CI** (`.github/workflows/main.yml`) runs only on pushes to `main`: install, unit tests, build,
     deploy a Vercel preview, then API and browser tests against that preview. PRs get no checks yet
     (TODO).

@@ -56,11 +56,10 @@ One behaviour per cycle. Don't write a batch of tests up front.
     test.
 -   **Test the access rule** for anything owner-only: logged out gets 401 (API) or no control
     (browser), and another user can't see or change it.
--   **No real websites in new tests.** Use urls on the reserved `.invalid` domain, which never
-    resolves, so the title fetch fails fast:
-    `` `https://${faker.random.alphaNumeric(10)}.invalid/` ``. Don't assert on fetched titles. The
-    older tests that use real sites (and `faker.internet.url()`, which can be a real domain) are the
-    known flake.
+-   **No internet in tests.** To test a fetched title or text, tack a page from
+    `test-helpers/test-sites.ts` (served by the app from `public/test-sites/`; add a page there if
+    you need a new one). Otherwise use `invalidUrl()` from `test-helpers/tacks.ts`, a `.invalid` url
+    that fails fast. Never `faker.internet.url()` or a real domain: it can resolve.
 -   **Removing a feature counts too:** first change a test to expect its absence, watch it fail,
     then delete the code.
 -   **Changing behaviour:** update the test first, watch it fail, then change the code.
