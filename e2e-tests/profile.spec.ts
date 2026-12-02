@@ -191,7 +191,7 @@ test.describe("profile with query", () => {
         const page = await context.newPage();
         const randomString = faker.random.word();
         await page.goto(`/profile/${username}?query=${randomString}`);
-        expect(await page.locator(`nav >> input`).inputValue()).toEqual(randomString);
+        await expect(page.locator(`nav >> input`)).toHaveValue(randomString);
     });
 
     test("copy to clipboard", async () => {
