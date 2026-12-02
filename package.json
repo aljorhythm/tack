@@ -14,14 +14,14 @@
         "test:external:nowatch": "jest --verbose --ci --config=jest.external.config.js"
     },
     "dependencies": {
-        "@types/jsonwebtoken": "^8.5.8",
-        "axios": "^0.27.2",
+        "@types/jsonwebtoken": "^9.0.10",
+        "axios": "^1.21.1",
         "babel-plugin-superjson-next": "^0.4.4",
         "bcryptjs": "^2.4.3",
         "classnames": "^2.3.1",
         "html-to-text": "^8.2.1",
         "install": "^0.13.0",
-        "jsonwebtoken": "^8.5.1",
+        "jsonwebtoken": "^9.0.3",
         "mongodb": "^4.8.1",
         "next": "12.3.7",
         "next-connect": "^0.13.0",
@@ -37,7 +37,7 @@
         "validator": "^13.7.0"
     },
     "devDependencies": {
-        "@faker-js/faker": "^7.3.0",
+        "@faker-js/faker": "^7.6.0",
         "@playwright/test": "^1.26.0",
         "@testing-library/jest-dom": "^5.16.4",
         "@testing-library/react": "^13.3.0",

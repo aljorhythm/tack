@@ -17,9 +17,26 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
+-   [ ] Show which version is running: commit sha (short, linking to the commit on GitHub) and when
+        it was built/deployed, put nicely, e.g. a tooltip on the logo or a small muted footer.
+        Vercel sets `VERCEL_GIT_COMMIT_SHA` at build; bake sha and build time into the build
+        (`next.config.js` `env`), show `dev` locally. Also expose it on `/api/health`
+-   [ ] Unit test coverage: add a `tack-coverage` command (`jest --coverage`), measure over all
+        source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
+        the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
+        branches, 39% functions. Then consider a minimum in CI
+-   [ ] Bug: `GET /api/user` never responds when the token is missing or invalid (the handler only
+        answers when there's a user); should be 401. Confirmed: no reply after 5s
+-   [ ] `tack-e2e` stops after an API test fails, so the browser tests don't run; run both and
+        report both (that's how the expect-playwright breakage got past a local run)
+-   [ ] Dependency update, remaining steps: unpin the CI runner from `ubuntu-24.04` (Playwright is
+        1.65 now); TypeScript 4.7 → 5+ and faker 7 → 10 (faker 10's types need newer TS and it's
+        ESM-only; its advisory is `helpers.fake`, which tack doesn't call); Next 12 → 15/16 with
+        React 19 (the last critical advisories)
+-   [ ] If CI installs stay slow (one took 14 min on a slow Ubuntu mirror), run PR checks in the
+        Playwright Docker image, which has browsers and system libraries preinstalled
 -   [ ] Pre-push hook: runs external tests (real websites), a build and the full E2E suite, so a
         push takes 8+ min and can flake. Decide what belongs in it (e.g. `tack-check` + build) vs CI
--   [ ] Update dependencies (Next.js, React, Playwright, etc. are ~3 years old)
 -   [ ] Verify the Vercel prod deploy still works
 -   [ ] Review CI workflows in `.github/`
 -   [ ] Review tooling against yat6: package manager (pnpm vs npm), test runner (vitest vs jest),
@@ -32,6 +49,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Dependencies, steps 1 and 2: within ranges, Next 12.3.7, Playwright 1.65, axios 1,
+        jsonwebtoken 9 (npm audit 53 → 6)
 
 -   [x] Project skills and agent setup (yat6/nolja style): `CLAUDE.md`, `development.md`,
         `tack-tdd`, `tack-preview`, `tack-secrets`
