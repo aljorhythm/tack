@@ -16,7 +16,7 @@ test.describe("keypresses", () => {
 
         await page.locator("main").click();
 
-        await expect(page.locator("nav >> input")).not.toHaveFocus();
+        await expect(page.locator("nav >> input")).not.toBeFocused();
 
         page.keyboard.down("Control");
         page.keyboard.down("a");
@@ -24,7 +24,7 @@ test.describe("keypresses", () => {
         page.keyboard.up("Control");
         expect(await page.waitForSelector("nav >> text=add")).not.toBeNull();
 
-        await expect(page.locator("nav >> input")).toHaveFocus();
+        await expect(page.locator("nav >> input")).toBeFocused();
     });
 });
 
