@@ -143,3 +143,6 @@ dist
 
 # local screenshots (tack-screenshot)
 screenshots/
+
+# git worktrees made by Claude Code agents (isolated parallel work)
+.claude/worktrees/
