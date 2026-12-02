@@ -1,6 +1,7 @@
 import {
     GetServerSideProps,
     GetServerSidePropsContext,
+    GetServerSidePropsResult,
     NextApiRequest,
     NextApiResponse,
 } from "next";
@@ -9,7 +10,6 @@ import { verifyToken } from "./api/token/token";
 import { User, UserType } from "./api/user/types";
 import nc from "next-connect";
 import { logError } from "../log";
-import { Cookies } from "next/dist/server/web/spec-extension/cookies";
 import { NotLoggedInUser } from "./api/notLoggedInUser/types";
 import { ParsedUrlQuery } from "querystring";
 
@@ -29,11 +29,6 @@ export async function getUserFromToken(
 
     if (!tokens) {
         tokens = req.cookies.token;
-    }
-
-    if (!tokens) {
-        const cookies = new Cookies(req.headers.cookie);
-        tokens = cookies.get("token");
     }
 
     const token = Array.isArray(tokens) ? tokens[0] : tokens;
@@ -85,10 +80,19 @@ export const getTackServerSideProps = function (
         if (!context.user) {
             context.notLoggedInUser = new notLoggedInUserConstructor();
         }
-        return getServerSideProps(context);
+        return toJsonProps(await getServerSideProps(context));
     };
     return wrapped;
 };
+
+// Page props must be plain JSON: dates (a tack's created_at) become ISO strings, which the
+// components turn back into dates. Production builds did this silently; `next dev` rejects Dates.
+function toJsonProps<P>(result: GetServerSidePropsResult<P>): GetServerSidePropsResult<P> {
+    if ("props" in result && !(result.props instanceof Promise)) {
+        return { ...result, props: JSON.parse(JSON.stringify(result.props)) };
+    }
+    return result;
+}
 
 export function tackNextConnect(findUserById: FindUserById, userConstructor: UserConstructor) {
     return nc<TackApiRequest, NextApiResponse>({
