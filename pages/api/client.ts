@@ -13,8 +13,11 @@ const api = {
         const { text } = await response.json();
         return text;
     },
-    async getMe(): Promise<UserType> {
+    async getMe(): Promise<UserType | null> {
         const response = await fetch("/api/user");
+        if (!response.ok) {
+            return null;
+        }
         return await response.json();
     },
     async deleteMyTack(tackId: string) {

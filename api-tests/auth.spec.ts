@@ -98,3 +98,33 @@ test.describe.serial("sign up, login and token issuance", async () => {
         expect(response.ok()).not.toBeTruthy();
     });
 });
+
+test.describe("endpoints that need a user answer 401 when logged out", async () => {
+    const tackId = "000000000000000000000000";
+    const endpoints: Array<{ method: "get" | "post" | "patch" | "delete"; path: string }> = [
+        { method: "get", path: `/api/user` },
+        { method: "post", path: `/api/tack` },
+        { method: "get", path: `/api/tack/tacks` },
+        { method: "get", path: `/api/tack/search/search-prompts` },
+        { method: "get", path: `/api/tack/${tackId}/text` },
+        { method: "get", path: `/api/user/tack/${tackId}` },
+        { method: "patch", path: `/api/user/tack/${tackId}` },
+        { method: "delete", path: `/api/user/tack/${tackId}` },
+        { method: "get", path: `/api/user/export` },
+        { method: "post", path: `/api/user/import` },
+    ];
+    const logins: Array<{ why: string; headers: Record<string, string> }> = [
+        { why: "without a token", headers: {} },
+        { why: "with an invalid token", headers: { token: "not-a-token" } },
+    ];
+
+    for (const { method, path } of endpoints) {
+        for (const { why, headers } of logins) {
+            test(`${method.toUpperCase()} ${path} ${why}`, async ({ request }) => {
+                const response = await request[method](path, { headers, data: {}, timeout: 5000 });
+                expect(response.status()).toEqual(401);
+                expect(await response.json()).toEqual({ error: "not logged in" });
+            });
+        }
+    }
+});
