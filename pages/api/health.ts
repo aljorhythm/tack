@@ -1,7 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { connectToDatabase } from "../api/external/mongodb";
+import { buildVersion, type BuildVersion } from "../../components/app-version";
 type Response = {
     mongodb: string;
+    version: BuildVersion;
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse<Response>) {
@@ -12,5 +14,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
             return doc && Object.keys(doc).length != 0 ? "OK" : "NOT OK";
         })(),
     ]);
-    res.status(200).json({ mongodb });
+    res.status(200).json({ mongodb, version: buildVersion });
 }

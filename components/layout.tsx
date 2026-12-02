@@ -1,10 +1,39 @@
 import { EventHandler, useEffect } from "react";
+import { buildVersion, describeVersion } from "./app-version";
 import { Command } from "./command";
 import Navbar from "./navbar";
 import { GlobalToast } from "./toast";
 
 function Footer() {
-    return <div></div>;
+    const { sha, href, builtAgo, builtAt } = describeVersion(buildVersion, new Date());
+    return (
+        <footer className="px-4 pt-8 pb-6 text-center text-xs text-slate-400">
+            <span className="app-version">
+                {href ? (
+                    <a
+                        href={href}
+                        title="View this commit on GitHub"
+                        className="font-mono hover:text-slate-600 hover:underline"
+                    >
+                        {sha}
+                    </a>
+                ) : (
+                    <span className="font-mono">{sha}</span>
+                )}
+                {sha && builtAgo ? " · " : ""}
+                {builtAt && builtAgo ? (
+                    // relative and local times differ between server and browser
+                    <time
+                        dateTime={builtAt}
+                        title={new Date(builtAt).toLocaleString()}
+                        suppressHydrationWarning
+                    >
+                        built {builtAgo}
+                    </time>
+                ) : null}
+            </span>
+        </footer>
+    );
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
