@@ -102,6 +102,19 @@ export function tackNextConnect(findUserById: FindUserById, userConstructor: Use
     }).use(attachUserToRequest(findUserById, userConstructor));
 }
 
+// Wraps a handler that needs a logged-in user: answers 401 when there is none.
+export function withUser(
+    handler: (req: TackApiRequest, res: NextApiResponse, user: User) => Promise<void>,
+) {
+    return async (req: TackApiRequest, res: NextApiResponse) => {
+        if (!req.user) {
+            res.status(401).json({ error: "not logged in" });
+            return;
+        }
+        await handler(req, res, req.user);
+    };
+}
+
 export function getFirstParamValue(params: ParsedUrlQuery | undefined, key: string): string | null {
     if (!params) {
         return null;

@@ -26,7 +26,9 @@ export default function useSessionUser(): [
                     setUser(JSON.parse(storedUser));
                 } else {
                     const retrievedUser = await api.getMe();
-                    localStorage.setItem("sessionUser", JSON.stringify(retrievedUser));
+                    if (retrievedUser) {
+                        localStorage.setItem("sessionUser", JSON.stringify(retrievedUser));
+                    }
                     setUser(retrievedUser);
                 }
             } else {

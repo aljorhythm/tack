@@ -1,5 +1,5 @@
 import { findUserById } from "./persistence";
-import { tackNextConnect } from "../../request";
+import { tackNextConnect, withUser } from "../../request";
 import { createUser, CreateUserRequest, UserClass } from "./domain";
 import { SignUpResponse } from "./types";
 
@@ -14,10 +14,10 @@ const handler = tackNextConnect(findUserById, UserClass)
             res.status(400).json(response);
         }
     })
-    .get(async (req, res) => {
-        if (req.user) {
-            res.status(200).json(req.user);
-        }
-    });
+    .get(
+        withUser(async (req, res, user) => {
+            res.status(200).json(user);
+        }),
+    );
 
 export default handler;
