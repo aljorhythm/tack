@@ -17,7 +17,7 @@ test.describe("search tacks", async () => {
 
     test("should show search query from url in search input", async () => {
         const page = await context.newPage();
-        const randomString = faker.random.word();
+        const randomString = faker.word.sample();
         await page.goto(`/tacks/search?query=${randomString}`);
         expect(await page.locator(`#search-tack-url`).inputValue()).toEqual(randomString);
     });

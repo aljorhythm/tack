@@ -190,7 +190,7 @@ test.describe("profile with query", () => {
 
     test("should show search query from url in search input", async () => {
         const page = await context.newPage();
-        const randomString = faker.random.word();
+        const randomString = faker.word.sample();
         await page.goto(`/profile/${username}?query=${randomString}`);
         await expect(page.locator(`nav >> input`)).toHaveValue(randomString);
     });

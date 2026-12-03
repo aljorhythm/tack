@@ -23,7 +23,7 @@ export type TestTack = { url: string; tags: string[] };
 
 // A url that never resolves, for tests that need a unique tack.
 export function invalidUrl(): string {
-    return `https://${faker.random.alphaNumeric(12)}.invalid/`;
+    return `https://${faker.string.alphanumeric(12)}.invalid/`;
 }
 
 export const google = {
