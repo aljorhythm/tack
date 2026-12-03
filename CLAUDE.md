@@ -50,8 +50,12 @@ makefile).
 
 ## CI and deploys
 
--   `.github/workflows/main.yml` runs on pushes to `main` only (PRs get no checks yet): install,
-    unit tests, build, Vercel **preview** deploy, then API and browser tests against it. The preview
-    url is in the run's "Extract deployment URL" step.
+-   **Every PR** runs `.github/workflows/pr.yml` ("PR checks"): install, format check, `tack-check`,
+    then `tack-e2e` on a clean machine. That's the result that counts; local runs on a loaded
+    machine can time out. After pushing, wait for it (`gh run watch <id> --exit-status`) and fix
+    failures before handing over.
+-   **Pushes to `main`** run `main.yml`: unit tests, build, a Vercel **preview** deploy, then API
+    and browser tests against it. The preview url is in the run's "Extract deployment URL" step.
 -   Prod is `prod-deploy.yml`, started by hand by the user.
--   Check a run with `gh run list --branch main` and `gh run view <id> --log-failed`.
+-   Check a run with `gh run list --branch <branch>` and `gh run view <id> --log-failed`.
+-   The running version is in the page footer and on `/api/health` (`version.sha`, `builtAt`).

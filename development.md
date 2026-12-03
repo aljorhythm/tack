@@ -32,15 +32,15 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 
 ## Practices
 
-| Practice                      | What it means here                                                                                                                                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                       |
-| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                          |
-| **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `pages/api/tack/archive.ts`, `helpers.ts`). API handlers only parse the request, call the user, and shape the response. |
-| **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button.                                   |
-| **Validate at the boundary**  | Request bodies and uploaded files are checked field by field before use (`parseArchive`), and bad input is a 400 with a reason, not a 500. Don't `as`-cast outside data.                               |
-| **Tags are sanitized once**   | `sanitizeTag` (strip leading `#`, lowercase) on every way in: adding, editing, importing. Queries use the same rule.                                                                                   |
-| **No network in tests**       | New tests must not reach real websites. Some old ones still do (see Testing).                                                                                                                          |
+| Practice                      | What it means here                                                                                                                                                                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                                                                                                  |
+| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                                                                                                     |
+| **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `pages/api/tack/archive.ts`, `helpers.ts`). API handlers only parse the request, call the user, and shape the response.                                                                            |
+| **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button. Handlers that need a user are wrapped in `withUser` (`pages/request.ts`), which answers 401 when logged out. |
+| **Validate at the boundary**  | Request bodies and uploaded files are checked field by field before use (`parseArchive`), and bad input is a 400 with a reason, not a 500. Don't `as`-cast outside data.                                                                                                          |
+| **Tags are sanitized once**   | `sanitizeTag` (strip leading `#`, lowercase) on every way in: adding, editing, importing. Queries use the same rule.                                                                                                                                                              |
+| **No network in tests**       | New tests must not reach real websites. Some old ones still do (see Testing).                                                                                                                                                                                                     |
 
 ## Testing
 
@@ -62,9 +62,10 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     which fail instantly. Only `*.test.external.ts` reaches real websites, on purpose.
 -   **Known flake:** under heavy machine load, WebKit (iPhone 11) browser tests can time out waiting
     for an element. Rerun the failing file before suspecting the change.
--   **CI** (`.github/workflows/main.yml`) runs only on pushes to `main`: install, unit tests, build,
-    deploy a Vercel preview, then API and browser tests against that preview. PRs get no checks yet
-    (TODO).
+-   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,
+    `tack-e2e` on a clean machine with a local MongoDB). Pushes to `main` run `main.yml`: unit
+    tests, build, a Vercel preview deploy, then API and browser tests against that preview. Prod
+    (`prod-deploy.yml`) is started by hand.
 
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account

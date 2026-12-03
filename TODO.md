@@ -13,32 +13,33 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET` (`VERCEL_TOKEN`
         done) (the user sets values; `tack-secrets-check` shows what's missing)
 -   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
+-   [ ] Deploy to prod (the user runs `gh workflow run prod-deploy.yml --ref main`; it hasn't run
+        since 2022) and check it with `/api/health` (`version.sha` should match `main`)
 -   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
 
--   [ ] Show which version is running: commit sha (short, linking to the commit on GitHub) and when
-        it was built/deployed, put nicely, e.g. a tooltip on the logo or a small muted footer.
-        Vercel sets `VERCEL_GIT_COMMIT_SHA` at build; bake sha and build time into the build
-        (`next.config.js` `env`), show `dev` locally. Also expose it on `/api/health`
+-   [ ] Bug: at phone width the profile page is wider than the screen: the navbar background stops
+        short, long urls run past the edge, and the page scrolls sideways (found by the version
+        footer agent)
+-   [ ] Tack dates read like `26/11/28`, which looks year-first; show an unambiguous date (e.g.
+        `28 Nov 2026`, time on hover)
+-   [ ] Node 22 → 24 (active LTS; 22 is in maintenance until April 2027), with or after Next 16
 -   [ ] Unit test coverage: add a `tack-coverage` command (`jest --coverage`), measure over all
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
         the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
         branches, 39% functions. Then consider a minimum in CI
--   [ ] Bug: `GET /api/user` never responds when the token is missing or invalid (the handler only
-        answers when there's a user); should be 401. Confirmed: no reply after 5s
 -   [ ] `tack-e2e` stops after an API test fails, so the browser tests don't run; run both and
         report both (that's how the expect-playwright breakage got past a local run)
--   [ ] Dependency update, remaining steps: unpin the CI runner from `ubuntu-24.04` (Playwright is
-        1.65 now); TypeScript 4.7 → 5+ and faker 7 → 10 (faker 10's types need newer TS and it's
-        ESM-only; its advisory is `helpers.fake`, which tack doesn't call); Next 12 → 15/16 with
-        React 19 (the last critical advisories)
+-   [ ] Dependency update, remaining steps: Next 12 → 16 with React 19 (prep done in #26; the last
+        critical advisories); TypeScript 4.7 → 5+ and faker 7 → 10 (faker 10's types need newer TS
+        and it's ESM-only; its advisory is `helpers.fake`, which tack doesn't call)
 -   [ ] If CI installs stay slow (one took 14 min on a slow Ubuntu mirror), run PR checks in the
         Playwright Docker image, which has browsers and system libraries preinstalled
 -   [ ] Pre-push hook: runs external tests (real websites), a build and the full E2E suite, so a
-        push takes 8+ min and can flake. Decide what belongs in it (e.g. `tack-check` + build) vs CI
--   [ ] Verify the Vercel prod deploy still works
--   [ ] Review CI workflows in `.github/`
+        push takes 8+ min and can flake. Decide what belongs in it (e.g. `tack-check` + build) vs
+        CI. Note `tack-install` turns hooks on (`core.hooksPath`), and git worktrees share that
+        setting, so agents running setup turn them on for every checkout
 -   [ ] Review tooling against yat6: package manager (pnpm vs npm), test runner (vitest vs jest),
         secrets (doppler vs plain env vars)
 -   [ ] `getTitle` has a 300ms timeout, so most real sites get no title; revisit
@@ -49,6 +50,11 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] PR checks on every PR (`pr.yml`); CI back on `ubuntu-latest`
+-   [x] Logged-out requests to endpoints that need a user get 401 (`withUser`), not a hang or 500
+-   [x] The running version in the footer and on `/api/health`
+-   [x] Agent worktrees ignored by Jest, tsc and git
 
 -   [x] Dependencies, steps 1 and 2: within ranges, Next 12.3.7, Playwright 1.65, axios 1,
         jsonwebtoken 9 (npm audit 53 → 6)
