@@ -76,8 +76,8 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account
-(`tack-evidence`, see the `tack-preview` skill). Cloudinary keys come from Doppler (see the
-`tack-secrets` skill).
+(`tack-evidence`, see the `tack-preview` skill). They go under the PR template's **Evidence**
+section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
 
 ## Ubiquitous language
 
