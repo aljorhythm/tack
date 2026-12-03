@@ -12,7 +12,7 @@ Everyday commands are `tack-*` shell functions. In a tool shell, source them fir
 source commands.sh && tack-help
 ```
 
-They run on Node 22 (`.nvmrc`) via mise whatever the shell's default is, and need no secrets: the
+They run on Node 24 (`.nvmrc`) via mise whatever the shell's default is, and need no secrets: the
 app and tests use a local MongoDB. Use them instead of raw `npm`/`npx`/`make` (there is no
 makefile).
 

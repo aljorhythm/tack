@@ -23,7 +23,7 @@ tack-screenshot       # desktop + phone screenshots as demo → screenshots/
 tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 ```
 
--   **Node 22** (`.nvmrc`). Commands run on it through mise, whatever your shell's default Node is.
+-   **Node 24** (`.nvmrc`). Commands run on it through mise, whatever your shell's default Node is.
 -   **No secrets needed locally.** `tack-dev` and `tack-e2e` start a local MongoDB 6.0 (data in
     `.dev-db/`) and use a dev-only `AUTH_TOKEN_SECRET`. Real secrets live in Doppler; see the
     `tack-secrets` skill.
