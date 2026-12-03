@@ -1,5 +1,6 @@
 import { findUserById } from "./api/user/persistence";
-import { getTackServerSideProps, TackServerSidePropsContext } from "./request";
+import type { TackServerSidePropsContext } from "./request";
+import { getTackServerSideProps } from "./request";
 import NotLoggedInUserClass from "./api/notLoggedInUser/notLoggedInUser";
 
 export type Props = {

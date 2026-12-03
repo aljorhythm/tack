@@ -1,19 +1,19 @@
-import { ObjectId } from "mongodb";
-import { Tack } from "../tack/types";
-import { Archive, ImportResponse } from "../tack/archive";
+import type { ObjectId } from "mongodb";
+import type { Tack } from "../tack/types";
+import type { Archive, ImportResponse } from "../tack/archive";
 
 export type PopularTag = {
     tag: string;
     count: number;
 };
 
-type UserType = {
+export type UserType = {
     id: string;
     email: string;
     username: string;
 };
 
-interface User {
+export interface User {
     deleteMyTack(tackId: string): Promise<boolean>;
     getTacksByUserId(username: string, query?: string | null): Promise<Tack[]>;
     getUserByUsername(username: string | null): Promise<User | null>;
@@ -29,18 +29,18 @@ interface User {
     toObject: () => UserType;
 }
 
-type DbUser = {
+export type DbUser = {
     _id?: ObjectId;
     email: string;
     password: string;
     username: string;
 };
 
-type CreateTackFrom = {
+export type CreateTackFrom = {
     inputString: string;
 };
 
-type CreateResponse = {
+export type CreateResponse = {
     id: string;
 };
 

@@ -1,8 +1,9 @@
 import { useRouter } from "next/router";
 import NotLoggedInUserClass from "./api/notLoggedInUser/notLoggedInUser";
 import { findUserById } from "./api/user/persistence";
-import { PopularTag } from "./api/user/types";
-import { getTackServerSideProps, TackServerSidePropsContext } from "./request";
+import type { PopularTag } from "./api/user/types";
+import type { TackServerSidePropsContext } from "./request";
+import { getTackServerSideProps } from "./request";
 
 type Props = {
     popularTags: PopularTag[];

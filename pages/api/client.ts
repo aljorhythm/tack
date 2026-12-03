@@ -1,6 +1,6 @@
-import { Tack } from "./tack/types";
-import { ImportResponse } from "./tack/archive";
-import { CreateTackFrom, SignUpResponse, UserEditTagResponse, UserType } from "./user/types";
+import type { Tack } from "./tack/types";
+import type { ImportResponse } from "./tack/archive";
+import type { CreateTackFrom, SignUpResponse, UserEditTagResponse, UserType } from "./user/types";
 
 const api = {
     async getTackText(tackId: string): Promise<string | null> {

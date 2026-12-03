@@ -1,8 +1,10 @@
-import { test, expect, APIRequestContext } from "@playwright/test";
-import { type Tack } from "../pages/api/tack/types";
-import { type CreateResponse, type CreateTackFrom } from "../pages/api/user/types";
+import type { APIRequestContext } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Tack } from "../pages/api/tack/types";
+import type { CreateResponse, CreateTackFrom } from "../pages/api/user/types";
 import randomCase from "random-case";
 
+import type { TestTack } from "../test-helpers/tacks";
 import {
     createTack,
     createTestTacks,
@@ -15,7 +17,6 @@ import {
     nodejs,
     react,
     springboot,
-    TestTack,
 } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 

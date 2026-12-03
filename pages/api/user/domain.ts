@@ -1,4 +1,5 @@
-import { Filter, ObjectId } from "mongodb";
+import type { Filter } from "mongodb";
+import { ObjectId } from "mongodb";
 import { sanitizeTag } from "../tack/helpers";
 import {
     getTacksByUserId,
@@ -10,13 +11,14 @@ import {
     deleteTackWithUserId,
 } from "../tack/persistence";
 import * as persistence from "./persistence";
-import { DbTack, Tack } from "../tack/types";
+import type { DbTack, Tack } from "../tack/types";
 import { getText } from "../url/url";
-import { CreateResponse, CreateTackFrom, PopularTag, User, UserType } from "./types";
+import type { CreateResponse, CreateTackFrom, PopularTag, User, UserType } from "./types";
 import validator from "validator";
 import { isValidPassword } from "./validation";
 import * as tacks from "../tack/tack";
-import { Archive, archiveKey, ImportResponse, parseArchive, toArchive } from "../tack/archive";
+import type { Archive, ImportResponse } from "../tack/archive";
+import { archiveKey, parseArchive, toArchive } from "../tack/archive";
 
 type ConstructUserFrom = UserType;
 export class UserClass implements User {

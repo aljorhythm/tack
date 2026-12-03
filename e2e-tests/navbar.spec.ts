@@ -1,4 +1,5 @@
-import { test, expect, BrowserContext } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
 import { faker } from "@faker-js/faker";

@@ -1,15 +1,16 @@
-import { NextPage } from "next";
+import type { NextPage } from "next";
 import { useRouter } from "next/router";
-import { ChangeEvent } from "react";
+import type { ChangeEvent } from "react";
 import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
 import { useToast, GlobalToast } from "../../components/toast";
 import api from "../api/client";
 import NotLoggedInUserClass from "../api/notLoggedInUser/notLoggedInUser";
-import { Tack } from "../api/tack/types";
+import type { Tack } from "../api/tack/types";
 import { findUserById } from "../api/user/persistence";
-import { type UserType } from "../api/user/types";
-import { getFirstParamValue, getTackServerSideProps, TackServerSidePropsContext } from "../request";
+import type { UserType } from "../api/user/types";
+import type { TackServerSidePropsContext } from "../request";
+import { getFirstParamValue, getTackServerSideProps } from "../request";
 
 type Props = { user: UserType; tacks: Tack[]; key: string | null; isOwner: boolean };
 

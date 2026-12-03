@@ -1,7 +1,8 @@
 import { findUserById } from "./persistence";
 import { tackNextConnect, withUser } from "../../request";
-import { createUser, CreateUserRequest, UserClass } from "./domain";
-import { SignUpResponse } from "./types";
+import type { CreateUserRequest } from "./domain";
+import { createUser, UserClass } from "./domain";
+import type { SignUpResponse } from "./types";
 
 const handler = tackNextConnect(findUserById, UserClass)
     .post(async (req, res) => {

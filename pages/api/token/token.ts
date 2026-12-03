@@ -1,4 +1,5 @@
-import jwt, { JwtPayload, VerifyCallback, VerifyErrors } from "jsonwebtoken";
+import type { JwtPayload, VerifyCallback, VerifyErrors } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
 const AUTH_TOKEN_SECRET = process.env.AUTH_TOKEN_SECRET || "";
 

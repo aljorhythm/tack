@@ -1,4 +1,4 @@
-import { Tack } from "../pages/api/tack/types";
+import type { Tack } from "../pages/api/tack/types";
 import TackItem from "./tack-item";
 
 export default function TacksList({

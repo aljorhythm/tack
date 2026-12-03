@@ -27,8 +27,14 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 -   **No secrets needed locally.** `tack-dev` and `tack-e2e` start a local MongoDB 6.0 (data in
     `.dev-db/`) and use a dev-only `AUTH_TOKEN_SECRET`. Real secrets live in Doppler; see the
     `tack-secrets` skill.
--   **Stack:** Next.js 12 (pages router, API routes with `next-connect`), React 18, TypeScript 4.7,
-    MongoDB driver 4.8, Tailwind. All about three years old; updating them is on [TODO.md](TODO.md).
+-   **Stack:** Next.js 16 (pages router, Turbopack, API routes with `next-connect`), React 19,
+    TypeScript 5.9, MongoDB driver 4.17, Tailwind 3.
+-   **Type-only imports use `import type`** (`verbatimModuleSyntax` is on): Turbopack loads every
+    import at runtime, and a type-only module has nothing to load. Every file under `pages/` is
+    built as a page or API route, so types live in `.ts` files, not `.d.ts`; global declarations go
+    in `types/`.
+-   **Check `tack-dev` as well as the build:** some Next errors (e.g. a `<Link>` with an `<a>`
+    child) only show in development.
 
 ## Practices
 
@@ -153,7 +159,7 @@ agent permissions: read a skill before adding it.
 
 ### Considered, not installed
 
-| Skill                                               | Why not (yet)                                                                          |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| A `tack-typescript` conventions skill (like yat6's) | Wait for the dependency update; conventions for TS 4.7 / Next 12 would change with it. |
-| `gws-*` (Google Workspace)                          | tack doesn't use Google Sheets.                                                        |
+| Skill                                               | Why not (yet)                                  |
+| --------------------------------------------------- | ---------------------------------------------- |
+| A `tack-typescript` conventions skill (like yat6's) | Now possible on TS 5.9 / Next 16; still to do. |
+| `gws-*` (Google Workspace)                          | tack doesn't use Google Sheets.                |

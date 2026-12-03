@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { test, expect } from "@playwright/test";
-import { type SignUpResponse } from "../pages/api/user/types";
+import type { SignUpResponse } from "../pages/api/user/types";
 import { generatePassword } from "../test-helpers/user";
 
 let email = `${Date.now().toString()}${faker.internet.email()}`;

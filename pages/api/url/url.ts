@@ -1,6 +1,7 @@
 import fetch from "node-fetch";
 import { parse } from "node-html-parser";
-import axios, { AxiosError } from "axios";
+import type { AxiosError } from "axios";
+import axios from "axios";
 import { log } from "../../../log";
 
 export async function getTitle(url: string): Promise<string | null> {

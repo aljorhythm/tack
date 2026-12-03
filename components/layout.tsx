@@ -1,4 +1,4 @@
-import { EventHandler, useEffect } from "react";
+import { useEffect } from "react";
 import { buildVersion, describeVersion } from "./app-version";
 import { Command } from "./command";
 import Navbar from "./navbar";

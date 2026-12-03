@@ -1,11 +1,11 @@
-import { Filter } from "mongodb";
+import type { Filter } from "mongodb";
 import { getTacksByUserId } from "../tack/persistence";
-import { DbTack, Tack } from "../tack/types";
+import type { DbTack, Tack } from "../tack/types";
 import { UserClass } from "../user/domain";
 import { findOne } from "../user/persistence";
-import { User } from "../user/types";
+import type { User } from "../user/types";
 
-import { NotLoggedInUser } from "./types";
+import type { NotLoggedInUser } from "./types";
 
 class NotLoggedInUserClass implements NotLoggedInUser {
     async getTacksByUserId(userId: string, query: string | null): Promise<Tack[]> {

@@ -1,6 +1,6 @@
 import { Toast } from "./toast";
 import sleep from "sleep-promise";
-import { RenderedResult } from "../test-helpers/testing-library";
+import type { RenderedResult } from "../test-helpers/testing-library";
 import { act } from "react-dom/test-utils";
 import { render } from "@testing-library/react";
 

@@ -1,17 +1,17 @@
-import {
+import type {
     GetServerSideProps,
     GetServerSidePropsContext,
     GetServerSidePropsResult,
     NextApiRequest,
     NextApiResponse,
 } from "next";
-import { Middleware } from "next-connect";
+import type { Middleware } from "next-connect";
 import { verifyToken } from "./api/token/token";
-import { User, UserType } from "./api/user/types";
+import type { User, UserType } from "./api/user/types";
 import nc from "next-connect";
 import { logError } from "../log";
-import { NotLoggedInUser } from "./api/notLoggedInUser/types";
-import { ParsedUrlQuery } from "querystring";
+import type { NotLoggedInUser } from "./api/notLoggedInUser/types";
+import type { ParsedUrlQuery } from "querystring";
 
 type UserConstructor = new (createFrom: UserType) => User;
 

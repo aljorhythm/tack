@@ -1,5 +1,5 @@
 import { sanitizeTag } from "./helpers";
-import { Tack } from "./types";
+import type { Tack } from "./types";
 
 // The file a user downloads with all their tacks, and can import again.
 export const ARCHIVE_VERSION = 1;

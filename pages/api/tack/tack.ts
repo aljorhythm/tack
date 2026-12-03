@@ -1,7 +1,7 @@
-import { CreateTackFrom } from "../user/types";
+import type { CreateTackFrom } from "../user/types";
 import { createForDb } from "./domain";
 import * as persistence from "./persistence";
-import { Tack } from "./types";
+import type { Tack } from "./types";
 
 export async function create(createFrom: CreateTackFrom, userId: string): Promise<string | null> {
     return await persistence.createTack(await createForDb(createFrom, userId));

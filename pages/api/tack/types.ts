@@ -1,3 +1,5 @@
+import type { ObjectId } from "mongodb";
+
 export type Tack = {
     url: string;
     userId: string;
