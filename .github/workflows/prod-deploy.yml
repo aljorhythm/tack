@@ -1,25 +1,33 @@
 name: deploy to prod
 
+# Runs after every push to main, once the preview passes its tests (called from main.yml), and by hand
+# ("Run workflow") to redeploy. Then checks that prod reports the commit it just deployed.
+
 env:
     VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
     VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    PROD_URL: https://tack.vercel.app
 
 on:
+    workflow_call:
     workflow_dispatch:
 
+concurrency:
+    group: prod-deploy
+    cancel-in-progress: false
+
 jobs:
-    build_and_deploy:
-        timeout-minutes: 8
+    deploy:
+        timeout-minutes: 15
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v3
-            - uses: actions/setup-node@v3
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
               with:
                   node-version: 22
                   cache: "npm"
-            - run: source commands.sh && tack-install
-            - run: source commands.sh && tack-build
+            - run: npm ci
             - name: Install Vercel CLI
               run: npm install --global vercel@latest
             - name: Pull Vercel Environment Information
@@ -28,3 +36,14 @@ jobs:
               run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
             - name: Deploy Project Artifacts to Vercel
               run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+            - name: Check prod runs ${{ github.sha }}
+              run: |
+                  for i in $(seq 1 20); do
+                      health=$(curl -s -m 10 "$PROD_URL/api/health" || true)
+                      echo "$health"
+                      sha=$(echo "$health" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("version") or {}).get("sha") or "")' 2>/dev/null || true)
+                      if [ "$sha" = "$GITHUB_SHA" ]; then echo "prod is on $GITHUB_SHA"; exit 0; fi
+                      sleep 6
+                  done
+                  echo "prod did not report $GITHUB_SHA" >&2
+                  exit 1

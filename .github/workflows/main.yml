@@ -1,4 +1,4 @@
-name: CI
+name: CI (preview, tests, then prod)
 
 env:
     VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -45,3 +45,8 @@ jobs:
               with:
                   name: test-results
                   path: test-results
+
+    deploy_prod:
+        needs: build_and_deploy
+        uses: ./.github/workflows/prod-deploy.yml
+        secrets: inherit
