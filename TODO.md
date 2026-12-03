@@ -19,11 +19,25 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
--   [ ] Bug: at phone width the profile page is wider than the screen: the navbar background stops
-        short, long urls run past the edge, and the page scrolls sideways (found by the version
-        footer agent)
--   [ ] Tack dates read like `26/11/28`, which looks year-first; show an unambiguous date (e.g.
-        `28 Nov 2026`, time on hover)
+-   [ ] UI revamp, one PR per item, each with `tack-preview` screenshots (desktop + phone) before
+        and after:
+    -   [ ] Direction first: look and feel (type, colours, spacing, icons) agreed with the user,
+            e.g. from mockups of the profile page, before changing components
+    -   [ ] Tags as pills, for input and display: typing a tag (in the navbar when adding a tack,
+            and when editing a tack's tags) turns it into a pill on space/Enter, removable with × or
+            Backspace, instead of today's "#a #b" text box; tags on a tack show as matching pills,
+            clickable to filter
+    -   [ ] Tack item: title, url, date and actions (the 🔍 📖 "edit tags" "delete" row) laid out
+            clearly, actions not crowding the title
+    -   [ ] Navbar: the add/search input, logo and login, especially at phone width where it stacks
+    -   [ ] Explore page: tags with counts
+    -   [ ] Bug: at phone width the profile page is wider than the screen: the navbar background
+            stops short, long urls run past the edge, and the page scrolls sideways (found by the
+            version footer agent)
+    -   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag
+            box only gets a width from `lg:`
+    -   [ ] Tack dates read like `26/11/28`, which looks year-first; show an unambiguous date (e.g.
+            `28 Nov 2026`, time on hover)
 -   [ ] Node 22 → 24 (active LTS; 22 is in maintenance until April 2027), with or after Next 16
 -   [ ] Unit test coverage: add a `tack-coverage` command (`jest --coverage`), measure over all
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
@@ -38,8 +52,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         `/api/tack/persistence` and `/useSessionUser` exist as routes
 -   [ ] `npm run lint` (ESLint 9, Next's rules) reports 2 errors: `setState` called synchronously in
         an effect (`useSessionUser.ts`, one component). Fix, then run lint in `tack-check`
--   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag box
-        only gets a width from `lg:`
 -   [ ] If CI installs stay slow (one took 14 min on a slow Ubuntu mirror), run PR checks in the
         Playwright Docker image, which has browsers and system libraries preinstalled
 -   [ ] Pre-push hook: runs external tests (real websites), a build and the full E2E suite, so a
