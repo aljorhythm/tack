@@ -1,7 +1,21 @@
-import { act, fireEvent, Queries, render, RenderResult, waitFor } from "@testing-library/react";
-import { RenderedResult } from "../test-helpers/testing-library";
+import type { Queries, RenderResult } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import Profile from "../pages/profile/[username]";
 import Layout from "./layout";
+
+// Next 13+ throws if useRouter() runs with no router mounted (Next 12 returned null).
+jest.mock("next/router", () => ({
+    useRouter() {
+        return {
+            route: "/",
+            pathname: "",
+            query: {},
+            asPath: "",
+            push: jest.fn(),
+            reload: jest.fn(),
+        };
+    },
+}));
 
 describe("copy to clipboard", () => {
     test("should show toast", async () => {

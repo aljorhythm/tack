@@ -1,5 +1,5 @@
 import TackItem from "./tack-item";
-import { Tack } from "../pages/api/tack/types";
+import type { Tack } from "../pages/api/tack/types";
 import { act, fireEvent, render } from "@testing-library/react";
 import api from "../pages/api/client";
 

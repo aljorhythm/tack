@@ -1,9 +1,10 @@
-import { Collection, Filter, ObjectId, WithId } from "mongodb";
+import type { Collection, Filter, WithId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { connectToDatabase } from "../external/mongodb";
 
 import bcrypt from "bcryptjs";
 import log from "../../../log";
-import { DbUser, User, UserType } from "./types";
+import type { DbUser, User } from "./types";
 import { UserClass } from "./domain";
 
 let collection: Collection<DbUser> | null;

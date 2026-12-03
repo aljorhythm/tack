@@ -1,4 +1,5 @@
-import { devices, PlaywrightTestConfig } from "@playwright/test";
+import type { PlaywrightTestConfig } from "@playwright/test";
+import { devices } from "@playwright/test";
 import log from "./log";
 
 const slowMo = parseInt(process.env.PLAYWRIGHT_SLOW_MO || "0");

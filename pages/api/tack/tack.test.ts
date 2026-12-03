@@ -1,4 +1,4 @@
-import { CreateTackFrom } from "../user/types";
+import type { CreateTackFrom } from "../user/types";
 import * as url from "../url/url";
 import { createForDb } from "./domain";
 import { ObjectId } from "mongodb";

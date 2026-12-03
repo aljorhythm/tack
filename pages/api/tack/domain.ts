@@ -1,8 +1,8 @@
 import { ObjectId } from "mongodb";
 import { getTitle } from "../url/url";
-import { CreateTackFrom } from "../user/types";
+import type { CreateTackFrom } from "../user/types";
 import { sanitizeTag } from "./helpers";
-import { DbTack } from "./types";
+import type { DbTack } from "./types";
 
 export async function createForDb(createFrom: CreateTackFrom, userId: string): Promise<DbTack> {
     const parsedElements = createFrom.inputString.split(" ");

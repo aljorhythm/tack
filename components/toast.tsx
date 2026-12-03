@@ -1,4 +1,4 @@
-import React, { ReactElement, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createGlobalState } from "react-hooks-global-state";
 
 type ToastProps = { id: number; milliseconds: number; message: string | null };

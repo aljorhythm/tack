@@ -1,8 +1,9 @@
-import { Collection, Filter, ObjectId, UpdateFilter, WithId } from "mongodb";
+import type { Collection, Filter, UpdateFilter, WithId } from "mongodb";
+import { ObjectId } from "mongodb";
 import log from "../../../log";
 import { connectToDatabase } from "../external/mongodb";
-import { Tack } from "./types";
-import { DbTack } from "./types";
+import type { Tack } from "./types";
+import type { DbTack } from "./types";
 
 let collection: Collection<DbTack> | null;
 

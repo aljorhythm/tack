@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
-import { Tack } from "../pages/api/tack/types";
+import type { Tack } from "../pages/api/tack/types";
 import api from "../pages/api/client";
 
 function formatDate(date: Date): string {

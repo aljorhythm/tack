@@ -1,9 +1,10 @@
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import { Tack } from "../api/tack/types";
+import type { Tack } from "../api/tack/types";
 import { findUserById } from "../api/user/persistence";
-import { getFirstParamValue, getTackServerSideProps, TackServerSidePropsContext } from "../request";
+import type { TackServerSidePropsContext } from "../request";
+import { getFirstParamValue, getTackServerSideProps } from "../request";
 import TacksList from "../../components/tacks-list";
 import Link from "next/link";
 import NotLoggedInUserClass from "../api/notLoggedInUser/notLoggedInUser";
@@ -41,13 +42,13 @@ const Search: NextPage<Props> = ({ query, tacks, searchPrompts }: Props) => {
             <div className="flex justify-center search-prompts space-x-3">
                 {searchPrompts.slice(0, 4).map((prompt) => {
                     return (
-                        <Link href={`/tacks/search?query=${prompt}`} key={prompt}>
-                            <a
-                                className="search-prompt hover:text-slate-700 hover:border-slate-500
+                        <Link
+                            href={`/tacks/search?query=${prompt}`}
+                            key={prompt}
+                            className="search-prompt hover:text-slate-700 hover:border-slate-500
                          hover:bg-slate-100 p-2 btn rounded bg-white border-slate-400 border-2"
-                            >
-                                {prompt}
-                            </a>
+                        >
+                            {prompt}
                         </Link>
                     );
                 })}

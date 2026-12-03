@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 
-import { type UserType } from "../pages/api/user/types";
+import type { UserType } from "../pages/api/user/types";
 import NavbarInput from "./navbar-input";
 import useSessionUser from "../pages/useSessionUser";
 
@@ -40,15 +40,17 @@ function NavbarRight({
             ) : (
                 <>
                     {" "}
-                    <Link href="/login">
-                        <a className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5">
-                            Login
-                        </a>
+                    <Link
+                        href="/login"
+                        className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
+                    >
+                        Login
                     </Link>
-                    <Link href="/signup">
-                        <a className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5">
-                            Sign Up
-                        </a>
+                    <Link
+                        href="/signup"
+                        className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
+                    >
+                        Sign Up
                     </Link>
                 </>
             )}
@@ -67,8 +69,8 @@ export default function Navbar() {
     return (
         <nav className="py-2 px-10 flex items-center justify-between flex-wrap bg-slate-50">
             <div className="flex items-center text-white">
-                <Link href="/">
-                    <a className="font-semibold text-xl tracking-tight text-slate-600">Tack</a>
+                <Link href="/" className="font-semibold text-xl tracking-tight text-slate-600">
+                    Tack
                 </Link>
             </div>
             <div className="flex lg:w-7/12 justify-center">

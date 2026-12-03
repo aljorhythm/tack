@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import e2eTestHelper, { ContextDetails } from "../test-helpers/e2e-user";
+import type { ContextDetails } from "../test-helpers/e2e-user";
+import e2eTestHelper from "../test-helpers/e2e-user";
 
 test.describe("keypresses", () => {
     let contextDetails: ContextDetails;

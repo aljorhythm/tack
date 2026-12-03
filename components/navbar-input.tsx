@@ -1,5 +1,5 @@
 import { FaSearch, FaPlus } from "react-icons/fa";
-import { IconType } from "react-icons";
+import type { IconType } from "react-icons";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import api from "../pages/api/client";

@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { Browser, BrowserContext } from "@playwright/test";
+import type { Browser, BrowserContext } from "@playwright/test";
 import PageObjectModel from "../e2e-tests/page-object-model";
 import { generatePassword } from "./user";
 

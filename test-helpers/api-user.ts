@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { generatePassword } from "./user";
 
 export async function signUp(request: APIRequestContext): Promise<{

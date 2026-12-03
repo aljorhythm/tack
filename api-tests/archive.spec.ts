@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { type Tack } from "../pages/api/tack/types";
-import { type Archive, type ImportResponse } from "../pages/api/tack/archive";
+import type { Tack } from "../pages/api/tack/types";
+import type { Archive, ImportResponse } from "../pages/api/tack/archive";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 

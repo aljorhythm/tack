@@ -31,9 +31,15 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         branches, 39% functions. Then consider a minimum in CI
 -   [ ] `tack-e2e` stops after an API test fails, so the browser tests don't run; run both and
         report both (that's how the expect-playwright breakage got past a local run)
--   [ ] Dependency update, remaining steps: Next 12 → 16 with React 19 (prep done in #26; the last
-        critical advisories); TypeScript 4.7 → 5+ and faker 7 → 10 (faker 10's types need newer TS
-        and it's ESM-only; its advisory is `helpers.fake`, which tack doesn't call)
+-   [ ] faker 7 → 10 (unblocked: TypeScript is 5.9 now; it's ESM-only, so check Jest loads it; its
+        advisory is `helpers.fake`, which tack doesn't call). Last high in `npm audit`
+-   [ ] Move non-route code out of `pages/` (domain, persistence, helpers, tests, `request.ts`,
+        `useSessionUser.ts`): Next builds every file there as a page or API route, so e.g.
+        `/api/tack/persistence` and `/useSessionUser` exist as routes
+-   [ ] `npm run lint` (ESLint 9, Next's rules) reports 2 errors: `setState` called synchronously in
+        an effect (`useSessionUser.ts`, one component). Fix, then run lint in `tack-check`
+-   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag box
+        only gets a width from `lg:`
 -   [ ] If CI installs stay slow (one took 14 min on a slow Ubuntu mirror), run PR checks in the
         Playwright Docker image, which has browsers and system libraries preinstalled
 -   [ ] Pre-push hook: runs external tests (real websites), a build and the full E2E suite, so a
@@ -50,6 +56,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Next 12 → 16, React 18 → 19, TypeScript 4.7 → 5.9 (npm audit: no criticals left)
 
 -   [x] PR checks on every PR (`pr.yml`); CI back on `ubuntu-latest`
 -   [x] Logged-out requests to endpoints that need a user get 401 (`withUser`), not a hang or 500

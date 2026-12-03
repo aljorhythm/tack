@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
-import { APIRequestContext } from "@playwright/test";
-import { type CreateTackFrom } from "../pages/api/user/types";
+import type { APIRequestContext } from "@playwright/test";
+import type { CreateTackFrom } from "../pages/api/user/types";
 
 export async function createTack(request: APIRequestContext, data: CreateTackFrom, token?: string) {
     return await request.post(`/api/tack`, {

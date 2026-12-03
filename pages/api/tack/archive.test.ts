@@ -1,5 +1,5 @@
 import { toArchive, parseArchive, archiveKey, ARCHIVE_VERSION } from "./archive";
-import { Tack } from "./types";
+import type { Tack } from "./types";
 
 const tack: Tack = {
     id: "64b7f9d2a1b2c3d4e5f60718",
