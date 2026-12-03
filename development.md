@@ -69,9 +69,10 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 -   **Known flake:** under heavy machine load, WebKit (iPhone 11) browser tests can time out waiting
     for an element. Rerun the failing file before suspecting the change.
 -   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,
-    `tack-e2e` on a clean machine with a local MongoDB). Pushes to `main` run `main.yml`: unit
-    tests, build, a Vercel preview deploy, then API and browser tests against that preview. Prod
-    (`prod-deploy.yml`) is started by hand.
+    `tack-e2e` on a clean machine with a local MongoDB). **Pushes to `main` deploy to prod**:
+    `main.yml` runs unit tests, a build, a Vercel preview deploy and the API and browser tests
+    against it; if they pass, it calls `prod-deploy.yml`, which deploys https://tack.vercel.app and
+    checks that `/api/health` reports the merged commit. `prod-deploy.yml` can also be run by hand.
 
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account

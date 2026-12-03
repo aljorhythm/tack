@@ -35,8 +35,9 @@ makefile).
 
 -   **One PR per concern.** A bug found along the way gets its own branch and PR, even if it's one
     line.
--   **Never push to `main`, never merge a PR, never deploy to prod** (`prod-deploy.yml`). Give the
-    user the command instead.
+-   **Never push to `main`, never merge a PR, never start a prod deploy** (`prod-deploy.yml`).
+    Merging to `main` deploys to prod, so merging is the user's call. Give the user the command
+    instead.
 -   **Secrets** live in Doppler (`tack-secrets` skill). Never print, log, commit or store a value;
     check presence by name (`tack-secrets-check`). Setting GitHub repo secrets is the user's step:
     give them the command.
@@ -54,8 +55,10 @@ makefile).
     then `tack-e2e` on a clean machine. That's the result that counts; local runs on a loaded
     machine can time out. After pushing, wait for it (`gh run watch <id> --exit-status`) and fix
     failures before handing over.
--   **Pushes to `main`** run `main.yml`: unit tests, build, a Vercel **preview** deploy, then API
-    and browser tests against it. The preview url is in the run's "Extract deployment URL" step.
--   Prod is `prod-deploy.yml`, started by hand by the user.
+-   **Pushes to `main` deploy to prod.** `main.yml` runs unit tests, a build, a Vercel **preview**
+    deploy and the API and browser tests against it (the preview url is in the "Extract deployment
+    URL" step). If those pass, it calls `prod-deploy.yml`, which deploys to https://tack.vercel.app
+    and fails unless prod's `/api/health` then reports the merged commit. `prod-deploy.yml` can also
+    be run by hand to redeploy.
 -   Check a run with `gh run list --branch <branch>` and `gh run view <id> --log-failed`.
 -   The running version is in the page footer and on `/api/health` (`version.sha`, `builtAt`).

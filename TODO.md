@@ -13,12 +13,16 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET` (`VERCEL_TOKEN`
         done) (the user sets values; `tack-secrets-check` shows what's missing)
 -   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
--   [ ] Deploy to prod (the user runs `gh workflow run prod-deploy.yml --ref main`; it hasn't run
-        since 2022) and check it with `/api/health` (`version.sha` should match `main`)
+-   [ ] First prod deploy since 2022: happens on the first merge to `main` after this; check
+        https://tack.vercel.app/api/health reports `main`'s sha (the workflow checks it too)
 -   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
 
+-   [ ] UI revamp: a fresh look for the whole app (layout, typography, colours, navbar, tack list,
+        phone layout). Scope and direction to be decided with the user first; it would absorb the
+        phone-width overflow, Explore tag layout and date-format items below. Use `tack-preview`
+        screenshots (desktop + phone) to compare before and after
 -   [ ] Bug: at phone width the profile page is wider than the screen: the navbar background stops
         short, long urls run past the edge, and the page scrolls sideways (found by the version
         footer agent)
@@ -56,6 +60,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Continuous deployment: every push to `main` deploys to prod after the preview passes, and
+        checks prod reports the commit
 
 -   [x] Next 12 → 16, React 18 → 19, TypeScript 4.7 → 5.9 (npm audit: no criticals left)
 
