@@ -71,7 +71,7 @@ test.describe("navbar", async () => {
 
     test("should go to home when press on logo", async () => {
         const page = await context.newPage();
-        await page.goto(`/${faker.random.word()}`);
+        await page.goto(`/${faker.word.sample()}`);
         await page.locator('nav >> :text("Tack")').click();
         await page.waitForURL(`/`);
     });
