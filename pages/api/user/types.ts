@@ -18,6 +18,8 @@ export interface User {
     getTacksByUserId(username: string, query?: string | null): Promise<Tack[]>;
     getUserByUsername(username: string | null): Promise<User | null>;
     getMyPopularTags(): Promise<PopularTag[]>;
+    getTagCountsByUserId(userId: string): Promise<PopularTag[]>;
+    countTacksByUserId(userId: string): Promise<number>;
     getTackText(arg0: string): Promise<string | null>;
     getTack(arg0: string): Promise<Tack | null>;
     editTags(tackId: string, tagsString: string): Promise<boolean>;

@@ -8,6 +8,7 @@ import {
     getTack,
     getMostCommonTagsByUserId,
     groupTagsByUserId,
+    countTacksByUserId,
     deleteTackWithUserId,
 } from "../tack/persistence";
 import * as persistence from "./persistence";
@@ -54,6 +55,14 @@ export class UserClass implements User {
     async getMyPopularTags(): Promise<PopularTag[]> {
         const result = await groupTagsByUserId(this.id);
         return result;
+    }
+
+    async getTagCountsByUserId(userId: string): Promise<PopularTag[]> {
+        return await groupTagsByUserId(userId);
+    }
+
+    async countTacksByUserId(userId: string): Promise<number> {
+        return await countTacksByUserId(userId);
     }
 
     async getSearchPrompts(): Promise<string[]> {
