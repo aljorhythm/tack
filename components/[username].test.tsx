@@ -31,6 +31,9 @@ describe("copy to clipboard", () => {
                         username: "",
                     }}
                     tacks={[]}
+                    query={null}
+                    tags={[]}
+                    total={0}
                 />,
                 {
                     wrapper: Layout,

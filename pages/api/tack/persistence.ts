@@ -122,6 +122,10 @@ export async function deleteTackWithUserId(userId: string, tackId: string): Prom
     ).deletedCount;
 }
 
+export async function countTacksByUserId(userId: string): Promise<number> {
+    return (await tacksCollection()).countDocuments({ userId: new ObjectId(userId) });
+}
+
 export async function groupTagsByUserId(userId: string): Promise<{ tag: string; count: number }[]> {
     const results = await (
         await tacksCollection()

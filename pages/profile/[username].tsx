@@ -3,18 +3,27 @@ import { useRouter } from "next/router";
 import type { ChangeEvent } from "react";
 import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
+import TagSidebar, { queryTags } from "../../components/tag-sidebar";
 import { useToast, GlobalToast } from "../../components/toast";
 import api from "../api/client";
 import NotLoggedInUserClass from "../api/notLoggedInUser/notLoggedInUser";
 import type { Tack } from "../api/tack/types";
 import { findUserById } from "../api/user/persistence";
-import type { UserType } from "../api/user/types";
+import type { PopularTag, UserType } from "../api/user/types";
 import type { TackServerSidePropsContext } from "../request";
 import { getFirstParamValue, getTackServerSideProps } from "../request";
 
-type Props = { user: UserType; tacks: Tack[]; key: string | null; isOwner: boolean };
+type Props = {
+    user: UserType;
+    tacks: Tack[];
+    key: string | null;
+    query: string | null;
+    tags: PopularTag[];
+    total: number;
+    isOwner: boolean;
+};
 
-const Profile: NextPage<Props> = ({ user, tacks, isOwner }: Props) => {
+const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: Props) => {
     const [toast] = useToast();
     const router = useRouter();
     async function copyToClipboard() {
@@ -49,7 +58,8 @@ const Profile: NextPage<Props> = ({ user, tacks, isOwner }: Props) => {
         }
     }
 
-    const actionClass = "h-fit p-2 hover:cursor-pointer hover:border-b-2 border-slate-500";
+    const actionClass =
+        "inline-flex h-9 w-9 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:cursor-pointer hover:bg-zinc-100 hover:text-zinc-900";
 
     function tagOnClick(tag: string) {
         router.push({
@@ -60,15 +70,42 @@ const Profile: NextPage<Props> = ({ user, tacks, isOwner }: Props) => {
         });
     }
 
-    return (
-        <div className="flex flex-col w-full items-center">
-            <div className="flex flex-row flex-wrap w-8/12 lg:w-7/12">
-                <div className="w-full">@{user?.username}</div>
+    const filterTags = queryTags(query);
 
-                <div className="flex lg:w-2/12 ">
-                    <div className={actionClass}>
-                        <FaCopy className="copy-to-clipboard" onClick={copyToClipboard} />
-                    </div>
+    return (
+        <div className="profile mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-8 gap-y-3 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
+            <header className="flex min-w-0 items-center justify-between gap-3 border-b border-zinc-200 pb-3 md:col-start-2 md:row-start-1">
+                <div className="min-w-0">
+                    <h1 className="truncate text-lg font-semibold text-zinc-900">
+                        @{user?.username}
+                    </h1>
+                    <p className="profile-summary text-xs text-zinc-500">
+                        {query === null ? (
+                            `${total} ${total === 1 ? "tack" : "tacks"}`
+                        ) : (
+                            <>
+                                showing {tacks.length} of {total}
+                                {filterTags.length ? (
+                                    <span className="font-mono">
+                                        {" · "}
+                                        {filterTags.map((tag) => `#${tag}`).join(" ")}
+                                    </span>
+                                ) : null}
+                            </>
+                        )}
+                    </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                        type="button"
+                        className={`copy-to-clipboard ${actionClass}`}
+                        onClick={copyToClipboard}
+                        title="copy titles and urls"
+                        aria-label="copy titles and urls"
+                    >
+                        <FaCopy />
+                    </button>
                     {isOwner ? (
                         <>
                             <a
@@ -98,9 +135,15 @@ const Profile: NextPage<Props> = ({ user, tacks, isOwner }: Props) => {
                         <></>
                     )}
                 </div>
-                <div className="lg:w-10/12">
-                    <TacksList tagOnClick={tagOnClick} tacks={tacks} />
-                </div>
+            </header>
+            <TagSidebar
+                username={user.username}
+                tags={tags}
+                query={query}
+                className="md:sticky md:top-4 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start"
+            />
+            <div className="min-w-0 md:col-start-2">
+                <TacksList tagOnClick={tagOnClick} tacks={tacks} />
             </div>
         </div>
     );
@@ -139,8 +182,22 @@ export const getServerSideProps = getTackServerSideProps(
             }
             return context.notLoggedInUser!.getTacksByUserId(profileUser.id, query);
         })();
+        // the profile's tags and tack count, readable by anyone like the profile itself
+        const reader = context.user ?? context.notLoggedInUser!;
+        const [tags, total] = await Promise.all([
+            reader.getTagCountsByUserId(profileUser.id),
+            reader.countTacksByUserId(profileUser.id),
+        ]);
         const isOwner = context.user?.toObject().id === profileUser.id;
-        const props: Props = { user: profileUser, tacks, key: query, isOwner };
+        const props: Props = {
+            user: profileUser,
+            tacks,
+            key: query,
+            query,
+            tags,
+            total,
+            isOwner,
+        };
         return { props };
     },
     findUserById,
