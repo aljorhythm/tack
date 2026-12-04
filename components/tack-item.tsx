@@ -3,15 +3,25 @@ import { useEffect, useRef, useState } from "react";
 import type { Tack } from "../pages/api/tack/types";
 import api from "../pages/api/client";
 
-function formatDate(date: Date): string {
-    date = new Date(date);
-    const timeString = date.toLocaleString("en-US", {
-        hour: "numeric",
-        minute: "numeric",
-        hour12: true,
+// "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.
+export function formatTackDate(
+    date: Date | string,
+    timeZone?: string,
+): { date: string; full: string } {
+    const d = new Date(date);
+    const day = d.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone,
     });
-    const dateString = date.toISOString().split("T")[0].replaceAll("-", "/").slice(2);
-    return `${dateString} ${timeString.toLocaleLowerCase()}`;
+    const time = d.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone,
+    });
+    return { date: day, full: `${day}, ${time}` };
 }
 
 function presentUrl(url: string): string {
@@ -21,6 +31,66 @@ function presentUrl(url: string): string {
     } catch {
         return url;
     }
+}
+
+const iconButton =
+    "grid h-8 w-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
+
+function PreviewIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="pointer-events-none"
+        >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+        </svg>
+    );
+}
+
+function ReadIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="pointer-events-none"
+        >
+            <path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" />
+        </svg>
+    );
+}
+
+function MoreIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+            className="pointer-events-none"
+        >
+            <path d="M5 12h.01M12 12h.01M19 12h.01" />
+        </svg>
+    );
 }
 
 export default function TackItem({
@@ -34,6 +104,7 @@ export default function TackItem({
     const [isViewing, setViewing] = useState(false);
     const [isViewingUrllToText, setViewingUrlToText] = useState(false);
     const [isEditing, setEditing] = useState(false);
+    const [isMenuOpen, setMenuOpen] = useState(false);
     const [isDeleted, setIsDeleted] = useState(false);
     const [urlToText, setUrlToText] = useState<string | null>(null);
     const [editTagsInputValue, setEditTagsInputValue] = useState(
@@ -46,11 +117,13 @@ export default function TackItem({
     }, [isEditing]);
 
     async function deleteTack() {
+        setMenuOpen(false);
         setIsDeleted(true);
         await api.deleteMyTack(tack.id);
     }
 
     function startEdit() {
+        setMenuOpen(false);
         setEditing(true);
     }
 
@@ -72,112 +145,160 @@ export default function TackItem({
         setUrlToText(text || "");
     }
 
-    const actionButtonClassNames = classNames(
-        "p-2 bg-slate-400/40 hover:bg-slate-400/80 text-center text-xs w-12 h-12 rounded-full",
-    );
+    const created = formatTackDate(tack.created_at);
+    const url = presentUrl(tack.url);
 
     return isDeleted ? (
         <></>
     ) : (
-        <div className="space-y-2 border-b-2 pb-2">
-            <div className="flex justify-between items-center">
-                <div className="title text-lg font-medium">{tack.title}</div>
-                <div className="flex items-center flex-row flex-wrap flex-grow justify-end">
-                    <div className="created-at text-slate-800 text-sm">
-                        {formatDate(tack.created_at)}
+        <div className="border-b border-zinc-100 py-2.5">
+            <div className="flex items-start gap-3">
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_6rem] sm:items-center">
+                    <div className="min-w-0">
+                        <div className="title truncate text-sm font-medium text-zinc-900">
+                            {tack.title}
+                        </div>
+                        <a
+                            className="url block truncate font-mono text-[11px] text-zinc-500 hover:text-orange-800 hover:underline"
+                            href={tack.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={url}
+                        >
+                            {url}
+                        </a>
                     </div>
+
+                    {isEditing ? (
+                        <div className="flex items-center gap-2 sm:col-span-2">
+                            <label className="sr-only" htmlFor={`edit-tags-${tack.id}`}>
+                                Tags
+                            </label>
+                            <input
+                                id={`edit-tags-${tack.id}`}
+                                ref={editInput}
+                                value={editTagsInputValue}
+                                className="edit-input h-8 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs text-zinc-900 focus:border-orange-500 focus:outline-none"
+                                onChange={(e) => {
+                                    setEditTagsInputValue(e.target.value);
+                                }}
+                                onKeyDown={(event) => {
+                                    if (event.code === "Enter" || event.code === "NumpadEnter") {
+                                        save();
+                                    }
+                                }}
+                                required
+                            />
+                            <button
+                                className="h-8 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
+                                onClick={save}
+                            >
+                                save
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="tags flex flex-wrap gap-1">
+                                {[...tack.tags].sort().map((tag) => (
+                                    <button
+                                        type="button"
+                                        key={tag}
+                                        onClick={() => tagOnClick && tagOnClick(tag)}
+                                        className="tag h-[22px] rounded bg-orange-50 px-1.5 font-mono text-[11px] leading-[22px] text-orange-800 ring-1 ring-inset ring-orange-200 before:content-['#'] hover:bg-orange-100"
+                                    >
+                                        {tag}
+                                    </button>
+                                ))}
+                            </div>
+                            <time
+                                className="created-at text-xs tabular-nums text-zinc-500"
+                                dateTime={new Date(tack.created_at).toISOString()}
+                                title={created.full}
+                                suppressHydrationWarning
+                            >
+                                {created.date}
+                            </time>
+                        </>
+                    )}
+                </div>
+
+                <div className="relative flex shrink-0 items-center gap-0.5">
                     <button
-                        className={classNames("flex", "p-2", "hover:border-b-2", {
-                            "border-b-2": isViewing,
+                        type="button"
+                        aria-label="Preview site"
+                        aria-pressed={isViewing}
+                        className={classNames(iconButton, {
+                            "bg-zinc-100 text-zinc-900": isViewing,
                         })}
                         onClick={() => setViewing(!isViewing)}
                     >
-                        🔍
+                        <PreviewIcon />
                     </button>
                     <button
-                        className={classNames("flex", "p-2", "hover:border-b-2", {
-                            "border-b-2": isViewingUrllToText,
+                        type="button"
+                        aria-label="Read text"
+                        aria-pressed={isViewingUrllToText}
+                        className={classNames(iconButton, {
+                            "bg-zinc-100 text-zinc-900": isViewingUrllToText,
                         })}
                         onClick={toggleSetViewingUrlToText}
                     >
-                        📖
+                        <ReadIcon />
                     </button>
-                    {isEditing ? (
-                        <></>
+                    <button
+                        type="button"
+                        aria-label="More actions"
+                        aria-expanded={isMenuOpen}
+                        className={classNames(iconButton, {
+                            "bg-zinc-100 text-zinc-900": isMenuOpen,
+                        })}
+                        onClick={() => setMenuOpen(!isMenuOpen)}
+                        onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
+                    >
+                        <MoreIcon />
+                    </button>
+                    {isMenuOpen ? (
+                        <div className="absolute right-0 top-9 z-10 flex w-36 flex-col rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-md">
+                            {isEditing ? (
+                                <></>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={startEdit}
+                                    className="px-3 py-2 text-left text-zinc-800 hover:bg-zinc-100"
+                                >
+                                    edit tags
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={deleteTack}
+                                className="px-3 py-2 text-left text-red-700 hover:bg-red-50"
+                            >
+                                delete
+                            </button>
+                        </div>
                     ) : (
-                        <button onClick={startEdit} className={actionButtonClassNames}>
-                            edit tags
-                        </button>
+                        <></>
                     )}
-                    <button onClick={deleteTack} className={actionButtonClassNames}>
-                        delete
-                    </button>
                 </div>
             </div>
-            <div className="flex flex-wrap">
-                <a
-                    className="url text-sm hover:underline hover:text-slate-600"
-                    href={tack.url}
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    {presentUrl(tack.url)}
-                </a>
-            </div>
-            <div className="flex flex-wrap justify-between">
-                {isEditing ? (
-                    <>
-                        <input
-                            ref={editInput}
-                            value={editTagsInputValue}
-                            className="edit-input rounded w-10/12 border-4 border-slate-300 focus:outline-none p-1 text-slate-900"
-                            onChange={(e) => {
-                                setEditTagsInputValue(e.target.value);
-                            }}
-                            onKeyDown={(event) => {
-                                if (event.code === "Enter" || event.code === "NumpadEnter") {
-                                    save();
-                                }
-                            }}
-                            required
-                        />
-                        <button className={actionButtonClassNames} onClick={save}>
-                            save
-                        </button>
-                    </>
-                ) : (
-                    <div className="tags w-10/12 flex flex-wrap">
-                        {tack.tags.sort().map((tag, i) => {
-                            return (
-                                <div
-                                    onClick={() => tagOnClick && tagOnClick(tag)}
-                                    className="tag mr-2 text-slate-800 rounded-3xl bg-slate-300/40 hover:bg-slate-300/80 hover:cursor-pointer text-sm p-2 h-fit"
-                                    key={i}
-                                >
-                                    {tag}
-                                </div>
-                            );
-                        })}
-                    </div>
-                )}
-                {isViewing ? (
-                    <div className="w-full">
-                        <div className=" border-slate-400 border-opacity-25 border-2  my-2"></div>
-                        <iframe className="w-full" src={tack.url} />{" "}
-                    </div>
-                ) : (
-                    <></>
-                )}
 
-                {isViewingUrllToText ? (
-                    <div className="">
-                        <div className="border-slate-400 border-opacity-25 border-2 my-2"></div>
-                        <div className="w-full url-to-text">{urlToText}</div>
-                    </div>
-                ) : (
-                    <></>
-                )}
-            </div>
+            {isViewing ? (
+                <div className="mt-2 overflow-hidden rounded-md border border-zinc-200">
+                    <iframe className="h-80 w-full" src={tack.url} />
+                </div>
+            ) : (
+                <></>
+            )}
+
+            {isViewingUrllToText ? (
+                <div className="url-to-text mt-2 max-h-80 overflow-auto rounded-md border border-zinc-200 bg-white p-3 text-sm leading-relaxed text-zinc-700">
+                    {urlToText}
+                </div>
+            ) : (
+                <></>
+            )}
         </div>
     );
 }

@@ -42,6 +42,7 @@ test.describe("profile", async () => {
         let tagsContainer = await tack.locator(".tags");
         expect(await tagsContainer.count()).toBe(1);
 
+        await tack.getByRole("button", { name: "More actions" }).click();
         let editButton = await tack.locator('button:text-is("edit tags")');
         await editButton.click();
 
@@ -58,6 +59,7 @@ test.describe("profile", async () => {
         let saveButton = await tack.locator('button:text-is("save")');
         await saveButton.click();
 
+        await tack.getByRole("button", { name: "More actions" }).click();
         editButton = await tack.locator('button:text-is("edit tags")');
         expect(await editButton.count()).toBe(1);
         saveButton = await tack.locator('button:text-is("save")');
@@ -78,7 +80,7 @@ test.describe("profile", async () => {
         );
     });
 
-    test("should be able to see iframe of target website after clicking 🔍", async () => {
+    test("should be able to see iframe of target website after clicking preview", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
 
@@ -89,19 +91,19 @@ test.describe("profile", async () => {
         expect(iframe).not.toBeVisible();
 
         // open
-        await tack.locator("text=🔍").click();
+        await tack.getByRole("button", { name: "Preview site" }).click();
         iframe = await tack.locator("iframe");
         expect(iframe).toBeVisible();
 
         expect(await iframe.getAttribute("src")).toBe(url);
 
         // close
-        await tack.locator("text=🔍").click();
+        await tack.getByRole("button", { name: "Preview site" }).click();
         iframe = await tack.locator("iframe");
         expect(iframe).not.toBeVisible();
     });
 
-    test("should be able to see text of target website after clicking 📖", async () => {
+    test("should be able to see text of target website after clicking read text", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
 
@@ -113,7 +115,7 @@ test.describe("profile", async () => {
         expect(urlToText).not.toBeVisible();
 
         // open
-        await tack.locator("text=📖").click();
+        await tack.getByRole("button", { name: "Read text" }).click();
 
         await retry(
             async () => {
@@ -165,9 +167,15 @@ test.describe("delete tack", () => {
         await page.goto(`/profile/${username}`);
         const { url } = site;
         const tack = await page.locator(`.tack:has-text("${url}")`);
+        await tack.getByRole("button", { name: "More actions" }).click();
         let deleteButton = await tack.locator(":text-is('delete')");
+        // the row hides straight away; wait for the server to delete it before reloading
+        const deleted = page.waitForResponse(
+            (response) => response.request().method() === "DELETE" && response.ok(),
+        );
         await deleteButton.click();
         await expect(page.locator(`.tack:has-text("${url}")`)).not.toBeVisible();
+        await deleted;
         await page.reload();
         await expect(page.locator(`.tack:has-text("${url}")`)).not.toBeVisible();
     });

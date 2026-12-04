@@ -52,7 +52,7 @@ test.describe("navbar", async () => {
 
         const createdAtElement = await tack.locator(`.created-at`);
         await expect((await createdAtElement.allInnerTexts())[0]).toMatch(
-            /^[0-9][0-9]\/[0-1][0-9]\/[0-3][0-9] [0-9]?[0-9]:[0-9]?[0-9] (am|pm)$/,
+            /^[0-3]?[0-9] (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4}$/,
         );
     });
 

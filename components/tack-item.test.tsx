@@ -1,7 +1,23 @@
-import TackItem from "./tack-item";
+import TackItem, { formatTackDate } from "./tack-item";
 import type { Tack } from "../pages/api/tack/types";
 import { act, fireEvent, render } from "@testing-library/react";
 import api from "../pages/api/client";
+
+describe("formatTackDate()", () => {
+    test("shows day, short month and year, with the exact time for the tooltip", () => {
+        expect(formatTackDate(new Date("2026-11-28T09:15:00.000Z"), "UTC")).toEqual({
+            date: "28 Nov 2026",
+            full: "28 Nov 2026, 09:15",
+        });
+    });
+
+    test("uses the given time zone for the day", () => {
+        // 23:30 UTC on 27 Nov is already 28 Nov in Singapore (UTC+8)
+        expect(formatTackDate(new Date("2026-11-27T23:30:00.000Z"), "Asia/Singapore").date).toBe(
+            "28 Nov 2026",
+        );
+    });
+});
 
 describe("tack item", () => {
     beforeEach(() => {
@@ -34,6 +50,7 @@ describe("tack item", () => {
             title: null,
         };
         const rendered = render(<TackItem tack={tack} />);
+        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
         const input = await rendered.findByDisplayValue("#thisistheinputbox");
@@ -53,6 +70,7 @@ describe("tack item", () => {
         jest.spyOn(api, "getMyTack").mockReturnValue(Promise.resolve(tack));
 
         const rendered = render(<TackItem tack={tack} />);
+        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
         const input = await rendered.findByDisplayValue("#thisistheinputbox");
@@ -61,6 +79,24 @@ describe("tack item", () => {
             fireEvent.keyDown(input, { key: "Enter", code: "Enter", charCode: 13 });
         });
         expect(spyEditMyTag).toHaveBeenCalledTimes(1);
+    });
+
+    test("tags show without # in their text, and edit and delete are in the actions menu", async () => {
+        const tack: Tack = {
+            url: "https://example.invalid/",
+            userId: "",
+            id: "",
+            tags: ["testing", "architecture"],
+            created_at: new Date(),
+            title: "A title",
+        };
+        const rendered = render(<TackItem tack={tack} />);
+        const tags = rendered.container.querySelectorAll(".tag");
+        expect(Array.from(tags).map((t) => t.textContent)).toEqual(["architecture", "testing"]);
+        expect(rendered.queryByRole("button", { name: "delete" })).toBeNull();
+        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
+        expect(rendered.getByRole("button", { name: "delete" })).toBeVisible();
+        expect(rendered.getByRole("button", { name: "edit tags" })).toBeVisible();
     });
 });
 
