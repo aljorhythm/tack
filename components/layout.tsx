@@ -7,18 +7,18 @@ import { GlobalToast } from "./toast";
 function Footer() {
     const { sha, href, builtAgo, builtAt } = describeVersion(buildVersion, new Date());
     return (
-        <footer className="px-4 pt-8 pb-6 text-center text-xs text-slate-400">
+        <footer className="px-4 pt-8 pb-6 text-center font-mono text-[11px] text-zinc-500">
             <span className="app-version">
                 {href ? (
                     <a
                         href={href}
                         title="View this commit on GitHub"
-                        className="font-mono hover:text-slate-600 hover:underline"
+                        className="hover:text-zinc-800 hover:underline"
                     >
                         {sha}
                     </a>
                 ) : (
-                    <span className="font-mono">{sha}</span>
+                    <span>{sha}</span>
                 )}
                 {sha && builtAgo ? " · " : ""}
                 {builtAt && builtAgo ? (

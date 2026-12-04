@@ -16,40 +16,28 @@ function NavbarRight({
     isLoggedIn: boolean;
     user?: UserType | null;
 }) {
+    const item = "h-9 inline-flex items-center px-1 text-sm text-zinc-300 hover:text-white";
     return (
-        <div className="flex-wrap">
+        <div className="flex items-center gap-4">
             {isLoggedIn ? (
                 <>
                     {user ? (
-                        <a
-                            onClick={() => goToProfile()}
-                            className="hover:cursor-pointer block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
-                        >
+                        <button type="button" onClick={() => goToProfile()} className={item}>
                             {user?.username}
-                        </a>
+                        </button>
                     ) : (
                         <></>
                     )}
-                    <a
-                        onClick={() => logout()}
-                        className="hover:cursor-pointer block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
-                    >
+                    <button type="button" onClick={() => logout()} className={item}>
                         Logout
-                    </a>
+                    </button>
                 </>
             ) : (
                 <>
-                    {" "}
-                    <Link
-                        href="/login"
-                        className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
-                    >
+                    <Link href="/login" className={item}>
                         Login
                     </Link>
-                    <Link
-                        href="/signup"
-                        className="block mt-4 lg:inline-block lg:mt-0 text-stale-200 hover:text-slate-400 mr-5"
-                    >
+                    <Link href="/signup" className={item}>
                         Sign Up
                     </Link>
                 </>
@@ -67,21 +55,21 @@ export default function Navbar() {
     }
 
     return (
-        <nav className="py-2 px-10 flex items-center justify-between flex-wrap bg-slate-50">
-            <div className="flex items-center text-white">
-                <Link href="/" className="font-semibold text-xl tracking-tight text-slate-600">
-                    Tack
-                </Link>
-            </div>
-            <div className="flex lg:w-7/12 justify-center">
+        <nav className="bg-zinc-900 px-4 py-2.5 sm:px-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/" className="font-mono text-lg font-medium text-zinc-50 hover:text-white">
+                tack<span className="text-orange-400">_</span>
+            </Link>
+            <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-3xl">
                 {isLoggedIn ? <NavbarInput username={user?.username || ""} /> : <></>}
             </div>
-            <NavbarRight
-                logout={logout}
-                goToProfile={goToProfile}
-                user={user}
-                isLoggedIn={isLoggedIn}
-            />
+            <div className="ml-auto">
+                <NavbarRight
+                    logout={logout}
+                    goToProfile={goToProfile}
+                    user={user}
+                    isLoggedIn={isLoggedIn}
+                />
+            </div>
         </nav>
     );
 }
