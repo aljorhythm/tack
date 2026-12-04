@@ -105,9 +105,9 @@ export default function NavbarInput({ username }: { username: string }) {
     const CurrentIcon = modeDetails[mode].icon;
 
     return loadingText ? (
-        <>{loadingText}</>
+        <div className="h-9 flex items-center font-mono text-sm text-zinc-400">{loadingText}</div>
     ) : (
-        <div className="flex flex-wrap space-x-2 w-full justify-center items-center">
+        <div className="flex w-full items-center gap-2">
             {Object.entries(modeDetails)
                 .filter(([modeKey]) => {
                     return mode !== modeKey;
@@ -118,7 +118,7 @@ export default function NavbarInput({ username }: { username: string }) {
                         <Icon
                             key={modeKey}
                             className={classNames(
-                                "set-mode-icon hover:text-lg hover:cursor-pointer",
+                                "set-mode-icon shrink-0 text-zinc-400 hover:text-zinc-100 hover:cursor-pointer",
                                 details.className,
                             )}
                             onClick={() => setModeOnClick(modeKey as NavbarInputMode)}
@@ -126,11 +126,8 @@ export default function NavbarInput({ username }: { username: string }) {
                     );
                 })}
 
-            <div className="lg:w-8/12 flex rounded items-center py-2 px-2 space-x-2  bg-slate-50  border border-slate-300 text-slate-900 text-sm">
-                <CurrentIcon
-                    style={{ color: "SlateGray" }}
-                    className="border-slate-300 text-slate-900 font-light"
-                />
+            <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 focus-within:ring-orange-500">
+                <CurrentIcon className="shrink-0 text-zinc-400" />
                 <input
                     ref={inputRef}
                     value={inputTextValue}
@@ -140,14 +137,14 @@ export default function NavbarInput({ username }: { username: string }) {
                         }
                     }}
                     type="text"
-                    className="flex-grow bg-slate-50 focus:outline-none border-none"
+                    className="min-w-0 flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
                     placeholder={modeDetails[mode].inputPlaceholder}
                     onChange={(e) => setInputTextValue(e.target.value)}
                 />
             </div>
 
             <button
-                className="px-4 py-1 text-m w-32 font-semibold rounded border border-slate-200 text-white bg-slate-600 hover:bg-slate-500 hover:border-transparent focus:outline-none focus:ring-2 focus:ring-slate-600 focus:ring-offset-2"
+                className="h-9 shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 onClick={() => triggerAction(modeDetails[mode])}
             >
                 {modeDetails[mode].btnText}
