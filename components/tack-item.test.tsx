@@ -53,7 +53,7 @@ describe("tack item", () => {
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
-        const input = await rendered.findByDisplayValue("#thisistheinputbox");
+        const input = await rendered.findByDisplayValue("thisistheinputbox");
         expect(input).toHaveFocus();
     });
 
@@ -73,7 +73,7 @@ describe("tack item", () => {
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
-        const input = await rendered.findByDisplayValue("#thisistheinputbox");
+        const input = await rendered.findByDisplayValue("thisistheinputbox");
 
         await act(async () => {
             fireEvent.keyDown(input, { key: "Enter", code: "Enter", charCode: 13 });

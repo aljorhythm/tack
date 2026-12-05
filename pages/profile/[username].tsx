@@ -88,7 +88,7 @@ const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: 
                                 {filterTags.length ? (
                                     <span className="font-mono">
                                         {" · "}
-                                        {filterTags.map((tag) => `#${tag}`).join(" ")}
+                                        {filterTags.join(" ")}
                                     </span>
                                 ) : null}
                             </>

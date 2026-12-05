@@ -88,7 +88,7 @@ export default function TagSidebar({
                             aria-current={row.active ? "true" : undefined}
                             className={rowClass(row.active)}
                         >
-                            <span className="tag-name font-mono text-[13px]">#{row.tag}</span>{" "}
+                            <span className="tag-name font-mono text-[13px]">{row.tag}</span>{" "}
                             <span
                                 className={`tag-count font-mono text-xs tabular-nums ${
                                     row.active ? "text-orange-700" : "text-zinc-400"

@@ -38,10 +38,10 @@ test.describe("tag sidebar on a profile", () => {
 
         const nav = tagsNav(page);
         await expect(nav.locator(".tag-name")).toHaveText([
-            "#testing",
-            "#reading",
-            ...manyTags.map((t) => `#${t}`),
-            "#later", // ties sort by name
+            "testing",
+            "reading",
+            ...manyTags,
+            "later", // ties sort by name
         ]);
         await expect(nav.locator(".tag-count")).toHaveText([
             "3",
@@ -62,13 +62,13 @@ test.describe("tag sidebar on a profile", () => {
         await expect(page.locator(".tack")).toHaveCount(3);
 
         const nav = tagsNav(page);
-        const reading = nav.getByRole("link", { name: /#reading/ });
+        const reading = nav.getByRole("link", { name: /^reading/ });
         await reading.click();
         await page.waitForURL(`/profile/${username}?query=reading`);
         await expect(page.locator(".tack")).toHaveCount(2);
         await expect(page.getByText("showing 2 of 3")).toBeVisible();
         await expect(reading).toHaveAttribute("aria-current", "true");
-        await expect(nav.getByRole("link", { name: /#testing/ })).not.toHaveAttribute(
+        await expect(nav.getByRole("link", { name: /^testing/ })).not.toHaveAttribute(
             "aria-current",
         );
         await expect(nav.getByRole("link", { name: "All" })).not.toHaveAttribute("aria-current");
