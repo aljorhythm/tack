@@ -136,6 +136,22 @@ test.describe.serial("tacks api", async () => {
         });
     }
 
+    test("search ignores extra spaces: a trailing space finds the same tacks", async ({
+        request,
+    }) => {
+        const tag = `spaces${Date.now()}`;
+        await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
+        const search = async (query: string) =>
+            (await (
+                await request.get(`/api/tack/tacks?query=${encodeURIComponent(query)}`, {
+                    headers: { token },
+                })
+            ).json()) as Tack[];
+        expect(await search(tag)).toHaveLength(1);
+        expect(await search(`${tag} `)).toHaveLength(1);
+        expect(await search(`  ${tag}   `)).toHaveLength(1);
+    });
+
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {
