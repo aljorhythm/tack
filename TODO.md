@@ -18,6 +18,13 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
+-   [ ] The old `/tacks/search` page still has its own search box (placeholder
+        `#photography #singapore`), not pills. Restyle it with search pills, or remove it now that
+        the navbar search and the tag sidebar cover it (its search prompts are your top tags, which
+        the sidebar shows)
+-   [ ] 📖 read text shows for logged-out visitors, but `/api/tack/[id]/text` needs a login since
+        #29, so they get an empty panel. Hide it when logged out, or make that endpoint public for
+        public tacks
 -   [ ] Bug: an empty tag can be saved: a double space between tags (`url #a`) splits into `""`, and
         `sanitizeTag("")` keeps it. Filter empty tags when adding and editing (import already does).
         One tack in the prod data has one (data review 2026-12-06). Also `sanitizeTag("#")` returns
@@ -65,6 +72,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Later
 
+-   [ ] Search beyond whole tags: match titles and urls, and partial words (`test` finds `testing`).
+        Today search matches whole tags only, so `Practical` or `test` find nothing
+-   [ ] Search for any of several tags, not only all of them (today `testing devops` means both)
 -   [ ] Title fetching as a feature, not a one-off backfill: record each attempt per tack (e.g.
         `title_fetch: {status: pending | ok | failed | blocked, attempts, last_attempt_at, last_error}`),
         a sweep that retries pending/failed ones with backoff (scheduled job), detect challenge
@@ -79,6 +89,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Search as pills as you type (#46)
 
 -   [x] First prod deploy since 2022 (#33, continuous deployment), and my data exported from prod:
         713 tacks, 156 KB (2026-12-03)
