@@ -8,14 +8,13 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Now
 
--   [ ] WebKit (iPhone 11) E2E tests time out under heavy machine load (load average 9 to 13
-        locally). Look at waits in the specs, or fewer workers for WebKit
+-   [ ] Local WebKit (iPhone 11) browser tests fail on this Mac: every click reports "`<html>`
+        intercepts pointer events", even on pages a change doesn't touch (seen 2026-12-05 on navbar,
+        profile, explore). CI's Linux WebKit passes, so PR checks are the iPhone result; find the
+        cause (macOS / Playwright 1.65 WebKit build?) so local runs are usable again
 -   [ ] Add prod secrets to Doppler `tack/prd`: `MONGODB_URI`, `AUTH_TOKEN_SECRET` (`VERCEL_TOKEN`
         done) (the user sets values; `tack-secrets-check` shows what's missing)
 -   [ ] Point yat6 and gaja (nolja) Cloudinary at Doppler `shared` too
--   [ ] First prod deploy since 2022: happens on the first merge to `main` after this; check
-        https://tack.vercel.app/api/health reports `main`'s sha (the workflow checks it too)
--   [ ] Export my data once the export feature is deployed (Atlas cluster still exists)
 
 ## Next
 
@@ -33,7 +32,7 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         counts need caching
 -   [ ] UI revamp in the **dense** direction (mockup C), one PR per item, each with `tack-preview`
         screenshots (desktop + phone) before and after. Still to do:
-    -   [ ] Edit a tack's tags as pills too (today the ⋯ → "edit tags" box is still `#a #b` text)
+    -   [ ] Edit a tack's tags as pills too (today the ⋯ → "edit tags" box is plain text, `a b`)
     -   [ ] Make the pill tag input nicer (beyond the first version in the navbar: e.g. suggest
             existing tags while typing, keyboard to move between pills, paste `url #a #b` into
             pills)
@@ -49,8 +48,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         branches, 39% functions. Then consider a minimum in CI
 -   [ ] `tack-e2e` stops after an API test fails, so the browser tests don't run; run both and
         report both (that's how the expect-playwright breakage got past a local run)
--   [ ] faker 7 → 10 (unblocked: TypeScript is 5.9 now; it's ESM-only, so check Jest loads it; its
-        advisory is `helpers.fake`, which tack doesn't call). Last high in `npm audit`
 -   [ ] Move non-route code out of `pages/` (domain, persistence, helpers, tests, `request.ts`,
         `useSessionUser.ts`): Next builds every file there as a page or API route, so e.g.
         `/api/tack/persistence` and `/useSessionUser` exist as routes
@@ -82,6 +79,11 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] First prod deploy since 2022 (#33, continuous deployment), and my data exported from prod:
+        713 tacks, 156 KB (2026-12-03)
+-   [x] faker 7 → 10 (#35); tags shown without `#` (#42, #44); pill tag input (#41); `product.md`
+        for product decisions (#43)
 
 -   [x] Dense UI (mockup C): Plex type and dark header (#37), tag sidebar with counts (#38), dense
         tack rows with `#tag` chips, ⋯ menu, `28 Nov 2026` dates and no sideways scroll on phones
