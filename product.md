@@ -1,0 +1,49 @@
+# Product
+
+What tack is and the product decisions behind it. How it's built is in
+[development.md](development.md); work items are in [TODO.md](TODO.md).
+
+tack saves links with tags. You tack a url with a few tags, find links again by filtering on tags,
+and keep your data: everything can be downloaded and imported again.
+
+## Decisions
+
+Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
+
+### Tags have no spaces (2026-12-06)
+
+A tag is one word: lowercase, no spaces, hyphens for multi-word tags (`system-design`, `ci-cd`),
+like Twitter hashtags or GitHub topics.
+
+-   **Why:** a space ends a tag, which makes typing tags fast (space turns a word into a pill).
+    Filters and urls stay simple (`?query=system-design devops` means both tags). It matches every
+    existing tag.
+-   **Rejected:** tags with spaces. Space could no longer commit a pill (only Enter or comma),
+    adding a tack would need a structured API instead of `url #a #b`, the filter url would need a
+    new separator, and existing hyphenated tags would need a decision or a migration.
+
+### Tags are shown without `#` (2026-12-06)
+
+Chips, pills and the tag sidebar show a tag as itself (`testing`, not `#testing`). Typing `#` is
+still accepted and stripped, so `url #a #b` and old habits keep working. No stored tag has a `#`.
+
+-   **Why:** the UI shows tags visually now, so the `#` is noise.
+
+### Dense UI (2026-12-05)
+
+The look is the "Dense" direction from the
+[UI mockups](https://claude.ai/artifact/Fz8ewfEi2yL81muqPMKVM8): IBM Plex Sans and Mono, zinc with
+an orange accent, a dark header, compact one-line tack rows with tag chips, tags in a sidebar with
+counts, and day-first dates (`28 Nov 2026`).
+
+-   **Why:** chosen over a calm list (A) and cards (B). With 700+ tacks and 800+ tags, finding links
+    by tag matters most, and the dense rows and tag sidebar serve that.
+
+### Your data is yours to take (2026-12-03)
+
+From your own profile you can download all your tacks as one versioned JSON file and import it into
+any account. Import skips tacks you already have (same url and time), so importing twice is safe.
+The file has no ids, so it moves between accounts and databases.
+
+-   **Why:** tack had no way to back up or move data; the first need after three years dormant was a
+    safe copy.
