@@ -2,7 +2,8 @@
 
 tack saves links with tags (Next.js 16 pages router, React 19, MongoDB). Read
 [development.md](development.md) before changing code: it has the practices, test levels, vocabulary
-and layout. Work items live in [TODO.md](TODO.md).
+and layout. Work items live in [TODO.md](TODO.md); product decisions (e.g. tags have no spaces) in
+[product.md](product.md): check it before reopening one.
 
 ## Commands
 
