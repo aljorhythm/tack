@@ -84,6 +84,36 @@ describe("input area behaviors", () => {
         expect(await rendered.container.querySelector("input")!).toHaveValue("");
     });
 
+    test("a tag typed after the url becomes a pill on space, and × removes it", async () => {
+        const rendered = render(<NavbarInput username="" />);
+        const input = rendered.getByRole("textbox");
+        await act(async () => {
+            fireEvent.change(input, { target: { value: "example.com #React" } });
+            fireEvent.keyDown(input, { key: " ", code: "Space" });
+        });
+        expect(input).toHaveValue("example.com ");
+        const remove = rendered.getByRole("button", { name: "Remove tag react" });
+        expect(remove.closest(".tag-pill")).toHaveTextContent("react");
+
+        await act(async () => {
+            fireEvent.click(remove);
+        });
+        expect(rendered.queryByRole("button", { name: "Remove tag react" })).toBeNull();
+    });
+
+    test("Enter adds the tack with the url and the pills as #tags", async () => {
+        const addTack = jest.spyOn(api, "addTack").mockReturnValue(Promise.resolve(""));
+        const rendered = render(<NavbarInput username="" />);
+        const input = rendered.getByRole("textbox");
+        await act(async () => {
+            fireEvent.change(input, { target: { value: "example.com #react" } });
+            fireEvent.keyDown(input, { key: " ", code: "Space" });
+            fireEvent.change(input, { target: { value: "example.com later" } });
+            fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+        });
+        expect(addTack).toHaveBeenCalledWith("example.com #react #later");
+    });
+
     test("mode should be search when query exists", async () => {
         mockQuery.mockReturnValue({ query: "abc" });
         const rendered = render(<NavbarInput username="" />);

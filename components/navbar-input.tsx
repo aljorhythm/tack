@@ -6,6 +6,7 @@ import api from "../pages/api/client";
 import classNames from "classnames";
 import { getFirstParamValue } from "../pages/request";
 import { Command } from "./command";
+import { commitTag, removeLastPill, toInputString } from "./tag-pills";
 
 enum NavbarInputMode {
     Search = "search",
@@ -26,6 +27,8 @@ export default function NavbarInput({ username }: { username: string }) {
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [inputTextValue, setInputTextValue] = useState<string>("");
+    // add mode: tags typed after the url become pills
+    const [pills, setPills] = useState<string[]>([]);
     const [loadingText, setLoadingText] = useState<string | undefined | null>(null);
 
     function tackCommandHandler(event: Event) {
@@ -52,10 +55,12 @@ export default function NavbarInput({ username }: { username: string }) {
     function setModeOnClick(mode: NavbarInputMode) {
         setMode(mode);
         setInputTextValue("");
+        setPills([]);
     }
 
     async function addTack() {
-        const id = await api.addTack(inputTextValue);
+        // a tag still being typed counts too
+        const id = await api.addTack(toInputString(commitTag({ text: inputTextValue, pills })));
         if (id) {
             router.push({ pathname: `/profile/${username}` });
         }
@@ -100,6 +105,42 @@ export default function NavbarInput({ username }: { username: string }) {
         } catch {}
         setLoadingText(null);
         setInputTextValue("");
+        setPills([]);
+    }
+
+    function applyPills(next: { text: string; pills: string[] }) {
+        setInputTextValue(next.text);
+        setPills(next.pills);
+    }
+
+    function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+        if (event.code === "Enter" || event.code === "NumpadEnter") {
+            triggerAction(modeDetails[mode]);
+            return;
+        }
+        if (mode !== NavbarInputMode.Add) {
+            return;
+        }
+        const state = { text: inputTextValue, pills };
+        const atEnd = event.currentTarget.selectionStart === inputTextValue.length;
+        if (event.key === " " || event.key === ",") {
+            const next = commitTag(state);
+            if (next !== state) {
+                event.preventDefault();
+                applyPills(next);
+            }
+        } else if (event.key === "Backspace" && atEnd) {
+            const next = removeLastPill(state);
+            if (next !== state) {
+                event.preventDefault();
+                applyPills(next);
+            }
+        }
+    }
+
+    function removePill(tag: string) {
+        setPills(pills.filter((p) => p !== tag));
+        inputRef.current?.focus();
     }
 
     const CurrentIcon = modeDetails[mode].icon;
@@ -126,21 +167,48 @@ export default function NavbarInput({ username }: { username: string }) {
                     );
                 })}
 
-            <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 focus-within:ring-orange-500">
+            <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-zinc-800 px-3 py-1 ring-1 ring-inset ring-zinc-700 focus-within:ring-orange-500">
                 <CurrentIcon className="shrink-0 text-zinc-400" />
                 <input
                     ref={inputRef}
                     value={inputTextValue}
-                    onKeyDown={(event) => {
-                        if (event.code === "Enter" || event.code === "NumpadEnter") {
-                            triggerAction(modeDetails[mode]);
-                        }
-                    }}
+                    onKeyDown={onKeyDown}
                     type="text"
-                    className="min-w-0 flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
+                    aria-label={
+                        mode === NavbarInputMode.Add ? "Tack a url, then type tags" : "Search"
+                    }
+                    className="h-7 min-w-[8rem] flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
                     placeholder={modeDetails[mode].inputPlaceholder}
                     onChange={(e) => setInputTextValue(e.target.value)}
                 />
+                {pills.map((tag) => (
+                    <span
+                        key={tag}
+                        className="tag-pill inline-flex h-6 items-center rounded bg-orange-950 pl-2 font-mono text-xs text-orange-300 before:content-['#']"
+                    >
+                        {tag}
+                        <button
+                            type="button"
+                            aria-label={`Remove tag ${tag}`}
+                            onClick={() => removePill(tag)}
+                            className="grid h-6 w-6 place-items-center rounded text-orange-300 hover:text-orange-100"
+                        >
+                            <svg
+                                width="10"
+                                height="10"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="3"
+                                strokeLinecap="round"
+                                aria-hidden="true"
+                                className="pointer-events-none"
+                            >
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </button>
+                    </span>
+                ))}
             </div>
 
             <button
