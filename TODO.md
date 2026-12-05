@@ -21,7 +21,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 -   [ ] Bug: an empty tag can be saved: a double space between tags (`url #a`) splits into `""`, and
         `sanitizeTag("")` keeps it. Filter empty tags when adding and editing (import already does).
-        One tack in the prod data has one (data review 2026-12-06)
+        One tack in the prod data has one (data review 2026-12-06). Also `sanitizeTag("#")` returns
+        `"#"` (all-`#` input: `findIndex` gives -1 and `slice(-1)` keeps the last `#`), so `url #`
+        saves a tag `#`. The navbar's pill input already ignores both (found writing its tests)
 -   [ ] Explore: tag sidebar showing the top N tags (plus a filter box for the rest) instead of all
         of them; the main account has 837 distinct tags, 561 used once. **Check query performance
         first:** the code creates no MongoDB indexes, so every profile view scans `tacks` by
@@ -29,26 +31,18 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         `MONGODB_URI` in Doppler `tack/prd`), `explain()` the tack list and tag-count queries,
         consider indexes `{userId: 1, created_at: -1}` and `{userId: 1, tags: 1}`, and whether tag
         counts need caching
--   [ ] UI revamp, one PR per item, each with `tack-preview` screenshots (desktop + phone) before
-        and after:
-    -   [ ] Direction first: look and feel (type, colours, spacing, icons) agreed with the user,
-            e.g. from mockups of the profile page, before changing components
-    -   [ ] Tags as pills, for input and display: typing a tag (in the navbar when adding a tack,
-            and when editing a tack's tags) turns it into a pill on space/Enter, removable with × or
-            Backspace, instead of today's "#a #b" text box; tags on a tack show as matching pills,
-            clickable to filter
-    -   [ ] Tack item: title, url, date and actions (the 🔍 📖 "edit tags" "delete" row) laid out
-            clearly, actions not crowding the title
-    -   [ ] Navbar: the add/search input, logo and login, especially at phone width where it stacks
-    -   [ ] Explore page: tags with counts
-    -   [ ] Bug: at phone width the profile page is wider than the screen: the navbar background
-            stops short, long urls run past the edge, and the page scrolls sideways (found by the
-            version footer agent)
+-   [ ] UI revamp in the **dense** direction (mockup C), one PR per item, each with `tack-preview`
+        screenshots (desktop + phone) before and after. Still to do:
+    -   [ ] Edit a tack's tags as pills too (today the ⋯ → "edit tags" box is still `#a #b` text)
+    -   [ ] Make the pill tag input nicer (beyond the first version in the navbar: e.g. suggest
+            existing tags while typing, keyboard to move between pills, paste `url #a #b` into
+            pills)
+    -   [ ] Make viewing a tack nicer: the 🔍 preview (iframe) and 📖 read-text panels under a row
+    -   [ ] Emojicon (the user's word, to pin down: emoji icons, e.g. per tag or per tack, or site
+            favicons?)
+    -   [ ] Explore page: tags with counts, in the dense style
     -   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag
             box only gets a width from `lg:`
-    -   [ ] Tack dates read like `26/11/28`, which looks year-first; show an unambiguous date (e.g.
-            `28 Nov 2026`, time on hover)
--   [ ] Node 22 → 24 (active LTS; 22 is in maintenance until April 2027), with or after Next 16
 -   [ ] Unit test coverage: add a `tack-coverage` command (`jest --coverage`), measure over all
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
         the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
@@ -88,6 +82,11 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Dense UI (mockup C): Plex type and dark header (#37), tag sidebar with counts (#38), dense
+        tack rows with `#tag` chips, ⋯ menu, `28 Nov 2026` dates and no sideways scroll on phones
+        (#39), pill tag input in the navbar
+-   [x] Node 22 → 24 (#36), faker 10 (#35)
 
 -   [x] Continuous deployment: every push to `main` deploys to prod after the preview passes, and
         checks prod reports the commit

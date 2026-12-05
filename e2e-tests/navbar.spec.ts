@@ -2,6 +2,7 @@ import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
+import { invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
 const site = sites[0];
 
@@ -54,6 +55,21 @@ test.describe("navbar", async () => {
         await expect((await createdAtElement.allInnerTexts())[0]).toMatch(
             /^[0-3]?[0-9] (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4}$/,
         );
+    });
+
+    test("tags typed after the url become pills and are saved with the tack", async () => {
+        const page = await context.newPage();
+        await page.goto("/");
+        const url = invalidUrl();
+        const input = page.locator("nav input");
+        await input.click();
+        await page.keyboard.type(`${url} #Pill-One pill-two # `);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["pill-one", "pill-two"]);
+        await page.locator('nav >> button:text("add")').click();
+
+        await page.waitForURL(`/profile/${username}`);
+        const tack = page.locator(`.tack:has-text("${url}")`);
+        await expect(tack.locator(".tag")).toHaveText(["pill-one", "pill-two"]);
     });
 
     test("should go to profile page with query on search", async () => {
