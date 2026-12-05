@@ -1,6 +1,6 @@
 import type { Filter } from "mongodb";
 import { ObjectId } from "mongodb";
-import { sanitizeTag } from "../tack/helpers";
+import { queryTerms, sanitizeTag } from "../tack/helpers";
 import {
     getTacksByUserId,
     createTacks,
@@ -135,7 +135,8 @@ export class UserClass implements User {
     }
 
     static queryToGetTacksFilter(query: string): Filter<DbTack> {
-        return { tags: { $all: query.split(" ").map(sanitizeTag) } };
+        // only spaces gives no terms: $all of nothing matches nothing, like an empty query
+        return { tags: { $all: queryTerms(query) } };
     }
 
     static tagsStringToTags(tagsString: string): string[] {
