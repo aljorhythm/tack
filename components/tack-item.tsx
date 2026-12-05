@@ -96,9 +96,12 @@ function MoreIcon() {
 export default function TackItem({
     tack: tackArg,
     tagOnClick,
+    canEdit = false,
 }: {
     tack: Tack;
     tagOnClick?: (tag: string) => void;
+    // the viewer owns this tack: show the actions menu (edit tags, delete)
+    canEdit?: boolean;
 }) {
     const [tack, setTack] = useState<Tack>(tackArg);
     const [isViewing, setViewing] = useState(false);
@@ -243,39 +246,45 @@ export default function TackItem({
                     >
                         <ReadIcon />
                     </button>
-                    <button
-                        type="button"
-                        aria-label="More actions"
-                        aria-expanded={isMenuOpen}
-                        className={classNames(iconButton, {
-                            "bg-zinc-100 text-zinc-900": isMenuOpen,
-                        })}
-                        onClick={() => setMenuOpen(!isMenuOpen)}
-                        onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
-                    >
-                        <MoreIcon />
-                    </button>
-                    {isMenuOpen ? (
-                        <div className="absolute right-0 top-9 z-10 flex w-36 flex-col rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-md">
-                            {isEditing ? (
-                                <></>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={startEdit}
-                                    className="px-3 py-2 text-left text-zinc-800 hover:bg-zinc-100"
-                                >
-                                    edit tags
-                                </button>
-                            )}
+                    {canEdit ? (
+                        <>
                             <button
                                 type="button"
-                                onClick={deleteTack}
-                                className="px-3 py-2 text-left text-red-700 hover:bg-red-50"
+                                aria-label="More actions"
+                                aria-expanded={isMenuOpen}
+                                className={classNames(iconButton, {
+                                    "bg-zinc-100 text-zinc-900": isMenuOpen,
+                                })}
+                                onClick={() => setMenuOpen(!isMenuOpen)}
+                                onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
                             >
-                                delete
+                                <MoreIcon />
                             </button>
-                        </div>
+                            {isMenuOpen ? (
+                                <div className="absolute right-0 top-9 z-10 flex w-36 flex-col rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-md">
+                                    {isEditing ? (
+                                        <></>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={startEdit}
+                                            className="px-3 py-2 text-left text-zinc-800 hover:bg-zinc-100"
+                                        >
+                                            edit tags
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={deleteTack}
+                                        className="px-3 py-2 text-left text-red-700 hover:bg-red-50"
+                                    >
+                                        delete
+                                    </button>
+                                </div>
+                            ) : (
+                                <></>
+                            )}
+                        </>
                     ) : (
                         <></>
                     )}

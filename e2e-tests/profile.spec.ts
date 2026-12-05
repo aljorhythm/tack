@@ -1,8 +1,8 @@
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
-import { createTack, createTacks } from "../test-helpers/tacks";
+import { createTack, createTacks, invalidUrl } from "../test-helpers/tacks";
 import retry from "async-retry";
 import { faker } from "@faker-js/faker";
 import log from "../log";
@@ -29,6 +29,29 @@ test.describe("profile", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
         await expect(page.locator(`text=@${username}`)).toBeVisible();
+    });
+
+    test("only the owner gets the actions menu (edit, delete) on their tacks", async ({
+        browser,
+    }) => {
+        await createTack(context.request, { inputString: `${invalidUrl()} #owner-only` });
+        const rowMenus = (page: Page) =>
+            page.locator(".tack").getByRole("button", { name: "More actions" });
+
+        const owner = await context.newPage();
+        await owner.goto(`/profile/${username}`);
+        await expect(rowMenus(owner).first()).toBeVisible();
+
+        const visitor = await (await browser.newContext()).newPage();
+        await visitor.goto(`/profile/${username}`);
+        await expect(visitor.locator(".tack").first()).toBeVisible();
+        await expect(rowMenus(visitor)).toHaveCount(0);
+
+        const other = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const otherPage = await other.context.newPage();
+        await otherPage.goto(`/profile/${username}`);
+        await expect(otherPage.locator(".tack").first()).toBeVisible();
+        await expect(rowMenus(otherPage)).toHaveCount(0);
     });
 
     test("should be able to edit tack", async () => {

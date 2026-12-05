@@ -55,7 +55,8 @@ const Search: NextPage<Props> = ({ query, tacks, searchPrompts }: Props) => {
             </div>
             <div className="flex justify-center">
                 <div className="px-4 lg:w-10/12">
-                    <TacksList tacks={tacks}></TacksList>
+                    {/* only your own tacks are searched here */}
+                    <TacksList tacks={tacks} canEdit></TacksList>
                 </div>
             </div>
         </div>
