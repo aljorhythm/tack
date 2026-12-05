@@ -49,7 +49,7 @@ describe("tack item", () => {
             created_at: new Date(),
             title: null,
         };
-        const rendered = render(<TackItem tack={tack} />);
+        const rendered = render(<TackItem tack={tack} canEdit />);
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
@@ -69,7 +69,7 @@ describe("tack item", () => {
         };
         jest.spyOn(api, "getMyTack").mockReturnValue(Promise.resolve(tack));
 
-        const rendered = render(<TackItem tack={tack} />);
+        const rendered = render(<TackItem tack={tack} canEdit />);
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
@@ -90,13 +90,27 @@ describe("tack item", () => {
             created_at: new Date(),
             title: "A title",
         };
-        const rendered = render(<TackItem tack={tack} />);
+        const rendered = render(<TackItem tack={tack} canEdit />);
         const tags = rendered.container.querySelectorAll(".tag");
         expect(Array.from(tags).map((t) => t.textContent)).toEqual(["architecture", "testing"]);
         expect(rendered.queryByRole("button", { name: "delete" })).toBeNull();
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         expect(rendered.getByRole("button", { name: "delete" })).toBeVisible();
         expect(rendered.getByRole("button", { name: "edit tags" })).toBeVisible();
+    });
+
+    test("without canEdit (someone else's tack) there is no actions menu", async () => {
+        const tack: Tack = {
+            url: "https://example.invalid/",
+            userId: "",
+            id: "",
+            tags: ["testing"],
+            created_at: new Date(),
+            title: "A title",
+        };
+        const rendered = render(<TackItem tack={tack} />);
+        expect(rendered.queryByRole("button", { name: "More actions" })).toBeNull();
+        expect(rendered.getByRole("button", { name: "Preview site" })).toBeVisible();
     });
 });
 

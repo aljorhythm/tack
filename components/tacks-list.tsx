@@ -4,16 +4,18 @@ import TackItem from "./tack-item";
 export default function TacksList({
     tacks = [],
     tagOnClick,
+    canEdit = false,
 }: {
     tacks: Array<Tack>;
     tagOnClick?: (tag: string) => void;
+    canEdit?: boolean;
 }) {
     return (
         <>
             {tacks.map((tack) => {
                 return (
                     <div key={tack.id} className="tack w-full">
-                        <TackItem tagOnClick={tagOnClick} tack={tack}></TackItem>
+                        <TackItem tagOnClick={tagOnClick} tack={tack} canEdit={canEdit}></TackItem>
                     </div>
                 );
             })}

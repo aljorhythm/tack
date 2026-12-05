@@ -143,7 +143,7 @@ const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: 
                 className="md:sticky md:top-4 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start"
             />
             <div className="min-w-0 md:col-start-2">
-                <TacksList tagOnClick={tagOnClick} tacks={tacks} />
+                <TacksList tagOnClick={tagOnClick} tacks={tacks} canEdit={isOwner} />
             </div>
         </div>
     );
