@@ -20,13 +20,13 @@ test.describe("navbar", async () => {
         const context = await browser.newContext();
         const page = await context.newPage();
         await page.goto("/");
-        await expect(page.locator("nav >> input")).not.toBeVisible();
+        await expect(page.locator("nav .nav-input-box")).not.toBeVisible();
     });
 
     test("should show input when logged in", async () => {
         const page = await context.newPage();
         await page.goto("/");
-        await expect(page.locator("nav >> input")).toBeVisible();
+        await expect(page.locator("nav .nav-input-box")).toBeVisible();
     });
 
     test("should go to profile page with added tack on add tack", async () => {
@@ -61,10 +61,21 @@ test.describe("navbar", async () => {
         const page = await context.newPage();
         await page.goto("/");
         const url = invalidUrl();
-        const input = page.locator("nav input");
-        await input.click();
-        await page.keyboard.type(`${url} #Pill-One pill-two # `);
+        await page.getByRole("textbox", { name: "Url to tack" }).click();
+        await page.keyboard.type(`${url} #Pill-One pill-two # pill-two pill-three `, { delay: 30 });
+        await expect(page.locator("nav .tag-pill")).toHaveText([
+            "pill-one",
+            "pill-two",
+            "pill-three",
+        ]);
+        // Backspace highlights the pill next to the cursor, a second one deletes it
+        await page.keyboard.press("Backspace");
+        await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("pill-three");
+        await page.keyboard.press("Backspace");
         await expect(page.locator("nav .tag-pill")).toHaveText(["pill-one", "pill-two"]);
+        // ← moves between pills
+        await page.keyboard.press("ArrowLeft");
+        await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("pill-one");
         await page.locator('nav >> button:text("add")').click();
 
         await page.waitForURL(`/profile/${username}`);
@@ -91,7 +102,10 @@ test.describe("navbar", async () => {
         await page.locator("nav >> .search-mode").click();
         await page.keyboard.type("Hello #there  ");
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "there"]);
-        await expect(page.locator("nav input")).toHaveValue("");
+        await expect(page.locator("nav").getByPlaceholder("Filter by tags")).toHaveValue("");
+        // Backspace highlights the pill next to the cursor, a second one deletes it
+        await page.keyboard.press("Backspace");
+        await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("there");
         await page.keyboard.press("Backspace");
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
         await page.keyboard.type("again");

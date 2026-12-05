@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { act, fireEvent, render, waitForElementToBeRemoved } from "@testing-library/react";
 import sleep from "sleep-promise";
 import api from "../pages/api/client";
@@ -59,7 +60,7 @@ describe("input area behaviors", () => {
         });
         const editButton = rendered.container.querySelector(".set-mode-icon");
         fireEvent.click(editButton!);
-        expect(input).toHaveValue("");
+        expect(await rendered.findByPlaceholderText("Filter by tags")).toHaveValue("");
     });
 
     test("submit on keypress enter in input, show loading and clear input on add", async () => {
@@ -86,64 +87,87 @@ describe("input area behaviors", () => {
         expect(await rendered.container.querySelector("input")!).toHaveValue("");
     });
 
-    test("a tag typed after the url becomes a pill on space, and × removes it", async () => {
+    test("space after the url moves to the tags; each tag becomes a pill where you type", async () => {
+        const user = userEvent.setup();
         const rendered = render(<NavbarInput username="" />);
-        const input = rendered.getByRole("textbox");
-        await act(async () => {
-            fireEvent.change(input, { target: { value: "example.com #React" } });
-            fireEvent.keyDown(input, { key: " ", code: "Space" });
-        });
-        expect(input).toHaveValue("example.com ");
-        const remove = rendered.getByRole("button", { name: "Remove tag react" });
-        expect(remove.closest(".tag-pill")).toHaveTextContent("react");
-
-        await act(async () => {
-            fireEvent.click(remove);
-        });
-        expect(rendered.queryByRole("button", { name: "Remove tag react" })).toBeNull();
+        await user.type(rendered.getByRole("textbox", { name: "Url to tack" }), "example.com ");
+        const tags = rendered.getByPlaceholderText("tags");
+        expect(tags).toHaveFocus();
+        // one tag here: typing several in a row is a browser test (user-event keeps its own copy of
+        // the field's value and misses Ark clearing it, so it would append to the old text)
+        await user.type(tags, "#React ");
+        const pills = rendered.container.querySelectorAll(".tag-pill");
+        expect(Array.from(pills).map((p) => p.textContent)).toEqual(["react"]);
+        expect(tags).toHaveValue("");
+        expect(tags).toHaveFocus();
     });
 
-    test("Enter adds the tack with the url and the pills as #tags", async () => {
-        const addTack = jest.spyOn(api, "addTack").mockReturnValue(Promise.resolve(""));
+    test("Backspace highlights the pill next to the cursor, then deletes it; × removes a pill", async () => {
+        const user = userEvent.setup();
         const rendered = render(<NavbarInput username="" />);
-        const input = rendered.getByRole("textbox");
-        await act(async () => {
-            fireEvent.change(input, { target: { value: "example.com #react" } });
-            fireEvent.keyDown(input, { key: " ", code: "Space" });
-            fireEvent.change(input, { target: { value: "example.com later" } });
-            fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
-        });
+        // pills from a paste (see above on typing several in a row)
+        await user.click(rendered.getByRole("textbox", { name: "Url to tack" }));
+        await user.paste("example.com one two three");
+        await user.click(rendered.getByPlaceholderText("tags"));
+        const pillText = () =>
+            Array.from(rendered.container.querySelectorAll(".tag-pill")).map((p) => p.textContent);
+        await user.keyboard("{Backspace}");
+        expect(rendered.container.querySelector(".tag-pill[data-highlighted]")).toHaveTextContent(
+            "three",
+        );
+        await user.keyboard("{Backspace}");
+        expect(pillText()).toEqual(["one", "two"]);
+        await user.click(rendered.getByRole("button", { name: "Remove tag one" }));
+        expect(pillText()).toEqual(["two"]);
+    });
+
+    test("pasting 'url tag tag' into the empty url field splits it into the url and pills", async () => {
+        const user = userEvent.setup();
+        const rendered = render(<NavbarInput username="" />);
+        const url = rendered.getByRole("textbox", { name: "Url to tack" });
+        await user.click(url);
+        await user.paste("example.com/x testing Architecture testing");
+        expect(url).toHaveValue("example.com/x");
+        const pills = rendered.container.querySelectorAll(".tag-pill");
+        expect(Array.from(pills).map((p) => p.textContent)).toEqual(["testing", "architecture"]);
+    });
+
+    test("Enter adds the tack with the url, the pills and a tag still being typed", async () => {
+        const addTack = jest.spyOn(api, "addTack").mockReturnValue(Promise.resolve(""));
+        const user = userEvent.setup();
+        const rendered = render(<NavbarInput username="" />);
+        await user.type(rendered.getByRole("textbox", { name: "Url to tack" }), "example.com ");
+        await user.type(rendered.getByPlaceholderText("tags"), "react later{Enter}");
         expect(addTack).toHaveBeenCalledWith("example.com #react #later");
     });
 
-    test("search: each word becomes a pill on space, and Enter searches all of them", async () => {
+    test("search: each word becomes a pill, and Enter searches all of them", async () => {
+        const user = userEvent.setup();
         const rendered = render(<NavbarInput username="demo" />);
-        await act(async () => {
-            fireEvent.click(rendered.container.querySelector(".search-mode")!);
-        });
+        await user.click(rendered.container.querySelector(".search-mode")!);
         const input = await rendered.findByPlaceholderText("Filter by tags");
-        await act(async () => {
-            fireEvent.change(input, { target: { value: "Testing" } });
-            fireEvent.keyDown(input, { key: " ", code: "Space" });
-        });
-        expect(input).toHaveValue("");
-        expect(rendered.getByRole("button", { name: "Remove tag testing" })).toBeVisible();
-        await act(async () => {
-            fireEvent.change(input, { target: { value: "architecture" } });
-            fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
-        });
+        await user.type(input, "Testing architecture{Enter}");
         expect(mockPush).toHaveBeenCalledWith(
             { pathname: "/profile/[username]", query: { query: "testing architecture" } },
             { pathname: "/profile/demo", query: { query: "testing architecture" } },
         );
     });
 
+    test("space or comma in an empty tags field does nothing (no stray spaces)", async () => {
+        const user = userEvent.setup();
+        const rendered = render(<NavbarInput username="" />);
+        await user.click(rendered.container.querySelector(".search-mode")!);
+        const input = await rendered.findByPlaceholderText("Filter by tags");
+        await user.type(input, "  ,");
+        expect(input).toHaveValue("");
+    });
+
     test("search: a query in the url shows as pills", async () => {
         mockQuery.mockReturnValue({ query: "testing  #Architecture " });
         const rendered = render(<NavbarInput username="" />);
-        expect(rendered.getByRole("button", { name: "Remove tag testing" })).toBeVisible();
-        expect(rendered.getByRole("button", { name: "Remove tag architecture" })).toBeVisible();
-        expect(rendered.getByRole("textbox")).toHaveValue("");
+        const pills = rendered.container.querySelectorAll(".tag-pill");
+        expect(Array.from(pills).map((p) => p.textContent)).toEqual(["testing", "architecture"]);
+        expect(rendered.getByPlaceholderText("Filter by tags")).toHaveValue("");
     });
 
     test("mode should be search when query exists", async () => {
