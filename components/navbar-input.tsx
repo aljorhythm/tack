@@ -1,19 +1,14 @@
 import { FaSearch, FaPlus } from "react-icons/fa";
 import type { IconType } from "react-icons";
+import type { ClipboardEvent, KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import api from "../pages/api/client";
 import classNames from "classnames";
 import { getFirstParamValue } from "../pages/request";
 import { Command } from "./command";
-import {
-    commitTag,
-    commitTerm,
-    removeLastPill,
-    termsToPills,
-    toInputString,
-    toQuery,
-} from "./tag-pills";
+import { termsToPills, toInputString } from "./tag-pills";
+import PillTagsInput, { withPending } from "./pill-tags-input";
 
 enum NavbarInputMode {
     Search = "search",
@@ -25,23 +20,37 @@ type NavbarModeDetails = {
     icon: IconType;
     onTrigger: Function;
     btnText: string;
-    inputPlaceholder: string;
     loadingText?: string;
 };
+
+const URL_PLACEHOLDER = "Tack a url https://...";
 
 export default function NavbarInput({ username }: { username: string }) {
     const [mode, setMode] = useState<NavbarInputMode>(NavbarInputMode.Add);
     const router = useRouter();
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const [inputTextValue, setInputTextValue] = useState<string>("");
-    // add mode: tags typed after the url become pills; search mode: every term is a pill
+    // add mode: a url field, then the tags as pills; search mode: only the tags
+    const urlRef = useRef<HTMLInputElement | null>(null);
+    const tagsRef = useRef<HTMLInputElement | null>(null);
+    const [url, setUrl] = useState<string>("");
     const [pills, setPills] = useState<string[]>([]);
     const [loadingText, setLoadingText] = useState<string | undefined | null>(null);
+    // the tags field only exists once there's a url: focus it after it renders
+    const [focusTags, setFocusTags] = useState(false);
+    useEffect(() => {
+        if (focusTags) {
+            tagsRef.current?.focus();
+            setFocusTags(false);
+        }
+    }, [focusTags]);
+
+    function focusMain() {
+        (mode === NavbarInputMode.Add ? urlRef : tagsRef).current?.focus();
+    }
 
     function tackCommandHandler(event: Event) {
         if ((event as CustomEvent).detail.command === Command.focus_nav_add) {
             setMode(NavbarInputMode.Add);
-            inputRef.current!.focus();
+            urlRef.current?.focus();
         }
     }
 
@@ -52,31 +61,43 @@ export default function NavbarInput({ username }: { username: string }) {
         };
     });
 
+    // depend on the query string, not the router's query object, so a new object with the same
+    // query doesn't reset what's being typed
+    const routeQuery = getFirstParamValue(router?.query, "query");
     useEffect(() => {
-        const query = getFirstParamValue(router?.query, "query");
-        setInputTextValue("");
-        setPills(query ? termsToPills(query) : []);
-        if (query) {
+        setUrl("");
+        setPills(routeQuery ? termsToPills(routeQuery) : []);
+        if (routeQuery) {
             setMode(NavbarInputMode.Search);
         }
-    }, [router.query]);
+    }, [routeQuery]);
+
+    // what's typed in the tags field but not yet a pill (Ark owns it)
+    function typedTag() {
+        return tagsRef.current?.value ?? "";
+    }
+
+    function reset() {
+        setUrl("");
+        setPills([]);
+    }
 
     function setModeOnClick(mode: NavbarInputMode) {
         setMode(mode);
-        setInputTextValue("");
-        setPills([]);
+        reset();
     }
 
     async function addTack() {
         // a tag still being typed counts too
-        const id = await api.addTack(toInputString(commitTag({ text: inputTextValue, pills })));
+        const tags = withPending(pills, typedTag());
+        const id = await api.addTack(toInputString({ text: url, pills: tags }));
         if (id) {
             router.push({ pathname: `/profile/${username}` });
         }
     }
 
     async function search() {
-        const query = { query: toQuery({ text: inputTextValue, pills }) };
+        const query = { query: withPending(pills, typedTag()).join(" ") };
         router.push(
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
@@ -89,7 +110,6 @@ export default function NavbarInput({ username }: { username: string }) {
             className: "add-mode",
             onTrigger: addTack,
             btnText: "add",
-            inputPlaceholder: "Tack a url https://...",
             loadingText: "adding...",
         },
         [NavbarInputMode.Search]: {
@@ -97,12 +117,12 @@ export default function NavbarInput({ username }: { username: string }) {
             className: "search-mode",
             onTrigger: search,
             btnText: "search",
-            inputPlaceholder: "Filter by tags",
         },
     };
 
     useEffect(() => {
-        inputRef.current!.focus();
+        focusMain();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode]);
 
     async function triggerAction(modeDetails: NavbarModeDetails): Promise<void> {
@@ -113,54 +133,63 @@ export default function NavbarInput({ username }: { username: string }) {
             await modeDetails.onTrigger();
         } catch {}
         setLoadingText(null);
-        setInputTextValue("");
-        setPills([]);
+        reset();
     }
 
-    function applyPills(next: { text: string; pills: string[] }) {
-        setInputTextValue(next.text);
-        setPills(next.pills);
+    function isEnter(event: KeyboardEvent<HTMLInputElement>) {
+        return event.code === "Enter" || event.code === "NumpadEnter" || event.key === "Enter";
     }
 
-    function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-        if (event.code === "Enter" || event.code === "NumpadEnter") {
+    // url field: Enter submits; space or Tab after the url moves on to the tags
+    function onUrlKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+        if (isEnter(event)) {
             triggerAction(modeDetails[mode]);
             return;
         }
-        const state = { text: inputTextValue, pills };
-        const atEnd = event.currentTarget.selectionStart === inputTextValue.length;
-        if (mode === NavbarInputMode.Search) {
-            if (event.key === " " || event.key === ",") {
-                // a search term never has a space: space always commits what's typed
-                event.preventDefault();
-                applyPills(commitTerm(state));
-            } else if (event.key === "Backspace" && inputTextValue === "") {
-                const next = removeLastPill(state);
-                if (next !== state) {
-                    event.preventDefault();
-                    applyPills(next);
-                }
-            }
-            return;
-        }
-        if (event.key === " " || event.key === ",") {
-            const next = commitTag(state);
-            if (next !== state) {
-                event.preventDefault();
-                applyPills(next);
-            }
-        } else if (event.key === "Backspace" && atEnd) {
-            const next = removeLastPill(state);
-            if (next !== state) {
-                event.preventDefault();
-                applyPills(next);
-            }
+        const atEnd = event.currentTarget.selectionStart === url.length;
+        if (
+            (event.key === " " || (event.key === "Tab" && !event.shiftKey)) &&
+            url.trim() &&
+            atEnd
+        ) {
+            event.preventDefault();
+            setUrl(url.trim());
+            setFocusTags(true);
         }
     }
 
-    function removePill(tag: string) {
-        setPills(pills.filter((p) => p !== tag));
-        inputRef.current?.focus();
+    // pasting "url tag tag" into the url field splits it into the url and pills
+    function onUrlPaste(event: ClipboardEvent<HTMLInputElement>) {
+        const words = event.clipboardData.getData("text").trim().split(/\s+/);
+        if (url === "" && words.length > 1) {
+            event.preventDefault();
+            setUrl(words[0]);
+            setPills(withPending(pills, words.slice(1).join(" ")));
+            setFocusTags(true);
+        }
+    }
+
+    // tags field: Enter submits (with any tag still typed); Backspace with nothing left goes back
+    // to the end of the url
+    function onTagsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+        if (isEnter(event)) {
+            triggerAction(modeDetails[mode]);
+            return;
+        }
+        // nothing typed yet: a space or comma has nothing to commit, so don't let it in
+        if ((event.key === " " || event.key === ",") && event.currentTarget.value.trim() === "") {
+            event.preventDefault();
+            return;
+        }
+        if (
+            mode === NavbarInputMode.Add &&
+            event.key === "Backspace" &&
+            event.currentTarget.value === "" &&
+            pills.length === 0
+        ) {
+            event.preventDefault();
+            urlRef.current?.focus();
+        }
     }
 
     const CurrentIcon = modeDetails[mode].icon;
@@ -187,50 +216,43 @@ export default function NavbarInput({ username }: { username: string }) {
                     );
                 })}
 
-            <div className="flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-zinc-800 px-3 py-1 ring-1 ring-inset ring-zinc-700 focus-within:ring-orange-500">
+            <div
+                className="nav-input-box flex h-9 min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 [scrollbar-width:none] focus-within:ring-orange-500"
+                onClick={(event) => event.target === event.currentTarget && focusMain()}
+            >
                 <CurrentIcon className="shrink-0 text-zinc-400" />
-                <input
-                    ref={inputRef}
-                    value={inputTextValue}
-                    onKeyDown={onKeyDown}
-                    type="text"
-                    aria-label={
-                        mode === NavbarInputMode.Add
-                            ? "Tack a url, then type tags"
-                            : "Filter by tags"
-                    }
-                    className="h-7 min-w-[8rem] flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
-                    placeholder={modeDetails[mode].inputPlaceholder}
-                    onChange={(e) => setInputTextValue(e.target.value)}
-                />
-                {pills.map((tag) => (
-                    <span
-                        key={tag}
-                        className="tag-pill inline-flex h-6 items-center rounded bg-orange-950 pl-2 font-mono text-xs text-orange-300"
-                    >
-                        {tag}
-                        <button
-                            type="button"
-                            aria-label={`Remove tag ${tag}`}
-                            onClick={() => removePill(tag)}
-                            className="grid h-6 w-6 place-items-center rounded text-orange-300 hover:text-orange-100"
-                        >
-                            <svg
-                                width="10"
-                                height="10"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                aria-hidden="true"
-                                className="pointer-events-none"
-                            >
-                                <path d="M6 6l12 12M18 6L6 18" />
-                            </svg>
-                        </button>
-                    </span>
-                ))}
+                {mode === NavbarInputMode.Add ? (
+                    <input
+                        ref={urlRef}
+                        value={url}
+                        onKeyDown={onUrlKeyDown}
+                        onPaste={onUrlPaste}
+                        type="text"
+                        aria-label="Url to tack"
+                        // grows with the url, so the tags follow right after it
+                        size={Math.max(url.length, 8)}
+                        className={classNames(
+                            "h-7 shrink-0 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none",
+                            { "flex-1": url === "" },
+                        )}
+                        placeholder={URL_PLACEHOLDER}
+                        onChange={(e) => setUrl(e.target.value)}
+                    />
+                ) : (
+                    <></>
+                )}
+                {mode === NavbarInputMode.Search || url !== "" ? (
+                    <PillTagsInput
+                        value={pills}
+                        onValueChange={setPills}
+                        placeholder={mode === NavbarInputMode.Search ? "Filter by tags" : "tags"}
+                        label={mode === NavbarInputMode.Search ? "Filter by tags" : "Tags"}
+                        inputRef={tagsRef}
+                        onInputKeyDown={onTagsKeyDown}
+                    />
+                ) : (
+                    <></>
+                )}
             </div>
 
             <button
