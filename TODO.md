@@ -40,9 +40,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] UI revamp in the **dense** direction (mockup C), one PR per item, each with `tack-preview`
         screenshots (desktop + phone) before and after. Still to do:
     -   [ ] Edit a tack's tags as pills too (today the ⋯ → "edit tags" box is plain text, `a b`)
-    -   [ ] Make the pill tag input nicer (beyond the first version in the navbar: e.g. suggest
-            existing tags while typing, keyboard to move between pills, paste `url #a #b` into
-            pills)
+    -   [ ] Suggest existing tags while typing in the pill input (Ark's combobox would fit;
+            keyboard, paste and in-place pills are done, #51)
     -   [ ] Make viewing a tack nicer: the 🔍 preview (iframe) and 📖 read-text panels under a row
     -   [ ] Emojicon (the user's word, to pin down: emoji icons, e.g. per tag or per tack, or site
             favicons?)
@@ -89,6 +88,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Pill input on Ark UI's TagsInput: pills where the cursor is, Backspace highlights then
+        deletes, ←/→ between pills, paste `url tag tag`, one line that scrolls; Enter adds
 
 -   [x] Search as pills as you type (#46)
 
