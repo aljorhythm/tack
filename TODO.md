@@ -19,6 +19,16 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
+-   [ ] Bug: an empty tag can be saved: a double space between tags (`url #a`) splits into `""`, and
+        `sanitizeTag("")` keeps it. Filter empty tags when adding and editing (import already does).
+        One tack in the prod data has one (data review 2026-12-06)
+-   [ ] Explore: tag sidebar showing the top N tags (plus a filter box for the rest) instead of all
+        of them; the main account has 837 distinct tags, 561 used once. **Check query performance
+        first:** the code creates no MongoDB indexes, so every profile view scans `tacks` by
+        `userId` and `$unwind`s every tag to count them. Look at prod's indexes in Atlas (needs
+        `MONGODB_URI` in Doppler `tack/prd`), `explain()` the tack list and tag-count queries,
+        consider indexes `{userId: 1, created_at: -1}` and `{userId: 1, tags: 1}`, and whether tag
+        counts need caching
 -   [ ] UI revamp, one PR per item, each with `tack-preview` screenshots (desktop + phone) before
         and after:
     -   [ ] Direction first: look and feel (type, colours, spacing, icons) agreed with the user,
@@ -64,6 +74,16 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Later
 
+-   [ ] Title fetching as a feature, not a one-off backfill: record each attempt per tack (e.g.
+        `title_fetch: {status: pending | ok | failed | blocked, attempts, last_attempt_at, last_error}`),
+        a sweep that retries pending/failed ones with backoff (scheduled job), detect challenge
+        pages (`Just a moment...`) as blocked rather than a title, and a manual "refetch title" on a
+        tack. Baseline (data review 2026-12-06): 255 of 713 tacks (35%) have no title, mostly
+        YouTube, LinkedIn, Medium, SVPG; 14 are titled `Just a moment...`
+-   [ ] From the data review (2026-12-06), smaller ideas: warn when tacking a url you already have
+        and offer to add the tags to it (20 pages saved twice); strip tracking parameters (`utm_`,
+        `fbclid`, …) on save (114 urls); rename or merge tags (43 near-duplicate groups, e.g.
+        `microservice`/`microservices`, `gitflow`/`git-flow`); trim titles on save (23)
 -   [ ] TypeScript conventions skill for tack (cf. yat6's `yat6-typescript`)
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
