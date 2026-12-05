@@ -73,7 +73,7 @@ const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: 
     const filterTags = queryTags(query);
 
     return (
-        <div className="profile mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-8 gap-y-3 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="profile mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-8 gap-y-3 px-4 md:grid-cols-[240px_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
             <header className="flex min-w-0 items-center justify-between gap-3 border-b border-zinc-200 pb-3 md:col-start-2 md:row-start-1">
                 <div className="min-w-0">
                     <h1 className="truncate text-lg font-semibold text-zinc-900">
