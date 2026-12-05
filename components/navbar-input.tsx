@@ -6,7 +6,14 @@ import api from "../pages/api/client";
 import classNames from "classnames";
 import { getFirstParamValue } from "../pages/request";
 import { Command } from "./command";
-import { commitTag, removeLastPill, toInputString } from "./tag-pills";
+import {
+    commitTag,
+    commitTerm,
+    removeLastPill,
+    termsToPills,
+    toInputString,
+    toQuery,
+} from "./tag-pills";
 
 enum NavbarInputMode {
     Search = "search",
@@ -27,7 +34,7 @@ export default function NavbarInput({ username }: { username: string }) {
     const router = useRouter();
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [inputTextValue, setInputTextValue] = useState<string>("");
-    // add mode: tags typed after the url become pills
+    // add mode: tags typed after the url become pills; search mode: every term is a pill
     const [pills, setPills] = useState<string[]>([]);
     const [loadingText, setLoadingText] = useState<string | undefined | null>(null);
 
@@ -46,8 +53,10 @@ export default function NavbarInput({ username }: { username: string }) {
     });
 
     useEffect(() => {
-        setInputTextValue(getFirstParamValue(router?.query, "query") || "");
-        if (router?.query?.query) {
+        const query = getFirstParamValue(router?.query, "query");
+        setInputTextValue("");
+        setPills(query ? termsToPills(query) : []);
+        if (query) {
             setMode(NavbarInputMode.Search);
         }
     }, [router.query]);
@@ -67,7 +76,7 @@ export default function NavbarInput({ username }: { username: string }) {
     }
 
     async function search() {
-        const query = { query: inputTextValue };
+        const query = { query: toQuery({ text: inputTextValue, pills }) };
         router.push(
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
@@ -88,7 +97,7 @@ export default function NavbarInput({ username }: { username: string }) {
             className: "search-mode",
             onTrigger: search,
             btnText: "search",
-            inputPlaceholder: "Search",
+            inputPlaceholder: "Filter by tags",
         },
     };
 
@@ -118,11 +127,22 @@ export default function NavbarInput({ username }: { username: string }) {
             triggerAction(modeDetails[mode]);
             return;
         }
-        if (mode !== NavbarInputMode.Add) {
-            return;
-        }
         const state = { text: inputTextValue, pills };
         const atEnd = event.currentTarget.selectionStart === inputTextValue.length;
+        if (mode === NavbarInputMode.Search) {
+            if (event.key === " " || event.key === ",") {
+                // a search term never has a space: space always commits what's typed
+                event.preventDefault();
+                applyPills(commitTerm(state));
+            } else if (event.key === "Backspace" && inputTextValue === "") {
+                const next = removeLastPill(state);
+                if (next !== state) {
+                    event.preventDefault();
+                    applyPills(next);
+                }
+            }
+            return;
+        }
         if (event.key === " " || event.key === ",") {
             const next = commitTag(state);
             if (next !== state) {
@@ -175,7 +195,9 @@ export default function NavbarInput({ username }: { username: string }) {
                     onKeyDown={onKeyDown}
                     type="text"
                     aria-label={
-                        mode === NavbarInputMode.Add ? "Tack a url, then type tags" : "Search"
+                        mode === NavbarInputMode.Add
+                            ? "Tack a url, then type tags"
+                            : "Filter by tags"
                     }
                     className="h-7 min-w-[8rem] flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
                     placeholder={modeDetails[mode].inputPlaceholder}
