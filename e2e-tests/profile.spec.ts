@@ -50,7 +50,7 @@ test.describe("profile", async () => {
         expect(await tagsContainer.count()).toBe(0);
 
         const editInput = await tack.locator(".edit-input");
-        expect(await editInput.inputValue()).toBe("#hello #there");
+        expect(await editInput.inputValue()).toBe("hello there");
         await editInput.fill("#another #two");
 
         editButton = await tack.locator('button:text-is("edit tags")');

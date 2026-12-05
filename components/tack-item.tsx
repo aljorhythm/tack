@@ -107,9 +107,7 @@ export default function TackItem({
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isDeleted, setIsDeleted] = useState(false);
     const [urlToText, setUrlToText] = useState<string | null>(null);
-    const [editTagsInputValue, setEditTagsInputValue] = useState(
-        tack.tags.map((t) => `#${t}`).join(" "),
-    );
+    const [editTagsInputValue, setEditTagsInputValue] = useState(tack.tags.join(" "));
     const editInput = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
@@ -204,7 +202,7 @@ export default function TackItem({
                                         type="button"
                                         key={tag}
                                         onClick={() => tagOnClick && tagOnClick(tag)}
-                                        className="tag h-[22px] rounded bg-orange-50 px-1.5 font-mono text-[11px] leading-[22px] text-orange-800 ring-1 ring-inset ring-orange-200 before:content-['#'] hover:bg-orange-100"
+                                        className="tag h-[22px] rounded bg-orange-50 px-1.5 font-mono text-[11px] leading-[22px] text-orange-800 ring-1 ring-inset ring-orange-200 hover:bg-orange-100"
                                     >
                                         {tag}
                                     </button>

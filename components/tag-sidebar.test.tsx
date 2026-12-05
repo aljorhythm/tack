@@ -72,10 +72,10 @@ describe("TagSidebar", () => {
         expect(nav).toBeVisible();
         expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("href", "/profile/demo");
         expect(screen.getByRole("link", { name: "All" })).not.toHaveAttribute("aria-current");
-        const testing = screen.getByRole("link", { name: /#testing/ });
+        const testing = screen.getByRole("link", { name: /^testing/ });
         expect(testing).toHaveAttribute("href", "/profile/demo?query=testing");
         expect(testing).not.toHaveAttribute("aria-current");
-        const later = screen.getByRole("link", { name: /#later/ });
+        const later = screen.getByRole("link", { name: /^later/ });
         expect(later).toHaveAttribute("href", "/profile/demo");
         expect(later).toHaveAttribute("aria-current", "true");
     });
