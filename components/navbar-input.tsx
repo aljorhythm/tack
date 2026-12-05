@@ -184,7 +184,7 @@ export default function NavbarInput({ username }: { username: string }) {
                 {pills.map((tag) => (
                     <span
                         key={tag}
-                        className="tag-pill inline-flex h-6 items-center rounded bg-orange-950 pl-2 font-mono text-xs text-orange-300 before:content-['#']"
+                        className="tag-pill inline-flex h-6 items-center rounded bg-orange-950 pl-2 font-mono text-xs text-orange-300"
                     >
                         {tag}
                         <button
