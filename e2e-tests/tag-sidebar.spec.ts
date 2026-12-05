@@ -102,4 +102,18 @@ test.describe("tag sidebar on a profile", () => {
         );
         expect(overflow).toBeLessThanOrEqual(0);
     });
+
+    test("with a filter leaving few tacks, the list starts right under the profile header", async () => {
+        const page = await context.newPage();
+        // on a phone the tag chips sit between the header and the list, by design
+        test.skip(page.viewportSize()!.width < 768, "desktop layout only");
+        // "later" matches 1 tack, so the sidebar is much taller than the list
+        await page.goto(`/profile/${username}?query=later`);
+        await expect(page.locator(".tack")).toHaveCount(1);
+        const header = (await page.locator(".profile header").boundingBox())!;
+        const firstTack = (await page.locator(".tack").first().boundingBox())!;
+        const gap = firstTack.y - (header.y + header.height);
+        expect(gap).toBeGreaterThanOrEqual(0);
+        expect(gap).toBeLessThan(40);
+    });
 });
