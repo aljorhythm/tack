@@ -200,7 +200,8 @@ test.describe("profile with query", () => {
         const page = await context.newPage();
         const randomString = faker.word.sample();
         await page.goto(`/profile/${username}?query=${randomString}`);
-        await expect(page.locator(`nav >> input`)).toHaveValue(randomString);
+        await expect(page.locator(`nav .tag-pill`)).toHaveText([randomString.toLowerCase()]);
+        await expect(page.locator(`nav >> input`)).toHaveValue("");
     });
 
     test("copy to clipboard", async () => {

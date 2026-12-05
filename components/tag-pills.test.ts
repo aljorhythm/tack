@@ -1,4 +1,11 @@
-import { commitTag, removeLastPill, toInputString } from "./tag-pills";
+import {
+    commitTag,
+    commitTerm,
+    removeLastPill,
+    termsToPills,
+    toInputString,
+    toQuery,
+} from "./tag-pills";
 
 describe("commitTag()", () => {
     test("turns the word typed after the url into a pill, without # and lowercased", () => {
@@ -66,6 +73,41 @@ describe("toInputString()", () => {
 
     test("is just the text when there are no pills", () => {
         expect(toInputString({ text: "example.com #a #b", pills: [] })).toBe("example.com #a #b");
+    });
+});
+
+describe("search: commitTerm()", () => {
+    test("every word is a term: it becomes a pill, sanitized", () => {
+        expect(commitTerm({ text: "#Testing", pills: ["a"] })).toEqual({
+            text: "",
+            pills: ["a", "testing"],
+        });
+    });
+
+    test("ignores spaces, a lone # and duplicates", () => {
+        const spaces = { text: " ", pills: ["a"] };
+        expect(commitTerm(spaces)).toEqual({ text: "", pills: ["a"] });
+        expect(commitTerm({ text: "#", pills: [] })).toEqual({ text: "", pills: [] });
+        expect(commitTerm({ text: "a", pills: ["a"] })).toEqual({ text: "", pills: ["a"] });
+    });
+});
+
+describe("search: removeLastPill()", () => {
+    test("removes the last pill when the input is empty", () => {
+        expect(removeLastPill({ text: "", pills: ["a", "b"] })).toEqual({ text: "", pills: ["a"] });
+    });
+});
+
+describe("search: toQuery() and termsToPills()", () => {
+    test("the query is the pills plus any term still typed, space-separated", () => {
+        expect(toQuery({ text: "#Later ", pills: ["testing"] })).toBe("testing later");
+    });
+
+    test("a query string becomes pills, ignoring extra spaces and #", () => {
+        expect(termsToPills("testing  #Architecture testing ")).toEqual([
+            "testing",
+            "architecture",
+        ]);
     });
 });
 

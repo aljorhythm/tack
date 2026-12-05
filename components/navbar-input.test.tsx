@@ -5,6 +5,7 @@ import { Command } from "./command";
 import NavbarInput from "./navbar-input";
 
 const mockQuery = jest.fn();
+const mockPush = jest.fn();
 
 jest.mock("next/router", () => ({
     useRouter() {
@@ -13,6 +14,7 @@ jest.mock("next/router", () => ({
             pathname: "",
             query: mockQuery(),
             asPath: "",
+            push: mockPush,
         };
     },
 }));
@@ -29,7 +31,7 @@ describe("input area behaviors", () => {
         await act(() => {
             fireEvent.click(editButton!);
         });
-        const input = await rendered.findByPlaceholderText("Search");
+        const input = await rendered.findByPlaceholderText("Filter by tags");
         expect(input).toHaveFocus();
     });
 
@@ -112,6 +114,36 @@ describe("input area behaviors", () => {
             fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
         });
         expect(addTack).toHaveBeenCalledWith("example.com #react #later");
+    });
+
+    test("search: each word becomes a pill on space, and Enter searches all of them", async () => {
+        const rendered = render(<NavbarInput username="demo" />);
+        await act(async () => {
+            fireEvent.click(rendered.container.querySelector(".search-mode")!);
+        });
+        const input = await rendered.findByPlaceholderText("Filter by tags");
+        await act(async () => {
+            fireEvent.change(input, { target: { value: "Testing" } });
+            fireEvent.keyDown(input, { key: " ", code: "Space" });
+        });
+        expect(input).toHaveValue("");
+        expect(rendered.getByRole("button", { name: "Remove tag testing" })).toBeVisible();
+        await act(async () => {
+            fireEvent.change(input, { target: { value: "architecture" } });
+            fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+        });
+        expect(mockPush).toHaveBeenCalledWith(
+            { pathname: "/profile/[username]", query: { query: "testing architecture" } },
+            { pathname: "/profile/demo", query: { query: "testing architecture" } },
+        );
+    });
+
+    test("search: a query in the url shows as pills", async () => {
+        mockQuery.mockReturnValue({ query: "testing  #Architecture " });
+        const rendered = render(<NavbarInput username="" />);
+        expect(rendered.getByRole("button", { name: "Remove tag testing" })).toBeVisible();
+        expect(rendered.getByRole("button", { name: "Remove tag architecture" })).toBeVisible();
+        expect(rendered.getByRole("textbox")).toHaveValue("");
     });
 
     test("mode should be search when query exists", async () => {

@@ -79,10 +79,25 @@ test.describe("navbar", async () => {
         const inputString = `#hello #there`;
 
         await page.locator("nav >> .search-mode").click();
-        await page.locator("nav >> [placeholder='Search']").fill(inputString);
+        await page.locator("nav >> [placeholder='Filter by tags']").fill(inputString);
         await page.locator('nav >> button:text("search")').click();
 
-        await page.waitForURL(`/profile/${username}?query=%23hello+%23there`);
+        await page.waitForURL(`/profile/${username}?query=hello+there`);
+    });
+
+    test("search terms become pills as you type, and Enter filters by all of them", async () => {
+        const page = await context.newPage();
+        await page.goto("/");
+        await page.locator("nav >> .search-mode").click();
+        await page.keyboard.type("Hello #there  ");
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "there"]);
+        await expect(page.locator("nav input")).toHaveValue("");
+        await page.keyboard.press("Backspace");
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
+        await page.keyboard.type("again");
+        await page.keyboard.press("Enter");
+        await page.waitForURL(`/profile/${username}?query=hello+again`);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "again"]);
     });
 
     test("should go to home when press on logo", async () => {
