@@ -53,8 +53,10 @@ describe("tack item", () => {
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
-        const input = await rendered.findByDisplayValue("thisistheinputbox");
-        expect(input).toHaveFocus();
+        // the tags show as pills, with the cursor after them
+        const pills = rendered.container.querySelectorAll(".edit-tags .tag-pill");
+        expect(Array.from(pills).map((p) => p.textContent)).toEqual(["thisistheinputbox"]);
+        expect(await rendered.findByPlaceholderText("tags")).toHaveFocus();
     });
 
     test("edit tags input should submit on enter", async () => {
@@ -73,12 +75,12 @@ describe("tack item", () => {
         fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
         const editButton = rendered.getByRole("button", { name: /edit/ });
         fireEvent.click(editButton);
-        const input = await rendered.findByDisplayValue("thisistheinputbox");
+        const input = await rendered.findByPlaceholderText("tags");
 
         await act(async () => {
             fireEvent.keyDown(input, { key: "Enter", code: "Enter", charCode: 13 });
         });
-        expect(spyEditMyTag).toHaveBeenCalledTimes(1);
+        expect(spyEditMyTag).toHaveBeenCalledWith("", "thisistheinputbox");
     });
 
     test("tags show without # in their text, and edit and delete are in the actions menu", async () => {

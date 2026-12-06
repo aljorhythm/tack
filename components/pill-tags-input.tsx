@@ -13,6 +13,22 @@ export function withPending(tags: string[], typed: string): string[] {
     return termsToPills([...tags, typed].join(" "));
 }
 
+// dark: the navbar; light: on a page (e.g. editing a tack's tags), matching the tag chips
+const TONES = {
+    dark: {
+        pill: "bg-orange-950 text-orange-300 data-[highlighted]:bg-orange-600 data-[highlighted]:text-zinc-950 data-[highlighted]:ring-2 data-[highlighted]:ring-orange-300",
+        remove: "hover:text-orange-100",
+        itemInput: "bg-zinc-700 text-zinc-50",
+        input: "text-zinc-50 placeholder:text-zinc-500",
+    },
+    light: {
+        pill: "bg-orange-50 text-orange-800 ring-1 ring-inset ring-orange-200 data-[highlighted]:bg-orange-600 data-[highlighted]:text-white data-[highlighted]:ring-orange-600",
+        remove: "hover:text-orange-950",
+        itemInput: "bg-white text-zinc-900 ring-1 ring-zinc-300",
+        input: "text-zinc-900 placeholder:text-zinc-400",
+    },
+};
+
 export default function PillTagsInput({
     value,
     onValueChange,
@@ -21,6 +37,7 @@ export default function PillTagsInput({
     inputRef,
     onInputKeyDown,
     className = "",
+    tone = "dark",
 }: {
     value: string[];
     onValueChange: (tags: string[]) => void;
@@ -29,7 +46,9 @@ export default function PillTagsInput({
     inputRef?: RefObject<HTMLInputElement | null>;
     onInputKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
     className?: string;
+    tone?: keyof typeof TONES;
 }) {
+    const styles = TONES[tone];
     return (
         <TagsInput.Root
             value={value}
@@ -51,9 +70,13 @@ export default function PillTagsInput({
             <TagsInput.Control className="flex flex-1 flex-nowrap items-center gap-1">
                 {value.map((tag, index) => (
                     <TagsInput.Item key={tag} index={index} value={tag}>
-                        <TagsInput.ItemPreview className="tag-pill inline-flex shrink-0 h-6 items-center rounded bg-orange-950 pl-2 font-mono text-xs text-orange-300 data-[highlighted]:bg-orange-600 data-[highlighted]:text-zinc-950 data-[highlighted]:ring-2 data-[highlighted]:ring-orange-300">
+                        <TagsInput.ItemPreview
+                            className={`tag-pill inline-flex h-6 shrink-0 items-center rounded pl-2 font-mono text-xs ${styles.pill}`}
+                        >
                             <TagsInput.ItemText>{tag}</TagsInput.ItemText>
-                            <TagsInput.ItemDeleteTrigger className="grid h-6 w-6 place-items-center rounded hover:text-orange-100">
+                            <TagsInput.ItemDeleteTrigger
+                                className={`grid h-6 w-6 place-items-center rounded ${styles.remove}`}
+                            >
                                 <svg
                                     width="10"
                                     height="10"
@@ -69,14 +92,16 @@ export default function PillTagsInput({
                                 </svg>
                             </TagsInput.ItemDeleteTrigger>
                         </TagsInput.ItemPreview>
-                        <TagsInput.ItemInput className="h-6 w-24 rounded bg-zinc-700 px-2 font-mono text-xs text-zinc-50 focus:outline-none" />
+                        <TagsInput.ItemInput
+                            className={`h-6 w-24 rounded px-2 font-mono text-xs focus:outline-none ${styles.itemInput}`}
+                        />
                     </TagsInput.Item>
                 ))}
                 <TagsInput.Input
                     ref={inputRef}
                     placeholder={placeholder}
                     onKeyDown={onInputKeyDown}
-                    className="h-7 min-w-[6rem] flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
+                    className={`h-7 min-w-[6rem] flex-1 border-none bg-transparent font-mono text-[13px] focus:outline-none ${styles.input}`}
                 />
             </TagsInput.Control>
             <TagsInput.HiddenInput />
