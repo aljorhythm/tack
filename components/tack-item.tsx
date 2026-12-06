@@ -2,6 +2,7 @@ import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
 import type { Tack } from "../pages/api/tack/types";
 import api from "../pages/api/client";
+import PillTagsInput, { withPending } from "./pill-tags-input";
 
 // "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.
 export function formatTackDate(
@@ -110,7 +111,7 @@ export default function TackItem({
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isDeleted, setIsDeleted] = useState(false);
     const [urlToText, setUrlToText] = useState<string | null>(null);
-    const [editTagsInputValue, setEditTagsInputValue] = useState(tack.tags.join(" "));
+    const [editTags, setEditTags] = useState<string[]>(tack.tags);
     const editInput = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
@@ -125,12 +126,15 @@ export default function TackItem({
 
     function startEdit() {
         setMenuOpen(false);
+        setEditTags(tack.tags);
         setEditing(true);
     }
 
     async function save() {
+        // a tag still being typed counts too
+        const tags = withPending(editTags, editInput.current?.value ?? "");
         setEditing(false);
-        await api.editMyTack(tack.id, editTagsInputValue);
+        await api.editMyTack(tack.id, tags.join(" "));
         const updatedTack = await api.getMyTack(tack.id);
         setTack(updatedTack);
     }
@@ -171,25 +175,22 @@ export default function TackItem({
                     </div>
 
                     {isEditing ? (
-                        <div className="flex items-center gap-2 sm:col-span-2">
-                            <label className="sr-only" htmlFor={`edit-tags-${tack.id}`}>
-                                Tags
-                            </label>
-                            <input
-                                id={`edit-tags-${tack.id}`}
-                                ref={editInput}
-                                value={editTagsInputValue}
-                                className="edit-input h-8 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 font-mono text-xs text-zinc-900 focus:border-orange-500 focus:outline-none"
-                                onChange={(e) => {
-                                    setEditTagsInputValue(e.target.value);
-                                }}
-                                onKeyDown={(event) => {
-                                    if (event.code === "Enter" || event.code === "NumpadEnter") {
-                                        save();
-                                    }
-                                }}
-                                required
-                            />
+                        <div className="edit-tags flex min-w-0 items-center gap-2 sm:col-span-2">
+                            <div className="flex h-8 min-w-0 flex-1 items-center overflow-x-auto rounded-md border border-zinc-300 bg-white px-2 [scrollbar-width:none] focus-within:border-orange-500">
+                                <PillTagsInput
+                                    tone="light"
+                                    value={editTags}
+                                    onValueChange={setEditTags}
+                                    placeholder="tags"
+                                    label="Tags"
+                                    inputRef={editInput}
+                                    onInputKeyDown={(event) => {
+                                        if (event.key === "Enter") {
+                                            save();
+                                        }
+                                    }}
+                                />
+                            </div>
                             <button
                                 className="h-8 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
                                 onClick={save}

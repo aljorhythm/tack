@@ -72,9 +72,14 @@ test.describe("profile", async () => {
         tagsContainer = await tack.locator(".tags");
         expect(await tagsContainer.count()).toBe(0);
 
-        const editInput = await tack.locator(".edit-input");
-        expect(await editInput.inputValue()).toBe("hello there");
-        await editInput.fill("#another #two");
+        // the tags are pills: remove both, type new ones
+        const editTags = tack.locator(".edit-tags");
+        await expect(editTags.locator(".tag-pill")).toHaveText(["hello", "there"]);
+        await editTags.getByRole("button", { name: "Remove tag hello" }).click();
+        await editTags.getByRole("button", { name: "Remove tag there" }).click();
+        await editTags.getByPlaceholder("tags").click();
+        await page.keyboard.type("#another two ", { delay: 30 });
+        await expect(editTags.locator(".tag-pill")).toHaveText(["another", "two"]);
 
         editButton = await tack.locator('button:text-is("edit tags")');
         expect(await editButton.count()).toBe(0);
