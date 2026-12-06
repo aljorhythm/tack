@@ -98,11 +98,14 @@ export default function TackItem({
     tack: tackArg,
     tagOnClick,
     canEdit = false,
+    canReadText = false,
 }: {
     tack: Tack;
     tagOnClick?: (tag: string) => void;
     // the viewer owns this tack: show the actions menu (edit tags, delete)
     canEdit?: boolean;
+    // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
+    canReadText?: boolean;
 }) {
     const [tack, setTack] = useState<Tack>(tackArg);
     const [isViewing, setViewing] = useState(false);
@@ -236,17 +239,21 @@ export default function TackItem({
                     >
                         <PreviewIcon />
                     </button>
-                    <button
-                        type="button"
-                        aria-label="Read text"
-                        aria-pressed={isViewingUrllToText}
-                        className={classNames(iconButton, {
-                            "bg-zinc-100 text-zinc-900": isViewingUrllToText,
-                        })}
-                        onClick={toggleSetViewingUrlToText}
-                    >
-                        <ReadIcon />
-                    </button>
+                    {canReadText ? (
+                        <button
+                            type="button"
+                            aria-label="Read text"
+                            aria-pressed={isViewingUrllToText}
+                            className={classNames(iconButton, {
+                                "bg-zinc-100 text-zinc-900": isViewingUrllToText,
+                            })}
+                            onClick={toggleSetViewingUrlToText}
+                        >
+                            <ReadIcon />
+                        </button>
+                    ) : (
+                        <></>
+                    )}
                     {canEdit ? (
                         <>
                             <button

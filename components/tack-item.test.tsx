@@ -114,6 +114,23 @@ describe("tack item", () => {
         expect(rendered.queryByRole("button", { name: "More actions" })).toBeNull();
         expect(rendered.getByRole("button", { name: "Preview site" })).toBeVisible();
     });
+
+    test("read text only for a signed-in viewer (the text endpoint needs a login)", async () => {
+        const tack: Tack = {
+            url: "https://example.invalid/",
+            userId: "",
+            id: "",
+            tags: ["testing"],
+            created_at: new Date(),
+            title: "A title",
+        };
+        const visitor = render(<TackItem tack={tack} />);
+        expect(visitor.queryByRole("button", { name: "Read text" })).toBeNull();
+        visitor.unmount();
+
+        const signedIn = render(<TackItem tack={tack} canReadText />);
+        expect(signedIn.getByRole("button", { name: "Read text" })).toBeVisible();
+    });
 });
 
 export {};

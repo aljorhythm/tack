@@ -18,13 +18,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Next
 
--   [ ] The old `/tacks/search` page still has its own search box (placeholder
-        `#photography #singapore`), not pills. Restyle it with search pills, or remove it now that
-        the navbar search and the tag sidebar cover it (its search prompts are your top tags, which
-        the sidebar shows)
--   [ ] 📖 read text shows for logged-out visitors, but `/api/tack/[id]/text` needs a login since
-        #29, so they get an empty panel. Hide it when logged out, or make that endpoint public for
-        public tacks
 -   [ ] Bug: an empty tag can be saved: a double space between tags (`url #a`) splits into `""`, and
         `sanitizeTag("")` keeps it. Filter empty tags when adding and editing (import already does).
         One tack in the prod data has one (data review 2026-12-06). Also `sanitizeTag("#")` returns
@@ -39,8 +32,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         counts need caching
 -   [ ] UI revamp in the **dense** direction (mockup C), one PR per item, each with `tack-preview`
         screenshots (desktop + phone) before and after. Still to do:
-    -   [ ] Suggest existing tags while typing in the pill input (Ark's combobox would fit;
-            keyboard, paste and in-place pills are done, #51)
     -   [ ] Make viewing a tack nicer: the 🔍 preview (iframe) and 📖 read-text panels under a row
     -   [ ] Explore page: tags with counts, in the dense style
     -   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag
@@ -85,6 +76,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] 📖 Read text only for signed-in viewers (its endpoint needs a login); visitors no longer get
+        an empty panel
 
 -   [x] Brand icon (favicon): orange pin on a dark tile, svg + ico + home-screen icon
 

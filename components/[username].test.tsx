@@ -25,6 +25,7 @@ describe("copy to clipboard", () => {
                 <Profile
                     key={null}
                     isOwner={false}
+                    isSignedIn={false}
                     user={{
                         id: "",
                         email: "",
