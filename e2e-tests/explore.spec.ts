@@ -37,36 +37,57 @@ test.describe.serial("explore tacks", async () => {
             });
     });
 
-    test("should show tags with counts at /explore", async () => {
+    test("should show tags with counts at /explore, most used first", async () => {
         const page = await context.newPage();
         await page.goto(`/explore`);
-        await expect(page.locator("body")).toContainText("Your Popular Tags");
-        const container = await page.locator(".popular-tags");
-        expect(container).toBeVisible();
-        const popularTagElements = await container.locator(".popular-tag");
-        const count = await popularTagElements.count();
-        expect(count).toEqual(expectedPopularTags.length);
+        await expect(page.getByRole("heading", { name: "Your tags" })).toBeVisible();
+        const tiles = page.locator(".popular-tags .popular-tag");
+        await expect(tiles).toHaveCount(expectedPopularTags.length);
 
-        const receivedPopularTags = await Promise.all(
-            Array.from({ length: count }).map(async (_, i) => {
-                const tagElement = popularTagElements.nth(i);
+        const received = await Promise.all(
+            Array.from({ length: expectedPopularTags.length }).map(async (_, i) => {
+                const tile = tiles.nth(i);
                 const [tag, count] = await Promise.all([
-                    tagElement.locator(".tag").innerText(),
-                    tagElement.locator(".count").innerText(),
+                    tile.locator(".tag").innerText(),
+                    tile.locator(".count").innerText(),
                 ]);
-
                 return { tag, count: parseInt(count) };
             }),
         );
+        // most used first, then by name
+        const sorted = [...expectedPopularTags].sort(
+            (a, b) => b.count - a.count || a.tag.localeCompare(b.tag),
+        );
+        expect(received).toEqual(sorted);
+    });
 
-        expect(receivedPopularTags).toEqual(expect.arrayContaining(expectedPopularTags));
+    test("each tag is a link to your profile filtered by it", async () => {
+        const page = await context.newPage();
+        await page.goto(`/explore`);
+        const first = page.locator(".popular-tags .popular-tag").first();
+        const tag = await first.locator(".tag").innerText();
+        await expect(first).toHaveAttribute("href", `/profile/${username}?query=${tag}`);
+        await first.click();
+        await page.waitForURL(`/profile/${username}?query=${tag}`);
+    });
 
-        // a tag opens your own profile filtered by it
-        const url = `/profile/${username}?query=${await popularTagElements
-            .nth(0)
-            .locator(".tag")
-            .innerText()}`;
-        await popularTagElements.nth(0).click();
-        await page.waitForURL(url);
+    test("a tag's name and count don't run together, at any width", async () => {
+        const page = await context.newPage();
+        await page.goto(`/explore`);
+        const tiles = page.locator(".popular-tags .popular-tag");
+        await expect(tiles.first()).toBeVisible();
+        for (let i = 0; i < (await tiles.count()); i++) {
+            const name = (await tiles.nth(i).locator(".tag").boundingBox())!;
+            const count = (await tiles.nth(i).locator(".count").boundingBox())!;
+            expect(
+                count.x - (name.x + name.width),
+                await tiles.nth(i).innerText(),
+            ).toBeGreaterThanOrEqual(8);
+        }
+        // and the page doesn't scroll sideways
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
     });
 });

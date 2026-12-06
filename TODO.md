@@ -33,9 +33,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] UI revamp in the **dense** direction (mockup C), one PR per item, each with `tack-preview`
         screenshots (desktop + phone) before and after. Still to do:
     -   [ ] Make viewing a tack nicer: the 🔍 preview (iframe) and 📖 read-text panels under a row
-    -   [ ] Explore page: tags with counts, in the dense style
-    -   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag
-            box only gets a width from `lg:`
 -   [ ] Unit test coverage: add a `tack-coverage` command (`jest --coverage`), measure over all
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
         the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
@@ -76,6 +73,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Explore page in the dense style: tag tiles in a grid (1 to 4 columns), most used first then
+        by name, links to your filtered profile; fixes names and counts running together on phones
 
 -   [x] 📖 Read text only for signed-in viewers (its endpoint needs a login); visitors no longer get
         an empty panel
