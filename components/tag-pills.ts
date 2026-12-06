@@ -11,8 +11,7 @@ export function commitTag(state: PillInput): PillInput {
         return state;
     }
     const word = words[words.length - 1];
-    // sanitizeTag("#") gives "#" (see TODO.md, the empty-tag bug), so a word of only # is no tag
-    const tag = /^#*$/.test(word) ? "" : sanitizeTag(word);
+    const tag = sanitizeTag(word);
     const text = words.slice(0, -1).join(" ") + " ";
     const pills = tag && !state.pills.includes(tag) ? [...state.pills, tag] : state.pills;
     return { text, pills };
@@ -36,7 +35,7 @@ export function toInputString(state: PillInput): string {
 function addTerms(pills: string[], words: string[]): string[] {
     const next = [...pills];
     for (const word of words) {
-        const tag = /^#*$/.test(word) ? "" : sanitizeTag(word);
+        const tag = sanitizeTag(word);
         if (tag && !next.includes(tag)) {
             next.push(tag);
         }

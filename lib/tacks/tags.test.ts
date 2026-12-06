@@ -7,6 +7,11 @@ test("sanitizeTag()", () => {
     expect(sanitizeTag("OnE")).toBe("one");
 });
 
+test("sanitizeTag() of only # is empty, not a tag", () => {
+    expect(sanitizeTag("#")).toBe("");
+    expect(sanitizeTag("##")).toBe("");
+});
+
 describe("queryTerms()", () => {
     test("ignores extra spaces, so a trailing space finds the same tacks", () => {
         expect(queryTerms("testing ")).toEqual(["testing"]);

@@ -1,4 +1,4 @@
-import { sanitizeTag } from "./tags";
+import { tagsFrom } from "./tags";
 
 export type Tack = {
     url: string;
@@ -22,5 +22,5 @@ export type PopularTag = {
 // The url and tags in a tack input: the first word is the url, the rest are tags.
 export function parseTackInput(createFrom: CreateTackFrom): { url: string; tags: string[] } {
     const parsedElements = createFrom.inputString.split(" ");
-    return { url: parsedElements[0], tags: parsedElements.slice(1).map(sanitizeTag) };
+    return { url: parsedElements[0], tags: tagsFrom(parsedElements.slice(1)) };
 }

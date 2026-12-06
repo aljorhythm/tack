@@ -1,6 +1,6 @@
 import type { Filter } from "mongodb";
 import { ObjectId } from "mongodb";
-import { queryTerms, sanitizeTag } from "../tacks/tags";
+import { queryTerms, tagsFrom } from "../tacks/tags";
 import type { DbTack } from "../tacks/tack-repository";
 import {
     getTacksByUserId,
@@ -151,7 +151,7 @@ export class UserClass implements User {
     }
 
     static tagsStringToTags(tagsString: string): string[] {
-        return tagsString.split(" ").map(sanitizeTag);
+        return tagsFrom(tagsString.split(" "));
     }
 }
 
