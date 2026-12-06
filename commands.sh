@@ -37,6 +37,20 @@ tack-format-check() ( cd "$TACK_ROOT" && _tack_node npx prettier --check . )
 # ── run ────────────────────────────────────────────────────────────────────────────────────────────────────
 tack-dev()       ( cd "$TACK_ROOT" && _tack_node npm run dev -- -p "${PORT:-3100}" )                  # dev server + local db → http://localhost:3100
 tack-start()     ( cd "$TACK_ROOT" && tack-build && _tack_node npm run start:dev-db -- -p "${PORT:-3100}" )  # production build + local db
+tack-explore() (                                                                    # build, start, seed, open signed in as demo
+  cd "$TACK_ROOT" || exit 1
+  port="${PORT:-3100}"
+  if lsof -t -i:"$port" >/dev/null 2>&1; then echo "port $port is in use; set PORT to a free one" >&2; exit 1; fi
+  tack-build || exit 1
+  _tack_node npm run start:dev-db -- -p "$port" &
+  server=$!
+  trap 'kill -TERM $server 2>/dev/null' EXIT INT TERM
+  until curl -sf "localhost:$port/api/health" >/dev/null; do sleep 1; done
+  PORT="$port" tack-seed || exit 1
+  open "http://localhost:$port/api/local/demo-login" 2>/dev/null || echo "open http://localhost:$port/api/local/demo-login"
+  echo "tack is running at http://localhost:$port, signed in as demo. Ctrl-C stops it."
+  wait $server
+)
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
 tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
@@ -88,6 +102,7 @@ tack commands (source commands.sh to get them):
 
   run       tack-dev              dev server + local MongoDB → http://localhost:3100 (PORT to change)
             tack-start            production build + local MongoDB
+            tack-explore          build, start with the local db, seed demo data, open signed in as demo
             tack-db-reset         empty the local database (.dev-db/); stop the server first
             tack-seed             demo user (demo / DemoPass123) + tacks in the running local app
             tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/

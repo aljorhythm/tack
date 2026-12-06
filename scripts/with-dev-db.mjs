@@ -39,6 +39,8 @@ const env = {
     PATH: `node_modules/.bin:${process.env.PATH}`,
     MONGODB_URI: uri,
     AUTH_TOKEN_SECRET: process.env.AUTH_TOKEN_SECRET || "dev-only-secret",
+    // our own throwaway database: allow /api/local/demo-login (never set with a real MONGODB_URI)
+    ...(mongo ? { TACK_DEV_LOGIN: "1" } : {}),
 };
 
 const child = spawn(cmd, args, { env, stdio: "inherit" });

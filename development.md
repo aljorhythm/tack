@@ -18,6 +18,7 @@ tack-watch            # TDD loop (unit tests on save)
 tack-check            # typecheck + unit tests — must pass before every commit
 tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
 tack-dev              # app + local MongoDB → http://localhost:3100
+tack-explore          # try it yourself: build, start, seed, open signed in as demo (Ctrl-C stops)
 tack-seed             # demo user (demo / DemoPass123) + tacks in the running app
 tack-screenshot       # desktop + phone screenshots as demo → screenshots/
 tack-evidence         # screenshots → Cloudinary → Markdown for the PR
