@@ -42,8 +42,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
     -   [ ] Suggest existing tags while typing in the pill input (Ark's combobox would fit;
             keyboard, paste and in-place pills are done, #51)
     -   [ ] Make viewing a tack nicer: the 🔍 preview (iframe) and 📖 read-text panels under a row
-    -   [ ] Emojicon (the user's word, to pin down: emoji icons, e.g. per tag or per tack, or site
-            favicons?)
     -   [ ] Explore page: tags with counts, in the dense style
     -   [ ] Explore page at phone width: tag names and counts run together (`reference4`); the tag
             box only gets a width from `lg:`
@@ -87,6 +85,8 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 -   [ ] Remove or update the stale Trello / Mural links in the README
 
 ## Done
+
+-   [x] Brand icon (favicon): orange pin on a dark tile, svg + ico + home-screen icon
 
 -   [x] Edit a tack's tags as pills (the pill input, light variant)
 

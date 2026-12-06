@@ -10,6 +10,16 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Brand icon: an orange pin on a dark tile (2026-12-06)
+
+tack's icon (browser tab, bookmarks, phone home screen) is a pushpin in the accent orange
+(`#f97316`) on a dark zinc tile (`#18181b`), matching the header. Files: `public/favicon.svg` (the
+source), `favicon.ico` (16/32/48 px, for old browsers) and `apple-touch-icon.png` (180 px, square:
+iOS rounds the corners).
+
+-   **Why:** "tack" is a pin; picked from four drafts as the one that reads best at 16 px and fits
+    the dense look.
+
 ### Tags have no spaces (2026-12-06)
 
 A tag is one word: lowercase, no spaces, hyphens for multi-word tags (`system-design`, `ci-cd`),
