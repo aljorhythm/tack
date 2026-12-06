@@ -39,6 +39,7 @@ run on the Node version in `.nvmrc` (via [mise](https://mise.jdx.dev) when insta
 source ~/tack/commands.sh
 tack-install                    # first time: dependencies, Playwright browsers, agent skills, git hooks
 tack-dev                        # app + local database → http://localhost:3100
+tack-explore                    # build, start, seed demo data, open in your browser signed in as demo
 tack-check                      # typecheck + unit tests, before committing
 tack-e2e                        # build, start on port 3100, API + browser tests, stop
 PORT=3200 tack-e2e              # if 3100 is taken
