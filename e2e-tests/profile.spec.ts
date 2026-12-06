@@ -54,6 +54,24 @@ test.describe("profile", async () => {
         await expect(rowMenus(otherPage)).toHaveCount(0);
     });
 
+    test("read text shows only to signed-in viewers (the text endpoint needs a login)", async ({
+        browser,
+    }) => {
+        await createTack(context.request, { inputString: `${invalidUrl()} #read-text` });
+        const readButtons = (page: Page) =>
+            page.locator(".tack").getByRole("button", { name: "Read text" });
+
+        const visitor = await (await browser.newContext()).newPage();
+        await visitor.goto(`/profile/${username}`);
+        await expect(visitor.locator(".tack").first()).toBeVisible();
+        await expect(readButtons(visitor)).toHaveCount(0);
+
+        const other = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const otherPage = await other.context.newPage();
+        await otherPage.goto(`/profile/${username}`);
+        await expect(readButtons(otherPage).first()).toBeVisible();
+    });
+
     test("should be able to edit tack", async () => {
         const page = await context.newPage();
         await createTack(context.request, { inputString: `${site.url} #hello #there` });

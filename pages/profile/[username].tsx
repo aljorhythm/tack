@@ -21,9 +21,19 @@ type Props = {
     tags: PopularTag[];
     total: number;
     isOwner: boolean;
+    // someone is signed in (the owner or not): they can read a tack's text
+    isSignedIn: boolean;
 };
 
-const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: Props) => {
+const Profile: NextPage<Props> = ({
+    user,
+    tacks,
+    query,
+    tags,
+    total,
+    isOwner,
+    isSignedIn,
+}: Props) => {
     const [toast] = useToast();
     const router = useRouter();
     async function copyToClipboard() {
@@ -143,7 +153,12 @@ const Profile: NextPage<Props> = ({ user, tacks, query, tags, total, isOwner }: 
                 className="md:sticky md:top-4 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start"
             />
             <div className="min-w-0 md:col-start-2">
-                <TacksList tagOnClick={tagOnClick} tacks={tacks} canEdit={isOwner} />
+                <TacksList
+                    tagOnClick={tagOnClick}
+                    tacks={tacks}
+                    canEdit={isOwner}
+                    canReadText={isSignedIn}
+                />
             </div>
         </div>
     );
@@ -197,6 +212,7 @@ export const getServerSideProps = getTackServerSideProps(
             tags,
             total,
             isOwner,
+            isSignedIn: Boolean(context.user),
         };
         return { props };
     },
