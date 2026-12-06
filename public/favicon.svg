@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- B · the pin on a dark tile, like the header -->
+  <rect width="64" height="64" rx="14" fill="#18181b"/>
+  <g transform="translate(32 32) scale(.78) rotate(40) translate(-32 -32)">
+    <path d="M32 40 L32 61" stroke="#d4d4d8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 9 h20 a3 3 0 0 1 3 3 v1.5 a3 3 0 0 1 -3 3 h-2 l2.5 15 h3.5 a3 3 0 0 1 3 3 v1 a3 3 0 0 1 -3 3 h-29 a3 3 0 0 1 -3 -3 v-1 a3 3 0 0 1 3 -3 h3.5 l2.5 -15 h-2 a3 3 0 0 1 -3 -3 v-1.5 a3 3 0 0 1 3 -3 z" fill="#f97316"/>
+  </g>
+</svg>
