@@ -14,4 +14,10 @@ describe("parseTackInput()", () => {
             tags: ["hello", "bye"],
         });
     });
+
+    test("a double space or a lone # adds no empty tag", () => {
+        expect(
+            parseTackInput({ inputString: "https://www.google.com  #hello # #bye " }).tags,
+        ).toEqual(["hello", "bye"]);
+    });
 });
