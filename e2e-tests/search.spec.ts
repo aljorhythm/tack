@@ -1,71 +1,27 @@
-import type { TestTack } from "../test-helpers/tacks";
-import { createTestTacks } from "../test-helpers/tacks";
-import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
-import { faker } from "@faker-js/faker";
 import e2eTestHelper from "../test-helpers/e2e-user";
 
-test.describe("search tacks", async () => {
-    let testTacks: { [key: string]: TestTack };
-    let context: BrowserContext;
-
-    test.beforeAll(async ({ browser }) => {
-        const details = await e2eTestHelper.newContextSignUpAndLogin(browser);
-        context = details.context;
-        testTacks = await createTestTacks(context.request, undefined);
-    });
-
-    test("should show search query from url in search input", async () => {
+// The old /tacks/search page is gone: navbar search and the profile's tag filter replace it.
+// Old links still work by redirecting.
+test.describe("old /tacks/search links", async () => {
+    test("signed in: redirect to your own profile, filtered by the query", async ({ browser }) => {
+        const { context, username } = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const page = await context.newPage();
-        const randomString = faker.word.sample();
-        await page.goto(`/tacks/search?query=${randomString}`);
-        expect(await page.locator(`#search-tack-url`).inputValue()).toEqual(randomString);
+        await page.goto("/tacks/search?query=testing devops");
+        await page.waitForURL(`/profile/${username}?query=testing+devops`);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["testing", "devops"]);
     });
 
-    test("should be able to see search tag prompts", async () => {
-        const page = await context.newPage();
-
-        await page.goto("/tacks/search");
-        const expectedPrompts = ["programming", "javascript", "typescript", "framework", "agile"];
-        const elementHandles = await page
-            .locator(".search-prompts .search-prompt")
-            .elementHandles();
-        expect(elementHandles.length).toStrictEqual(4);
-        const prompts = await Promise.all(elementHandles.map((e) => e.innerText()));
-        expect(prompts.every((prompt) => expectedPrompts.indexOf(prompt) >= 0)).toEqual(true);
-
-        const targetPrompt = elementHandles[0];
-        await targetPrompt.click();
-        await page.waitForURL(`/tacks/search?query=${await targetPrompt.innerText()}`);
-    });
-
-    test("should be able to search tacks", async () => {
+    test("signed in without a query: your profile", async ({ browser }) => {
+        const { context, username } = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const page = await context.newPage();
         await page.goto("/tacks/search");
+        await page.waitForURL(`/profile/${username}`);
+    });
 
-        const { daveFarley, jezHumble } = testTacks;
-
-        await page.waitForFunction(() => {
-            return document.querySelectorAll(".tack").length == 0;
-        });
-
-        const testCase = {
-            searchInput: "devops agile continuous-delivery",
-            expected: [daveFarley, jezHumble],
-        };
-
-        await page.locator(`[placeholder="#photography #singapore"]`).fill(testCase.searchInput);
-        await page.locator('button:text("search")').click();
-        await page.waitForURL("/tacks/search?query=devops+agile+continuous-delivery");
-        await page.waitForSelector(".tack");
-        const tacks = await (await page.locator(`.tack`)).elementHandles();
-        await expect(tacks.length).toBe(testCase.expected.length);
-        const expectedUrls = testCase.expected.map((tack) => tack.url);
-        const actualUrls = await Promise.all(
-            tacks.map(async (tack) => {
-                return (await tack.$(".url"))?.innerText();
-            }),
-        );
-        await expect(actualUrls).toEqual(expect.arrayContaining(expectedUrls));
+    test("logged out: home", async ({ browser }) => {
+        const page = await (await browser.newContext()).newPage();
+        await page.goto("/tacks/search?query=testing");
+        await page.waitForURL("/");
     });
 });

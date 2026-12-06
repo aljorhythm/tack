@@ -6,7 +6,6 @@ import {
     createTacks,
     updateTack,
     getTack,
-    getMostCommonTagsByUserId,
     groupTagsByUserId,
     countTacksByUserId,
     deleteTackWithUserId,
@@ -63,10 +62,6 @@ export class UserClass implements User {
 
     async countTacksByUserId(userId: string): Promise<number> {
         return await countTacksByUserId(userId);
-    }
-
-    async getSearchPrompts(): Promise<string[]> {
-        return await getMostCommonTagsByUserId(this.id);
     }
 
     async getTackText(tackId: string) {

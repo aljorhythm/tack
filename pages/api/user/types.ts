@@ -25,7 +25,6 @@ export interface User {
     editTags(tackId: string, tagsString: string): Promise<boolean>;
     addTack(createFrom: CreateTackFrom): Promise<CreateResponse>;
     getMyTacks: (query?: string | null) => Promise<Tack[]>;
-    getSearchPrompts(): Promise<string[]>;
     exportMyTacks(): Promise<Archive>;
     importTacks(archive: unknown): Promise<ImportResponse>;
     toObject: () => UserType;

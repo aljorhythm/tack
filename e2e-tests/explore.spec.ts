@@ -10,10 +10,12 @@ test.describe.serial("explore tacks", async () => {
     let tagsAggregate: { [key: string]: { count: number } } = {};
     let expectedPopularTags: PopularTag[] = [];
     let context: BrowserContext;
+    let username: string;
 
     test.beforeAll(async ({ browser }) => {
         const details = await e2eTestHelper.newContextSignUpAndLogin(browser);
         context = details.context;
+        username = details.username;
         testTacks = await createTestTacks(context.request, undefined);
 
         for (const [_, testTack] of Object.entries(testTacks)) {
@@ -59,7 +61,8 @@ test.describe.serial("explore tacks", async () => {
 
         expect(receivedPopularTags).toEqual(expect.arrayContaining(expectedPopularTags));
 
-        const url = `/tacks/search?query=${await popularTagElements
+        // a tag opens your own profile filtered by it
+        const url = `/profile/${username}?query=${await popularTagElements
             .nth(0)
             .locator(".tag")
             .innerText()}`;
