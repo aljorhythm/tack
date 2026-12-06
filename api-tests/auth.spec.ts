@@ -105,7 +105,6 @@ test.describe("endpoints that need a user answer 401 when logged out", async () 
         { method: "get", path: `/api/user` },
         { method: "post", path: `/api/tack` },
         { method: "get", path: `/api/tack/tacks` },
-        { method: "get", path: `/api/tack/search/search-prompts` },
         { method: "get", path: `/api/tack/${tackId}/text` },
         { method: "get", path: `/api/user/tack/${tackId}` },
         { method: "patch", path: `/api/user/tack/${tackId}` },

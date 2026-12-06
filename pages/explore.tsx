@@ -7,13 +7,15 @@ import { getTackServerSideProps } from "./request";
 
 type Props = {
     popularTags: PopularTag[];
+    username: string | null;
 };
 
-const Explore = function ({ popularTags }: Props) {
+const Explore = function ({ popularTags, username }: Props) {
     const router = useRouter();
 
+    // a tag opens your own profile filtered by it
     async function search(searchQuery: string) {
-        router.push({ pathname: "/tacks/search", query: { query: searchQuery } });
+        router.push({ pathname: `/profile/${username}`, query: { query: searchQuery } });
     }
 
     return (
@@ -45,6 +47,7 @@ export const getServerSideProps = getTackServerSideProps(
         const popularTags = await context.user?.getMyPopularTags();
         const props: Props = {
             popularTags: popularTags || [],
+            username: context.user?.toObject().username ?? null,
         };
         return { props };
     },
