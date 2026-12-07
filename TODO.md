@@ -74,6 +74,9 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Done
 
+-   [x] Read text no longer includes the page's scripts and styles (`pageText`), and squeezes blank
+        lines
+
 -   [x] Explore page in the dense style: tag tiles in a grid (1 to 4 columns), most used first then
         by name, links to your filtered profile; fixes names and counts running together on phones
 
