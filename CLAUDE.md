@@ -19,6 +19,9 @@ makefile).
 
 ## Development cycle
 
+0. **Skills present?** `ls .claude/skills/*/SKILL.md` should list six. If any is missing (a fresh
+   clone or cloud session), run `scripts/ensure-skills.sh` (or `tack-skills-install`); the skills
+   load in the next session.
 1. **Pick an item** from TODO.md's **Now** list, or the one the user names. Add new findings to
    TODO.md as you go, and check items off (move them to **Done**) in the PR that finishes them.
 2. **Branch** from the latest `main`: `fix/…`, `feat/…`, `test/…`, `dev/…` (tooling and docs).
@@ -29,8 +32,10 @@ makefile).
    blaming the change.
 5. **Look** with the `tack-preview` skill when anything visible changed, and report anything odd you
    see, related or not. UI PRs include desktop and phone screenshots (`tack-evidence`).
-6. **Ship** with the `ship-changes` skill: one commit, push, open the PR assigned to the user. Stop
-   there: the user merges.
+6. **Ship** with the `ship-changes` skill: one commit, **rebased on the latest `main` right before
+   pushing**, push, open the PR assigned to the user. Check the PR has no conflict
+   (`mergeable_state` not `dirty`): GitHub runs no PR checks on a conflicting PR. Stop there: the
+   user merges.
 
 ## Rules
 
@@ -49,6 +54,16 @@ makefile).
     you didn't start.
 -   **Our own skills** are in `skills/`: after editing one, run `tack-skills-own` and commit
     `skills-lock.json`. Never edit the installed copies in `.claude/skills/`.
+
+## Cloud sessions (Claude Code on the web)
+
+-   **Skills** aren't in a fresh container (`.claude/skills/` is git-ignored): restore them first
+    (step 0).
+-   **Git author** isn't set: use the one on the repo's recent commits, for this repo only
+    (`git config user.name/user.email`).
+-   **The pre-push hook** runs `tack-test-external` (real websites, which the session's proxy
+    refuses) and the full `tack-e2e`, so it can't pass there. Pushing past it needs the user's
+    say-so; the PR's CI is the check that counts.
 
 ## CI and deploys
 
