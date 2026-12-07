@@ -15,7 +15,7 @@ source ~/tack/commands.sh
 ```sh
 tack-install          # first time: dependencies, Playwright browsers, agent skills, git hooks
 tack-watch            # TDD loop (unit tests on save)
-tack-check            # typecheck + unit tests — must pass before every commit
+tack-check            # typecheck + lint + unit tests — must pass before every commit
 tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
 tack-dev              # app + local MongoDB → http://localhost:3100
 tack-explore          # try it yourself: build, start, seed, open signed in as demo (Ctrl-C stops)

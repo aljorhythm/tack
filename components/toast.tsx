@@ -12,15 +12,14 @@ const { useGlobalState } = createGlobalState<{ toastOptions: ToastProps }>({
 });
 
 export function Toast({ milliseconds, message, id }: ToastProps) {
-    const [isVisible, setVisible] = useState<boolean>(false);
+    // each toast (a new id) shows until its time is up
+    const [expiredId, setExpiredId] = useState<number | null>(null);
     useEffect(() => {
-        if (milliseconds > 0) {
-            setVisible(true);
-            setTimeout(() => {
-                setVisible(false);
-            }, milliseconds);
-        }
-    }, [id]);
+        if (milliseconds <= 0) return;
+        const timer = setTimeout(() => setExpiredId(id), milliseconds);
+        return () => clearTimeout(timer);
+    }, [id, milliseconds]);
+    const isVisible = milliseconds > 0 && expiredId !== id;
 
     return isVisible ? (
         <div

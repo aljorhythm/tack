@@ -15,33 +15,55 @@ enum NavbarInputMode {
     Add = "add",
 }
 
-type NavbarModeDetails = {
-    className: string;
-    icon: IconType;
-    onTrigger: Function;
-    btnText: string;
-    loadingText?: string;
+// how each mode looks; what it does is addTack / search below
+const MODES: Record<
+    NavbarInputMode,
+    { className: string; icon: IconType; btnText: string; loadingText?: string }
+> = {
+    [NavbarInputMode.Add]: {
+        icon: FaPlus,
+        className: "add-mode",
+        btnText: "add",
+        loadingText: "adding...",
+    },
+    [NavbarInputMode.Search]: {
+        icon: FaSearch,
+        className: "search-mode",
+        btnText: "search",
+    },
 };
 
 const URL_PLACEHOLDER = "Tack a url https://...";
 
 export default function NavbarInput({ username }: { username: string }) {
-    const [mode, setMode] = useState<NavbarInputMode>(NavbarInputMode.Add);
     const router = useRouter();
+    // depend on the query string, not the router's query object, so a new object with the same
+    // query doesn't reset what's being typed
+    const routeQuery = getFirstParamValue(router?.query, "query");
+    const [mode, setMode] = useState<NavbarInputMode>(
+        routeQuery ? NavbarInputMode.Search : NavbarInputMode.Add,
+    );
     // add mode: a url field, then the tags as pills; search mode: only the tags
     const urlRef = useRef<HTMLInputElement | null>(null);
     const tagsRef = useRef<HTMLInputElement | null>(null);
     const [url, setUrl] = useState<string>("");
-    const [pills, setPills] = useState<string[]>([]);
+    const [pills, setPills] = useState<string[]>(routeQuery ? termsToPills(routeQuery) : []);
     const [loadingText, setLoadingText] = useState<string | undefined | null>(null);
-    // the tags field only exists once there's a url: focus it after it renders
-    const [focusTags, setFocusTags] = useState(false);
+    // the tags field only exists once there's a url: focus it after the next render
+    const focusTagsNext = useRef(false);
     useEffect(() => {
-        if (focusTags) {
+        if (focusTagsNext.current) {
+            focusTagsNext.current = false;
             tagsRef.current?.focus();
-            setFocusTags(false);
         }
-    }, [focusTags]);
+    });
+    function focusTags() {
+        if (tagsRef.current) {
+            tagsRef.current.focus();
+        } else {
+            focusTagsNext.current = true;
+        }
+    }
 
     function focusMain() {
         (mode === NavbarInputMode.Add ? urlRef : tagsRef).current?.focus();
@@ -61,16 +83,17 @@ export default function NavbarInput({ username }: { username: string }) {
         };
     });
 
-    // depend on the query string, not the router's query object, so a new object with the same
-    // query doesn't reset what's being typed
-    const routeQuery = getFirstParamValue(router?.query, "query");
-    useEffect(() => {
+    // a new query in the url (e.g. a tag clicked) replaces what's in the field; adjusted while
+    // rendering rather than in an effect (https://react.dev/learn/you-might-not-need-an-effect)
+    const [shownQuery, setShownQuery] = useState(routeQuery);
+    if (routeQuery !== shownQuery) {
+        setShownQuery(routeQuery);
         setUrl("");
         setPills(routeQuery ? termsToPills(routeQuery) : []);
         if (routeQuery) {
             setMode(NavbarInputMode.Search);
         }
-    }, [routeQuery]);
+    }
 
     // what's typed in the tags field but not yet a pill (Ark owns it)
     function typedTag() {
@@ -104,33 +127,18 @@ export default function NavbarInput({ username }: { username: string }) {
         );
     }
 
-    const modeDetails: { [key in NavbarInputMode]: NavbarModeDetails } = {
-        [NavbarInputMode.Add]: {
-            icon: FaPlus,
-            className: "add-mode",
-            onTrigger: addTack,
-            btnText: "add",
-            loadingText: "adding...",
-        },
-        [NavbarInputMode.Search]: {
-            icon: FaSearch,
-            className: "search-mode",
-            onTrigger: search,
-            btnText: "search",
-        },
-    };
-
     useEffect(() => {
         focusMain();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode]);
 
-    async function triggerAction(modeDetails: NavbarModeDetails): Promise<void> {
-        if (modeDetails.loadingText) {
-            setLoadingText(modeDetails.loadingText);
+    async function triggerAction(): Promise<void> {
+        const { loadingText } = MODES[mode];
+        if (loadingText) {
+            setLoadingText(loadingText);
         }
         try {
-            await modeDetails.onTrigger();
+            await (mode === NavbarInputMode.Add ? addTack() : search());
         } catch {}
         setLoadingText(null);
         reset();
@@ -143,7 +151,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // url field: Enter submits; space or Tab after the url moves on to the tags
     function onUrlKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            triggerAction(modeDetails[mode]);
+            triggerAction();
             return;
         }
         const atEnd = event.currentTarget.selectionStart === url.length;
@@ -154,7 +162,7 @@ export default function NavbarInput({ username }: { username: string }) {
         ) {
             event.preventDefault();
             setUrl(url.trim());
-            setFocusTags(true);
+            focusTags();
         }
     }
 
@@ -165,7 +173,7 @@ export default function NavbarInput({ username }: { username: string }) {
             event.preventDefault();
             setUrl(words[0]);
             setPills(withPending(pills, words.slice(1).join(" ")));
-            setFocusTags(true);
+            focusTags();
         }
     }
 
@@ -173,7 +181,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // to the end of the url
     function onTagsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            triggerAction(modeDetails[mode]);
+            triggerAction();
             return;
         }
         // nothing typed yet: a space or comma has nothing to commit, so don't let it in
@@ -192,13 +200,13 @@ export default function NavbarInput({ username }: { username: string }) {
         }
     }
 
-    const CurrentIcon = modeDetails[mode].icon;
+    const CurrentIcon = MODES[mode].icon;
 
     return loadingText ? (
         <div className="h-9 flex items-center font-mono text-sm text-zinc-400">{loadingText}</div>
     ) : (
         <div className="flex w-full items-center gap-2">
-            {Object.entries(modeDetails)
+            {Object.entries(MODES)
                 .filter(([modeKey]) => {
                     return mode !== modeKey;
                 })
@@ -257,9 +265,9 @@ export default function NavbarInput({ username }: { username: string }) {
 
             <button
                 className="h-9 shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                onClick={() => triggerAction(modeDetails[mode])}
+                onClick={() => triggerAction()}
             >
-                {modeDetails[mode].btnText}
+                {MODES[mode].btnText}
             </button>
         </div>
     );

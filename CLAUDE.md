@@ -28,7 +28,7 @@ makefile).
 2. **Branch** from the latest `main`: `fix/…`, `feat/…`, `test/…`, `dev/…` (tooling and docs).
 3. **TDD** with the `tack-tdd` skill: a failing test first, at the right level, then the smallest
    change.
-4. **Check:** `tack-check` (typecheck + unit tests), and `tack-e2e` when an endpoint or page
+4. **Check:** `tack-check` (typecheck + lint + unit tests), and `tack-e2e` when an endpoint or page
    changed. Quote the results. If a WebKit (iPhone 11) test times out, rerun that file before
    blaming the change.
 5. **Look** with the `tack-preview` skill when anything visible changed, and report anything odd you

@@ -43,7 +43,7 @@ unit test and keep API and browser tests to the main path, one failure and the a
    doesn't need.
 3. **Refactor** with the tests green. Delete what is no longer used.
 4. **Check** before calling anything done, and quote the results:
-    - `tack-check` (typecheck + unit tests).
+    - `tack-check` (typecheck + lint + unit tests).
     - `tack-e2e` when an endpoint or page changed. It runs on a production build; that is the result
       that counts.
 
