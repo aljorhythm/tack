@@ -41,14 +41,16 @@ if [ -z "$CI" ]; then
     PLAYWRIGHT_SLOW_MO=0
 fi
 
+# Run both suites even when the first fails, so one run reports every failure.
 echo testing api
-TEST_HOST=$HOST npx playwright test ./api-tests --project=chromium || {
-    echo 'api test failed'
-    exit 1
-}
+TEST_HOST=$HOST npx playwright test ./api-tests --project=chromium
+API_STATUS=$?
 
 echo testing with browser
-TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test ./e2e-tests || {
-    echo 'e2e test failed'
-    exit 1
-}
+TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test ./e2e-tests
+BROWSER_STATUS=$?
+
+result() { [ "$1" -eq 0 ] && echo passed || echo FAILED; }
+echo "api tests:     $(result $API_STATUS)"
+echo "browser tests: $(result $BROWSER_STATUS)"
+[ "$API_STATUS" -eq 0 ] && [ "$BROWSER_STATUS" -eq 0 ]
