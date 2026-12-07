@@ -1,7 +1,7 @@
 import userEvent from "@testing-library/user-event";
 import { act, fireEvent, render, waitForElementToBeRemoved } from "@testing-library/react";
 import sleep from "sleep-promise";
-import api from "../pages/api/client";
+import api from "../lib/client/api";
 import { Command } from "./command";
 import NavbarInput from "./navbar-input";
 

@@ -13,19 +13,19 @@ levels, commands and practices are in [development.md](../../development.md).
 
 ## When to use
 
-Any change to `pages/`, `components/` or `test-helpers/`: new behaviour, bug fix, refactor, or
-removing a feature.
+Any change to `pages/`, `lib/`, `components/` or `test-helpers/`: new behaviour, bug fix, refactor,
+or removing a feature.
 
 ## Pick the level
 
 Use the lowest level that can show the behaviour:
 
-| The behaviour is…                                 | Test it in                        | Example                          |
-| ------------------------------------------------- | --------------------------------- | -------------------------------- |
-| A rule on plain data (parsing, tags, formats)     | **Unit**, next to a pure function | `pages/api/tack/archive.test.ts` |
-| What a component shows or does                    | **Unit**, Testing Library         | `components/tack-item.test.tsx`  |
-| An endpoint, a database rule, who can do what     | **API**, `api-tests/`             | `api-tests/archive.spec.ts`      |
-| A journey through pages (click, download, upload) | **Browser**, `e2e-tests/`         | `e2e-tests/archive.spec.ts`      |
+| The behaviour is…                                 | Test it in                        | Example                         |
+| ------------------------------------------------- | --------------------------------- | ------------------------------- |
+| A rule on plain data (parsing, tags, formats)     | **Unit**, next to a pure function | `lib/tacks/archive.test.ts`     |
+| What a component shows or does                    | **Unit**, Testing Library         | `components/tack-item.test.tsx` |
+| An endpoint, a database rule, who can do what     | **API**, `api-tests/`             | `api-tests/archive.spec.ts`     |
+| A journey through pages (click, download, upload) | **Browser**, `e2e-tests/`         | `e2e-tests/archive.spec.ts`     |
 
 A feature usually needs one test per level it crosses, not every level. Put the edge cases in the
 unit test and keep API and browser tests to the main path, one failure and the access rule.

@@ -2,7 +2,7 @@ import fetch from "node-fetch";
 import { parse } from "node-html-parser";
 import type { AxiosError } from "axios";
 import axios from "axios";
-import { log } from "../../../log";
+import { log } from "../../log";
 
 export async function getTitle(url: string): Promise<string | null> {
     url = url.indexOf("://") === -1 ? "https://" + url : url;

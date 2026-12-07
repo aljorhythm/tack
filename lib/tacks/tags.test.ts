@@ -1,4 +1,4 @@
-import { queryTerms, sanitizeTag } from "./helpers";
+import { queryTerms, sanitizeTag } from "./tags";
 
 test("sanitizeTag()", () => {
     expect(sanitizeTag("#one")).toBe("one");

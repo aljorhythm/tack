@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import { getTitle, getText } from "./url";
+import { getTitle, getText } from "./page-content";
 import sites from "./sites-data";
 
 describe("getText()", () => {

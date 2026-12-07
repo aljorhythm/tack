@@ -1,9 +1,18 @@
 import type { Collection, Filter, UpdateFilter, WithId } from "mongodb";
 import { ObjectId } from "mongodb";
-import log from "../../../log";
-import { connectToDatabase } from "../external/mongodb";
-import type { Tack } from "./types";
-import type { DbTack } from "./types";
+import log from "../../log";
+import { connectToDatabase } from "../shared/mongodb";
+import type { Tack } from "./tack";
+
+// a tack as stored in MongoDB
+export type DbTack = {
+    url: string;
+    userId: ObjectId;
+    _id?: ObjectId;
+    tags: Array<string>;
+    created_at: Date;
+    title: string | null;
+};
 
 let collection: Collection<DbTack> | null;
 

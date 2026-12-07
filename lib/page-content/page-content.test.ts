@@ -1,4 +1,4 @@
-import { pageText } from "./url";
+import { pageText } from "./page-content";
 
 describe("pageText()", () => {
     test("is the body's text, without scripts, styles or other non-text elements", () => {

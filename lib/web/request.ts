@@ -6,11 +6,12 @@ import type {
     NextApiResponse,
 } from "next";
 import type { Middleware } from "next-connect";
-import { verifyToken } from "./api/token/token";
-import type { User, UserType } from "./api/user/types";
+import { verifyToken } from "../identity/token";
+import type { UserType } from "../accounts/account";
+import type { User } from "../app/types";
 import nc from "next-connect";
-import { logError } from "../log";
-import type { NotLoggedInUser } from "./api/notLoggedInUser/types";
+import { logError } from "../../log";
+import type { NotLoggedInUser } from "../app/types";
 import type { ParsedUrlQuery } from "querystring";
 
 type UserConstructor = new (createFrom: UserType) => User;

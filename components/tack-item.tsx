@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
-import type { Tack } from "../pages/api/tack/types";
-import api from "../pages/api/client";
+import type { Tack } from "../lib/tacks/tack";
+import api from "../lib/client/api";
 import PillTagsInput, { withPending } from "./pill-tags-input";
 
 // "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.

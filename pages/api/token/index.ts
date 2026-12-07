@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { findUserByEmailAndPassword } from "../user/persistence";
-import { generateAccessToken } from "./token";
+import { findUserByEmailAndPassword } from "../../../lib/app/user";
+import { generateAccessToken } from "../../../lib/identity/token";
 
 export default async function handler(
     req: NextApiRequest,

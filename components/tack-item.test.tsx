@@ -1,7 +1,7 @@
 import TackItem, { formatTackDate } from "./tack-item";
-import type { Tack } from "../pages/api/tack/types";
+import type { Tack } from "../lib/tacks/tack";
 import { act, fireEvent, render } from "@testing-library/react";
-import api from "../pages/api/client";
+import api from "../lib/client/api";
 
 describe("formatTackDate()", () => {
     test("shows day, short month and year, with the exact time for the tooltip", () => {

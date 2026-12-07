@@ -1,7 +1,7 @@
-import { UserClass } from "./domain";
-import { findUserById } from "./persistence";
-import { tackNextConnect, withUser } from "../../request";
-import { InvalidArchiveError } from "../tack/archive";
+import { UserClass } from "../../../lib/app/user";
+import { findUserById } from "../../../lib/app/user";
+import { tackNextConnect, withUser } from "../../../lib/web/request";
+import { InvalidArchiveError } from "../../../lib/tacks/archive";
 
 // Vercel caps request bodies at 4.5mb.
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };

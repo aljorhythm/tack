@@ -31,23 +31,29 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 -   **Stack:** Next.js 16 (pages router, Turbopack, API routes with `next-connect`), React 19,
     TypeScript 5.9, MongoDB driver 4.17, Tailwind 3.
 -   **Type-only imports use `import type`** (`verbatimModuleSyntax` is on): Turbopack loads every
-    import at runtime, and a type-only module has nothing to load. Every file under `pages/` is
-    built as a page or API route, so types live in `.ts` files, not `.d.ts`; global declarations go
-    in `types/`.
+    import at runtime, and a type-only module has nothing to load. Types live in `.ts` files, not
+    `.d.ts`; global declarations go in `types/`.
+-   **Only routes in `pages/`:** Next builds every file there as a page or API route, so domain
+    code, persistence, helpers, hooks and their tests go in `lib/` (`api-tests/routes.spec.ts`
+    checks they aren't served).
+-   **Subdomains stay apart (DDD):** each folder in `lib/` (`tacks`, `accounts`, `page-content`,
+    `identity`) keeps its types, rules and persistence together and imports only `shared/`, never
+    another subdomain. Anything that joins them (e.g. adding a tack fetches the page's title) goes
+    in `lib/app/`.
 -   **Check `tack-dev` as well as the build:** some Next errors (e.g. a `<Link>` with an `<a>`
     child) only show in development.
 
 ## Practices
 
-| Practice                      | What it means here                                                                                                                                                                                                                                                                |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                                                                                                  |
-| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                                                                                                     |
-| **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `pages/api/tack/archive.ts`, `helpers.ts`). API handlers only parse the request, call the user, and shape the response.                                                                            |
-| **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button. Handlers that need a user are wrapped in `withUser` (`pages/request.ts`), which answers 401 when logged out. |
-| **Validate at the boundary**  | Request bodies and uploaded files are checked field by field before use (`parseArchive`), and bad input is a 400 with a reason, not a 500. Don't `as`-cast outside data.                                                                                                          |
-| **Tags are sanitized once**   | `sanitizeTag` (strip leading `#`, lowercase) on every way in: adding, editing, importing. Queries use the same rule.                                                                                                                                                              |
-| **No network in tests**       | New tests must not reach real websites. Some old ones still do (see Testing).                                                                                                                                                                                                     |
+| Practice                      | What it means here                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                                                                                                    |
+| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                                                                                                       |
+| **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `lib/tacks/archive.ts`, `tags.ts`). API handlers only parse the request, call the user, and shape the response.                                                                                      |
+| **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button. Handlers that need a user are wrapped in `withUser` (`lib/web/request.ts`), which answers 401 when logged out. |
+| **Validate at the boundary**  | Request bodies and uploaded files are checked field by field before use (`parseArchive`), and bad input is a 400 with a reason, not a 500. Don't `as`-cast outside data.                                                                                                            |
+| **Tags are sanitized once**   | `sanitizeTag` (strip leading `#`, lowercase) on every way in: adding, editing, importing. Queries use the same rule.                                                                                                                                                                |
+| **No network in tests**       | New tests must not reach real websites. Some old ones still do (see Testing).                                                                                                                                                                                                       |
 
 ## Testing
 
@@ -82,30 +88,34 @@ section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
 
 ## Ubiquitous language
 
-| Term                | Meaning                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                      |
-| **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                              |
-| **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                             |
-| **Query**           | Space-separated tags; a tack matches when it has **all** of them.                                                                               |
-| **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.             |
-| **Search prompts**  | Your four most-used tags, suggested in the navbar.                                                                                              |
-| **Explore**         | `/explore`: your tags with counts.                                                                                                              |
-| **Export / import** | A versioned JSON file of your tacks without ids (`pages/api/tack/archive.ts`). Import skips tacks you already have (same url and created time). |
+| Term                | Meaning                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                 |
+| **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                         |
+| **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                        |
+| **Query**           | Space-separated tags; a tack matches when it has **all** of them.                                                                          |
+| **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.        |
+| **Search prompts**  | Your four most-used tags, suggested in the navbar.                                                                                         |
+| **Explore**         | `/explore`: your tags with counts.                                                                                                         |
+| **Export / import** | A versioned JSON file of your tacks without ids (`lib/tacks/archive.ts`). Import skips tacks you already have (same url and created time). |
 
 ## Layout
 
 ```text
-pages/                Next.js pages (server-rendered with getServerSideProps)
-  api/                API routes, one folder per concept:
-    tack/             Tack: domain.ts, persistence.ts, types.d.ts, archive.ts (export format), handlers
-    user/             User: domain.ts (UserClass, what a logged-in user can do), persistence.ts, handlers
-    notLoggedInUser/  what a visitor can do (read profiles)
-    token/            login → JWT
-    url/              fetching a url's title and text
-    external/         MongoDB connection
-    client.ts         browser-side API calls
-  request.ts          auth middleware: puts req.user on API requests and context.user on pages
+pages/                routes only: Next builds every file here as a page or API route
+  api/                API handlers (thin: parse the request, call the user, shape the response)
+lib/                  everything else, by subdomain (+ unit tests next to the code):
+  tacks/              saved links and their tags: tack.ts (Tack, the tack input), tags.ts,
+                      archive.ts (export format), tack-repository.ts (MongoDB)
+  accounts/           users, sign-up, passwords: account.ts, sign-up.ts, password.ts,
+                      account-repository.ts (MongoDB)
+  page-content/       a web page's title and text
+  identity/           login tokens (JWT), the local demo login rule
+  app/                joins across subdomains, what a person can do: user.ts (UserClass, a
+                      signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
+  web/                request.ts: puts req.user on API requests and context.user on pages
+  client/             browser side: api.ts (API calls), useSessionUser.ts
+  shared/             mongodb.ts (the connection)
 components/           React components (+ their tests)
 test-helpers/         sign-up/login and tack helpers shared by API and browser tests
 api-tests/            API tests (Playwright)
@@ -117,15 +127,15 @@ commands.sh           everyday commands as tack-* shell functions (source it)
 
 ## Common changes
 
--   **New thing a logged-in user can do:** add a method to the `User` interface
-    (`pages/api/user/types.d.ts`) and `UserClass` (`domain.ts`), keep its rules in a pure function
-    with unit tests, add a thin handler under `pages/api/`, and an API test that signs up its own
-    user.
+-   **New thing a logged-in user can do:** add a method to the `User` interface (`lib/app/types.ts`)
+    and `UserClass` (`lib/app/user.ts`), keep its rules in a pure function in the subdomain that
+    owns them with unit tests, add a thin handler under `pages/api/`, and an API test that signs up
+    its own user.
 -   **New page or UI:** a browser test in `e2e-tests/` first; show owner-only controls from a
     server-computed prop.
--   **New field on a tack:** update `Tack` and `DbTack` (`pages/api/tack/types.d.ts`), the
-    converters in `persistence.ts`, and the export format in `archive.ts` (bump `ARCHIVE_VERSION`
-    only if old files can't be read).
+-   **New field on a tack:** update `Tack` and `DbTack` (`lib/tacks/tack.ts`, `tack-repository.ts`),
+    the converters in `tack-repository.ts`, and the export format in `lib/tacks/archive.ts` (bump
+    `ARCHIVE_VERSION` only if old files can't be read).
 
 ## Skills
 

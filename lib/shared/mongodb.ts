@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import { MongoClient } from "mongodb";
-import log, { maskEveryFour } from "../../../log";
+import log, { maskEveryFour } from "../../log";
 
 const MONGODB_URI = process.env.MONGODB_URI || "";
 const MONGODB_DB = "tack";

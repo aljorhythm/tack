@@ -1,8 +1,8 @@
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import api from "./api/client";
-import type { SignUpResponse } from "./api/user/types";
+import api from "../lib/client/api";
+import type { SignUpResponse } from "../lib/accounts/account";
 
 const Signup: NextPage = () => {
     const router = useRouter();

@@ -1,41 +1,41 @@
 {
-  "version": 2,
   "skills": {
     "gather-evidence": {
-      "source": "aljorhythm/devtools",
       "commit": "eeccd2cd8f7b3d95874814f11779e194b85f13a4",
-      "sourceType": "github",
+      "computedHash": "930a48604dfb940396176f16953b92bd7079e60cdf2329e0e61e1ae80a028e6e",
       "skillPath": "skills/gather-evidence/SKILL.md",
-      "computedHash": "930a48604dfb940396176f16953b92bd7079e60cdf2329e0e61e1ae80a028e6e"
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
     },
     "playwright-cli": {
-      "source": "microsoft/playwright-cli",
       "commit": "dc5f4d5616ab5a28ded12fd7101a4d49bd59a820",
-      "sourceType": "github",
+      "computedHash": "54c3f1e47b2566ecc3a2c1515823f77f4609edfe8029351924311dafc0d2ba66",
       "skillPath": "skills/playwright-cli/SKILL.md",
-      "computedHash": "54c3f1e47b2566ecc3a2c1515823f77f4609edfe8029351924311dafc0d2ba66"
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
     },
     "ship-changes": {
-      "source": "aljorhythm/devtools",
       "commit": "eeccd2cd8f7b3d95874814f11779e194b85f13a4",
-      "sourceType": "github",
+      "computedHash": "01bbe749a1deb775c72a09bb54d515606e67359d5d5e1c6150db600cc56856b2",
       "skillPath": "skills/ship-changes/SKILL.md",
-      "computedHash": "01bbe749a1deb775c72a09bb54d515606e67359d5d5e1c6150db600cc56856b2"
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
     },
     "tack-preview": {
+      "computedHash": "c4621868639f66c5da5e8a0d6026601e8c467dd6b913df70608e7d061fb18a6b",
       "source": "./skills",
-      "sourceType": "local",
-      "computedHash": "c4621868639f66c5da5e8a0d6026601e8c467dd6b913df70608e7d061fb18a6b"
+      "sourceType": "local"
     },
     "tack-secrets": {
+      "computedHash": "28c9310ce872f0cd7c4d922ead9223a3e2cefdd4c9c9e8a39d5fe01cd1f1ec73",
       "source": "./skills",
-      "sourceType": "local",
-      "computedHash": "28c9310ce872f0cd7c4d922ead9223a3e2cefdd4c9c9e8a39d5fe01cd1f1ec73"
+      "sourceType": "local"
     },
     "tack-tdd": {
+      "computedHash": "d67059ad26f69cbcebf80da55ba852ce6f9c7ee6122e1c7664d3e4725be865a5",
       "source": "./skills",
-      "sourceType": "local",
-      "computedHash": "56af3f81b6c6ec13213a2a0bf40b1384a2f1c7628343437e2164f34b36f66564"
+      "sourceType": "local"
     }
-  }
+  },
+  "version": 2
 }

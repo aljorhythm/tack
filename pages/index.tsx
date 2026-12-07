@@ -1,7 +1,7 @@
-import { findUserById } from "./api/user/persistence";
-import type { TackServerSidePropsContext } from "./request";
-import { getTackServerSideProps } from "./request";
-import NotLoggedInUserClass from "./api/notLoggedInUser/notLoggedInUser";
+import { findUserById } from "../lib/app/user";
+import type { TackServerSidePropsContext } from "../lib/web/request";
+import { getTackServerSideProps } from "../lib/web/request";
+import NotLoggedInUserClass from "../lib/app/visitor";
 
 export type Props = {
     isLoggedIn: boolean;

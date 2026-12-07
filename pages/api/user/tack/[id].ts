@@ -1,7 +1,7 @@
-import { UserClass } from "../domain";
-import { findUserById } from "../persistence";
-import { getFirstParamValue, tackNextConnect, withUser } from "../../../request";
-import type { UserEditTagResponse } from "../types";
+import { UserClass } from "../../../../lib/app/user";
+import { findUserById } from "../../../../lib/app/user";
+import { getFirstParamValue, tackNextConnect, withUser } from "../../../../lib/web/request";
+import type { UserEditTagResponse } from "../../../../lib/app/types";
 
 const handler = tackNextConnect(findUserById, UserClass)
     .get(
