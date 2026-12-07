@@ -21,8 +21,8 @@ makefile).
 ## Development cycle
 
 0. **Skills present?** `ls .claude/skills/*/SKILL.md` should list six. If any is missing (a fresh
-   clone or cloud session), run `scripts/ensure-skills.sh` (or `tack-skills-install`); the skills
-   load in the next session.
+   clone or cloud session), run `npx skills install -y` (`tack-skills-install`); they load right
+   away.
 1. **Pick an item** from `tack-todo`'s **now** list, or the one the user names. Add new findings as
    new files in `todo/` as you go, and delete an item's file in the PR that finishes it.
 2. **Branch** from the latest `main`: `fix/…`, `feat/…`, `test/…`, `dev/…` (tooling and docs).
