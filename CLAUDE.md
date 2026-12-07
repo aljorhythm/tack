@@ -2,8 +2,9 @@
 
 tack saves links with tags (Next.js 16 pages router, React 19, MongoDB). Read
 [development.md](development.md) before changing code: it has the practices, test levels, vocabulary
-and layout. Work items live in [TODO.md](TODO.md); product decisions (e.g. tags have no spaces) in
-[product.md](product.md): check it before reopening one.
+and layout. Work items live in [todo/](todo/README.md), one file each (`tack-todo` lists them);
+product decisions (e.g. tags have no spaces) in [product.md](product.md): check it before reopening
+one.
 
 ## Commands
 
@@ -22,8 +23,8 @@ makefile).
 0. **Skills present?** `ls .claude/skills/*/SKILL.md` should list six. If any is missing (a fresh
    clone or cloud session), run `scripts/ensure-skills.sh` (or `tack-skills-install`); the skills
    load in the next session.
-1. **Pick an item** from TODO.md's **Now** list, or the one the user names. Add new findings to
-   TODO.md as you go, and check items off (move them to **Done**) in the PR that finishes them.
+1. **Pick an item** from `tack-todo`'s **now** list, or the one the user names. Add new findings as
+   new files in `todo/` as you go, and delete an item's file in the PR that finishes it.
 2. **Branch** from the latest `main`: `fix/…`, `feat/…`, `test/…`, `dev/…` (tooling and docs).
 3. **TDD** with the `tack-tdd` skill: a failing test first, at the right level, then the smallest
    change.

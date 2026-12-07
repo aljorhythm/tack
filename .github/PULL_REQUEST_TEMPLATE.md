@@ -28,4 +28,4 @@ No UI change: a curl response or test output in a code block instead.
 -   [ ] Rebase and merge only (merge commits and squash are disabled)
 -   [ ] One clean commit, rebased on the latest `main`
 -   [ ] PR assigned to the committer
--   [ ] TODO.md updated if this finishes an item
+-   [ ] `todo/` updated: this item's file deleted if it's finished, new findings added

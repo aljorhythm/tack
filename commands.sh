@@ -51,6 +51,26 @@ tack-explore() (                                                                
   echo "tack is running at http://localhost:$port, signed in as demo. Ctrl-C stops it."
   wait $server
 )
+tack-todo() (                                                                      # work items by status; `tack-todo done`: finished ones
+  cd "$TACK_ROOT" || exit 1
+  if [ "${1:-}" = done ]; then
+    git log --diff-filter=D --date=short --format='%ad %h %s' --name-only -- 'todo/*.md' \
+      | awk '/^[0-9]{4}-/ { commit = $0; next } /^todo\// { sub(/^todo\//, ""); sub(/\.md$/, ""); print commit "  (" $0 ")" }'
+    exit 0
+  fi
+  for group in now next later; do
+    echo "${group}:"
+    for f in todo/*.md; do
+      [ "$f" = todo/README.md ] && continue
+      awk -v want="$group" -v name="$(basename "$f" .md)" '
+        NR == 1 && $0 == "---" { fm = 1; next }
+        fm && $0 == "---" { fm = 0; next }
+        fm && /^status:/ { status = $2 }
+        !fm && /^# / && !title { title = substr($0, 3) }
+        END { if (status == want) printf "  %-36s %s\n", name, title }' "$f"
+    done
+  done
+)
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
 tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
@@ -104,6 +124,7 @@ tack commands (source commands.sh to get them):
             tack-start            production build + local MongoDB
             tack-explore          build, start with the local db, seed demo data, open signed in as demo
             tack-db-reset         empty the local database (.dev-db/); stop the server first
+            tack-todo [done]      work items in todo/ by status (done: finished ones, from git history)
             tack-seed             demo user (demo / DemoPass123) + tacks in the running local app
             tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/
                                   (default: /profile/demo and /explore)
