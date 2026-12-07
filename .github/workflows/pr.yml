@@ -2,6 +2,9 @@ name: PR checks
 
 # Every pull request: format, typecheck, unit tests, then the API and browser tests against a local
 # production build with a local MongoDB (tack-e2e). Needs no secrets.
+# A docs-only PR (every changed file is *.md, or under todo/ or docs/) runs documentation checks
+# instead: scripts/doc-check.sh and prettier on the changed Markdown. It is still the `checks` job,
+# the required check (a workflow skipped by `paths-ignore` would never report it).
 
 on:
     pull_request:
@@ -12,11 +15,41 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # on the bare runner, which has gh, so a docs-only PR needn't pull the Playwright image
+    scope:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        outputs:
+            docs_only: ${{ steps.scope.outputs.docs_only }}
+            files: ${{ steps.scope.outputs.files }}
+        steps:
+            - name: Docs only?
+              id: scope
+              if: github.event_name == 'pull_request'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  files=$(gh pr diff ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --name-only)
+                  { echo "files<<EOF"; echo "$files"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+                  if [ -n "$files" ] && ! grep -qvE '(\.md$|^todo/|^docs/)' <<<"$files"; then
+                      echo "docs_only=true" >> "$GITHUB_OUTPUT"
+                      echo "Only documentation changed: running documentation checks, skipping code checks."
+                  fi
+
     checks:
+        needs: scope
         timeout-minutes: 25
         runs-on: ubuntu-latest
         # browsers and their system libraries come preinstalled; match @playwright/test in package-lock.json
-        container: mcr.microsoft.com/playwright:v1.65.2-noble
+        # (a docs-only PR runs no browser, so no image)
+        container:
+            ${{ needs.scope.outputs.docs_only != 'true' &&
+            'mcr.microsoft.com/playwright:v1.65.2-noble' || '' }}
+        env:
+            DOCS_ONLY: ${{ needs.scope.outputs.docs_only }}
+            CHANGED_FILES: ${{ needs.scope.outputs.files }}
         defaults:
             run:
                 shell: bash # a container's default is sh, which has no `source`
@@ -28,15 +61,34 @@ jobs:
                   node-version: 24
                   cache: "npm"
             - name: Cache the local MongoDB binary
+              if: env.DOCS_ONLY != 'true'
               uses: actions/cache@v4
               with:
                   path: ~/.cache/mongodb-binaries
                   key: mongodb-binaries-${{ runner.os }}-6.0.14
-            # tack-install minus the browser download: the image already has them
+            # tack-install minus the browser download: the image already has them. A docs-only PR
+            # needs it too, for the prettier version the lock file pins.
             - run: npm ci
-            - run: source commands.sh && tack-format-check
-            - run: source commands.sh && tack-check
-            - run: source commands.sh && tack-e2e
+            # every PR, on the changed files; a code PR's Markdown is also checked by tack-format-check
+            - name: Documentation checks
+              if: github.event_name == 'pull_request'
+              run: |
+                  changed=() md=()
+                  while IFS= read -r f; do
+                      [ -f "$f" ] || continue # deleted
+                      changed+=("$f")
+                      if [[ $f == *.md ]]; then md+=("$f"); fi
+                  done <<<"$CHANGED_FILES"
+                  bash scripts/doc-check.sh "${changed[@]}"
+                  if [ "$DOCS_ONLY" = true ] && [ ${#md[@]} -gt 0 ]; then
+                      npx prettier --check "${md[@]}"
+                  fi
+            - if: env.DOCS_ONLY != 'true'
+              run: source commands.sh && tack-format-check
+            - if: env.DOCS_ONLY != 'true'
+              run: source commands.sh && tack-check
+            - if: env.DOCS_ONLY != 'true'
+              run: source commands.sh && tack-e2e
             - uses: actions/upload-artifact@v4
               if: failure()
               with:
