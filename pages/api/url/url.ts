@@ -29,14 +29,31 @@ export async function getTitle(url: string): Promise<string | null> {
     }
 }
 
+// A page's readable text: the body's text without scripts, styles and other non-text elements,
+// lines trimmed and runs of blank lines squeezed to one. null when there's none.
+export function pageText(html: string): string | null {
+    const body = parse(html).querySelector("body");
+    if (!body) {
+        return null;
+    }
+    body.querySelectorAll("script, style, noscript, template").forEach((element) =>
+        element.remove(),
+    );
+    const text = body.innerText
+        .split("\n")
+        .map((line) => line.trim())
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    return text || null;
+}
+
 export async function getText(url: string): Promise<string | null> {
     url = url.indexOf("://") === -1 ? "https://" + url : url;
 
     try {
         const response = await fetch(url, { timeout: 5000 });
-        const html = parse(await response.text());
-        const body = html.querySelector("body");
-        return body ? body.innerText.trim() : null;
+        return pageText(await response.text());
     } catch {
         return null;
     }
