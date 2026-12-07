@@ -97,6 +97,33 @@ test.describe.serial("tacks api", async () => {
         );
     });
 
+    test("a double space or a lone # saves no empty tag, adding or editing", async ({
+        request,
+    }) => {
+        const url = invalidUrl();
+        const created = await createTack(
+            request,
+            { inputString: `${url}  #hello # #there ` },
+            token,
+        );
+        expect(created.ok()).toBeTruthy();
+        const { id }: CreateResponse = await created.json();
+
+        const tagsOf = async () => {
+            const response = await request.get(`/api/tack/tacks`, { headers: { token } });
+            const tacks: Array<Tack> = await response.json();
+            return tacks.find((tack) => tack.id === id)?.tags;
+        };
+        expect(await tagsOf()).toEqual(["hello", "there"]);
+
+        const edited = await request.patch(`/api/user/tack/${id}`, {
+            headers: { token },
+            data: { tagsString: "#hello  # #again " },
+        });
+        expect(edited.ok()).toBeTruthy();
+        expect(await tagsOf()).toEqual(["hello", "again"]);
+    });
+
     const testCases: Array<{ searchInput: string; expected: Array<TestTack> }> = [
         { searchInput: "doesnotexist", expected: [] },
         { searchInput: "programming", expected: [java, springboot, django] },
