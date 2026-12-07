@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitForElementToBeRemoved } from "@testing-libr
 import sleep from "sleep-promise";
 import api from "../lib/client/api";
 import { Command } from "./command";
-import NavbarInput from "./navbar-input";
+import NavbarInput, { alreadySavedMessage } from "./navbar-input";
 
 const mockQuery = jest.fn();
 const mockPush = jest.fn();
@@ -68,7 +68,7 @@ describe("input area behaviors", () => {
         jest.spyOn(api, "addTack").mockReturnValue(
             new Promise(async (resolve) => {
                 await sleep(1000);
-                resolve("");
+                resolve({ id: "" });
             }),
         );
         const rendered = render(<NavbarInput username="" />);
@@ -133,7 +133,7 @@ describe("input area behaviors", () => {
     });
 
     test("Enter adds the tack with the url, the pills and a tag still being typed", async () => {
-        const addTack = jest.spyOn(api, "addTack").mockReturnValue(Promise.resolve(""));
+        const addTack = jest.spyOn(api, "addTack").mockReturnValue(Promise.resolve({ id: "" }));
         const user = userEvent.setup();
         const rendered = render(<NavbarInput username="" />);
         await user.type(rendered.getByRole("textbox", { name: "Url to tack" }), "example.com ");
@@ -174,5 +174,15 @@ describe("input area behaviors", () => {
         mockQuery.mockReturnValue({ query: "abc" });
         const rendered = render(<NavbarInput username="" />);
         expect(rendered.getByRole("button", { name: /search/ })).toBeVisible();
+    });
+});
+
+describe("alreadySavedMessage()", () => {
+    test("names the tags it added", () => {
+        expect(alreadySavedMessage(["second", "third"])).toBe("Already saved: added second third");
+    });
+
+    test("says only that it's already saved when no tag is new", () => {
+        expect(alreadySavedMessage([])).toBe("Already saved");
     });
 });

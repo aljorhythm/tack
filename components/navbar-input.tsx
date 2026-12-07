@@ -9,6 +9,7 @@ import { getFirstParamValue } from "../lib/web/request";
 import { Command } from "./command";
 import { termsToPills, toInputString } from "./tag-pills";
 import PillTagsInput, { withPending } from "./pill-tags-input";
+import { useToast } from "./toast";
 
 enum NavbarInputMode {
     Search = "search",
@@ -35,8 +36,14 @@ const MODES: Record<
 
 const URL_PLACEHOLDER = "Tack a url https://...";
 
+// what tacking a url you already have tells you
+export function alreadySavedMessage(addedTags: string[]): string {
+    return addedTags.length > 0 ? `Already saved: added ${addedTags.join(" ")}` : "Already saved";
+}
+
 export default function NavbarInput({ username }: { username: string }) {
     const router = useRouter();
+    const [toast] = useToast();
     // depend on the query string, not the router's query object, so a new object with the same
     // query doesn't reset what's being typed
     const routeQuery = getFirstParamValue(router?.query, "query");
@@ -113,7 +120,10 @@ export default function NavbarInput({ username }: { username: string }) {
     async function addTack() {
         // a tag still being typed counts too
         const tags = withPending(pills, typedTag());
-        const id = await api.addTack(toInputString({ text: url, pills: tags }));
+        const { id, alreadySaved } = await api.addTack(toInputString({ text: url, pills: tags }));
+        if (alreadySaved) {
+            toast(alreadySavedMessage(alreadySaved.addedTags), 4000);
+        }
         if (id) {
             router.push({ pathname: `/profile/${username}` });
         }

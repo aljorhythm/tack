@@ -10,6 +10,17 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Tacking a url you already have adds its tags, not a second tack (2026-12-08)
+
+If you tack a url that's already one of your tacks (the same url, exactly), tack doesn't save it
+again: it adds any new tags to the existing tack and says so ("Already saved: added x y"). Other
+people's tacks of the same url don't count.
+
+-   **Why:** the data review found 20 pages saved twice, usually with different tags. Merging keeps
+    one tack per page with all its tags, and needs no extra step.
+-   **Rejected:** asking first (a confirm step): one more click for the common case, and saying no
+    would only make the duplicate this avoids. Existing duplicates aren't merged.
+
 ### Brand icon: an orange pin on a dark tile (2026-12-06)
 
 tack's icon (browser tab, bookmarks, phone home screen) is a pushpin in the accent orange

@@ -2,7 +2,7 @@ import type { Tack } from "../tacks/tack";
 import type { ImportResponse } from "../tacks/archive";
 import type { SignUpResponse, UserType } from "../accounts/account";
 import type { CreateTackFrom } from "../tacks/tack";
-import type { UserEditTagResponse } from "../app/types";
+import type { CreateResponse, UserEditTagResponse } from "../app/types";
 
 const api = {
     async getTackText(tackId: string): Promise<string | null> {
@@ -80,7 +80,7 @@ const api = {
         const { token } = (await response.json()) as TokenResponse;
         return token;
     },
-    async addTack(addTackUrl: string): Promise<string> {
+    async addTack(addTackUrl: string): Promise<CreateResponse> {
         const createTackFrom: CreateTackFrom = {
             inputString: addTackUrl,
         };
@@ -92,8 +92,7 @@ const api = {
             body: JSON.stringify(createTackFrom),
         });
 
-        const { id } = await response.json();
-        return id;
+        return await response.json();
     },
     async importTacks(archive: unknown): Promise<ImportResponse> {
         const response = await fetch("/api/user/import", {

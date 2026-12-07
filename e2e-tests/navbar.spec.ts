@@ -83,6 +83,26 @@ test.describe("navbar", async () => {
         await expect(tack.locator(".tag")).toHaveText(["pill-one", "pill-two"]);
     });
 
+    test("tacking a url you already have adds the new tags to it and says so", async () => {
+        const page = await context.newPage();
+        await page.goto("/");
+        const url = invalidUrl();
+        const urlInput = page.locator("nav >> [placeholder='Tack a url https://...']");
+        const add = page.locator('nav >> button:text("add")');
+
+        await urlInput.fill(`${url} #first`);
+        await add.click();
+        await page.waitForURL(`/profile/${username}`);
+        await expect(page.locator(`.tack:has-text("${url}")`)).toHaveCount(1);
+
+        await urlInput.fill(`${url} #first #second`);
+        await add.click();
+        await expect(page.getByRole("status")).toHaveText("Already saved: added second");
+        const tack = page.locator(`.tack:has-text("${url}")`);
+        await expect(tack).toHaveCount(1);
+        await expect(tack.locator(".tag")).toHaveText(["first", "second"]);
+    });
+
     test("should go to profile page with query on search", async () => {
         const page = await context.newPage();
         await page.goto("/");
