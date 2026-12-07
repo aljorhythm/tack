@@ -56,6 +56,32 @@ test.describe.serial("sign up, login and token issuance", async () => {
         });
     });
 
+    test("should fail to create user with a taken username and a new e-mail", async ({
+        request,
+    }) => {
+        const response = await request.post(`/api/user`, {
+            data: { email: `new${email}`, password, username },
+        });
+
+        expect(response.ok()).not.toBeTruthy();
+        expect(await response.json()).toEqual({
+            errors: { username: "username already taken" },
+        });
+    });
+
+    test("should fail to create user with a taken e-mail and a new username", async ({
+        request,
+    }) => {
+        const response = await request.post(`/api/user`, {
+            data: { email, password, username: `new${username}` },
+        });
+
+        expect(response.ok()).not.toBeTruthy();
+        expect(await response.json()).toEqual({
+            errors: { email: "email already taken" },
+        });
+    });
+
     let token: string = "";
 
     test("should auth user and return token", async ({ request }) => {
