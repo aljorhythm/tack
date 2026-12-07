@@ -137,6 +137,10 @@ dist
 
 # installed agent skills — restored from skills-lock.json by `tack-skills-install`
 .claude/skills/
+.agents/
+
+# personal Claude Code settings (permissions you allow on your machine)
+.claude/settings.local.json
 
 # local dev database (scripts/dev.mjs)
 .dev-db/

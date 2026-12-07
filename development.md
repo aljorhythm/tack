@@ -134,7 +134,9 @@ and installed at project level, like dependencies and a lock file:
 
 -   **Committed:** `skills-lock.json`, which pins every skill (third-party ones to an exact commit),
     and `skills/`, the source of our own skills.
--   **Git-ignored:** `.claude/skills/`, the installed copies. `tack-install` restores them.
+-   **Git-ignored:** `.claude/skills/` (links) and `.agents/skills/` (the installed copies).
+    `tack-install` restores them; so does `scripts/ensure-skills.sh`, which does nothing when every
+    skill in the lock file is there (and puts back `skills-lock.json`, which the CLI rewrites).
 
 ```sh
 tack-skills            # what's installed
