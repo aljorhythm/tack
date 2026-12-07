@@ -14,17 +14,27 @@ const host = TEST_HOST.replace(/\/$/, "");
 
 log(`playwright env config: ${JSON.stringify({ host, CI, slowMo })}`);
 
+const testIgnore = ["pages/**", "__tests__/**"];
+// Checks that don't depend on the device (head tags, served files, a 404) run on desktop only.
+const phoneTestIgnore = [...testIgnore, "**/favicon.spec.ts", "**/tacks.spec.ts"];
+
 const config: PlaywrightTestConfig = {
     forbidOnly: CI,
+    // a line per test with its duration, so a CI log shows which tests are slow
+    reporter: "list",
+    reportSlowTests: { max: 10, threshold: 5000 },
     retries: CI ? 3 : 0,
     workers: CI ? 4 : 2,
-    testIgnore: ["pages/**", "__tests__/**"],
+    // a file's tests spread across workers too (describe.serial blocks stay together)
+    fullyParallel: true,
+    testIgnore,
     use: {
         baseURL: host,
         ignoreHTTPSErrors: true,
 
         locale: "en-SG",
-        trace: "on",
+        // recording a trace for every test is slow: CI records the retry of a failure
+        trace: CI ? "on-first-retry" : "retain-on-failure",
         headless: !process.env.HEADED,
         launchOptions: {
             slowMo: slowMo,
@@ -38,6 +48,7 @@ const config: PlaywrightTestConfig = {
         },
         {
             name: "Pixel 4",
+            testIgnore: phoneTestIgnore,
             use: {
                 browserName: "chromium",
                 ...devices["Pixel 4"],
@@ -45,6 +56,7 @@ const config: PlaywrightTestConfig = {
         },
         {
             name: "iPhone 11",
+            testIgnore: phoneTestIgnore,
             use: {
                 browserName: "webkit",
                 ...devices["iPhone 11"],
