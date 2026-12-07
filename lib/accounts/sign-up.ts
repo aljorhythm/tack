@@ -9,31 +9,38 @@ export type CreateUserRequest = {
     username: string;
 };
 
-export async function createUser(userRequest: CreateUserRequest): Promise<{ id: string } | null> {
-    const errors: { [key: string]: string } = {};
-    if (!userRequest.username || !validator.isAlphanumeric(userRequest.username)) {
+type SignUpErrors = { [field: string]: string };
+
+// The rule: every problem with the request at once, given the accounts that share its username or email.
+export function signUpErrors(
+    request: CreateUserRequest,
+    existing: { username: string; email: string }[],
+): SignUpErrors {
+    const errors: SignUpErrors = {};
+    if (!request.username || !validator.isAlphanumeric(request.username)) {
         errors["username"] = "username must be non-empty alphanumeric";
     }
-    if (!isValidPassword(userRequest.password)) {
+    if (!isValidPassword(request.password)) {
         errors["password"] =
             "password must be at least 8 characters long, contain 1 lowercase, 1 uppercase and 1 digit";
     }
-    if (!userRequest.email || !validator.isEmail(userRequest.email)) {
+    if (!request.email || !validator.isEmail(request.email)) {
         errors["email"] = "invalid email";
     }
-
-    const accounts = await findAccountsByUsernameOrEmail(userRequest.username, userRequest.email);
-    if (accounts.length > 0) {
-        for (const user of accounts) {
-            if (user.email === userRequest.email) {
-                errors["email"] = "email already taken";
-            }
-            if (user.username === userRequest.username) {
-                errors["username"] = "username already taken";
-            }
+    for (const account of existing) {
+        if (account.email === request.email) {
+            errors["email"] = "email already taken";
+        }
+        if (account.username === request.username) {
+            errors["username"] = "username already taken";
         }
     }
+    return errors;
+}
 
+export async function createUser(userRequest: CreateUserRequest): Promise<{ id: string } | null> {
+    const existing = await findAccountsByUsernameOrEmail(userRequest.username, userRequest.email);
+    const errors = signUpErrors(userRequest, existing);
     if (Object.keys(errors).length > 0) {
         throw { ...errors };
     }

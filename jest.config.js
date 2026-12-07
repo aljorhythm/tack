@@ -15,6 +15,18 @@ const customJestConfig = {
     testEnvironment: "jest-environment-jsdom",
     modulePathIgnorePatterns: ["e2e-tests", "api-tests", "<rootDir>/.claude/"],
     setupFilesAfterEnv: ["./jest.setup.js"],
+    // tack-coverage: measure every source file, not only the ones the tests load
+    collectCoverageFrom: [
+        "lib/**/*.{ts,tsx}",
+        "components/**/*.{ts,tsx}",
+        "pages/**/*.{ts,tsx}",
+        "log.ts",
+        "!**/*.test.{ts,tsx}",
+        "!**/*.test.external.ts",
+        "!lib/page-content/sites-data.ts", // data for the external tests
+        "!**/*.d.ts",
+    ],
+    coverageReporters: ["text-summary", "text", "html"],
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
