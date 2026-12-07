@@ -15,6 +15,11 @@ jobs:
     checks:
         timeout-minutes: 25
         runs-on: ubuntu-latest
+        # browsers and their system libraries come preinstalled; match @playwright/test in package-lock.json
+        container: mcr.microsoft.com/playwright:v1.65.2-noble
+        defaults:
+            run:
+                shell: bash # a container's default is sh, which has no `source`
 
         steps:
             - uses: actions/checkout@v4
@@ -27,7 +32,8 @@ jobs:
               with:
                   path: ~/.cache/mongodb-binaries
                   key: mongodb-binaries-${{ runner.os }}-6.0.14
-            - run: source commands.sh && tack-install
+            # tack-install minus the browser download: the image already has them
+            - run: npm ci
             - run: source commands.sh && tack-format-check
             - run: source commands.sh && tack-check
             - run: source commands.sh && tack-e2e
