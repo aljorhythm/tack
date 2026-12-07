@@ -1,4 +1,4 @@
-import api from "./client";
+import api from "./api";
 
 describe("api.getMe", () => {
     afterEach(() => {

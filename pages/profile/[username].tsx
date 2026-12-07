@@ -5,13 +5,14 @@ import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
 import TagSidebar, { queryTags } from "../../components/tag-sidebar";
 import { useToast, GlobalToast } from "../../components/toast";
-import api from "../api/client";
-import NotLoggedInUserClass from "../api/notLoggedInUser/notLoggedInUser";
-import type { Tack } from "../api/tack/types";
-import { findUserById } from "../api/user/persistence";
-import type { PopularTag, UserType } from "../api/user/types";
-import type { TackServerSidePropsContext } from "../request";
-import { getFirstParamValue, getTackServerSideProps } from "../request";
+import api from "../../lib/client/api";
+import NotLoggedInUserClass from "../../lib/app/visitor";
+import type { Tack } from "../../lib/tacks/tack";
+import { findUserById } from "../../lib/app/user";
+import type { UserType } from "../../lib/accounts/account";
+import type { PopularTag } from "../../lib/tacks/tack";
+import type { TackServerSidePropsContext } from "../../lib/web/request";
+import { getFirstParamValue, getTackServerSideProps } from "../../lib/web/request";
 
 type Props = {
     user: UserType;

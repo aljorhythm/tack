@@ -1,7 +1,7 @@
-import { tackNextConnect, withUser } from "../../request";
-import { UserClass } from "../user/domain";
-import { findUserById } from "../user/persistence";
-import type { CreateTackFrom } from "../user/types";
+import { tackNextConnect, withUser } from "../../../lib/web/request";
+import { UserClass } from "../../../lib/app/user";
+import { findUserById } from "../../../lib/app/user";
+import type { CreateTackFrom } from "../../../lib/tacks/tack";
 
 const handler = tackNextConnect(findUserById, UserClass).post(
     withUser(async (req, res, user) => {

@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { connectToDatabase } from "../api/external/mongodb";
+import { connectToDatabase } from "../../lib/shared/mongodb";
 import { buildVersion, type BuildVersion } from "../../components/app-version";
 type Response = {
     mongodb: string;

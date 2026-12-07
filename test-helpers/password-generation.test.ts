@@ -1,4 +1,4 @@
-import { isValidPassword } from "../pages/api/user/validation";
+import { isValidPassword } from "../lib/accounts/password";
 import { generatePassword } from "./user";
 
 test("password generation fulfils validation", () => {

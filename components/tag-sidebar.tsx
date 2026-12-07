@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { sanitizeTag } from "../pages/api/tack/helpers";
-import type { PopularTag } from "../pages/api/user/types";
+import { sanitizeTag } from "../lib/tacks/tags";
+import type { PopularTag } from "../lib/tacks/tack";
 
 export type SidebarTag = PopularTag & {
     active: boolean;

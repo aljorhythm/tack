@@ -1,7 +1,8 @@
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
-import type { Tack } from "../pages/api/tack/types";
-import type { CreateResponse, CreateTackFrom } from "../pages/api/user/types";
+import type { Tack } from "../lib/tacks/tack";
+import type { CreateTackFrom } from "../lib/tacks/tack";
+import type { CreateResponse } from "../lib/app/types";
 import randomCase from "random-case";
 
 import type { TestTack } from "../test-helpers/tacks";

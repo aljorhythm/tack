@@ -37,9 +37,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
         the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
         branches, 39% functions. Then consider a minimum in CI
--   [ ] Move non-route code out of `pages/` (domain, persistence, helpers, tests, `request.ts`,
-        `useSessionUser.ts`): Next builds every file there as a page or API route, so e.g.
-        `/api/tack/persistence` and `/useSessionUser` exist as routes
 -   [ ] `npm run lint` (ESLint 9, Next's rules) reports 2 errors: `setState` called synchronously in
         an effect (`useSessionUser.ts`, one component). Fix, then run lint in `tack-check`
 -   [ ] If CI installs stay slow (one took 14 min on a slow Ubuntu mirror), run PR checks in the
@@ -72,7 +69,12 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Done
 
+-   [x] Non-route code moved from `pages/` to `lib/`, by subdomain (DDD): `tacks`, `accounts`,
+        `page-content`, `identity`, with joins across them in `app/`; they're no longer served as
+        routes
+
 -   [x] `tack-e2e` runs the browser tests even when an API test fails, and reports both
+
 -   [x] Read text no longer includes the page's scripts and styles (`pageText`), and squeezes blank
         lines
 

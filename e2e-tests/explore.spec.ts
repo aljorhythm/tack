@@ -2,7 +2,7 @@ import type { TestTack } from "../test-helpers/tacks";
 import { createTestTacks } from "../test-helpers/tacks";
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
-import type { PopularTag } from "../pages/api/user/types";
+import type { PopularTag } from "../lib/tacks/tack";
 import e2eTestHelper from "../test-helpers/e2e-user";
 
 test.describe.serial("explore tacks", async () => {

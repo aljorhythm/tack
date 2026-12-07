@@ -1,8 +1,8 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useCookies } from "react-cookie";
-import api from "./api/client";
-import type { UserType } from "./api/user/types";
+import api from "./api";
+import type { UserType } from "../accounts/account";
 
 export default function useSessionUser(): [
     user: UserType | null,

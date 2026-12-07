@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 
-import type { UserType } from "../pages/api/user/types";
+import type { UserType } from "../lib/accounts/account";
 import NavbarInput from "./navbar-input";
-import useSessionUser from "../pages/useSessionUser";
+import useSessionUser from "../lib/client/useSessionUser";
 
 function NavbarRight({
     isLoggedIn,

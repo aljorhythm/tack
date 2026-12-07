@@ -1,11 +1,11 @@
 import type { Filter } from "mongodb";
-import { countTacksByUserId, getTacksByUserId, groupTagsByUserId } from "../tack/persistence";
-import type { DbTack, Tack } from "../tack/types";
-import { UserClass } from "../user/domain";
-import { findOne } from "../user/persistence";
-import type { PopularTag, User } from "../user/types";
+import { countTacksByUserId, getTacksByUserId, groupTagsByUserId } from "../tacks/tack-repository";
+import type { DbTack } from "../tacks/tack-repository";
+import type { PopularTag, Tack } from "../tacks/tack";
+import { findUser, UserClass } from "./user";
+import type { NotLoggedInUser, User } from "./types";
 
-import type { NotLoggedInUser } from "./types";
+// A visitor who isn't signed in: reads profiles (accounts + tacks).
 
 class NotLoggedInUserClass implements NotLoggedInUser {
     async getTacksByUserId(userId: string, query: string | null): Promise<Tack[]> {
@@ -20,7 +20,7 @@ class NotLoggedInUserClass implements NotLoggedInUser {
     }
 
     async getUserByUsername(username: string): Promise<User | null> {
-        return await findOne({ username });
+        return await findUser({ username });
     }
 
     async getTagCountsByUserId(userId: string): Promise<PopularTag[]> {

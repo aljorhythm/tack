@@ -1,24 +1,33 @@
 import type { Filter } from "mongodb";
 import { ObjectId } from "mongodb";
-import { queryTerms, sanitizeTag } from "../tack/helpers";
+import { queryTerms, sanitizeTag } from "../tacks/tags";
+import type { DbTack } from "../tacks/tack-repository";
 import {
     getTacksByUserId,
+    createTack,
     createTacks,
     updateTack,
     getTack,
     groupTagsByUserId,
     countTacksByUserId,
     deleteTackWithUserId,
-} from "../tack/persistence";
-import * as persistence from "./persistence";
-import type { DbTack, Tack } from "../tack/types";
-import { getText } from "../url/url";
-import type { CreateResponse, CreateTackFrom, PopularTag, User, UserType } from "./types";
-import validator from "validator";
-import { isValidPassword } from "./validation";
-import * as tacks from "../tack/tack";
-import type { Archive, ImportResponse } from "../tack/archive";
-import { archiveKey, parseArchive, toArchive } from "../tack/archive";
+} from "../tacks/tack-repository";
+import type { DbUser } from "../accounts/account-repository";
+import {
+    findAccount,
+    findAccountByEmailAndPassword,
+    findAccountById,
+} from "../accounts/account-repository";
+import type { UserType } from "../accounts/account";
+import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
+import { parseTackInput } from "../tacks/tack";
+import { getText, getTitle } from "../page-content/page-content";
+import type { CreateResponse, User } from "./types";
+import type { Archive, ImportResponse } from "../tacks/archive";
+import { archiveKey, parseArchive, toArchive } from "../tacks/archive";
+
+// A signed-in user: joins their account (accounts) with their tacks (tacks) and reading pages
+// (page-content). Each subdomain stays independent; what crosses them lives here.
 
 type ConstructUserFrom = UserType;
 export class UserClass implements User {
@@ -48,7 +57,7 @@ export class UserClass implements User {
     }
 
     async getUserByUsername(username: string): Promise<User | null> {
-        return persistence.findOne({ username });
+        return asUser(await findAccount({ username }));
     }
 
     async getMyPopularTags(): Promise<PopularTag[]> {
@@ -82,7 +91,14 @@ export class UserClass implements User {
     }
 
     async addTack(createFrom: CreateTackFrom): Promise<CreateResponse> {
-        const id = await tacks.create(createFrom, this.id);
+        const { url, tags } = parseTackInput(createFrom);
+        const id = await createTack({
+            url,
+            tags,
+            title: await getTitle(url),
+            created_at: new Date(),
+            userId: new ObjectId(this.id),
+        });
         if (!id) {
             throw new Error(`failed to create tack from ${createFrom}`);
         }
@@ -139,42 +155,21 @@ export class UserClass implements User {
     }
 }
 
-export type CreateUserRequest = {
-    email: string;
-    password: string;
-    username: string;
-};
+export function asUser(account: UserType | null): User | null {
+    return account ? new UserClass(account) : null;
+}
 
-export async function createUser(userRequest: CreateUserRequest): Promise<{ id: string } | null> {
-    const errors: { [key: string]: string } = {};
-    if (!userRequest.username || !validator.isAlphanumeric(userRequest.username)) {
-        errors["username"] = "username must be non-empty alphanumeric";
-    }
-    if (!isValidPassword(userRequest.password)) {
-        errors["password"] =
-            "password must be at least 8 characters long, contain 1 lowercase, 1 uppercase and 1 digit";
-    }
-    if (!userRequest.email || !validator.isEmail(userRequest.email)) {
-        errors["email"] = "invalid email";
-    }
+export async function findUserById(id: string): Promise<User | null> {
+    return asUser(await findAccountById(id));
+}
 
-    const users: User[] = await persistence.findUserByUsernameOrEmail(
-        userRequest.username,
-        userRequest.email,
-    );
-    if (users.length > 0) {
-        for (const user of users.map((u) => u.toObject())) {
-            if (user.email === userRequest.email) {
-                errors["email"] = "email already taken";
-            }
-            if (user.username === userRequest.username) {
-                errors["username"] = "username already taken";
-            }
-        }
-    }
+export async function findUserByEmailAndPassword(
+    email: string,
+    password: string,
+): Promise<User | null> {
+    return asUser(await findAccountByEmailAndPassword(email, password));
+}
 
-    if (Object.keys(errors).length > 0) {
-        throw { ...errors };
-    }
-    return await persistence.createUser(userRequest);
+export async function findUser(filter: Filter<DbUser>): Promise<User | null> {
+    return asUser(await findAccount(filter));
 }

@@ -1,6 +1,6 @@
 import type { NextPage } from "next";
 import { useState } from "react";
-import useSessionUser from "./useSessionUser";
+import useSessionUser from "../lib/client/useSessionUser";
 
 const Login: NextPage = () => {
     const [email, setEmail] = useState("");

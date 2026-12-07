@@ -1,15 +1,22 @@
 import type { Collection, Filter, WithId } from "mongodb";
 import { ObjectId } from "mongodb";
-import { connectToDatabase } from "../external/mongodb";
+import { connectToDatabase } from "../shared/mongodb";
 
 import bcrypt from "bcryptjs";
-import log from "../../../log";
-import type { DbUser, User } from "./types";
-import { UserClass } from "./domain";
+import log from "../../log";
+import type { UserType } from "./account";
+
+// an account as stored in MongoDB
+export type DbUser = {
+    _id?: ObjectId;
+    email: string;
+    password: string;
+    username: string;
+};
 
 let collection: Collection<DbUser> | null;
 
-type CreateUserRequest = {
+type CreateAccountRequest = {
     email: string;
     password: string;
     username: string;
@@ -31,26 +38,23 @@ export async function usersCollection(): Promise<Collection<DbUser>> {
 
 export const saltRounds = bcrypt.genSaltSync();
 
-function ConvertDbUserToDomainUser(dbUser: WithId<DbUser>): User {
-    return new UserClass({
+function toAccount(dbUser: WithId<DbUser>): UserType {
+    return {
         id: dbUser._id.toString(),
         email: dbUser.email,
         username: dbUser.username,
-    });
+    };
 }
 
-export async function findUserById(id: string): Promise<null | User> {
+export async function findAccountById(id: string): Promise<UserType | null> {
     const user = await (await usersCollection()).findOne({ _id: new ObjectId(id) });
-    if (user) {
-        return ConvertDbUserToDomainUser(user);
-    }
-    return null;
+    return user ? toAccount(user) : null;
 }
 
-export async function findUserByEmailAndPassword(
+export async function findAccountByEmailAndPassword(
     email: string,
     password: string,
-): Promise<User | null> {
+): Promise<UserType | null> {
     const user = await (await usersCollection()).findOne({ email });
 
     if (!user) {
@@ -61,22 +65,25 @@ export async function findUserByEmailAndPassword(
         return null;
     }
 
-    return ConvertDbUserToDomainUser(user);
+    return toAccount(user);
 }
 
-export async function createUser(userRequest: CreateUserRequest): Promise<{ id: string } | null> {
-    userRequest.password = await bcrypt.hash(userRequest.password, saltRounds);
-    const response = await (await usersCollection()).insertOne(userRequest);
+export async function createAccount(request: CreateAccountRequest): Promise<{ id: string } | null> {
+    request.password = await bcrypt.hash(request.password, saltRounds);
+    const response = await (await usersCollection()).insertOne(request);
     return { id: response.insertedId.toString() };
 }
 
-export async function findUserByUsernameOrEmail(username: string, email: string): Promise<User[]> {
+export async function findAccountsByUsernameOrEmail(
+    username: string,
+    email: string,
+): Promise<UserType[]> {
     const response = await (await usersCollection()).find({ email, username });
     const arr = await response.toArray();
-    return arr.map(ConvertDbUserToDomainUser);
+    return arr.map(toAccount);
 }
 
-export async function findOne(filter: Filter<DbUser>): Promise<User | null> {
+export async function findAccount(filter: Filter<DbUser>): Promise<UserType | null> {
     const found = await (await usersCollection()).findOne(filter);
-    return found ? ConvertDbUserToDomainUser(found) : null;
+    return found ? toAccount(found) : null;
 }

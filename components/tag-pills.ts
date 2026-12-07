@@ -1,4 +1,4 @@
-import { sanitizeTag } from "../pages/api/tack/helpers";
+import { sanitizeTag } from "../lib/tacks/tags";
 
 // The add input as a url (the text) plus tags shown as pills. Pure rules, used by NavbarInput.
 export type PillInput = { text: string; pills: string[] };

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import NotLoggedInUserClass from "./api/notLoggedInUser/notLoggedInUser";
-import { findUserById } from "./api/user/persistence";
-import type { PopularTag } from "./api/user/types";
-import type { TackServerSidePropsContext } from "./request";
-import { getTackServerSideProps } from "./request";
+import NotLoggedInUserClass from "../lib/app/visitor";
+import { findUserById } from "../lib/app/user";
+import type { PopularTag } from "../lib/tacks/tack";
+import type { TackServerSidePropsContext } from "../lib/web/request";
+import { getTackServerSideProps } from "../lib/web/request";
 
 type Props = {
     popularTags: PopularTag[];

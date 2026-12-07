@@ -1,18 +1,8 @@
-import type { ObjectId } from "mongodb";
-import type { Tack } from "../tack/types";
-import type { Archive, ImportResponse } from "../tack/archive";
+import type { UserType } from "../accounts/account";
+import type { Archive, ImportResponse } from "../tacks/archive";
+import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
 
-export type PopularTag = {
-    tag: string;
-    count: number;
-};
-
-export type UserType = {
-    id: string;
-    email: string;
-    username: string;
-};
-
+// What a signed-in user can do: their account, their tacks, and reading pages.
 export interface User {
     deleteMyTack(tackId: string): Promise<boolean>;
     getTacksByUserId(username: string, query?: string | null): Promise<Tack[]>;
@@ -30,24 +20,16 @@ export interface User {
     toObject: () => UserType;
 }
 
-export type DbUser = {
-    _id?: ObjectId;
-    email: string;
-    password: string;
-    username: string;
-};
-
-export type CreateTackFrom = {
-    inputString: string;
-};
+// What a visitor who isn't signed in can do: read profiles.
+export interface NotLoggedInUser {
+    getTacksByUserId(id: string, query: string | null): Promise<Tack[]>;
+    getUserByUsername(username: string): Promise<User | null>;
+    getTagCountsByUserId(userId: string): Promise<PopularTag[]>;
+    countTacksByUserId(userId: string): Promise<number>;
+}
 
 export type CreateResponse = {
     id: string;
-};
-
-export type SignUpResponse = {
-    errors: { [key: string]: string };
-    id?: string;
 };
 
 export type UserEditTagResponse = boolean;

@@ -1,6 +1,6 @@
-import { findUserById } from "../../user/persistence";
-import { UserClass } from "../../user/domain";
-import { tackNextConnect, withUser } from "../../../request";
+import { findUserById } from "../../../../lib/app/user";
+import { UserClass } from "../../../../lib/app/user";
+import { tackNextConnect, withUser } from "../../../../lib/web/request";
 
 const handler = tackNextConnect(findUserById, UserClass).get(
     withUser(async (req, res, user) => {
