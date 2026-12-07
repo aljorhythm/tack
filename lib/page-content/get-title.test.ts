@@ -17,6 +17,12 @@ describe("pageTitle()", () => {
         expect(pageTitle(html)).toBe("A video");
     });
 
+    test("decodes entities, and a &nbsp; counts as whitespace", () => {
+        expect(pageTitle("<title>Tom&nbsp;&amp;&nbsp;Jerry&nbsp;</title>")).toBe("Tom & Jerry");
+        const html = `<meta property="og:title" content=" Tom &amp;\n Jerry ">`;
+        expect(pageTitle(html)).toBe("Tom & Jerry");
+    });
+
     test("no title at all: null", () => {
         expect(pageTitle("<html><body>hi</body></html>")).toBeNull();
     });

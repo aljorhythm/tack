@@ -1,4 +1,4 @@
-import { mergeTags, parseTackInput } from "./tack";
+import { mergeTags, parseTackInput, titleFrom } from "./tack";
 
 describe("mergeTags()", () => {
     test("keeps the existing tags and adds only the new ones, in order", () => {
@@ -37,5 +37,16 @@ describe("parseTackInput()", () => {
         expect(
             parseTackInput({ inputString: "https://www.google.com  #hello # #bye " }).tags,
         ).toEqual(["hello", "bye"]);
+    });
+});
+
+describe("titleFrom()", () => {
+    test("trims and collapses whitespace, including newlines and non-breaking spaces", () => {
+        expect(titleFrom("  Thinking\n  in\u00a0React \t")).toBe("Thinking in React");
+    });
+
+    test("blank or missing: null", () => {
+        expect(titleFrom(" \n ")).toBeNull();
+        expect(titleFrom(null)).toBeNull();
     });
 });
