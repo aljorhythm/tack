@@ -62,9 +62,8 @@ makefile).
     (step 0).
 -   **Git author** isn't set: use the one on the repo's recent commits, for this repo only
     (`git config user.name/user.email`).
--   **The pre-push hook** runs `tack-test-external` (real websites, which the session's proxy
-    refuses) and the full `tack-e2e`, so it can't pass there. Pushing past it needs the user's
-    say-so; the PR's CI is the check that counts.
+-   **The pre-push hook** (`.githooks/pre-push`) runs `tack-format-check`, `tack-check` and a build,
+    which work offline; external and browser tests are left to CI.
 
 ## CI and deploys
 
