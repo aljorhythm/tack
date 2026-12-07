@@ -16,7 +16,9 @@ if [ -z "$HOST" ]; then
     fi
 
     npm run build || exit 1
-    npm run start:dev-db -- -p "$PORT" &
+    # started directly (not via npm), so $! is the wrapper itself: stopping it stops next and the
+    # database it started, and nothing else (other sessions run their own servers)
+    node scripts/with-dev-db.mjs next start -p "$PORT" &
     SERVER_PID=$!
 fi
 
@@ -26,7 +28,8 @@ cleanup() {
     if [ -n "$SERVER_PID" ]; then
         echo stopping local server
         # the wrapper stops next and mongod on SIGTERM
-        pkill -TERM -f "with-dev-db.mjs next start" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null
+        kill -TERM "$SERVER_PID" 2>/dev/null
+        wait "$SERVER_PID" 2>/dev/null
     fi
 }
 trap cleanup EXIT
