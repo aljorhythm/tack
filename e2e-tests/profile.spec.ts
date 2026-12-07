@@ -3,7 +3,6 @@ import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
 import { createTack, createTacks, invalidUrl } from "../test-helpers/tacks";
-import retry from "async-retry";
 import { faker } from "@faker-js/faker";
 import log from "../log";
 const site = sites[0];
@@ -16,6 +15,8 @@ test.describe("profile", async () => {
         const details = await e2eTestHelper.newContextSignUpAndLogin(browser);
         username = details.username;
         context = details.context;
+        // the tack the edit, preview, read text and open tests use
+        await createTack(context.request, { inputString: `${site.url} #hello #there` });
     });
 
     test("should show profile page elements from public view", async ({ browser }) => {
@@ -74,7 +75,6 @@ test.describe("profile", async () => {
 
     test("should be able to edit tack", async () => {
         const page = await context.newPage();
-        await createTack(context.request, { inputString: `${site.url} #hello #there` });
         await page.goto(`/profile/${username}`);
 
         const { url } = site;
@@ -111,19 +111,7 @@ test.describe("profile", async () => {
         saveButton = await tack.locator('button:text-is("save")');
         expect(await saveButton.count()).toBe(0);
 
-        await retry(
-            async () => {
-                const tack = await page.locator(`.tack:has-text("${url}")`);
-                const tagElements = await (await tack.locator(`.tag`)).elementHandles();
-                const expectedTags = await Promise.all(
-                    tagElements.map(async (e) => await e.textContent()),
-                );
-                expect(expectedTags).toStrictEqual(["another", "two"]);
-            },
-            {
-                retries: 3,
-            },
-        );
+        await expect(page.locator(`.tack:has-text("${url}") .tag`)).toHaveText(["another", "two"]);
     });
 
     test("should be able to see iframe of target website after clicking preview", async () => {
@@ -133,20 +121,17 @@ test.describe("profile", async () => {
         const { url } = site;
         const tack = await page.locator(`.tack:has-text("${url}")`);
 
-        let iframe = await tack.locator("iframe");
-        expect(iframe).not.toBeVisible();
+        const iframe = tack.locator("iframe");
+        await expect(iframe).toBeHidden();
 
         // open
         await tack.getByRole("button", { name: "Preview site" }).click();
-        iframe = await tack.locator("iframe");
-        expect(iframe).toBeVisible();
-
-        expect(await iframe.getAttribute("src")).toBe(url);
+        await expect(iframe).toBeVisible();
+        await expect(iframe).toHaveAttribute("src", url);
 
         // close
         await tack.getByRole("button", { name: "Preview site" }).click();
-        iframe = await tack.locator("iframe");
-        expect(iframe).not.toBeVisible();
+        await expect(iframe).toBeHidden();
     });
 
     test("should be able to see text of target website after clicking read text", async () => {
@@ -155,24 +140,13 @@ test.describe("profile", async () => {
 
         const { url, text } = site;
         const tack = await page.locator(`.tack:has-text("${url}")`);
-        let urlToText;
-
-        urlToText = await tack.locator(".url-to-text");
-        expect(urlToText).not.toBeVisible();
+        await expect(tack.locator(".url-to-text")).toBeHidden();
 
         // open
         await tack.getByRole("button", { name: "Read text" }).click();
 
-        await retry(
-            async () => {
-                let urlToText = await tack.locator(".url-to-text");
-                expect(urlToText).toBeVisible();
-                expect(await urlToText.textContent()).toStrictEqual(text);
-            },
-            {
-                retries: 3,
-            },
-        );
+        await expect(tack.locator(".url-to-text")).toBeVisible();
+        await expect.poll(() => tack.locator(".url-to-text").textContent()).toBe(text);
     });
 
     test("should open website in new tab when url is clicked", async () => {

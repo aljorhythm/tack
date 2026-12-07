@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 import type { Browser, BrowserContext } from "@playwright/test";
-import PageObjectModel from "../e2e-tests/page-object-model";
+import { test } from "@playwright/test";
 import { generatePassword } from "./user";
 
 export type ContextDetails = {
@@ -12,14 +12,14 @@ export type ContextDetails = {
 
 async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetails> {
     const context = await browser.newContext();
-    const page = await context.newPage();
-    await page.goto("/");
+    // through the API, without loading a page first: the token cookie only needs the app's url
+    const baseURL = test.info().project.use.baseURL!;
     const email = `${Date.now()}${faker.internet.email()}`;
     const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
     const password = generatePassword();
 
     await (async function signUp() {
-        const response = await page.request.post(`/api/user`, {
+        const response = await context.request.post(`/api/user`, {
             data: {
                 email,
                 password,
@@ -32,7 +32,7 @@ async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetail
     })();
 
     await (async function login() {
-        const response = await page.request.post(`/api/token`, {
+        const response = await context.request.post(`/api/token`, {
             data: {
                 email,
                 password,
@@ -43,7 +43,7 @@ async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetail
         }
         const body = await response.json();
 
-        await context.addCookies([{ name: "token", value: body.token, url: page.url() }]);
+        await context.addCookies([{ name: "token", value: body.token, url: baseURL }]);
     })();
 
     return { context, username, email, password };

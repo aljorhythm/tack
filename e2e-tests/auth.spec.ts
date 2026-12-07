@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { faker } from "@faker-js/faker";
 import PageObjectModel from "./page-object-model";
-import retry from "async-retry";
 import { generatePassword } from "../test-helpers/user";
 
 const email = `${Date.now()}${faker.internet.email()}`;
@@ -29,15 +28,8 @@ test.describe("auth with no signup", async () => {
         await page.locator('[placeholder="Email"]').fill("");
         await page.locator('[placeholder="•••••••••"]').fill("");
         await page.locator("main >> text=Sign Up").click();
-        retry(
-            async () => {
-                expect(await page.locator("main >> .error-message").innerText()).toEqual(
-                    "password must be at least 8 characters long, contain 1 lowercase, 1 uppercase and 1 digit. invalid email.",
-                );
-            },
-            {
-                retries: 3,
-            },
+        await expect(page.locator("main >> .error-message")).toHaveText(
+            "password must be at least 8 characters long, contain 1 lowercase, 1 uppercase and 1 digit. invalid email.",
         );
     });
 });
@@ -59,15 +51,14 @@ test.describe.serial("auth with sign up", async () => {
 
         await page.locator("main >> text=Sign Up").click();
 
-        await page.waitForNavigation({ url: "/login" });
+        await page.waitForURL("/login");
         await page.locator('[placeholder="Email"]').fill(email);
         await page.locator('[placeholder="•••••••••"]').fill(password);
         await page.locator('button:text("Login")').click();
-
-        await page.waitForNavigation();
+        await page.waitForURL("/");
 
         await page.locator(`nav >> text=${username}`).click();
-        await page.waitForNavigation();
+        await page.waitForURL(`/profile/${username}`);
 
         await page.goto("/");
         await expect(page.locator(`main :text-is("Welcome!")`)).toBeVisible();
