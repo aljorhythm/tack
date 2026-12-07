@@ -124,6 +124,42 @@ test.describe.serial("tacks api", async () => {
         expect(await tagsOf()).toEqual(["hello", "again"]);
     });
 
+    test("adding a url you already have adds its new tags to that tack instead of a duplicate", async ({
+        request,
+    }) => {
+        const url = invalidUrl();
+        const first: CreateResponse = await (
+            await createTack(request, { inputString: `${url} #old #both` }, token)
+        ).json();
+
+        const again = await createTack(request, { inputString: `${url} #both #new` }, token);
+        expect(again.ok()).toBeTruthy();
+        expect(await again.json()).toEqual({
+            id: first.id,
+            alreadySaved: { addedTags: ["new"] },
+        });
+
+        const tacks: Tack[] = await (
+            await request.get(`/api/tack/tacks`, { headers: { token } })
+        ).json();
+        const withUrl = tacks.filter((tack) => tack.url === url);
+        expect(withUrl).toHaveLength(1);
+        expect(withUrl[0].tags).toEqual(["old", "both", "new"]);
+    });
+
+    test("another user's tack with the same url doesn't count as already saved", async ({
+        request,
+    }) => {
+        const url = invalidUrl();
+        await createTack(request, { inputString: `${url} #mine` }, token);
+        const other = await signUp(request);
+
+        const response: CreateResponse = await (
+            await createTack(request, { inputString: `${url} #theirs` }, other.token)
+        ).json();
+        expect(response.alreadySaved).toBeUndefined();
+    });
+
     const testCases: Array<{ searchInput: string; expected: Array<TestTack> }> = [
         { searchInput: "doesnotexist", expected: [] },
         { searchInput: "programming", expected: [java, springboot, django] },

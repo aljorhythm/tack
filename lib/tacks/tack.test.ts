@@ -1,4 +1,22 @@
-import { parseTackInput } from "./tack";
+import { mergeTags, parseTackInput } from "./tack";
+
+describe("mergeTags()", () => {
+    test("keeps the existing tags and adds only the new ones, in order", () => {
+        expect(mergeTags(["a", "b"], ["b", "c", "d"])).toEqual({
+            tags: ["a", "b", "c", "d"],
+            added: ["c", "d"],
+        });
+    });
+
+    test("nothing new adds nothing", () => {
+        expect(mergeTags(["a", "b"], ["a"])).toEqual({ tags: ["a", "b"], added: [] });
+        expect(mergeTags(["a"], [])).toEqual({ tags: ["a"], added: [] });
+    });
+
+    test("a tag given twice is added once", () => {
+        expect(mergeTags([], ["x", "x"])).toEqual({ tags: ["x"], added: ["x"] });
+    });
+});
 
 describe("parseTackInput()", () => {
     test("a url without tags", () => {

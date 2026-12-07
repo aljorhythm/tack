@@ -30,6 +30,8 @@ export interface NotLoggedInUser {
 
 export type CreateResponse = {
     id: string;
+    // set when the url was already one of your tacks: no new tack, its new tags added to that one
+    alreadySaved?: { addedTags: string[] };
 };
 
 export type UserEditTagResponse = boolean;

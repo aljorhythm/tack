@@ -19,6 +19,22 @@ export type PopularTag = {
     count: number;
 };
 
+// Tacking a url you already have: keep its tags and add the new ones, once each, in order.
+export function mergeTags(
+    existing: string[],
+    incoming: string[],
+): { tags: string[]; added: string[] } {
+    const tags = [...existing];
+    const added: string[] = [];
+    for (const tag of incoming) {
+        if (!tags.includes(tag)) {
+            tags.push(tag);
+            added.push(tag);
+        }
+    }
+    return { tags, added };
+}
+
 // The url and tags in a tack input: the first word is the url, the rest are tags.
 export function parseTackInput(createFrom: CreateTackFrom): { url: string; tags: string[] } {
     const parsedElements = createFrom.inputString.split(" ");

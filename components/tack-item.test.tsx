@@ -40,6 +40,20 @@ describe("tack item", () => {
         expect(element).toHaveAttribute("href", url);
     });
 
+    test("shows the tack's new tags when the page passes it again with more", () => {
+        const tack: Tack = {
+            url: "https://example.com",
+            userId: "",
+            id: "1",
+            tags: ["first"],
+            created_at: new Date(),
+            title: null,
+        };
+        const rendered = render(<TackItem tack={tack} />);
+        rendered.rerender(<TackItem tack={{ ...tack, tags: ["first", "second"] }} />);
+        expect(rendered.container.querySelectorAll(".tag")).toHaveLength(2);
+    });
+
     test("edit tags input should be focused after pressing edit", async () => {
         const tack: Tack = {
             url: "",

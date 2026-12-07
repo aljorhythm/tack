@@ -23,6 +23,7 @@ export function Toast({ milliseconds, message, id }: ToastProps) {
 
     return isVisible ? (
         <div
+            role="status"
             className="bg-slate-200 p-4 rounded"
             style={{
                 position: "fixed",

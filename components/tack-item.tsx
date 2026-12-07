@@ -187,6 +187,13 @@ export default function TackItem({
     const [urlToText, setUrlToText] = useState<string | null | undefined>(undefined);
     const [isReading, setReading] = useState(false);
     const [editTags, setEditTags] = useState<string[]>(tack.tags);
+    // the page refetched it (e.g. tacking its url again added tags): show the new one
+    const [shownArg, setShownArg] = useState<Tack>(tackArg);
+    if (tackArg !== shownArg) {
+        setShownArg(tackArg);
+        setTack(tackArg);
+        setEditTags(tackArg.tags);
+    }
     const editInput = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {

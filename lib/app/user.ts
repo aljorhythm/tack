@@ -20,7 +20,7 @@ import {
 } from "../accounts/account-repository";
 import type { UserType } from "../accounts/account";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
-import { parseTackInput } from "../tacks/tack";
+import { mergeTags, parseTackInput } from "../tacks/tack";
 import { getText, getTitle } from "../page-content/page-content";
 import type { CreateResponse, User } from "./types";
 import type { Archive, ImportResponse } from "../tacks/archive";
@@ -92,12 +92,24 @@ export class UserClass implements User {
 
     async addTack(createFrom: CreateTackFrom): Promise<CreateResponse> {
         const { url, tags } = parseTackInput(createFrom);
+        const userId = new ObjectId(this.id);
+        const existing = await getTack({ userId, url });
+        if (existing) {
+            const merged = mergeTags(existing.tags, tags);
+            if (merged.added.length > 0) {
+                await updateTack(
+                    { userId, _id: new ObjectId(existing.id) },
+                    { $set: { tags: merged.tags } },
+                );
+            }
+            return { id: existing.id, alreadySaved: { addedTags: merged.added } };
+        }
         const id = await createTack({
             url,
             tags,
             title: await getTitle(url),
             created_at: new Date(),
-            userId: new ObjectId(this.id),
+            userId,
         });
         if (!id) {
             throw new Error(`failed to create tack from ${createFrom}`);
