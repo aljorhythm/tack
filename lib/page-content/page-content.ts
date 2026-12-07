@@ -4,27 +4,46 @@ import type { AxiosError } from "axios";
 import axios from "axios";
 import { log } from "../../log";
 
-export async function getTitle(url: string): Promise<string | null> {
+// Many sites refuse or strip a bare HTTP client, so ask like a browser does.
+const BROWSER_HEADERS = {
+    "User-Agent":
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en;q=0.9",
+};
+
+// A page's title: the <title>, or og:title when that's empty, whitespace trimmed and collapsed.
+export function pageTitle(html: string): string | null {
+    const root = parse(html);
+    const clean = (text: string | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
+    const title = clean(root.querySelector("title")?.text);
+    const ogTitle = clean(root.querySelector('meta[property="og:title"]')?.getAttribute("content"));
+    return title || ogTitle || null;
+}
+
+// The title of the page at `url`, or null if it can't be fetched in time. Adding a tack waits
+// for this, so it gives up after a few seconds.
+export async function getTitle(
+    url: string,
+    { timeoutMs = 5000 }: { timeoutMs?: number } = {},
+): Promise<string | null> {
     url = url.indexOf("://") === -1 ? "https://" + url : url;
-    log("#toremove", "getTitle", url, axios.defaults);
     try {
         const response = await axios({
             method: "get",
             url: url,
-            timeout: 300,
+            timeout: timeoutMs,
+            headers: BROWSER_HEADERS,
+            responseType: "text",
             transitional: {
                 clarifyTimeoutError: true,
                 forcedJSONParsing: true,
                 silentJSONParsing: true,
             },
         });
-        log("#toremove", "getTitle 2", url);
-
-        const html = parse(response.data);
-        const title = html.querySelector("title");
-        return title?.text || null;
+        return pageTitle(String(response.data));
     } catch (e) {
-        log((e as AxiosError).message);
+        log("getTitle", url, (e as AxiosError).message);
         return null;
     }
 }
