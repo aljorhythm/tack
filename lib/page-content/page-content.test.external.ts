@@ -46,13 +46,15 @@ describe("getTitle()", () => {
     });
 
     it("should return null if url does not have title", async () => {
-        const actualTitle = await getTitle("www.java.com");
+        const actualTitle = await getTitle(
+            "raw.githubusercontent.com/aljorhythm/test-utils/main/README.md",
+        );
         expect(actualTitle).toBeNull();
     });
 
     it("should return title from scheme appended url", async () => {
-        const actualTitle = await getTitle("www.google.com");
-        expect(actualTitle).toBe("Google");
+        const actualTitle = await getTitle("aljorhythm.github.io/test-utils/pages/one.html");
+        expect(actualTitle).toBe("One");
     });
 });
 
