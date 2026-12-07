@@ -1,6 +1,6 @@
 import TackItem, { formatTackDate } from "./tack-item";
 import type { Tack } from "../lib/tacks/tack";
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, within } from "@testing-library/react";
 import api from "../lib/client/api";
 
 describe("formatTackDate()", () => {
@@ -130,6 +130,71 @@ describe("tack item", () => {
 
         const signedIn = render(<TackItem tack={tack} canReadText />);
         expect(signedIn.getByRole("button", { name: "Read text" })).toBeVisible();
+    });
+
+    describe("panels under a row", () => {
+        const tack: Tack = {
+            url: "https://example.invalid/some/page?x=1",
+            userId: "",
+            id: "t1",
+            tags: [],
+            created_at: new Date(),
+            title: "A title",
+        };
+
+        test("read text says it's reading, then shows the text, with its paragraphs", async () => {
+            let resolve: (text: string | null) => void = () => {};
+            jest.spyOn(api, "getTackText").mockReturnValue(new Promise((r) => (resolve = r)));
+            const rendered = render(<TackItem tack={tack} canReadText />);
+            fireEvent.click(rendered.getByRole("button", { name: "Read text" }));
+            expect(rendered.getByText("Reading the page…")).toBeVisible();
+
+            await act(async () => resolve("First paragraph.\n\nSecond paragraph."));
+            const text = rendered.container.querySelector(".url-to-text")!;
+            expect(text.textContent).toBe("First paragraph.\n\nSecond paragraph.");
+            expect(text).toHaveClass("whitespace-pre-line");
+            expect(rendered.queryByText("Reading the page…")).toBeNull();
+        });
+
+        test("read text says so when no text could be read", async () => {
+            jest.spyOn(api, "getTackText").mockResolvedValue(null);
+            const rendered = render(<TackItem tack={tack} canReadText />);
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "Read text" }));
+            });
+            expect(rendered.getByText("No text could be read from this page.")).toBeVisible();
+        });
+
+        test("each panel has the site's host, open in new tab, and close", async () => {
+            jest.spyOn(api, "getTackText").mockResolvedValue("Some text");
+            const rendered = render(<TackItem tack={tack} canReadText />);
+
+            fireEvent.click(rendered.getByRole("button", { name: "Preview site" }));
+            const preview = rendered.getByRole("region", { name: "Preview" });
+            expect(preview).toHaveTextContent("example.invalid");
+            const open = within(preview).getByRole("link", { name: "Open in new tab" });
+            expect(open).toHaveAttribute("href", tack.url);
+            expect(open).toHaveAttribute("target", "_blank");
+            fireEvent.click(within(preview).getByRole("button", { name: "Close preview" }));
+            expect(rendered.queryByRole("region", { name: "Preview" })).toBeNull();
+            expect(rendered.container.querySelector("iframe")).toBeNull();
+
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "Read text" }));
+            });
+            const text = rendered.getByRole("region", { name: "Text" });
+            expect(text).toHaveTextContent("example.invalid");
+            fireEvent.click(within(text).getByRole("button", { name: "Close text" }));
+            expect(rendered.queryByRole("region", { name: "Text" })).toBeNull();
+        });
+
+        test("the preview is sandboxed: a framed site can't navigate tack's tab", () => {
+            const rendered = render(<TackItem tack={tack} />);
+            fireEvent.click(rendered.getByRole("button", { name: "Preview site" }));
+            const sandbox = rendered.container.querySelector("iframe")!.getAttribute("sandbox")!;
+            expect(sandbox).toBeTruthy();
+            expect(sandbox).not.toContain("allow-top-navigation");
+        });
     });
 });
 
