@@ -68,9 +68,10 @@ makefile).
 ## CI and deploys
 
 -   **Every PR** runs `.github/workflows/pr.yml` ("PR checks"): install, format check, `tack-check`,
-    then `tack-e2e` on a clean machine. That's the result that counts; local runs on a loaded
-    machine can time out. After pushing, wait for it (`gh run watch <id> --exit-status`) and fix
-    failures before handing over.
+    then `tack-e2e` on a clean machine. A docs-only PR (only `*.md`, `todo/`, `docs/`) runs
+    documentation checks (`scripts/doc-check.sh`, prettier) instead of the code checks. That's the
+    result that counts; local runs on a loaded machine can time out. After pushing, wait for it
+    (`gh run watch <id> --exit-status`) and fix failures before handing over.
 -   **Pushes to `main` deploy to prod.** `main.yml` runs unit tests, a build, a Vercel **preview**
     deploy and the API and browser tests against it (the preview url is in the "Extract deployment
     URL" step). If those pass, it calls `prod-deploy.yml`, which deploys to https://tack.vercel.app
