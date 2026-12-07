@@ -20,7 +20,7 @@ import {
 } from "../accounts/account-repository";
 import type { UserType } from "../accounts/account";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
-import { mergeTags, parseTackInput } from "../tacks/tack";
+import { mergeTags, parseTackInput, titleFrom } from "../tacks/tack";
 import { getText, getTitle } from "../page-content/page-content";
 import type { CreateResponse, User } from "./types";
 import type { Archive, ImportResponse } from "../tacks/archive";
@@ -107,7 +107,7 @@ export class UserClass implements User {
         const id = await createTack({
             url,
             tags,
-            title: await getTitle(url),
+            title: titleFrom(await getTitle(url)),
             created_at: new Date(),
             userId,
         });

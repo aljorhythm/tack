@@ -1,4 +1,5 @@
 import { tagsFrom } from "./tags";
+import { titleFrom } from "./tack";
 import type { Tack } from "./tack";
 
 // The file a user downloads with all their tacks, and can import again.
@@ -66,7 +67,7 @@ function parseTack(raw: any, index: number): ImportableTack {
     return {
         url: raw.url.trim(),
         tags: tagsFrom(raw.tags),
-        title: raw.title,
+        title: titleFrom(raw.title),
         created_at,
     };
 }
