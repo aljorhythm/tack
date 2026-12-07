@@ -37,8 +37,6 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
         source files (`collectCoverageFrom`, not just the ones tests load), and add unit tests for
         the untested rules. Baseline 2026-12-02, files the tests load only: 46% statements, 36%
         branches, 39% functions. Then consider a minimum in CI
--   [ ] `tack-e2e` stops after an API test fails, so the browser tests don't run; run both and
-        report both (that's how the expect-playwright breakage got past a local run)
 -   [ ] Move non-route code out of `pages/` (domain, persistence, helpers, tests, `request.ts`,
         `useSessionUser.ts`): Next builds every file there as a page or API route, so e.g.
         `/api/tack/persistence` and `/useSessionUser` exist as routes
@@ -74,6 +72,7 @@ Re-enable the development loop, with AI in the loop, and bring outdated things u
 
 ## Done
 
+-   [x] `tack-e2e` runs the browser tests even when an API test fails, and reports both
 -   [x] Read text no longer includes the page's scripts and styles (`pageText`), and squeezes blank
         lines
 
