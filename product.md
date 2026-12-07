@@ -1,7 +1,7 @@
 # Product
 
 What tack is and the product decisions behind it. How it's built is in
-[development.md](development.md); work items are in [TODO.md](TODO.md).
+[development.md](development.md); work items are in [todo/](todo/README.md).
 
 tack saves links with tags. You tack a url with a few tags, find links again by filtering on tags,
 and keep your data: everything can be downloaded and imported again.
