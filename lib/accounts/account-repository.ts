@@ -78,7 +78,7 @@ export async function findAccountsByUsernameOrEmail(
     username: string,
     email: string,
 ): Promise<UserType[]> {
-    const response = await (await usersCollection()).find({ email, username });
+    const response = await (await usersCollection()).find({ $or: [{ email }, { username }] });
     const arr = await response.toArray();
     return arr.map(toAccount);
 }
