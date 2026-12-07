@@ -33,6 +33,12 @@ describe("parseTackInput()", () => {
         });
     });
 
+    test("the url loses its tracking parameters", () => {
+        expect(
+            parseTackInput({ inputString: "https://example.com/post?utm_source=x&id=7 #hello" }),
+        ).toEqual({ url: "https://example.com/post?id=7", tags: ["hello"] });
+    });
+
     test("a double space or a lone # adds no empty tag", () => {
         expect(
             parseTackInput({ inputString: "https://www.google.com  #hello # #bye " }).tags,

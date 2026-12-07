@@ -1,4 +1,5 @@
 import { tagsFrom } from "./tags";
+import { withoutTracking } from "./url";
 
 export type Tack = {
     url: string;
@@ -35,8 +36,9 @@ export function mergeTags(
     return { tags, added };
 }
 
-// The url and tags in a tack input: the first word is the url, the rest are tags.
+// The url and tags in a tack input: the first word is the url (without tracking parameters), the
+// rest are tags.
 export function parseTackInput(createFrom: CreateTackFrom): { url: string; tags: string[] } {
     const parsedElements = createFrom.inputString.split(" ");
-    return { url: parsedElements[0], tags: tagsFrom(parsedElements.slice(1)) };
+    return { url: withoutTracking(parsedElements[0]), tags: tagsFrom(parsedElements.slice(1)) };
 }

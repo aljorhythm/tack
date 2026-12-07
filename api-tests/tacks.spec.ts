@@ -160,6 +160,20 @@ test.describe.serial("tacks api", async () => {
         expect(response.alreadySaved).toBeUndefined();
     });
 
+    test("a tack is saved without tracking parameters", async ({ request }) => {
+        const url = invalidUrl();
+
+        await addTackHelper(
+            request,
+            `${url}?utm_source=newsletter&id=7&fbclid=abc #hello`,
+            () => {},
+            (gotTacks, createdId) => {
+                expect(gotTacks[0]).toMatchObject({ url: `${url}?id=7`, id: createdId });
+            },
+            token,
+        );
+    });
+
     const testCases: Array<{ searchInput: string; expected: Array<TestTack> }> = [
         { searchInput: "doesnotexist", expected: [] },
         { searchInput: "programming", expected: [java, springboot, django] },
