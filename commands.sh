@@ -43,9 +43,9 @@ tack-explore() (                                                                
   port="${PORT:-3100}"
   if lsof -t -i:"$port" >/dev/null 2>&1; then echo "port $port is in use; set PORT to a free one" >&2; exit 1; fi
   tack-build || exit 1
-  _tack_node npm run start:dev-db -- -p "$port" &
-  server=$!
-  trap 'kill -TERM $server 2>/dev/null' EXIT INT TERM
+  _tack_node node scripts/with-dev-db.mjs next start -p "$port" &
+  server=$!   # a subshell running the wrapper: stop the wrapper (its child), which stops next and its db
+  trap 'pkill -TERM -P $server 2>/dev/null; kill -TERM $server 2>/dev/null' EXIT INT TERM
   until curl -sf "localhost:$port/api/health" >/dev/null; do sleep 1; done
   PORT="$port" tack-seed || exit 1
   open "http://localhost:$port/api/local/demo-login" 2>/dev/null || echo "open http://localhost:$port/api/local/demo-login"
