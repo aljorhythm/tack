@@ -25,6 +25,7 @@ tack-install()   ( cd "$TACK_ROOT" && _tack_node npm ci && _tack_node npx playwr
                    && { [ -n "${CI:-}" ] || _tack_node npx -y skills install -y; } && git config core.hooksPath .githooks )  # deps, browsers, agent skills (not in CI), git hooks
 tack-test()      ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --ci "$@" )   # unit tests once
 tack-watch()     ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --watch "$@" )  # re-run unit tests on save (TDD loop)
+tack-coverage()  ( cd "$TACK_ROOT" && _tack_node npx jest --ci --coverage "$@" )   # unit tests + coverage of every source file → coverage/
 tack-test-external()  ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --ci --config=jest.external.config.js "$@" )  # tests that hit real websites
 tack-watch-external() ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --watch --config=jest.external.config.js "$@" )
 tack-typecheck() ( cd "$TACK_ROOT" && _tack_node npx tsc --noEmit -p . )
@@ -114,6 +115,7 @@ tack commands (source commands.sh to get them):
 
   develop   tack-install          dependencies, Playwright browsers, agent skills, git hooks
             tack-test             unit tests once           tack-watch      re-run unit tests on save (TDD loop)
+            tack-coverage         unit tests + coverage of every source file (report in coverage/)
             tack-test-external    tests that hit real websites (tack-watch-external to watch)
             tack-typecheck        type-check only           tack-lint       ESLint
             tack-check            typecheck + lint + unit tests, before committing
