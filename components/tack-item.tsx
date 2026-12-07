@@ -34,6 +34,76 @@ function presentUrl(url: string): string {
     }
 }
 
+function hostOf(url: string): string {
+    try {
+        return new URL(url).host;
+    } catch {
+        return url;
+    }
+}
+
+function CloseIcon() {
+    return (
+        <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+            className="pointer-events-none"
+        >
+            <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+    );
+}
+
+// A panel under a row (preview, text): a header with the site, open in new tab and close.
+function Panel({
+    label,
+    url,
+    onClose,
+    children,
+}: {
+    label: string;
+    url: string;
+    onClose: () => void;
+    children: React.ReactNode;
+}) {
+    return (
+        <section
+            aria-label={label}
+            className="mt-2 overflow-hidden rounded-md border border-zinc-200 bg-white"
+        >
+            <div className="flex h-8 items-center gap-3 border-b border-zinc-100 bg-zinc-50 pl-3 pr-1 text-xs">
+                <span className="font-semibold text-zinc-700">{label}</span>
+                <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-500">
+                    {hostOf(url)}
+                </span>
+                <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 text-orange-800 hover:underline"
+                >
+                    Open in new tab
+                </a>
+                <button
+                    type="button"
+                    aria-label={`Close ${label.toLowerCase()}`}
+                    onClick={onClose}
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
+                >
+                    <CloseIcon />
+                </button>
+            </div>
+            {children}
+        </section>
+    );
+}
+
 const iconButton =
     "grid h-8 w-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
 
@@ -113,7 +183,9 @@ export default function TackItem({
     const [isEditing, setEditing] = useState(false);
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isDeleted, setIsDeleted] = useState(false);
-    const [urlToText, setUrlToText] = useState<string | null>(null);
+    // undefined: not fetched yet; null: fetched, but no text could be read
+    const [urlToText, setUrlToText] = useState<string | null | undefined>(undefined);
+    const [isReading, setReading] = useState(false);
     const [editTags, setEditTags] = useState<string[]>(tack.tags);
     const editInput = useRef<HTMLInputElement | null>(null);
 
@@ -145,12 +217,18 @@ export default function TackItem({
     async function toggleSetViewingUrlToText() {
         setViewingUrlToText(!isViewingUrllToText);
 
-        if (urlToText != undefined) {
+        if (urlToText !== undefined || isReading) {
             return;
         }
 
-        const text = await api.getTackText(tack.id);
-        setUrlToText(text || "");
+        setReading(true);
+        try {
+            const text = await api.getTackText(tack.id);
+            setUrlToText(text?.trim() ? text.trim() : null);
+        } catch {
+            setUrlToText(null);
+        }
+        setReading(false);
     }
 
     const created = formatTackDate(tack.created_at);
@@ -300,17 +378,39 @@ export default function TackItem({
             </div>
 
             {isViewing ? (
-                <div className="mt-2 overflow-hidden rounded-md border border-zinc-200">
-                    <iframe className="h-80 w-full" src={tack.url} />
-                </div>
+                <Panel label="Preview" url={tack.url} onClose={() => setViewing(false)}>
+                    <iframe
+                        className="h-80 w-full sm:h-[28rem]"
+                        src={tack.url}
+                        title={`Preview of ${hostOf(tack.url)}`}
+                        // the site can run, but not navigate tack's own tab
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                        referrerPolicy="no-referrer"
+                    />
+                    <p className="border-t border-zinc-100 px-3 py-1.5 text-[11px] text-zinc-500">
+                        Blank? Some sites don&apos;t allow previews: open it in a new tab.
+                    </p>
+                </Panel>
             ) : (
                 <></>
             )}
 
             {isViewingUrllToText ? (
-                <div className="url-to-text mt-2 max-h-80 overflow-auto rounded-md border border-zinc-200 bg-white p-3 text-sm leading-relaxed text-zinc-700">
-                    {urlToText}
-                </div>
+                <Panel label="Text" url={tack.url} onClose={() => setViewingUrlToText(false)}>
+                    <div className="max-h-[28rem] overflow-auto px-4 py-3">
+                        {urlToText === undefined ? (
+                            <p className="text-sm text-zinc-500">Reading the page…</p>
+                        ) : urlToText === null ? (
+                            <p className="text-sm text-zinc-500">
+                                No text could be read from this page.
+                            </p>
+                        ) : (
+                            <div className="url-to-text max-w-prose whitespace-pre-line text-sm leading-relaxed text-zinc-700">
+                                {urlToText}
+                            </div>
+                        )}
+                    </div>
+                </Panel>
             ) : (
                 <></>
             )}
