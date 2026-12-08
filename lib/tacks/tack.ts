@@ -40,3 +40,8 @@ export function parseTackInput(createFrom: CreateTackFrom): { url: string; tags:
     const parsedElements = createFrom.inputString.split(" ");
     return { url: parsedElements[0], tags: tagsFrom(parsedElements.slice(1)) };
 }
+
+// A title as stored: whitespace (newlines, non-breaking spaces) trimmed and collapsed; blank is none.
+export function titleFrom(text: string | null): string | null {
+    return text?.replace(/\s+/g, " ").trim() || null;
+}

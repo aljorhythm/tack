@@ -53,6 +53,14 @@ describe("parseArchive()", () => {
         expect(parsed.title).toBeNull();
     });
 
+    test("trims a title, and a blank one becomes null", () => {
+        const archive = valid();
+        archive.tacks[0].title = "  Example \n page ";
+        expect(parseArchive(archive)[0].title).toBe("Example page");
+        archive.tacks[0].title = "   ";
+        expect(parseArchive(archive)[0].title).toBeNull();
+    });
+
     test.each([
         ["not an object", "nope"],
         ["null", null],
