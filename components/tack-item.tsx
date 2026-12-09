@@ -104,8 +104,10 @@ function Panel({
     );
 }
 
-const iconButton =
-    "grid h-8 w-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
+const iconButtonBase =
+    "grid h-8 w-8 place-items-center rounded-md text-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500";
+const iconButton = `${iconButtonBase} hover:bg-zinc-100 hover:text-zinc-900`;
+const deleteButton = `${iconButtonBase} hover:bg-red-50 hover:text-red-700`;
 
 function PreviewIcon() {
     return (
@@ -146,7 +148,7 @@ function ReadIcon() {
     );
 }
 
-function MoreIcon() {
+function EditIcon() {
     return (
         <svg
             width="16"
@@ -154,12 +156,33 @@ function MoreIcon() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="2"
             strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
             className="pointer-events-none"
         >
-            <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+            <path d="M13.5 6.5l4 4" />
+        </svg>
+    );
+}
+
+function DeleteIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="pointer-events-none"
+        >
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
         </svg>
     );
 }
@@ -172,7 +195,7 @@ export default function TackItem({
 }: {
     tack: Tack;
     tagOnClick?: (tag: string) => void;
-    // the viewer owns this tack: show the actions menu (edit tags, delete)
+    // the viewer owns this tack: show edit tags and delete
     canEdit?: boolean;
     // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
     canReadText?: boolean;
@@ -181,7 +204,6 @@ export default function TackItem({
     const [isViewing, setViewing] = useState(false);
     const [isViewingUrllToText, setViewingUrlToText] = useState(false);
     const [isEditing, setEditing] = useState(false);
-    const [isMenuOpen, setMenuOpen] = useState(false);
     const [isDeleted, setIsDeleted] = useState(false);
     // undefined: not fetched yet; null: fetched, but no text could be read
     const [urlToText, setUrlToText] = useState<string | null | undefined>(undefined);
@@ -201,13 +223,11 @@ export default function TackItem({
     }, [isEditing]);
 
     async function deleteTack() {
-        setMenuOpen(false);
         setIsDeleted(true);
         await api.deleteMyTack(tack.id);
     }
 
     function startEdit() {
-        setMenuOpen(false);
         setEditTags(tack.tags);
         setEditing(true);
     }
@@ -341,42 +361,28 @@ export default function TackItem({
                     )}
                     {canEdit ? (
                         <>
+                            {isEditing ? (
+                                <></>
+                            ) : (
+                                <button
+                                    type="button"
+                                    aria-label="Edit tags"
+                                    title="Edit tags"
+                                    className={iconButton}
+                                    onClick={startEdit}
+                                >
+                                    <EditIcon />
+                                </button>
+                            )}
                             <button
                                 type="button"
-                                aria-label="More actions"
-                                aria-expanded={isMenuOpen}
-                                className={classNames(iconButton, {
-                                    "bg-zinc-100 text-zinc-900": isMenuOpen,
-                                })}
-                                onClick={() => setMenuOpen(!isMenuOpen)}
-                                onKeyDown={(event) => event.key === "Escape" && setMenuOpen(false)}
+                                aria-label="Delete"
+                                title="Delete"
+                                className={deleteButton}
+                                onClick={deleteTack}
                             >
-                                <MoreIcon />
+                                <DeleteIcon />
                             </button>
-                            {isMenuOpen ? (
-                                <div className="absolute right-0 top-9 z-10 flex w-36 flex-col rounded-md border border-zinc-200 bg-white py-1 text-sm shadow-md">
-                                    {isEditing ? (
-                                        <></>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            onClick={startEdit}
-                                            className="px-3 py-2 text-left text-zinc-800 hover:bg-zinc-100"
-                                        >
-                                            edit tags
-                                        </button>
-                                    )}
-                                    <button
-                                        type="button"
-                                        onClick={deleteTack}
-                                        className="px-3 py-2 text-left text-red-700 hover:bg-red-50"
-                                    >
-                                        delete
-                                    </button>
-                                </div>
-                            ) : (
-                                <></>
-                            )}
                         </>
                     ) : (
                         <></>
