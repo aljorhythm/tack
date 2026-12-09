@@ -214,6 +214,16 @@ test.describe.serial("tacks api", async () => {
         });
     }
 
+    test("my tags with counts, for the search box's suggestions", async ({ request }) => {
+        const tag = `suggest${Date.now()}`;
+        await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
+        await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
+        const response = await request.get(`/api/user/tags`, { headers: { token } });
+        expect(response.ok()).toBeTruthy();
+        const tags: Array<{ tag: string; count: number }> = await response.json();
+        expect(tags).toContainEqual({ tag, count: 2 });
+    });
+
     test("search ignores extra spaces: a trailing space finds the same tacks", async ({
         request,
     }) => {
@@ -271,6 +281,9 @@ test.describe.serial("tacks api", async () => {
         expect(await found(`"${odd}"`)).toEqual(["five"]);
         expect(await found(`${a} ${b}`)).toEqual(["four"]);
         expect(await found(`${a} & -${later} -${c}`)).toEqual(["three"]);
+        // only without: everything except those tags (only "not" tags in the search box)
+        expect(await found(`-${later}`)).toEqual(["five", "one", "three", "two"]);
+        expect(await found(`-${later} -${c}`)).toEqual(["five", "three"]);
         expect(await found(`| ( -`)).toEqual([]);
     });
 

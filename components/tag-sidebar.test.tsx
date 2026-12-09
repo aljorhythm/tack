@@ -22,7 +22,7 @@ describe("sidebarTags", () => {
 
     test("without a query no tag is active and each links to a query of just that tag", () => {
         expect(sidebarTags([{ tag: "testing", count: 3 }], null)).toEqual([
-            { tag: "testing", count: 3, active: false, query: "testing" },
+            { tag: "testing", count: 3, active: false, excluded: false, query: "testing" },
         ]);
     });
 
@@ -36,9 +36,55 @@ describe("sidebarTags", () => {
             "#Testing reading",
         );
         expect(tags).toEqual([
-            { tag: "testing", count: 3, active: true, query: "reading" },
-            { tag: "reading", count: 2, active: true, query: "testing" },
-            { tag: "later", count: 1, active: false, query: "later" },
+            { tag: "testing", count: 3, active: true, excluded: false, query: "reading" },
+            { tag: "reading", count: 2, active: true, excluded: false, query: "testing" },
+            { tag: "later", count: 1, active: false, excluded: false, query: "later" },
+        ]);
+    });
+
+    test("any of tags are active, without tags are excluded; clicking either takes it out", () => {
+        const tags = sidebarTags(
+            [
+                { tag: "testing", count: 3 },
+                { tag: "react", count: 2 },
+                { tag: "vue", count: 2 },
+                { tag: "later", count: 1 },
+            ],
+            "testing (react | vue) -later",
+        );
+        expect(tags).toEqual([
+            {
+                tag: "testing",
+                count: 3,
+                active: true,
+                excluded: false,
+                query: "(react | vue) -later",
+            },
+            { tag: "react", count: 2, active: true, excluded: false, query: "testing vue -later" },
+            { tag: "vue", count: 2, active: true, excluded: false, query: "testing react -later" },
+            {
+                tag: "later",
+                count: 1,
+                active: false,
+                excluded: true,
+                query: "testing (react | vue)",
+            },
+        ]);
+    });
+
+    test("a query the boxes can't hold: its tags are active, and a click searches just that tag", () => {
+        const tags = sidebarTags(
+            [
+                { tag: "a", count: 1 },
+                { tag: "c", count: 1 },
+                { tag: "e", count: 1 },
+            ],
+            "a | b c",
+        );
+        expect(tags).toEqual([
+            { tag: "a", count: 1, active: true, excluded: false, query: "a" },
+            { tag: "c", count: 1, active: true, excluded: false, query: "c" },
+            { tag: "e", count: 1, active: false, excluded: false, query: "e" },
         ]);
     });
 

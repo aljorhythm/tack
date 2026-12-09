@@ -1,0 +1,210 @@
+import type { TagSearch } from "./tag-boxes";
+import {
+    addTag,
+    allTags,
+    emptySearch,
+    includeTag,
+    excludeTag,
+    joinBoxes,
+    removeTag,
+    searchFromQuery,
+    searchQuery,
+    searchSummary,
+    splitBox,
+} from "./tag-boxes";
+
+const search = (boxes: string[][], without: string[] = []): TagSearch => ({ boxes, without });
+
+describe("searchQuery()", () => {
+    test("boxes of one tag are space separated, as a plain search always was", () => {
+        expect(searchQuery(search([["testing"], ["react"]]))).toBe("testing react");
+    });
+
+    test("a box of two or more tags is an either group", () => {
+        expect(searchQuery(search([["testing"], ["react", "playwright"]]))).toBe(
+            "testing (react | playwright)",
+        );
+    });
+
+    test("without tags come last, each negated", () => {
+        expect(searchQuery(search([["testing"], ["react", "playwright"]], ["later"]))).toBe(
+            "testing (react | playwright) -later",
+        );
+    });
+
+    test("one either box needs no parentheses", () => {
+        expect(searchQuery(search([["react", "vue"]]))).toBe("react | vue");
+    });
+
+    test("two either boxes", () => {
+        expect(
+            searchQuery(
+                search([
+                    ["a", "b"],
+                    ["c", "d"],
+                ]),
+            ),
+        ).toBe("(a | b) (c | d)");
+    });
+
+    test("only without tags: everything except them", () => {
+        expect(searchQuery(search([], ["later"]))).toBe("-later");
+    });
+
+    test("nothing is no query", () => {
+        expect(searchQuery(emptySearch())).toBe("");
+    });
+});
+
+describe("searchFromQuery()", () => {
+    const roundTrips = [
+        "testing",
+        "testing react",
+        "react | vue",
+        "testing (react | playwright) -later",
+        "(a | b) (c | d)",
+        "-later",
+        "devops -later -reading",
+    ];
+    test.each(roundTrips)("%s comes back exactly", (query) => {
+        const found = searchFromQuery(query);
+        expect(found).not.toBeNull();
+        expect(searchQuery(found!)).toBe(query);
+    });
+
+    test("keeps the boxes", () => {
+        expect(searchFromQuery("testing (react | playwright) -later")).toEqual(
+            search([["testing"], ["react", "playwright"]], ["later"]),
+        );
+    });
+
+    test("no query is an empty search", () => {
+        expect(searchFromQuery(null)).toEqual(emptySearch());
+        expect(searchFromQuery("")).toEqual(emptySearch());
+    });
+
+    test.each([
+        "a | b c", // an either of an and
+        "-(a | b)", // a not of a group
+        "(a | -b)", // a not inside an either
+        "(a | (b c)) d",
+    ])("%s doesn't fit the boxes (null): it still searches, shown as text", (query) => {
+        expect(searchFromQuery(query)).toBeNull();
+    });
+});
+
+describe("addTag()", () => {
+    test("and: a new box at the end", () => {
+        expect(addTag(search([["testing"]]), "react", "and")).toEqual(
+            search([["testing"], ["react"]]),
+        );
+    });
+
+    test("or: joins the last box", () => {
+        expect(addTag(search([["testing"], ["react"]]), "vue", "or")).toEqual(
+            search([["testing"], ["react", "vue"]]),
+        );
+    });
+
+    test("or with no boxes yet acts like and", () => {
+        expect(addTag(emptySearch(), "react", "or")).toEqual(search([["react"]]));
+    });
+
+    test("not: a without tag", () => {
+        expect(addTag(search([["testing"]]), "later", "not")).toEqual(
+            search([["testing"]], ["later"]),
+        );
+    });
+
+    test("each word is a tag, sanitized like every tag", () => {
+        expect(addTag(emptySearch(), " #React  vue,", "and")).toEqual(search([["react"], ["vue"]]));
+    });
+
+    test("a tag already in the search moves to where it's added", () => {
+        expect(addTag(search([["testing"], ["react"]]), "testing", "not")).toEqual(
+            search([["react"]], ["testing"]),
+        );
+    });
+
+    test("nothing typed changes nothing", () => {
+        const before = search([["testing"]]);
+        expect(addTag(before, "  ", "and")).toBe(before);
+    });
+});
+
+describe("joinBoxes() and splitBox()", () => {
+    test("join: the box and the next become one either box", () => {
+        expect(joinBoxes(search([["testing"], ["react"], ["vue"]]), 1)).toEqual(
+            search([["testing"], ["react", "vue"]]),
+        );
+    });
+
+    test("join merges whole boxes", () => {
+        expect(
+            joinBoxes(
+                search([
+                    ["a", "b"],
+                    ["c", "d"],
+                ]),
+                0,
+            ),
+        ).toEqual(search([["a", "b", "c", "d"]]));
+    });
+
+    test("join past the end changes nothing", () => {
+        const before = search([["a"]]);
+        expect(joinBoxes(before, 0)).toBe(before);
+    });
+
+    test("split: an or becomes an and, before the tag at that place", () => {
+        expect(splitBox(search([["testing"], ["a", "b", "c"]]), 1, 2)).toEqual(
+            search([["testing"], ["a", "b"], ["c"]]),
+        );
+    });
+
+    test("split undoes join", () => {
+        const before = search([["testing"], ["react"], ["vue"]]);
+        expect(splitBox(joinBoxes(before, 1), 1, 1)).toEqual(before);
+    });
+});
+
+describe("removeTag(), excludeTag(), includeTag()", () => {
+    test("remove takes it out, and an emptied box goes", () => {
+        expect(removeTag(search([["testing"], ["react"]], ["later"]), "react")).toEqual(
+            search([["testing"]], ["later"]),
+        );
+        expect(removeTag(search([["a", "b"]], ["later"]), "later")).toEqual(search([["a", "b"]]));
+        expect(removeTag(search([["a", "b"]]), "a")).toEqual(search([["b"]]));
+    });
+
+    test("exclude moves a tag from its box to without", () => {
+        expect(excludeTag(search([["testing"], ["react", "vue"]]), "vue")).toEqual(
+            search([["testing"], ["react"]], ["vue"]),
+        );
+    });
+
+    test("include moves a without tag back, as a new box", () => {
+        expect(includeTag(search([["testing"]], ["later"]), "later")).toEqual(
+            search([["testing"], ["later"]]),
+        );
+    });
+
+    test("allTags lists every tag in the search", () => {
+        expect(allTags(search([["a"], ["b", "c"]], ["d"]))).toEqual(["a", "b", "c", "d"]);
+    });
+});
+
+describe("searchSummary()", () => {
+    test("boxes joined by and, either boxes in parentheses with or, then not", () => {
+        expect(searchSummary(search([["testing"], ["react", "playwright"]], ["later"]))).toEqual([
+            { kind: "box", tags: ["testing"] },
+            { kind: "and" },
+            { kind: "box", tags: ["react", "playwright"] },
+            { kind: "not", tags: ["later"] },
+        ]);
+    });
+
+    test("only without", () => {
+        expect(searchSummary(search([], ["later"]))).toEqual([{ kind: "not", tags: ["later"] }]);
+    });
+});

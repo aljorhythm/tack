@@ -3,7 +3,11 @@ import { useRouter } from "next/router";
 import type { ChangeEvent } from "react";
 import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
-import TagSidebar, { queryTags } from "../../components/tag-sidebar";
+import Link from "next/link";
+import TagSidebar from "../../components/tag-sidebar";
+import SearchSummary from "../../components/search-summary";
+import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../lib/tacks/tag-boxes";
+import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
 import { useToast, GlobalToast } from "../../components/toast";
 import api from "../../lib/client/api";
 import NotLoggedInUserClass from "../../lib/app/visitor";
@@ -81,7 +85,17 @@ const Profile: NextPage<Props> = ({
         });
     }
 
-    const filterTags = queryTags(query);
+    // the search in plain English; a query the boxes can't hold shows as its text
+    const search = searchFromQuery(query);
+    const parsedQuery = parseTagQuery(query ?? "");
+    function removeFromSearch(tag: string) {
+        const next = search ? searchQuery(removeTag(search, tag)) : "";
+        router.push(
+            next
+                ? { pathname: `/profile/${user.username}`, query: { query: next } }
+                : { pathname: `/profile/${user.username}` },
+        );
+    }
 
     return (
         <div className="profile mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-8 gap-y-3 px-4 md:grid-cols-[240px_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
@@ -95,11 +109,22 @@ const Profile: NextPage<Props> = ({
                             `${total} ${total === 1 ? "tack" : "tacks"}`
                         ) : (
                             <>
-                                showing {tacks.length} of {total}
-                                {filterTags.length ? (
-                                    <span className="font-mono">
-                                        {" · "}
-                                        {filterTags.join(" ")}
+                                <span className="mr-2">
+                                    showing {tacks.length} of {total}
+                                </span>
+                                {search && !isEmptySearch(search) ? (
+                                    <SearchSummary search={search} onRemove={removeFromSearch} />
+                                ) : search === null && parsedQuery ? (
+                                    <span className="inline-flex flex-wrap items-center gap-2">
+                                        <span className="font-mono text-zinc-700">
+                                            {tagQueryText(parsedQuery)}
+                                        </span>
+                                        <Link
+                                            href={`/profile/${user.username}`}
+                                            className="text-orange-800 hover:underline"
+                                        >
+                                            Clear
+                                        </Link>
                                     </span>
                                 ) : null}
                             </>
