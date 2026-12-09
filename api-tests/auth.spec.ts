@@ -136,6 +136,7 @@ test.describe("endpoints that need a user answer 401 when logged out", async () 
         { method: "patch", path: `/api/user/tack/${tackId}` },
         { method: "delete", path: `/api/user/tack/${tackId}` },
         { method: "get", path: `/api/user/export` },
+        { method: "get", path: `/api/user/tags` },
         { method: "post", path: `/api/user/import` },
     ];
     const logins: Array<{ why: string; headers: Record<string, string> }> = [

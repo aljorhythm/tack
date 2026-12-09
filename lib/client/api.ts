@@ -1,4 +1,4 @@
-import type { Tack } from "../tacks/tack";
+import type { PopularTag, Tack } from "../tacks/tack";
 import type { ImportResponse } from "../tacks/archive";
 import type { SignUpResponse, UserType } from "../accounts/account";
 import type { CreateTackFrom } from "../tacks/tack";
@@ -115,6 +115,14 @@ const api = {
             throw new Error(data.error || "could not import");
         }
         return data;
+    },
+    // my tags with counts, most used first: the search box suggests from these
+    async getMyTags(): Promise<PopularTag[]> {
+        const response = await fetch("/api/user/tags");
+        if (!response.ok) {
+            return [];
+        }
+        return await response.json();
     },
     async getMyTack(tackId: string): Promise<Tack> {
         const response = await fetch(`/api/user/tack/${tackId}`, {

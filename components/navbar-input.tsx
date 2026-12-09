@@ -7,9 +7,13 @@ import api from "../lib/client/api";
 import classNames from "classnames";
 import { getFirstParamValue } from "../lib/web/request";
 import { Command } from "./command";
-import { termsToPills, toInputString } from "./tag-pills";
+import { toInputString } from "./tag-pills";
 import PillTagsInput, { withPending } from "./pill-tags-input";
+import TagSearchInput, { resolveTyped } from "./tag-search-input";
 import { useToast } from "./toast";
+import type { PopularTag } from "../lib/tacks/tack";
+import type { TagSearch } from "../lib/tacks/tag-boxes";
+import { addTag, emptySearch, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
 
 enum NavbarInputMode {
     Search = "search",
@@ -54,7 +58,19 @@ export default function NavbarInput({ username }: { username: string }) {
     const urlRef = useRef<HTMLInputElement | null>(null);
     const tagsRef = useRef<HTMLInputElement | null>(null);
     const [url, setUrl] = useState<string>("");
-    const [pills, setPills] = useState<string[]>(routeQuery ? termsToPills(routeQuery) : []);
+    const [pills, setPills] = useState<string[]>([]);
+    // search mode: the tags to search by, in boxes joined by and (a box is "either of these"),
+    // plus without tags; a query the boxes can't hold (typed in the url) starts empty
+    const [search, setSearch] = useState<TagSearch>(searchFromQuery(routeQuery) ?? emptySearch());
+    // my tags with counts, for the search suggestions, fetched once when search is first used
+    const [myTags, setMyTags] = useState<PopularTag[]>([]);
+    const myTagsRequested = useRef(false);
+    useEffect(() => {
+        if (mode === NavbarInputMode.Search && !myTagsRequested.current) {
+            myTagsRequested.current = true;
+            api.getMyTags().then(setMyTags);
+        }
+    }, [mode]);
     const [loadingText, setLoadingText] = useState<string | undefined | null>(null);
     // the tags field only exists once there's a url: focus it after the next render
     const focusTagsNext = useRef(false);
@@ -96,7 +112,8 @@ export default function NavbarInput({ username }: { username: string }) {
     if (routeQuery !== shownQuery) {
         setShownQuery(routeQuery);
         setUrl("");
-        setPills(routeQuery ? termsToPills(routeQuery) : []);
+        setPills([]);
+        setSearch(searchFromQuery(routeQuery) ?? emptySearch());
         if (routeQuery) {
             setMode(NavbarInputMode.Search);
         }
@@ -110,6 +127,7 @@ export default function NavbarInput({ username }: { username: string }) {
     function reset() {
         setUrl("");
         setPills([]);
+        setSearch(emptySearch());
     }
 
     function setModeOnClick(mode: NavbarInputMode) {
@@ -129,8 +147,11 @@ export default function NavbarInput({ username }: { username: string }) {
         }
     }
 
-    async function search() {
-        const query = { query: withPending(pills, typedTag()).join(" ") };
+    // what's chosen, plus a tag still being typed (and)
+    async function runSearch(
+        tags: TagSearch = addTag(search, resolveTyped(myTags, search, typedTag()), "and"),
+    ) {
+        const query = { query: searchQuery(tags) };
         router.push(
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
@@ -142,13 +163,13 @@ export default function NavbarInput({ username }: { username: string }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode]);
 
-    async function triggerAction(): Promise<void> {
+    async function triggerAction(searchTags?: TagSearch): Promise<void> {
         const { loadingText } = MODES[mode];
         if (loadingText) {
             setLoadingText(loadingText);
         }
         try {
-            await (mode === NavbarInputMode.Add ? addTack() : search());
+            await (mode === NavbarInputMode.Add ? addTack() : runSearch(searchTags));
         } catch {}
         setLoadingText(null);
         reset();
@@ -234,12 +255,20 @@ export default function NavbarInput({ username }: { username: string }) {
                     );
                 })}
 
-            <div
-                className="nav-input-box flex h-9 min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 [scrollbar-width:none] focus-within:ring-orange-500"
-                onClick={(event) => event.target === event.currentTarget && focusMain()}
-            >
-                <CurrentIcon className="shrink-0 text-zinc-400" />
-                {mode === NavbarInputMode.Add ? (
+            {mode === NavbarInputMode.Search ? (
+                <TagSearchInput
+                    value={search}
+                    onChange={setSearch}
+                    tags={myTags}
+                    inputRef={tagsRef}
+                    onSubmit={(tags) => triggerAction(tags)}
+                />
+            ) : (
+                <div
+                    className="nav-input-box flex h-9 min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 [scrollbar-width:none] focus-within:ring-orange-500"
+                    onClick={(event) => event.target === event.currentTarget && focusMain()}
+                >
+                    <CurrentIcon className="shrink-0 text-zinc-400" />
                     <input
                         ref={urlRef}
                         value={url}
@@ -256,22 +285,20 @@ export default function NavbarInput({ username }: { username: string }) {
                         placeholder={URL_PLACEHOLDER}
                         onChange={(e) => setUrl(e.target.value)}
                     />
-                ) : (
-                    <></>
-                )}
-                {mode === NavbarInputMode.Search || url !== "" ? (
-                    <PillTagsInput
-                        value={pills}
-                        onValueChange={setPills}
-                        placeholder={mode === NavbarInputMode.Search ? "Filter by tags" : "tags"}
-                        label={mode === NavbarInputMode.Search ? "Filter by tags" : "Tags"}
-                        inputRef={tagsRef}
-                        onInputKeyDown={onTagsKeyDown}
-                    />
-                ) : (
-                    <></>
-                )}
-            </div>
+                    {url !== "" ? (
+                        <PillTagsInput
+                            value={pills}
+                            onValueChange={setPills}
+                            placeholder="tags"
+                            label="Tags"
+                            inputRef={tagsRef}
+                            onInputKeyDown={onTagsKeyDown}
+                        />
+                    ) : (
+                        <></>
+                    )}
+                </div>
+            )}
 
             <button
                 className="h-9 shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"

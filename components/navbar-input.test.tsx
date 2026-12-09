@@ -24,6 +24,13 @@ describe("input area behaviors", () => {
     beforeEach(() => {
         jest.resetAllMocks();
         jest.useRealTimers();
+        // the search box suggests from my tags
+        jest.spyOn(api, "getMyTags").mockResolvedValue([
+            { tag: "testing", count: 3 },
+            { tag: "playwright", count: 1 },
+            { tag: "react", count: 2 },
+            { tag: "later", count: 2 },
+        ]);
     });
 
     test("input should be focused after selecting mode", async () => {
@@ -168,6 +175,161 @@ describe("input area behaviors", () => {
         const pills = rendered.container.querySelectorAll(".tag-pill");
         expect(Array.from(pills).map((p) => p.textContent)).toEqual(["testing", "architecture"]);
         expect(rendered.getByPlaceholderText("Filter by tags")).toHaveValue("");
+    });
+
+    const pillTexts = (container: HTMLElement) =>
+        Array.from(container.querySelectorAll(".tag-search .nav-input-box > *, .either-box > *"))
+            .map((el) =>
+                el.classList.contains("either-box")
+                    ? "["
+                    : el.classList.contains("tag-pill")
+                    ? `${el.hasAttribute("data-excluded") ? "-" : ""}${el.textContent}`
+                    : el.classList.contains("connector")
+                    ? el.textContent
+                    : null,
+            )
+            .filter((text) => text !== null);
+
+    test("search: a query in the url fills the boxes back", async () => {
+        mockQuery.mockReturnValue({ query: "testing (react | playwright) -later" });
+        const rendered = render(<NavbarInput username="" />);
+        expect(pillTexts(rendered.container)).toEqual([
+            "testing",
+            "and",
+            "[",
+            "react",
+            "or",
+            "playwright",
+            "-later",
+        ]);
+    });
+
+    test("search: a page with a search focuses the field but doesn't cover the page; a click opens the panel", async () => {
+        const user = userEvent.setup();
+        mockQuery.mockReturnValue({ query: "testing" });
+        const rendered = render(<NavbarInput username="" />);
+        const input = rendered.getByPlaceholderText("Filter by tags");
+        expect(input).toHaveFocus();
+        expect(rendered.container.querySelector(".search-panel")).toBeNull();
+        await user.click(input);
+        expect(rendered.container.querySelector(".search-panel")).not.toBeNull();
+    });
+
+    test("search: clicking and makes it or (either), clicking or splits it again", async () => {
+        const user = userEvent.setup();
+        mockQuery.mockReturnValue({ query: "testing tdd" });
+        const rendered = render(<NavbarInput username="demo" />);
+        await user.click(
+            rendered.getByRole("button", { name: "Change and to or between testing and tdd" }),
+        );
+        expect(pillTexts(rendered.container)).toEqual(["[", "testing", "or", "tdd"]);
+        await user.click(rendered.getByPlaceholderText("Filter by tags"));
+        expect(rendered.container.querySelector(".search-panel")).toHaveTextContent(
+            "(testing or tdd)",
+        );
+        await user.click(
+            rendered.getByRole("button", { name: "Change or to and between testing and tdd" }),
+        );
+        expect(pillTexts(rendered.container)).toEqual(["testing", "and", "tdd"]);
+        await user.click(
+            rendered.getByRole("button", { name: "Change and to or between testing and tdd" }),
+        );
+        await user.click(rendered.getByPlaceholderText("Filter by tags"));
+        await user.keyboard("{Enter}");
+        expect(mockPush).toHaveBeenLastCalledWith(
+            { pathname: "/profile/[username]", query: { query: "testing | tdd" } },
+            { pathname: "/profile/demo", query: { query: "testing | tdd" } },
+        );
+    });
+
+    test("search: a pill's menu excludes it (without) and includes it again", async () => {
+        const user = userEvent.setup();
+        mockQuery.mockReturnValue({ query: "testing react" });
+        const rendered = render(<NavbarInput username="demo" />);
+        await user.click(rendered.getByRole("button", { name: "react: options" }));
+        expect(rendered.getByRole("menu", { name: "Search for react" })).toBeVisible();
+        await user.click(rendered.getByRole("menuitem", { name: "Exclude (without)" }));
+        expect(rendered.queryByRole("menu")).toBeNull();
+        expect(pillTexts(rendered.container)).toEqual(["testing", "-react"]);
+        expect(rendered.container.querySelector(".search-panel")).toHaveTextContent(
+            "testing, not react",
+        );
+        await user.click(rendered.getByRole("button", { name: "react (without): options" }));
+        await user.click(rendered.getByRole("menuitem", { name: "Include" }));
+        expect(pillTexts(rendered.container)).toEqual(["testing", "and", "react"]);
+        await user.click(rendered.getByRole("button", { name: "react: options" }));
+        await user.click(rendered.getByRole("menuitem", { name: "Exclude (without)" }));
+        await user.keyboard("{Enter}");
+        expect(mockPush).toHaveBeenLastCalledWith(
+            { pathname: "/profile/[username]", query: { query: "testing -react" } },
+            { pathname: "/profile/demo", query: { query: "testing -react" } },
+        );
+    });
+
+    test("search: the pill menu works from the keyboard and Escape closes it", async () => {
+        const user = userEvent.setup();
+        mockQuery.mockReturnValue({ query: "react" });
+        const rendered = render(<NavbarInput username="" />);
+        rendered.getByRole("button", { name: "react: options" }).focus();
+        await user.keyboard("{Enter}");
+        await act(() => sleep(1));
+        expect(rendered.getByRole("menuitem", { name: "Exclude (without)" })).toHaveFocus();
+        await user.keyboard("{ArrowDown}");
+        expect(rendered.getByRole("menuitem", { name: "Remove" })).toHaveFocus();
+        await user.keyboard("{Escape}");
+        expect(rendered.queryByRole("menu")).toBeNull();
+    });
+
+    test("search: suggestions from my tags, added with and, or, not", async () => {
+        const user = userEvent.setup();
+        const rendered = render(<NavbarInput username="demo" />);
+        await user.click(rendered.container.querySelector(".search-mode")!);
+        const input = await rendered.findByPlaceholderText("Filter by tags");
+        await user.type(input, "te");
+        // matching names first: testing starts with te, later contains it
+        await rendered.findByText("testing", { selector: ".suggestion-tag" });
+        expect(
+            Array.from(rendered.container.querySelectorAll(".suggestion-tag")).map(
+                (s) => s.textContent,
+            ),
+        ).toEqual(["testing", "later"]);
+        await user.click(rendered.getByText("testing", { selector: ".suggestion-tag" }));
+        await user.type(input, "re");
+        await user.click(rendered.getByRole("button", { name: "Add react with and" }));
+        await user.type(input, "pl");
+        await user.click(rendered.getByRole("button", { name: "Add playwright with or" }));
+        await user.click(rendered.getByRole("button", { name: "Add later with not" }));
+        expect(pillTexts(rendered.container)).toEqual([
+            "testing",
+            "and",
+            "[",
+            "react",
+            "or",
+            "playwright",
+            "-later",
+        ]);
+        await user.click(rendered.getByRole("button", { name: "search" }));
+        expect(mockPush).toHaveBeenCalledWith(
+            {
+                pathname: "/profile/[username]",
+                query: { query: "testing (react | playwright) -later" },
+            },
+            { pathname: "/profile/demo", query: { query: "testing (react | playwright) -later" } },
+        );
+    });
+
+    test("search: Enter on a partly typed tag takes the tag it suggests, not the letters", async () => {
+        const user = userEvent.setup();
+        const rendered = render(<NavbarInput username="demo" />);
+        await user.click(rendered.container.querySelector(".search-mode")!);
+        const input = await rendered.findByPlaceholderText("Filter by tags");
+        await user.type(input, "tes");
+        await rendered.findByText("testing", { selector: ".suggestion-tag" });
+        await user.keyboard("{Enter}");
+        expect(mockPush).toHaveBeenLastCalledWith(
+            { pathname: "/profile/[username]", query: { query: "testing" } },
+            { pathname: "/profile/demo", query: { query: "testing" } },
+        );
     });
 
     test("mode should be search when query exists", async () => {

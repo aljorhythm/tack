@@ -10,6 +10,28 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### The search box joins tag pills with a clickable and/or (2026-12-10)
+
+Searching needs no syntax. Each tag you add is a pill, joined to the one before by a small "and", so
+a plain search works as it always has. Clicking an "and" makes it "or": the tags on both sides join
+one box, meaning either of them. Clicking an "or" splits the box again. A pill's menu can exclude it
+("not"). Suggestions (your own tags, with counts) can be added with and, or or not, and Enter takes
+the tag you're typing towards (`arch` finds architecture). Under the field and on the results, the
+search is said in words: "testing and (react or playwright), not later". The pills become the typed
+query below (`testing (react | playwright) -later`), so urls and the server are unchanged, and
+typing that syntax in the url still works.
+
+-   **Why:** tack is for anyone who saves links, not for power users. "And" and "or" are words
+    everyone reads the same way, and the box shows what goes together. Several either-boxes are
+    possible: `(microservice | microservices) (testing | tests)` is a few clicks.
+-   **Rejected:** three buckets (must have / any of / without), tried 2026-12-10: "any of" on one
+    tag read as OR with the others (must have testing, any of tdd looked like "testing or tdd" but
+    meant both). Also typed syntax as the main way in (fast only once you've learned it), and a
+    free-form group builder (nested groups, drag and drop: heavy for a search box in the header).
+-   **Not clickable:** nested queries, such as an "or" of two "and"s (`docs | (react later)`) or a
+    "not" of a box. Typed in the url they still search, and the results show them as text with
+    Clear.
+
 ### Search combines tags with symbols: space, `|`, `-`, parentheses (2026-12-09)
 
 A search is a query over tags: whitespace (or `&`) means and, `|` means or, `-` before a tag or

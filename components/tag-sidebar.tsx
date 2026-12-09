@@ -1,39 +1,69 @@
 import Link from "next/link";
+import classNames from "classnames";
 import { useEffect, useRef } from "react";
-import { sanitizeTag } from "../lib/tacks/tags";
 import type { PopularTag } from "../lib/tacks/tack";
+import type { TagQuery } from "../lib/tacks/tag-query";
+import { parseTagQuery } from "../lib/tacks/tag-query";
+import { allTags, removeTag, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
 
 export type SidebarTag = PopularTag & {
+    // in the search (in a box)
     active: boolean;
-    // the query a click leads to: just this tag, or, for an active tag, the query without it
+    // in the search as without
+    excluded: boolean;
+    // the query a click leads to: just this tag, or, for a tag in the search, the search without it
     query: string | null;
 };
 
-// The tags in a query, sanitized the way the tack filter reads them.
-export function queryTags(query: string | null): string[] {
-    return (query ?? "").split(" ").filter(Boolean).map(sanitizeTag);
+// The tags a query asks for (not the ones it excludes), however it's written.
+function wantedTags(query: TagQuery | null, negated = false): string[] {
+    if (query === null) {
+        return [];
+    }
+    switch (query.kind) {
+        case "tag":
+            return negated ? [] : [query.tag];
+        case "not":
+            return wantedTags(query.of, !negated);
+        default:
+            return query.of.flatMap((part) => wantedTags(part, negated));
+    }
 }
 
-// A profile's tags, most used first then by name, marked active when they are in the query.
+// Whether a query asks for anything (an empty one is the whole profile).
+export function hasSearch(query: string | null): boolean {
+    return parseTagQuery(query ?? "") !== null;
+}
+
+// A profile's tags, most used first then by name, marked when they are in the search.
 export function sidebarTags(tags: PopularTag[], query: string | null): SidebarTag[] {
-    const inQuery = queryTags(query);
+    const search = searchFromQuery(query);
+    // a query the boxes can't hold (typed in the url): mark its tags, and a click searches one
+    const wanted = search === null ? wantedTags(parseTagQuery(query ?? "")) : [];
     return [...tags]
         .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
         .map(({ tag, count }) => {
-            const active = inQuery.includes(tag);
-            const rest = inQuery.filter((t) => t !== tag);
+            if (search === null) {
+                return { tag, count, active: wanted.includes(tag), excluded: false, query: tag };
+            }
+            const excluded = search.without.includes(tag);
+            const inSearch = allTags(search).includes(tag);
             return {
                 tag,
                 count,
-                active,
-                query: active ? rest.join(" ") || null : tag,
+                active: inSearch && !excluded,
+                excluded,
+                query: inSearch ? searchQuery(removeTag(search, tag)) || null : tag,
             };
         });
 }
 
-function rowClass(active: boolean) {
+function rowClass(active: boolean, excluded = false) {
     const base =
         "flex h-9 items-center justify-between gap-3 whitespace-nowrap rounded-sm border px-3 text-sm md:h-8 md:rounded md:border-transparent md:px-2";
+    if (excluded) {
+        return `${base} border-zinc-200 bg-zinc-100 text-zinc-500 line-through hover:bg-zinc-200`;
+    }
     return active
         ? `${base} border-orange-200 bg-orange-100 font-semibold text-orange-800`
         : `${base} border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 md:bg-transparent`;
@@ -53,7 +83,7 @@ export default function TagSidebar({
     const href = (query: string | null) =>
         query ? { pathname: `/profile/${username}`, query: { query } } : `/profile/${username}`;
     const rows = sidebarTags(tags, query);
-    const allActive = queryTags(query).length === 0;
+    const allActive = !hasSearch(query);
     const list = useRef<HTMLUListElement>(null);
     // In the phone's chip row, scroll the active tag into sight.
     useEffect(() => {
@@ -86,7 +116,13 @@ export default function TagSidebar({
                         <Link
                             href={href(row.query)}
                             aria-current={row.active ? "true" : undefined}
-                            className={rowClass(row.active)}
+                            title={
+                                row.excluded
+                                    ? `Without ${row.tag}: click to stop leaving it out`
+                                    : undefined
+                            }
+                            className={classNames("tag-row", rowClass(row.active, row.excluded))}
+                            data-excluded={row.excluded ? "" : undefined}
                         >
                             <span className="tag-name font-mono text-[13px]">{row.tag}</span>{" "}
                             <span
