@@ -10,6 +10,19 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Log in on another device, by a link that works once (2026-12-09)
+
+A signed-in user can make a login link (the phone icon in the header): a link and its QR code that
+log another browser in as them. It works once and expires after 10 minutes; only a hash of its code
+is stored. Opening the link only shows a "Log in as @username" button, and the button uses it up:
+link previews in chat apps and mail scanners open urls too, and must not spend the code.
+
+-   **Why:** signing a phone in without typing a password; and local and preview access (`tack-open`
+    logs in as demo through the public API and opens such a link) without any dev-only code in the
+    app.
+-   **Rejected:** a dev-only sign-in route (it shipped with the app, switched off by an env flag);
+    emailed magic links (tack sends no email).
+
 ### Tacking a url you already have adds its tags, not a second tack (2026-12-08)
 
 If you tack a url that's already one of your tacks (the same url, exactly), tack doesn't save it

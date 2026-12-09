@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 
 import type { UserType } from "../lib/accounts/account";
 import NavbarInput from "./navbar-input";
+import LoginLinkButton from "./login-link-button";
 import useSessionUser from "../lib/client/useSessionUser";
 
 function NavbarRight({
@@ -18,16 +19,22 @@ function NavbarRight({
 }) {
     const item = "h-9 inline-flex items-center px-1 text-sm text-zinc-300 hover:text-white";
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {isLoggedIn ? (
                 <>
                     {user ? (
-                        <button type="button" onClick={() => goToProfile()} className={item}>
-                            {user?.username}
+                        <button
+                            type="button"
+                            onClick={() => goToProfile()}
+                            title={user?.username}
+                            className={`${item} min-w-0 max-w-[9rem] sm:max-w-[16rem]`}
+                        >
+                            <span className="truncate">{user?.username}</span>
                         </button>
                     ) : (
                         <></>
                     )}
+                    <LoginLinkButton />
                     <button type="button" onClick={() => logout()} className={item}>
                         Logout
                     </button>
@@ -62,7 +69,7 @@ export default function Navbar() {
             <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-3xl">
                 {isLoggedIn ? <NavbarInput username={user?.username || ""} /> : <></>}
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto min-w-0">
                 <NavbarRight
                     logout={logout}
                     goToProfile={goToProfile}

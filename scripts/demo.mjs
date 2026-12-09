@@ -26,10 +26,27 @@ async function post(baseUrl, path, body, token) {
     return { status: response.status, body: await response.json().catch(() => null) };
 }
 
-// Returns a token for the demo user, signing up first if needed.
-export async function login(baseUrl) {
-    assertLocal(baseUrl);
+// A local app, or a Vercel preview; never prod (https://tack.vercel.app) or anything else.
+export function assertNotProd(baseUrl) {
+    const { hostname } = new URL(baseUrl);
+    const preview = hostname.endsWith(".vercel.app") && hostname !== "tack.vercel.app";
+    if (!["localhost", "127.0.0.1"].includes(hostname) && !preview) {
+        throw new Error(`refusing to open ${hostname}: local apps and Vercel previews only`);
+    }
+}
+
+// Returns a token for the demo user. Locally it signs up first if needed; on a preview it only
+// logs in (never creates the account there: a preview's database may not be its own).
+export async function login(baseUrl, { local = true } = {}) {
+    if (local) {
+        assertLocal(baseUrl);
+    } else {
+        assertNotProd(baseUrl);
+    }
     let result = await post(baseUrl, "/api/token", { email: DEMO.email, password: DEMO.password });
+    if (result.status !== 200 && !local) {
+        throw new Error(`no demo user on ${baseUrl} (${result.status}): seed it there first`);
+    }
     if (result.status !== 200) {
         const signup = await post(baseUrl, "/api/user", DEMO);
         if (signup.status !== 200) {
