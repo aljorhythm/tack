@@ -29,11 +29,18 @@ or component, and put the screenshots in the PR.
     curl -s localhost:3100/api/health    # {"mongodb":"OK"}
     ```
 
-3. **Seed the demo user:** `tack-seed`. It signs up `demo` (password `DemoPass123`) and imports the
-   12 tacks in `scripts/demo-tacks.json` through the app's own import, so titles and dates are
-   realistic and no website is fetched. Running it again imports nothing. Add tacks to that file
-   when a change needs different data (e.g. many tags, a long url).
-4. **Take the screenshots:**
+3. **Seed the demo user:** `tack-seed`. It signs up `demo` (email `demo@example.com`, password
+   `DemoPass123`; the login form takes the email, not the username) and imports the 12 tacks in
+   `scripts/demo-tacks.json` through the app's own import, so titles and dates are realistic and no
+   website is fetched. Running it again imports nothing. Add tacks to that file when a change needs
+   different data (e.g. many tags, a long url).
+4. **Hand the user a login link, not credentials,** whenever you give them a running preview:
+   `PORT=<port> tack-open` (or `tack-open https://<preview>.vercel.app`) logs in as demo through the
+   app's own API, makes a "Log in on another device" link and prints it. Give the user that link:
+   they open it in their own browser (not an editor's built-in one, which drops the cookie) and
+   click "Log in as @demo". It works once and expires in 10 minutes; run `tack-open` again for a new
+   one. It refuses prod, and on a preview it only logs in (seed the preview's demo user first).
+5. **Take the screenshots:**
 
     ```bash
     tack-screenshot                          # /profile/demo and /explore → screenshots/*-desktop.png, *-phone.png
@@ -43,15 +50,15 @@ or component, and put the screenshots in the PR.
 
     They are taken logged in as `demo`, at 1280×800 and Pixel 5 width, full page.
 
-5. **Look at them** (open each PNG) and check:
+6. **Look at them** (open each PNG) and check:
     - The newest tack is first.
     - Owner-only controls (edit tags, delete, export, import) show on demo's own profile.
     - Titles, urls and tags read well; a tack without a title still shows its url.
     - At phone width nothing scrolls sideways and nothing overlaps.
     - Whatever the change was meant to do.
-6. **Report** what you saw, including anything odd, even if it's unrelated to the change: it may be
+7. **Report** what you saw, including anything odd, even if it's unrelated to the change: it may be
    a bug (that's how imported tacks showing oldest first was found).
-7. **Stop the server** when done, unless the user wants it: `pkill -TERM -f 'with-dev-db.mjs next'`.
+8. **Stop the server** when done, unless the user wants it: `pkill -TERM -f 'with-dev-db.mjs next'`.
 
 ## Screenshots belong in the PR
 

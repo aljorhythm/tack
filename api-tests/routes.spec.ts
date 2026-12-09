@@ -14,6 +14,8 @@ test.describe("only real routes are served", () => {
         "/api/url/url",
         "/request",
         "/useSessionUser",
+        // replaced by login links (/api/login-links): no dev-only sign-in in the app
+        "/api/local/demo-login",
     ]) {
         test(`${path} is not a route`, async ({ request }) => {
             const response = await request.get(path);

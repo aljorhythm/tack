@@ -49,8 +49,8 @@ tack-explore() (                                                                
   trap 'pkill -TERM -P $server 2>/dev/null; kill -TERM $server 2>/dev/null' EXIT INT TERM
   until curl -sf "localhost:$port/api/health" >/dev/null; do sleep 1; done
   PORT="$port" tack-seed || exit 1
-  open "http://localhost:$port/api/local/demo-login" 2>/dev/null || echo "open http://localhost:$port/api/local/demo-login"
-  echo "tack is running at http://localhost:$port, signed in as demo. Ctrl-C stops it."
+  PORT="$port" tack-open || exit 1
+  echo "tack is running at http://localhost:$port: click \"Log in as @demo\". Ctrl-C stops it."
   wait $server
 )
 tack-todo() (                                                                      # work items by status; `tack-todo done`: finished ones
@@ -76,6 +76,7 @@ tack-todo() (                                                                   
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
 tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
+tack-open()      ( cd "$TACK_ROOT" && _tack_node node scripts/open.mjs "$@" )                        # [url] [path] your browser, logged in as demo by a login link (not prod)
 
 # ── PR evidence (Cloudinary keys via Doppler tack/dev → shared) ──────────────────────────────────────────────
 tack-evidence() (                                                                  # seed + screenshots of the running local app → Cloudinary → Markdown
@@ -129,7 +130,9 @@ tack commands (source commands.sh to get them):
             tack-explore          build, start with the local db, seed demo data, open signed in as demo
             tack-db-reset         empty the local database (.dev-db/); stop the server first
             tack-todo [done]      work items in todo/ by status (done: finished ones, from git history)
-            tack-seed             demo user (demo / DemoPass123) + tacks in the running local app
+            tack-seed             demo user (demo@example.com / DemoPass123) + tacks in the running local app
+            tack-open [url] [path]   open it in your browser logged in as demo, by a login link
+                                  (local apps and Vercel previews only; default http://localhost:PORT)
             tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/
                                   (default: /profile/demo and /explore)
 

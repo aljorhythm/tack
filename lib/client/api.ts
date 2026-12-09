@@ -15,6 +15,14 @@ const api = {
         const { text } = await response.json();
         return text;
     },
+    // "Log in on another device": a link that signs another browser in as me, once
+    async createLoginLink(): Promise<{ url: string; expiresAt: string } | null> {
+        const response = await fetch("/api/login-links", { method: "POST" });
+        if (!response.ok) {
+            return null;
+        }
+        return await response.json();
+    },
     async getMe(): Promise<UserType | null> {
         const response = await fetch("/api/user");
         if (!response.ok) {

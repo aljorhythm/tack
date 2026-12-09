@@ -19,8 +19,9 @@ tack-check            # typecheck + lint + unit tests — must pass before every
 tack-coverage         # unit tests + coverage of every source file (report in coverage/)
 tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
 tack-dev              # app + local MongoDB → http://localhost:3100
-tack-explore          # try it yourself: build, start, seed, open signed in as demo (Ctrl-C stops)
-tack-seed             # demo user (demo / DemoPass123) + tacks in the running app
+tack-explore          # try it yourself: build, start, seed, open logged in as demo (Ctrl-C stops)
+tack-seed             # demo user (demo@example.com / DemoPass123) + tacks in the running app
+tack-open             # your browser, logged in as demo by a login link (local or a preview)
 tack-screenshot       # desktop + phone screenshots as demo → screenshots/
 tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 ```
