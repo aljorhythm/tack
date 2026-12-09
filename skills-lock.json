@@ -1,7 +1,7 @@
 {
   "skills": {
     "gather-evidence": {
-      "commit": "eeccd2cd8f7b3d95874814f11779e194b85f13a4",
+      "commit": "7c8a2c00a4c05650f5ea0a09bcab34d59ec97155",
       "computedHash": "930a48604dfb940396176f16953b92bd7079e60cdf2329e0e61e1ae80a028e6e",
       "skillPath": "skills/gather-evidence/SKILL.md",
       "source": "aljorhythm/devtools",
@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "ship-changes": {
-      "commit": "eeccd2cd8f7b3d95874814f11779e194b85f13a4",
-      "computedHash": "01bbe749a1deb775c72a09bb54d515606e67359d5d5e1c6150db600cc56856b2",
+      "commit": "7c8a2c00a4c05650f5ea0a09bcab34d59ec97155",
+      "computedHash": "3d15f9a662a21b7d8099d314a4b2929fb41220e0defde335ac8f3c7c052f6928",
       "skillPath": "skills/ship-changes/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
