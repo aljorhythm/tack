@@ -64,8 +64,7 @@ describe("tack item", () => {
             title: null,
         };
         const rendered = render(<TackItem tack={tack} canEdit />);
-        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
-        const editButton = rendered.getByRole("button", { name: /edit/ });
+        const editButton = rendered.getByRole("button", { name: "Edit tags" });
         fireEvent.click(editButton);
         // the tags show as pills, with the cursor after them
         const pills = rendered.container.querySelectorAll(".edit-tags .tag-pill");
@@ -86,8 +85,7 @@ describe("tack item", () => {
         jest.spyOn(api, "getMyTack").mockReturnValue(Promise.resolve(tack));
 
         const rendered = render(<TackItem tack={tack} canEdit />);
-        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
-        const editButton = rendered.getByRole("button", { name: /edit/ });
+        const editButton = rendered.getByRole("button", { name: "Edit tags" });
         fireEvent.click(editButton);
         const input = await rendered.findByPlaceholderText("tags");
 
@@ -97,7 +95,7 @@ describe("tack item", () => {
         expect(spyEditMyTag).toHaveBeenCalledWith("", "thisistheinputbox");
     });
 
-    test("tags show without # in their text, and edit and delete are in the actions menu", async () => {
+    test("tags show without # in their text, and edit and delete show without a menu", async () => {
         const tack: Tack = {
             url: "https://example.invalid/",
             userId: "",
@@ -109,13 +107,11 @@ describe("tack item", () => {
         const rendered = render(<TackItem tack={tack} canEdit />);
         const tags = rendered.container.querySelectorAll(".tag");
         expect(Array.from(tags).map((t) => t.textContent)).toEqual(["architecture", "testing"]);
-        expect(rendered.queryByRole("button", { name: "delete" })).toBeNull();
-        fireEvent.click(rendered.getByRole("button", { name: "More actions" }));
-        expect(rendered.getByRole("button", { name: "delete" })).toBeVisible();
-        expect(rendered.getByRole("button", { name: "edit tags" })).toBeVisible();
+        expect(rendered.getByRole("button", { name: "Delete" })).toBeVisible();
+        expect(rendered.getByRole("button", { name: "Edit tags" })).toBeVisible();
     });
 
-    test("without canEdit (someone else's tack) there is no actions menu", async () => {
+    test("without canEdit (someone else's tack) there is no edit or delete", async () => {
         const tack: Tack = {
             url: "https://example.invalid/",
             userId: "",
@@ -125,7 +121,8 @@ describe("tack item", () => {
             title: "A title",
         };
         const rendered = render(<TackItem tack={tack} />);
-        expect(rendered.queryByRole("button", { name: "More actions" })).toBeNull();
+        expect(rendered.queryByRole("button", { name: "Edit tags" })).toBeNull();
+        expect(rendered.queryByRole("button", { name: "Delete" })).toBeNull();
         expect(rendered.getByRole("button", { name: "Preview site" })).toBeVisible();
     });
 

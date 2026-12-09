@@ -32,12 +32,10 @@ test.describe("profile", async () => {
         await expect(page.locator(`text=@${username}`)).toBeVisible();
     });
 
-    test("only the owner gets the actions menu (edit, delete) on their tacks", async ({
-        browser,
-    }) => {
+    test("only the owner gets edit and delete on their tacks", async ({ browser }) => {
         await createTack(context.request, { inputString: `${invalidUrl()} #owner-only` });
         const rowMenus = (page: Page) =>
-            page.locator(".tack").getByRole("button", { name: "More actions" });
+            page.locator(".tack").getByRole("button", { name: /^(Edit tags|Delete)$/ });
 
         const owner = await context.newPage();
         await owner.goto(`/profile/${username}`);
@@ -83,8 +81,7 @@ test.describe("profile", async () => {
         let tagsContainer = await tack.locator(".tags");
         expect(await tagsContainer.count()).toBe(1);
 
-        await tack.getByRole("button", { name: "More actions" }).click();
-        let editButton = await tack.locator('button:text-is("edit tags")');
+        let editButton = tack.getByRole("button", { name: "Edit tags" });
         await editButton.click();
 
         tagsContainer = await tack.locator(".tags");
@@ -99,15 +96,12 @@ test.describe("profile", async () => {
         await page.keyboard.type("#another two ", { delay: 30 });
         await expect(editTags.locator(".tag-pill")).toHaveText(["another", "two"]);
 
-        editButton = await tack.locator('button:text-is("edit tags")');
-        expect(await editButton.count()).toBe(0);
+        await expect(editButton).toHaveCount(0);
 
         let saveButton = await tack.locator('button:text-is("save")');
         await saveButton.click();
 
-        await tack.getByRole("button", { name: "More actions" }).click();
-        editButton = await tack.locator('button:text-is("edit tags")');
-        expect(await editButton.count()).toBe(1);
+        await expect(editButton).toHaveCount(1);
         saveButton = await tack.locator('button:text-is("save")');
         expect(await saveButton.count()).toBe(0);
 
@@ -187,8 +181,7 @@ test.describe("delete tack", () => {
         await page.goto(`/profile/${username}`);
         const { url } = site;
         const tack = await page.locator(`.tack:has-text("${url}")`);
-        await tack.getByRole("button", { name: "More actions" }).click();
-        let deleteButton = await tack.locator(":text-is('delete')");
+        const deleteButton = tack.getByRole("button", { name: "Delete" });
         // the row hides straight away; wait for the server to delete it before reloading
         const deleted = page.waitForResponse(
             (response) => response.request().method() === "DELETE" && response.ok(),
