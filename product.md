@@ -10,6 +10,20 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Search combines tags with symbols: space, `|`, `-`, parentheses (2026-12-09)
+
+A search is a query over tags: whitespace (or `&`) means and, `|` means or, `-` before a tag or
+group means not, and parentheses group. `(frontend | backend) testing -later` finds tacks tagged
+testing, and frontend or backend, but not later. Not binds tighter than and, and and than or, so
+`a | b c` is `a | (b c)`. A double-quoted term is a literal tag (`"a|b"`), for the rare tag that
+contains an operator. A `-` inside a tag is part of it (`ci-cd`). A query never fails: an unclosed
+parenthesis closes at the end and a stray operator is ignored.
+
+-   **Why:** tags are only worth having if you can combine them. Space already meant and, so every
+    existing url (`?query=a b`) keeps its meaning, and the symbols are quick to type.
+-   **Rejected:** AND / OR / NOT words: slower to type, and a tag named `or` or `not` would be
+    ambiguous.
+
 ### Log in on another device, by a link that works once (2026-12-09)
 
 A signed-in user can make a login link (the phone icon in the header): a link and its QR code that

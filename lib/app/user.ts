@@ -1,6 +1,8 @@
 import type { Filter } from "mongodb";
 import { ObjectId } from "mongodb";
-import { queryTerms, tagsFrom } from "../tacks/tags";
+import { tagsFrom } from "../tacks/tags";
+import { parseTagQuery } from "../tacks/tag-query";
+import { tagQueryFilter } from "../tacks/tag-query-filter";
 import type { DbTack } from "../tacks/tack-repository";
 import {
     getTacksByUserId,
@@ -157,9 +159,10 @@ export class UserClass implements User {
         };
     }
 
+    // `(a | b) c -later`: see lib/tacks/tag-query.ts. Only spaces or operators finds nothing, like
+    // an empty query.
     static queryToGetTacksFilter(query: string): Filter<DbTack> {
-        // only spaces gives no terms: $all of nothing matches nothing, like an empty query
-        return { tags: { $all: queryTerms(query) } };
+        return tagQueryFilter(parseTagQuery(query));
     }
 
     static tagsStringToTags(tagsString: string): string[] {

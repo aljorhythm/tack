@@ -230,6 +230,50 @@ test.describe.serial("tacks api", async () => {
         expect(await search(`  ${tag}   `)).toHaveLength(1);
     });
 
+    test("search combines tags with or (|), not (-), groups and quotes", async ({ request }) => {
+        // tags unique to this run, so the user's other tacks don't match
+        const p = `q${Date.now()}`;
+        const [a, b, c, later] = [`${p}a`, `${p}b`, `${p}c`, `${p}later`];
+        const odd = `${p}x|y`;
+        const tacks = {
+            one: [a, c],
+            two: [b, c],
+            three: [a],
+            four: [a, b, later],
+            five: [odd],
+        };
+        const urls: Record<string, string> = {};
+        for (const [name, tags] of Object.entries(tacks)) {
+            urls[name] = invalidUrl();
+            const created = await createTack(
+                request,
+                { inputString: `${urls[name]} ${tags.map((tag) => `#${tag}`).join(" ")}` },
+                token,
+            );
+            expect(created.ok()).toBeTruthy();
+        }
+
+        const found = async (query: string) => {
+            const response = await request.get(`/api/tack/tacks`, {
+                params: { query },
+                headers: { token },
+            });
+            expect(response.ok()).toBeTruthy();
+            const got: Tack[] = await response.json();
+            return Object.keys(urls)
+                .filter((name) => got.some((tack) => tack.url === urls[name]))
+                .sort();
+        };
+
+        expect(await found(`(${a} | ${b}) ${c}`)).toEqual(["one", "two"]);
+        expect(await found(`${a} -${b}`)).toEqual(["one", "three"]);
+        expect(await found(`${a} | ${b}`)).toEqual(["four", "one", "three", "two"]);
+        expect(await found(`"${odd}"`)).toEqual(["five"]);
+        expect(await found(`${a} ${b}`)).toEqual(["four"]);
+        expect(await found(`${a} & -${later} -${c}`)).toEqual(["three"]);
+        expect(await found(`| ( -`)).toEqual([]);
+    });
+
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {
