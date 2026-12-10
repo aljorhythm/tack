@@ -58,7 +58,9 @@ or component, and put the screenshots in the PR.
     - Whatever the change was meant to do.
 7. **Report** what you saw, including anything odd, even if it's unrelated to the change: it may be
    a bug (that's how imported tacks showing oldest first was found).
-8. **Stop the server** when done, unless the user wants it: `pkill -TERM -f 'with-dev-db.mjs next'`.
+8. **Stop the server** when done, unless the user wants it: stop only the one you started, by its
+   port (`pkill -TERM -f 'with-dev-db.mjs next start -p 3100'`), never every tack server: other
+   agents and worktrees run their own.
 
 ## Screenshots belong in the PR
 

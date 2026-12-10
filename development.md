@@ -97,9 +97,9 @@ section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
 | **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                 |
 | **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                         |
 | **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                        |
-| **Query**           | Space-separated tags; a tack matches when it has **all** of them.                                                                          |
+| **Query**           | Tags combined with and (space), or (`\|`), not (`-`) and parentheses (`lib/tacks/tag-query.ts`); the search box builds one from pills.     |
 | **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.        |
-| **Search prompts**  | Your four most-used tags, suggested in the navbar.                                                                                         |
+| **Tag sidebar**     | Your tags with counts beside your tacks; clicking one searches for it, or takes it out of the search.                                      |
 | **Explore**         | `/explore`: your tags with counts.                                                                                                         |
 | **Export / import** | A versioned JSON file of your tacks without ids (`lib/tacks/archive.ts`). Import skips tacks you already have (same url and created time). |
 
@@ -114,7 +114,7 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   accounts/           users, sign-up, passwords: account.ts, sign-up.ts, password.ts,
                       account-repository.ts (MongoDB)
   page-content/       a web page's title and text
-  identity/           login tokens (JWT), the local demo login rule
+  identity/           login tokens (JWT) and login links (log in on another device)
   app/                joins across subdomains, what a person can do: user.ts (UserClass, a
                       signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
   web/                request.ts: puts req.user on API requests and context.user on pages
