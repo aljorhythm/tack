@@ -20,28 +20,20 @@ makefile).
 
 ## Development cycle
 
-0. **Skills present?** `ls .claude/skills/*/SKILL.md` should list six. If any is missing (a fresh
-   clone or cloud session), run `npx skills install -y` (`tack-skills-install`); they load right
-   away.
-1. **Pick an item** from `tack-todo`'s **now** list, or the one the user names. Add new findings as
-   new files in `todo/` as you go, and delete an item's file in the PR that finishes it.
-2. **Branch** from the latest `main`: `fix/…`, `feat/…`, `test/…`, `dev/…` (tooling and docs).
-3. **TDD** with the `tack-tdd` skill: a failing test first, at the right level, then the smallest
-   change.
-4. **Check:** `tack-check` (typecheck + lint + unit tests), and `tack-e2e` when an endpoint or page
-   changed. Quote the results. If a WebKit (iPhone 11) test times out, rerun that file before
-   blaming the change.
-5. **Look** with the `tack-preview` skill when anything visible changed, and report anything odd you
-   see, related or not. UI PRs include desktop and phone screenshots (`tack-evidence`).
-6. **Ship** with the `ship-changes` skill: one commit, **rebased on the latest `main` right before
-   pushing**, push, open the PR assigned to the user. Check the PR has no conflict
-   (`mergeable_state` not `dirty`): GitHub runs no PR checks on a conflicting PR. Stop there: the
-   user merges.
+Follow the `dev-loop` skill. For tack:
+
+-   **Commands:** `tack-todo` (work items), `tack-check` (typecheck + lint + unit tests),
+    `tack-e2e`, `tack-format-check` (the pinned prettier), `tack-evidence` (UI screenshots), and the
+    `tack-tdd` and `tack-preview` skills.
+-   **Skills present:** `ls .claude/skills/*/SKILL.md` should list ten (six pinned + `dev-loop`,
+    `check-prs`, `parallelize`, `capture-learnings`). If any is missing, run `tack-skills-install`.
+-   **WebKit flake:** if a WebKit (iPhone 11) test times out, rerun that file before blaming the
+    change.
+-   **Conflicts:** GitHub runs no PR checks on a conflicting PR (`mergeable_state` `dirty`), so
+    check for one after pushing.
 
 ## Rules
 
--   **One PR per concern.** A bug found along the way gets its own branch and PR, even if it's one
-    line.
 -   **Never push to `main`, never merge a PR, never start a prod deploy** (`prod-deploy.yml`).
     Merging to `main` deploys to prod, so merging is the user's call. Give the user the command
     instead.
@@ -59,7 +51,7 @@ makefile).
 ## Cloud sessions (Claude Code on the web)
 
 -   **Skills** aren't in a fresh container (`.claude/skills/` is git-ignored): restore them first
-    (step 0).
+    (`tack-skills-install`).
 -   **Git author** isn't set: use the one on the repo's recent commits, for this repo only
     (`git config user.name/user.email`).
 -   **The pre-push hook** (`.githooks/pre-push`) runs `tack-format-check`, `tack-check` and a build,

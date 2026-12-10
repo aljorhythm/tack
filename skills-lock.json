@@ -1,9 +1,37 @@
 {
   "skills": {
+    "capture-learnings": {
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
+      "computedHash": "08634b6d74a84b23d5db7aa7256c4430e6eeb1520fe8f5416e015c3e5a898692",
+      "skillPath": "skills/capture-learnings/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
+    "check-prs": {
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
+      "computedHash": "c0b5e809b2732527aa1025b70ee3058e18642a96d6775a735948793a6c026c55",
+      "skillPath": "skills/check-prs/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
+    "dev-loop": {
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
+      "computedHash": "140da5978f1de10f61f9f507de8c7e9679b9997fd4d93d6854b9fb9cdf28433a",
+      "skillPath": "skills/dev-loop/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
     "gather-evidence": {
-      "commit": "03020cef1982569321465d71d633b197ec9181c0",
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
       "computedHash": "0fefcf11e50fa0bfd923ab684a77fb06097cd8c66af4091121d54f9e6415eff8",
       "skillPath": "skills/gather-evidence/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
+    "parallelize": {
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
+      "computedHash": "1a595d9b5f848327de39b9b33eec237160ba3bd2ec23931610d62157722b4d29",
+      "skillPath": "skills/parallelize/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
@@ -15,7 +43,7 @@
       "sourceType": "github"
     },
     "ship-changes": {
-      "commit": "03020cef1982569321465d71d633b197ec9181c0",
+      "commit": "6c4619a4cd0911834f730e8469d154f5cdeb11b7",
       "computedHash": "e4d8106ba1d434ac031ad798910b643793f91b3344e51ce1e705524fc47e9219",
       "skillPath": "skills/ship-changes/SKILL.md",
       "source": "aljorhythm/devtools",
