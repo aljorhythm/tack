@@ -15,10 +15,10 @@ profiles or chat. A command gets them only while it runs, through `doppler run -
 
 ## Configs
 
-| Config | Holds                                                                                           | Used by                                                                                                             |
-| ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`) | `gather-evidence` (PR screenshots)                                                                                  |
-| `prd`  | `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `VERCEL_TOKEN` (when added)                                 | prod operations; the deployed app reads its own copies from Vercel env, CI reads `VERCEL_TOKEN` from GitHub secrets |
+| Config | Holds                                                                                           | Used by                                                                                                                                  |
+| ------ | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`) | `gather-evidence` (PR screenshots)                                                                                                       |
+| `prd`  | `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`        | prod operations; the deployed app reads its own copies from Vercel env; CI reads this config with `DOPPLER_TOKEN`, its one GitHub secret |
 
 Local development needs **no secrets**: `tack-dev` and `tack-e2e` use a local MongoDB and a dev-only
 `AUTH_TOKEN_SECRET`.

@@ -1,9 +1,5 @@
 name: CI (preview, tests, then prod)
 
-env:
-    VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-    VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
 on:
     push:
         branches: ["main"]
@@ -25,15 +21,21 @@ jobs:
             - run: source commands.sh && tack-install
             - run: source commands.sh && tack-test
             - run: source commands.sh && tack-build
+            # Every CI secret comes from Doppler tack/prd; GitHub holds only DOPPLER_TOKEN (read-only, that config).
+            - name: Secrets from Doppler
+              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+              with:
+                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+                  inject-env-vars: true
             - name: Install Vercel CLI
               run: npm install --global vercel@latest
             - name: Pull Vercel Environment Information
-              run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+              run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
             - name: Build Project Artifacts
-              run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+              run: vercel build --token="$VERCEL_TOKEN"
             - name: Deploy Project Artifacts to Vercel
               id: deploy
-              run: vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }} > deployment-url.txt
+              run: vercel deploy --prebuilt --token="$VERCEL_TOKEN" > deployment-url.txt
             - name: Extract deployment URL
               id: url
               run: echo "preview-url=$(cat deployment-url.txt)" >> $GITHUB_OUTPUT

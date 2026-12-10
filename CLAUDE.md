@@ -38,8 +38,8 @@ Follow the `dev-loop` skill. For tack:
     Merging to `main` deploys to prod, so merging is the user's call. Give the user the command
     instead.
 -   **Secrets** live in Doppler (`tack-secrets` skill). Never print, log, commit or store a value;
-    check presence by name (`tack-secrets-check`). Setting GitHub repo secrets is the user's step:
-    give them the command.
+    check presence by name (`tack-secrets-check`). CI reads its secrets from Doppler `tack/prd`;
+    GitHub holds only `DOPPLER_TOKEN`. Add or rotate a CI secret in Doppler, never in GitHub.
 -   **No internet in tests:** use `test-helpers/test-sites.ts` pages or `invalidUrl()`.
 -   **Local only for demo data and screenshots.** Never screenshot a real account or the deployed
     app; Cloudinary links are public.
