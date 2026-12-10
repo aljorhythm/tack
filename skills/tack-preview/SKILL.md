@@ -30,10 +30,10 @@ or component, and put the screenshots in the PR.
     ```
 
 3. **Seed the demo user:** `tack-seed`. It signs up `demo` (email `demo@example.com`, password
-   `DemoPass123`; the login form takes the email, not the username) and imports the 12 tacks in
+   `DemoPass123`; the login form takes the email, not the username) and imports the 30 tacks in
    `scripts/demo-tacks.json` through the app's own import, so titles and dates are realistic and no
-   website is fetched. Running it again imports nothing. Add tacks to that file when a change needs
-   different data (e.g. many tags, a long url).
+   website is fetched. Running it again imports only tacks it hasn't got yet. Add tacks to that file
+   when a change needs different data (e.g. many tags, a long url).
 4. **Hand the user a login link, not credentials,** whenever you give them a running preview:
    `PORT=<port> tack-open` (or `tack-open https://<preview>.vercel.app`) logs in as demo through the
    app's own API, makes a "Log in on another device" link and prints it. Give the user that link:
