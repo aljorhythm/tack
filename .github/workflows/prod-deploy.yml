@@ -4,8 +4,6 @@ name: deploy to prod
 # ("Run workflow") to redeploy. Then checks that prod reports the commit it just deployed.
 
 env:
-    VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-    VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     PROD_URL: https://tack.vercel.app
 
 on:
@@ -28,14 +26,20 @@ jobs:
                   node-version: 24
                   cache: "npm"
             - run: npm ci
+            # Every CI secret comes from Doppler tack/prd; GitHub holds only DOPPLER_TOKEN (read-only, that config).
+            - name: Secrets from Doppler
+              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+              with:
+                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+                  inject-env-vars: true
             - name: Install Vercel CLI
               run: npm install --global vercel@latest
             - name: Pull Vercel Environment Information
-              run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+              run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
             - name: Build Project Artifacts
-              run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+              run: vercel build --prod --token="$VERCEL_TOKEN"
             - name: Deploy Project Artifacts to Vercel
-              run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+              run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
             - name: Check prod runs ${{ github.sha }}
               run: |
                   for i in $(seq 1 20); do
