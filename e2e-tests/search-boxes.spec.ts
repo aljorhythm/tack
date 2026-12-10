@@ -105,15 +105,9 @@ test.describe("search with and/or pills", () => {
         await expect(summary).toContainText("not");
 
         await page.reload();
-        expect(await shownPills(page)).toEqual([
-            "testing",
-            "and",
-            "[",
-            "react",
-            "or",
-            "playwright",
-            "-later",
-        ]);
+        await expect
+            .poll(() => shownPills(page))
+            .toEqual(["testing", "and", "[", "react", "or", "playwright", "-later"]);
 
         await summary.getByRole("button", { name: "Remove later from the search" }).click();
         await page.waitForURL(
@@ -139,7 +133,7 @@ test.describe("search with and/or pills", () => {
         await page.goto(`/profile/${username}?query=testing react`);
         await page.locator("nav").getByRole("button", { name: "react: options" }).click();
         await page.locator("nav").getByRole("menuitem", { name: "Exclude (without)" }).click();
-        expect(await shownPills(page)).toEqual(["testing", "-react"]);
+        await expect.poll(() => shownPills(page)).toEqual(["testing", "-react"]);
         await page.locator("nav").getByPlaceholder("Filter by tags").press("Enter");
         await page.waitForURL((url) => url.searchParams.get("query") === "testing -react");
         await expect(shownUrls(page)).toHaveCount(2);

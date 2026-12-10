@@ -359,6 +359,9 @@ export default function TagSearchInput({
                                     }}
                                     type="button"
                                     role="menuitem"
+                                    // Safari doesn't focus a clicked button: without this the
+                                    // field's blur closes the menu before the click lands
+                                    onMouseDown={(event) => event.preventDefault()}
                                     onClick={() => {
                                         onChange(action.do());
                                         closeMenu();
