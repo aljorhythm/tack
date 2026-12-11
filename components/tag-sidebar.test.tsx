@@ -95,6 +95,7 @@ describe("sidebarTags", () => {
             { tag: "a", count: 1, active: true, excluded: false, query: "a" },
             { tag: "c", count: 1, active: true, excluded: false, query: "c" },
             { tag: "e", count: 1, active: false, excluded: false, query: "e" },
+            { tag: "b", count: 0, active: true, excluded: false, query: "b" },
         ]);
     });
 
@@ -117,6 +118,23 @@ describe("sidebarTags", () => {
                 active,
             ]),
         ).toEqual([["a", true]]);
+    });
+
+    test("tags in the search that no tack found stay, with 0, so a click can take them out", () => {
+        const tags = sidebarTags([{ tag: "testing", count: 2 }], "testing react -later");
+        expect(tags).toEqual([
+            { tag: "testing", count: 2, active: true, excluded: false, query: "react -later" },
+            { tag: "later", count: 0, active: false, excluded: true, query: "testing react" },
+            { tag: "react", count: 0, active: true, excluded: false, query: "testing -later" },
+        ]);
+    });
+
+    test("a query the boxes can't hold keeps the tags it asks for that no tack found, with 0", () => {
+        const tags = sidebarTags([{ tag: "a", count: 1 }], "a | b -c");
+        expect(tags.map(({ tag, count, active }) => [tag, count, active])).toEqual([
+            ["a", 1, true],
+            ["b", 0, true],
+        ]);
     });
 
     test("clicking the only active tag clears the query", () => {

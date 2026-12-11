@@ -79,6 +79,23 @@ test.describe("tag sidebar on a profile", () => {
         await expect(reading).not.toHaveAttribute("aria-current");
     });
 
+    test("with a query, shows the tags of the tacks it finds and how many have each; a tag it leaves out stays, at 0", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}?query=${encodeURIComponent("reading -later")}`);
+        await expect(page.locator(".tack")).toHaveCount(1);
+
+        const nav = tagsNav(page);
+        await expect(nav.locator(".tag-name")).toHaveText(["reading", "testing", "later"]);
+        await expect(nav.locator(".tag-count")).toHaveText(["1", "1", "0"]);
+        const later = nav.getByRole("link", { name: /^later/ });
+        await expect(later).toHaveAttribute("data-excluded", "");
+
+        await later.click();
+        await page.waitForURL(`/profile/${username}?query=reading`);
+        await expect(nav.locator(".tag-name")).toHaveText(["reading", "testing", "later"]);
+        await expect(nav.locator(".tag-count")).toHaveText(["2", "2", "1"]);
+    });
+
     test("tags sit beside the tacks on desktop and in a row above them on a phone, without the page scrolling sideways", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
@@ -107,7 +124,7 @@ test.describe("tag sidebar on a profile", () => {
         const page = await context.newPage();
         // on a phone the tag chips sit between the header and the list, by design
         test.skip(page.viewportSize()!.width < 768, "desktop layout only");
-        // "later" matches 1 tack, so the sidebar is much taller than the list
+        // "later" matches 1 tack with 3 tags, so the sidebar is taller than the list
         await page.goto(`/profile/${username}?query=later`);
         await expect(page.locator(".tack")).toHaveCount(1);
         const header = (await page.locator(".profile header").boundingBox())!;

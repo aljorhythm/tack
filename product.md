@@ -10,6 +10,18 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### With a query, the tag sidebar counts only the tacks it finds (2026-12-12)
+
+On a profile with a query, the tag sidebar lists the tags of the tacks the query finds, each with
+how many of those tacks have it; tags no found tack has are hidden. Tags in the query stay listed
+even when no found tack has them (a without tag always counts 0), still marked and struck through as
+before, so a click can take them out. Without a query it counts all the profile's tacks, as before.
+Clicking a tag works as before.
+
+-   **Why:** the counts show what is left to narrow by, and which tags the results share.
+-   **Rejected:** keeping every tag with 0 for those not found: with 800+ tags the found ones would
+    be lost among them.
+
 ### Rename a tag on all your tacks; renaming to a tag you have merges them (2026-12-11)
 
 On Explore, each of your tags has a pencil: give it a new name and every one of your tacks with it

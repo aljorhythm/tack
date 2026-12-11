@@ -4,7 +4,8 @@ import type { ChangeEvent } from "react";
 import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
 import Link from "next/link";
-import TagSidebar from "../../components/tag-sidebar";
+import TagSidebar, { hasSearch } from "../../components/tag-sidebar";
+import { countTags } from "../../lib/tacks/tags";
 import SearchSummary from "../../components/search-summary";
 import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../lib/tacks/tag-boxes";
 import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
@@ -223,10 +224,11 @@ export const getServerSideProps = getTackServerSideProps(
             }
             return context.notLoggedInUser!.getTacksByUserId(profileUser.id, query);
         })();
-        // the profile's tags and tack count, readable by anyone like the profile itself
+        // the tack count, and the tags of the tacks found (all of them without a query), readable by
+        // anyone like the profile itself
         const reader = context.user ?? context.notLoggedInUser!;
         const [tags, total] = await Promise.all([
-            reader.getTagCountsByUserId(profileUser.id),
+            hasSearch(query) ? countTags(tacks) : reader.getTagCountsByUserId(profileUser.id),
             reader.countTacksByUserId(profileUser.id),
         ]);
         const isOwner = context.user?.toObject().id === profileUser.id;

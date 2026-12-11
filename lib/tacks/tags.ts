@@ -1,3 +1,5 @@
+import type { PopularTag } from "./tack";
+
 // A tag without its leading #s, lowercase; only #s gives "", which is no tag.
 export function sanitizeTag(rawTag: string) {
     return rawTag.replace(/^#+/, "").toLowerCase();
@@ -23,6 +25,15 @@ export function tagName(typed: string): string | null {
 export function renameTag(tags: string[], from: string, to: string): string[] {
     const renamed = tags.map((tag) => (tag === from ? to : tag));
     return renamed.filter((tag, index) => renamed.indexOf(tag) === index);
+}
+
+// Each tag of some tacks, with how many of them have it, in the order first seen.
+export function countTags(tacks: { tags: string[] }[]): PopularTag[] {
+    const counts = new Map<string, number>();
+    for (const tag of tacks.flatMap((tack) => tack.tags)) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+    return [...counts].map(([tag, count]) => ({ tag, count }));
 }
 
 export class InvalidTagRenameError extends Error {}

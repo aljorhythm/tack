@@ -32,13 +32,17 @@ export function hasSearch(query: string | null): boolean {
     return parseTagQuery(query ?? "") !== null;
 }
 
-// A profile's tags, most used first then by name, marked when they are in the search.
-export function sidebarTags(tags: PopularTag[], query: string | null): SidebarTag[] {
+// A profile's tags, most used first then by name, marked when they are in the search. Tags in the
+// search that aren't counted (no tack found has them) are added with 0, so a click can still take
+// them out of the search.
+export function sidebarTags(counted: PopularTag[], query: string | null): SidebarTag[] {
     const search = searchFromQuery(query);
     // a query the boxes can't hold (typed in the url): mark its tags, and a click searches one
     const parsed = parseTagQuery(query ?? "");
     const wanted = search === null && parsed !== null ? wantedTags(parsed) : [];
-    return [...tags]
+    const inQuery = new Set(search === null ? wanted : allTags(search));
+    const missing = [...inQuery].filter((tag) => !counted.some((t) => t.tag === tag));
+    return [...counted, ...missing.map((tag) => ({ tag, count: 0 }))]
         .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
         .map(({ tag, count }) => {
             if (search === null) {
