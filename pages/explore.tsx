@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
+import TagTile from "../components/tag-tile";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import { findUserById } from "../lib/app/user";
 import type { PopularTag } from "../lib/tacks/tack";
@@ -11,6 +13,7 @@ type Props = {
 };
 
 const Explore = function ({ popularTags, username }: Props) {
+    const router = useRouter();
     // most used first, then by name (like the profile's tag sidebar)
     const tags = [...popularTags].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 
@@ -32,24 +35,21 @@ const Explore = function ({ popularTags, username }: Props) {
                 </p>
             </header>
 
-            {/* a tag opens your own profile filtered by it */}
-            <ul className="popular-tags mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {/* a tag opens your own profile filtered by it; its pencil renames or merges it */}
+            <ul className="popular-tags mt-3 grid grid-cols-1 items-start gap-1.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {username === null
                     ? null
                     : tags.map(({ tag, count }) => (
-                          <li key={tag} className="min-w-0">
-                              <Link
-                                  href={{ pathname: `/profile/${username}`, query: { query: tag } }}
-                                  className="popular-tag flex h-9 items-center justify-between gap-3 rounded border border-zinc-200 bg-white px-3 hover:border-orange-200 hover:bg-orange-50"
-                              >
-                                  <span className="tag truncate font-mono text-[13px] text-zinc-800">
-                                      {tag}
-                                  </span>
-                                  <span className="count shrink-0 font-mono text-xs tabular-nums text-zinc-400">
-                                      {count}
-                                  </span>
-                              </Link>
-                          </li>
+                          <TagTile
+                              key={tag}
+                              tag={tag}
+                              count={count}
+                              username={username}
+                              otherTags={new Set(tags.map((t) => t.tag).filter((t) => t !== tag))}
+                              onRenamed={() =>
+                                  router.replace(router.asPath, undefined, { scroll: false })
+                              }
+                          />
                       ))}
             </ul>
         </div>

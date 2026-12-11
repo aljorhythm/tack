@@ -8,5 +8,43 @@ export function tagsFrom(words: string[]): string[] {
     return words.map(sanitizeTag).filter((tag) => tag);
 }
 
+// A name typed for a tag (renaming one): sanitized, or null when it's no tag (empty, only #s, or
+// more than one word: tags have no spaces).
+export function tagName(typed: string): string | null {
+    const trimmed = typed.trim();
+    if (/\s/.test(trimmed)) {
+        return null;
+    }
+    return sanitizeTag(trimmed) || null;
+}
+
+// One tack's tags with `from` renamed to `to`, where it was. If the tack already has `to`, the two
+// merge: `to` stays once, at the first of their places.
+export function renameTag(tags: string[], from: string, to: string): string[] {
+    const renamed = tags.map((tag) => (tag === from ? to : tag));
+    return renamed.filter((tag, index) => renamed.indexOf(tag) === index);
+}
+
+export class InvalidTagRenameError extends Error {}
+
+// A rename request's body, checked: `from` is one of your tags as stored, `to` the name typed for it.
+export function parseTagRename(body: unknown): { from: string; to: string } {
+    const { from, to } = (typeof body === "object" && body !== null ? body : {}) as Record<
+        string,
+        unknown
+    >;
+    if (typeof from !== "string" || from === "" || typeof to !== "string") {
+        throw new InvalidTagRenameError("send the tag to rename (from) and its new name (to)");
+    }
+    const name = tagName(to);
+    if (name === null) {
+        throw new InvalidTagRenameError("a tag is one word, without spaces");
+    }
+    if (name === from) {
+        throw new InvalidTagRenameError("that's its name already");
+    }
+    return { from, to: name };
+}
+
 const e = { sanitizeTag, tagsFrom };
 export default e;

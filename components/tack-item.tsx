@@ -148,7 +148,7 @@ function ReadIcon() {
     );
 }
 
-function EditIcon() {
+export function EditIcon() {
     return (
         <svg
             width="16"

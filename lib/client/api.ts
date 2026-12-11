@@ -2,7 +2,7 @@ import type { PopularTag, Tack } from "../tacks/tack";
 import type { ImportResponse } from "../tacks/archive";
 import type { SignUpResponse, UserType } from "../accounts/account";
 import type { CreateTackFrom } from "../tacks/tack";
-import type { CreateResponse, UserEditTagResponse } from "../app/types";
+import type { CreateResponse, TagRenameResponse, UserEditTagResponse } from "../app/types";
 
 const api = {
     async getTackText(tackId: string): Promise<string | null> {
@@ -123,6 +123,19 @@ const api = {
             return [];
         }
         return await response.json();
+    },
+    // rename one of my tags on all my tacks (merging into `to` if I have it)
+    async renameMyTag(from: string, to: string): Promise<TagRenameResponse> {
+        const response = await fetch("/api/user/tags", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ from, to }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "could not rename the tag");
+        }
+        return data;
     },
     async getMyTack(tackId: string): Promise<Tack> {
         const response = await fetch(`/api/user/tack/${tackId}`, {
