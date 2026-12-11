@@ -27,6 +27,17 @@ describe("requestOrigin()", () => {
             }),
         ).toBe("https://a.example");
     });
+
+    test("a header sent twice uses its first value", () => {
+        expect(
+            requestOrigin({ "x-forwarded-host": ["a.example", "b.example"], host: "internal" }),
+        ).toBe("http://a.example");
+    });
+
+    test("no host at all, or an empty one, is localhost", () => {
+        expect(requestOrigin({})).toBe("http://localhost");
+        expect(requestOrigin({ host: "", "x-forwarded-host": " " })).toBe("http://localhost");
+    });
 });
 
 test("loginLinkUrl() puts the code in /login/link's query", () => {

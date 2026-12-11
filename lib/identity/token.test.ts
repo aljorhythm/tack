@@ -42,6 +42,29 @@ describe("access tokens", () => {
         await expect(verifyToken("not-a-token")).rejects.toThrow();
     });
 
+    // token.ts with jsonwebtoken's sign answering `err, token` instead of signing
+    function loadTokenSigningAs(err: Error | null, token?: string): typeof Token {
+        jest.doMock("jsonwebtoken", () => ({
+            ...jest.requireActual("jsonwebtoken"),
+            sign: (_payload: object, _secret: string, callback: Function) => callback(err, token),
+        }));
+        try {
+            return loadToken("test-secret");
+        } finally {
+            jest.dontMock("jsonwebtoken");
+        }
+    }
+
+    test("a signing failure is passed on, not turned into a token", async () => {
+        const { generateAccessToken } = loadTokenSigningAs(new Error("signing failed"));
+        await expect(generateAccessToken("account-1")).rejects.toThrow("signing failed");
+    });
+
+    test("signing that gives no token is a failure, not an empty token", async () => {
+        const { generateAccessToken } = loadTokenSigningAs(null, undefined);
+        await expect(generateAccessToken("account-1")).rejects.toThrow("no token");
+    });
+
     test("no token is issued without a secret", async () => {
         const { generateAccessToken } = loadToken(undefined);
         await expect(generateAccessToken("account-1")).rejects.toThrow(

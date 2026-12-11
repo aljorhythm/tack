@@ -16,10 +16,7 @@ export type SidebarTag = PopularTag & {
 };
 
 // The tags a query asks for (not the ones it excludes), however it's written.
-function wantedTags(query: TagQuery | null, negated = false): string[] {
-    if (query === null) {
-        return [];
-    }
+function wantedTags(query: TagQuery, negated = false): string[] {
     switch (query.kind) {
         case "tag":
             return negated ? [] : [query.tag];
@@ -39,7 +36,8 @@ export function hasSearch(query: string | null): boolean {
 export function sidebarTags(tags: PopularTag[], query: string | null): SidebarTag[] {
     const search = searchFromQuery(query);
     // a query the boxes can't hold (typed in the url): mark its tags, and a click searches one
-    const wanted = search === null ? wantedTags(parseTagQuery(query ?? "")) : [];
+    const parsed = parseTagQuery(query ?? "");
+    const wanted = search === null && parsed !== null ? wantedTags(parsed) : [];
     return [...tags]
         .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
         .map(({ tag, count }) => {

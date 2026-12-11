@@ -239,8 +239,8 @@ export default function TagSearchInput({
                       : { label: "Exclude (without)", do: () => excludeTag(value, menuTag) },
                   { label: "Remove", do: () => removeTag(value, menuTag) },
               ];
-    const showPanel =
-        isOpen && (!isEmptySearch(value) || suggestions.length > 0 || menuTag !== null);
+    // a pill's menu needs a pill, so an empty search shows the panel only for suggestions
+    const showPanel = isOpen && (!isEmptySearch(value) || suggestions.length > 0);
 
     return (
         <div

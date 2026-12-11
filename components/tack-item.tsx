@@ -233,8 +233,8 @@ export default function TackItem({
     }
 
     async function save() {
-        // a tag still being typed counts too
-        const tags = withPending(editTags, editInput.current?.value ?? "");
+        // a tag still being typed counts too (save runs while editing, so the input is there)
+        const tags = withPending(editTags, editInput.current!.value);
         setEditing(false);
         await api.editMyTack(tack.id, tags.join(" "));
         const updatedTack = await api.getMyTack(tack.id);

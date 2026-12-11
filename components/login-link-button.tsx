@@ -29,11 +29,8 @@ export default function LoginLinkButton() {
         setMade({ url: link.url, qr, minutes });
     }
 
-    async function copy() {
-        if (!made) {
-            return;
-        }
-        await navigator.clipboard.writeText(made.url);
+    async function copy(url: string) {
+        await navigator.clipboard.writeText(url);
         setCopied(true);
     }
 
@@ -96,7 +93,7 @@ export default function LoginLinkButton() {
                                 />
                                 <button
                                     type="button"
-                                    onClick={copy}
+                                    onClick={() => copy(made.url)}
                                     className="h-8 shrink-0 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
                                 >
                                     {copied ? "Copied" : "Copy link"}

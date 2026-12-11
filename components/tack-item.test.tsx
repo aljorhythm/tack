@@ -143,6 +143,44 @@ describe("tack item", () => {
         expect(signedIn.getByRole("button", { name: "Read text" })).toBeVisible();
     });
 
+    test("delete removes the tack from the list and deletes it", async () => {
+        jest.spyOn(api, "deleteMyTack").mockResolvedValue(true);
+        const tack: Tack = {
+            url: "https://example.com/gone",
+            userId: "",
+            id: "t9",
+            tags: ["x"],
+            created_at: new Date(),
+            title: "Going",
+        };
+        const rendered = render(<TackItem tack={tack} canEdit />);
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
+        });
+        expect(rendered.queryByText("Going")).toBeNull();
+        expect(api.deleteMyTack).toHaveBeenCalledWith("t9");
+    });
+
+    test("clicking a tag tells the page, when it listens", () => {
+        const tack: Tack = {
+            url: "https://example.com",
+            userId: "",
+            id: "1",
+            tags: ["reading"],
+            created_at: new Date(),
+            title: null,
+        };
+        const tagOnClick = jest.fn();
+        const listening = render(<TackItem tack={tack} tagOnClick={tagOnClick} />);
+        fireEvent.click(listening.getByRole("button", { name: "reading" }));
+        expect(tagOnClick).toHaveBeenCalledWith("reading");
+        listening.unmount();
+
+        const notListening = render(<TackItem tack={tack} />);
+        fireEvent.click(notListening.getByRole("button", { name: "reading" }));
+        expect(notListening.getByRole("button", { name: "reading" })).toBeVisible();
+    });
+
     describe("panels under a row", () => {
         const tack: Tack = {
             url: "https://example.invalid/some/page?x=1",
@@ -197,6 +235,44 @@ describe("tack item", () => {
             expect(text).toHaveTextContent("example.invalid");
             fireEvent.click(within(text).getByRole("button", { name: "Close text" }));
             expect(rendered.queryByRole("region", { name: "Text" })).toBeNull();
+        });
+
+        test("the text is read once: closing and opening it again doesn't fetch it again", async () => {
+            jest.spyOn(api, "getTackText").mockResolvedValue("Some text");
+            const rendered = render(<TackItem tack={tack} canReadText />);
+            const read = rendered.getByRole("button", { name: "Read text" });
+            await act(async () => {
+                fireEvent.click(read);
+            });
+            fireEvent.click(read);
+            expect(rendered.queryByRole("region", { name: "Text" })).toBeNull();
+            await act(async () => {
+                fireEvent.click(read);
+            });
+            expect(rendered.getByRole("region", { name: "Text" })).toHaveTextContent("Some text");
+            expect(api.getTackText).toHaveBeenCalledTimes(1);
+        });
+
+        test("read text says no text could be read when reading fails", async () => {
+            jest.spyOn(api, "getTackText").mockRejectedValue(new Error("offline"));
+            const rendered = render(<TackItem tack={tack} canReadText />);
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "Read text" }));
+            });
+            expect(rendered.getByText("No text could be read from this page.")).toBeVisible();
+        });
+
+        test("a url that isn't a valid url still shows, as it was saved", () => {
+            const odd = { ...tack, url: "not a url" };
+            const rendered = render(<TackItem tack={odd} />);
+            expect(rendered.getByRole("link", { name: "not a url" })).toHaveAttribute(
+                "href",
+                "not a url",
+            );
+            fireEvent.click(rendered.getByRole("button", { name: "Preview site" }));
+            expect(rendered.getByRole("region", { name: "Preview" })).toHaveTextContent(
+                "not a url",
+            );
         });
 
         test("the preview is sandboxed: a framed site can't navigate tack's tab", () => {

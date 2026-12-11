@@ -30,7 +30,7 @@ tack-test-external()  ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --ci --
 tack-watch-external() ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --watch --config=jest.external.config.js "$@" )
 tack-typecheck() ( cd "$TACK_ROOT" && _tack_node npx tsc --noEmit -p . )
 tack-lint()      ( cd "$TACK_ROOT" && _tack_node npx eslint . "$@" )             # ESLint (Next's rules, React hooks)
-tack-check()     ( cd "$TACK_ROOT" && tack-typecheck && tack-lint && tack-test )   # typecheck + lint + unit tests — before committing
+tack-check()     ( cd "$TACK_ROOT" && tack-typecheck && tack-lint && tack-coverage --verbose )   # typecheck + lint + unit tests at 100% coverage — before committing
 tack-build()     ( cd "$TACK_ROOT" && _tack_node npm run build )
 tack-e2e()       ( cd "$TACK_ROOT" && _tack_node sh test-e2e.sh )                  # build, start on PORT (3100), API + browser tests, stop
 tack-format()       ( cd "$TACK_ROOT" && _tack_node npx prettier --write . )
@@ -119,7 +119,7 @@ tack commands (source commands.sh to get them):
             tack-coverage         unit tests + coverage of every source file (report in coverage/)
             tack-test-external    tests that hit real websites (tack-watch-external to watch)
             tack-typecheck        type-check only           tack-lint       ESLint
-            tack-check            typecheck + lint + unit tests, before committing
+            tack-check            typecheck + lint + unit tests at 100% coverage, before committing
             tack-build            production build
             tack-e2e              build, start on PORT (default 3100) with the local db, API + browser tests, stop
                                   (HOST=https://... to test a deployment instead, HEADED=1 to watch)

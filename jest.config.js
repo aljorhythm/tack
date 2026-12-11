@@ -25,8 +25,19 @@ const customJestConfig = {
         "!**/*.test.external.ts",
         "!lib/page-content/sites-data.ts", // data for the external tests
         "!**/*.d.ts",
+        // Routes: Next serves them, and they only parse a request, call the user and shape the
+        // response. The API and browser tests cover them; rules they need live in lib/.
+        "!pages/**",
+        // MongoDB persistence: the API tests run it against a real database (tack-e2e).
+        "!lib/**/*-repository.ts",
+        "!lib/shared/mongodb.ts",
     ],
-    coverageReporters: ["text-summary", "text", "html"],
+    // tack-check runs with coverage: a change below 100% fails it, locally and in CI
+    coverageThreshold: {
+        global: { statements: 100, branches: 100, functions: 100, lines: 100 },
+    },
+    // the summary, the files below 100% (with their uncovered lines), and coverage/index.html
+    coverageReporters: ["text-summary", ["text", { skipFull: true }], "html"],
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async

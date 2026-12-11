@@ -50,6 +50,16 @@ describe("TagTile", () => {
         expect(rendered.getByText(/its tacks and these join as one tag/)).toBeVisible();
     });
 
+    test("Enter on the same name, or on a name that isn't a tag, renames nothing", () => {
+        jest.spyOn(api, "renameMyTag");
+        const { rendered, field } = renderTile();
+        fireEvent.submit(field);
+        fireEvent.change(field, { target: { value: "git flow" } });
+        fireEvent.submit(field);
+        expect(api.renameMyTag).not.toHaveBeenCalled();
+        expect(rendered.getByRole("textbox", { name: "New name for gitflow" })).toBeVisible();
+    });
+
     test("a name with a space says why it isn't taken", () => {
         const { rendered, field } = renderTile();
         fireEvent.change(field, { target: { value: "git flow" } });

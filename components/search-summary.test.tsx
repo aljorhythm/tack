@@ -24,4 +24,11 @@ describe("SearchSummary", () => {
         fireEvent.click(rendered.getByRole("button", { name: "Remove later from the search" }));
         expect(onRemove).toHaveBeenCalledWith("later");
     });
+
+    test("in the dark navbar, tags and their × are styled for a dark background", () => {
+        const rendered = render(<SearchSummary search={search} onRemove={jest.fn()} tone="dark" />);
+        const chip = rendered.container.querySelector(".summary-tag")!;
+        expect(chip).toHaveClass("bg-zinc-800");
+        expect(rendered.getAllByRole("button")[0]).toHaveClass("hover:text-white");
+    });
 });

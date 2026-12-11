@@ -36,6 +36,12 @@ describe("tagQueryFilter()", () => {
         });
     });
 
+    test("an and of groups only has no $all", () => {
+        expect(filterOf("(a | b) (c | d)")).toEqual({
+            $and: [{ tags: { $in: ["a", "b"] } }, { tags: { $in: ["c", "d"] } }],
+        });
+    });
+
     test("an or with groups is $or", () => {
         expect(filterOf("a | b c")).toEqual({
             $or: [{ tags: "a" }, { tags: { $all: ["b", "c"] } }],

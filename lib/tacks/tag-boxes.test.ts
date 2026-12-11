@@ -4,6 +4,7 @@ import {
     allTags,
     emptySearch,
     includeTag,
+    isEmptySearch,
     excludeTag,
     joinBoxes,
     removeTag,
@@ -132,6 +133,14 @@ describe("addTag()", () => {
     });
 });
 
+describe("isEmptySearch()", () => {
+    test("empty only with no boxes and no without tags", () => {
+        expect(isEmptySearch(emptySearch())).toBe(true);
+        expect(isEmptySearch(search([["a"]]))).toBe(false);
+        expect(isEmptySearch(search([], ["later"]))).toBe(false);
+    });
+});
+
 describe("joinBoxes() and splitBox()", () => {
     test("join: the box and the next become one either box", () => {
         expect(joinBoxes(search([["testing"], ["react"], ["vue"]]), 1)).toEqual(
@@ -160,6 +169,14 @@ describe("joinBoxes() and splitBox()", () => {
         expect(splitBox(search([["testing"], ["a", "b", "c"]]), 1, 2)).toEqual(
             search([["testing"], ["a", "b"], ["c"]]),
         );
+    });
+
+    test("split where there's no or changes nothing", () => {
+        const before = search([["testing"], ["a", "b"]]);
+        expect(splitBox(before, 0, 1)).toBe(before);
+        expect(splitBox(before, 1, 0)).toBe(before);
+        expect(splitBox(before, 1, 2)).toBe(before);
+        expect(splitBox(before, 5, 1)).toBe(before);
     });
 
     test("split undoes join", () => {

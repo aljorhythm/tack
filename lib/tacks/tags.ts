@@ -45,6 +45,3 @@ export function parseTagRename(body: unknown): { from: string; to: string } {
     }
     return { from, to: name };
 }
-
-const e = { sanitizeTag, tagsFrom };
-export default e;
