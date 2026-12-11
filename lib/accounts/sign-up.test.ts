@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { AccountTakenError } from "./account";
 import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
 import { createUser, signUpErrors } from "./sign-up";
 
@@ -70,5 +71,20 @@ describe("createUser()", () => {
         ]);
         await expect(createUser(valid)).rejects.toEqual({ username: "username already taken" });
         expect(create).not.toHaveBeenCalled();
+    });
+
+    test("a sign-up at the same time that took the email or username first is reported as taken", async () => {
+        find.mockResolvedValue([]);
+        create.mockRejectedValueOnce(new AccountTakenError("email"));
+        await expect(createUser(valid)).rejects.toEqual({ email: "email already taken" });
+        create.mockRejectedValueOnce(new AccountTakenError("username"));
+        await expect(createUser(valid)).rejects.toEqual({ username: "username already taken" });
+    });
+
+    test("any other failure to create the account is passed on", async () => {
+        find.mockResolvedValue([]);
+        const failure = new Error("database down");
+        create.mockRejectedValue(failure);
+        await expect(createUser(valid)).rejects.toBe(failure);
     });
 });

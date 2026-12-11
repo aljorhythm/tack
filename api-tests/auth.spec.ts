@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import type { SignUpResponse } from "../lib/accounts/account";
 import { generatePassword } from "../test-helpers/user";
@@ -153,4 +154,65 @@ test.describe("endpoints that need a user answer 401 when logged out", async () 
             });
         }
     }
+});
+
+test.describe("sign-ups at the same time can't share an email or a username", async () => {
+    const attempts = 3;
+
+    async function signUpAtOnce(
+        request: APIRequestContext,
+        accounts: Array<{ email: string; username: string }>,
+    ) {
+        const responses = await Promise.all(
+            accounts.map((account) =>
+                request.post(`/api/user`, { data: { ...account, password: generatePassword() } }),
+            ),
+        );
+        return Promise.all(
+            responses.map(async (response) => ({
+                status: response.status(),
+                body: (await response.json()) as SignUpResponse,
+            })),
+        );
+    }
+
+    test("same email: one account, the others are told the email is taken", async ({ request }) => {
+        const email = `${Date.now().toString()}${faker.internet.email()}`;
+        const results = await signUpAtOnce(
+            request,
+            Array.from({ length: attempts }, (_, i) => ({
+                email,
+                username: `same${Date.now().toString()}${i}`,
+            })),
+        );
+
+        expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+        expect(results.filter((r) => r.status !== 200)).toEqual(
+            Array(attempts - 1).fill({
+                status: 400,
+                body: { errors: { email: "email already taken" } },
+            }),
+        );
+    });
+
+    test("same username: one account, the others are told the username is taken", async ({
+        request,
+    }) => {
+        const username = `same${Date.now().toString()}`;
+        const results = await signUpAtOnce(
+            request,
+            Array.from({ length: attempts }, (_, i) => ({
+                email: `${i}${Date.now().toString()}${faker.internet.email()}`,
+                username,
+            })),
+        );
+
+        expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+        expect(results.filter((r) => r.status !== 200)).toEqual(
+            Array(attempts - 1).fill({
+                status: 400,
+                body: { errors: { username: "username already taken" } },
+            }),
+        );
+    });
 });
