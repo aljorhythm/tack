@@ -100,7 +100,7 @@ section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
 | **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                        |
 | **Query**           | Tags combined with and (space), or (`\|`), not (`-`) and parentheses (`lib/tacks/tag-query.ts`); the search box builds one from pills.     |
 | **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.        |
-| **Tag sidebar**     | Your tags with counts beside your tacks; clicking one searches for it, or takes it out of the search.                                      |
+| **Tag sidebar**     | Your tags with counts (of the tacks a query finds) beside your tacks; clicking one searches for it, or takes it out of the search.         |
 | **Explore**         | `/explore`: your tags with counts; each can be renamed, or merged into another of your tags.                                               |
 | **Export / import** | A versioned JSON file of your tacks without ids (`lib/tacks/archive.ts`). Import skips tacks you already have (same url and created time). |
 
