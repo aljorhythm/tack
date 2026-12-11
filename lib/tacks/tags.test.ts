@@ -1,4 +1,11 @@
-import { InvalidTagRenameError, parseTagRename, renameTag, sanitizeTag, tagName } from "./tags";
+import {
+    InvalidTagRenameError,
+    countTags,
+    parseTagRename,
+    renameTag,
+    sanitizeTag,
+    tagName,
+} from "./tags";
 
 test("sanitizeTag()", () => {
     expect(sanitizeTag("#one")).toBe("one");
@@ -74,3 +81,18 @@ describe("parseTagRename()", () => {
 });
 
 export {};
+
+describe("countTags()", () => {
+    test("each tag of some tacks, with how many of them have it", () => {
+        expect(
+            countTags([{ tags: ["testing", "reading"] }, { tags: ["testing"] }, { tags: [] }]),
+        ).toEqual([
+            { tag: "testing", count: 2 },
+            { tag: "reading", count: 1 },
+        ]);
+    });
+
+    test("no tacks have no tags", () => {
+        expect(countTags([])).toEqual([]);
+    });
+});
