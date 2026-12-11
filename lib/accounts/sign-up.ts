@@ -1,4 +1,5 @@
 import validator from "validator";
+import { AccountTakenError } from "./account";
 import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
 import { isValidPassword } from "./password";
 
@@ -44,5 +45,12 @@ export async function createUser(userRequest: CreateUserRequest): Promise<{ id: 
     if (Object.keys(errors).length > 0) {
         throw { ...errors };
     }
-    return await createAccount(userRequest);
+    try {
+        return await createAccount(userRequest);
+    } catch (e) {
+        if (e instanceof AccountTakenError) {
+            throw { [e.field]: e.message };
+        }
+        throw e;
+    }
 }

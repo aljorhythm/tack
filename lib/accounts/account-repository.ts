@@ -1,10 +1,13 @@
 import type { Collection, Filter, WithId } from "mongodb";
-import { ObjectId } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import { connectToDatabase } from "../shared/mongodb";
 
 import bcrypt from "bcryptjs";
-import log from "../../log";
+import log, { logError } from "../../log";
 import type { UserType } from "./account";
+import { AccountTakenError } from "./account";
+
+const DUPLICATE_KEY = 11000;
 
 // an account as stored in MongoDB
 export type DbUser = {
@@ -32,8 +35,28 @@ export async function usersCollection(): Promise<Collection<DbUser>> {
     } catch (e) {
         log("collection 'users' probably exists");
     }
-    collection = await db.collection<DbUser>("users");
+    const users = db.collection<DbUser>("users");
+    await createUniqueIndexes(users);
+    collection = users;
     return collection;
+}
+
+// Unique indexes make sure no two accounts share an email or a username, even when two sign-ups
+// at the same time both pass sign-up's check. MongoDB can't build one while accounts already share
+// that field: then it's logged and the app carries on without it (sign-up's check still applies),
+// and the next start tries again once the duplicates are gone.
+async function createUniqueIndexes(users: Collection<DbUser>): Promise<void> {
+    for (const field of ["email", "username"]) {
+        try {
+            await users.createIndex({ [field]: 1 }, { unique: true });
+        } catch (e) {
+            // the code name only: the message quotes the duplicate email or username
+            const reason = e instanceof MongoServerError ? e.codeName : String(e);
+            logError(
+                `no unique index on users.${field}: accounts may already share one (${reason})`,
+            );
+        }
+    }
 }
 
 export const saltRounds = bcrypt.genSaltSync();
@@ -70,8 +93,15 @@ export async function findAccountByEmailAndPassword(
 
 export async function createAccount(request: CreateAccountRequest): Promise<{ id: string } | null> {
     request.password = await bcrypt.hash(request.password, saltRounds);
-    const response = await (await usersCollection()).insertOne(request);
-    return { id: response.insertedId.toString() };
+    try {
+        const response = await (await usersCollection()).insertOne(request);
+        return { id: response.insertedId.toString() };
+    } catch (e) {
+        if (e instanceof MongoServerError && e.code === DUPLICATE_KEY) {
+            throw new AccountTakenError(e.keyPattern?.username ? "username" : "email");
+        }
+        throw e;
+    }
 }
 
 export async function findAccountsByUsernameOrEmail(
