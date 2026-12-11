@@ -89,6 +89,14 @@ describe("parseTagQuery()", () => {
         expect(parseTagQuery("a # b")).toEqual(and(tag("a"), tag("b")));
     });
 
+    test("a - with nothing to negate is ignored", () => {
+        expect(parseTagQuery("a -")).toEqual(tag("a"));
+        expect(parseTagQuery("a -) b")).toEqual(and(tag("a"), tag("b")));
+        expect(parseTagQuery("a -| b")).toEqual(or(tag("a"), tag("b")));
+        expect(parseTagQuery("a -#")).toEqual(tag("a"));
+        expect(parseTagQuery('a -""')).toEqual(tag("a"));
+    });
+
     test("nothing to search for gives null", () => {
         expect(parseTagQuery("")).toBeNull();
         expect(parseTagQuery("   ")).toBeNull();

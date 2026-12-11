@@ -1,5 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import TagSidebar, { sidebarTags } from "./tag-sidebar";
+import TagSidebar, { hasSearch, sidebarTags } from "./tag-sidebar";
+
+describe("hasSearch", () => {
+    test("a query that asks for something is a search; none, or only operators, isn't", () => {
+        expect(hasSearch("testing")).toBe(true);
+        expect(hasSearch("-later")).toBe(true);
+        expect(hasSearch(null)).toBe(false);
+        expect(hasSearch("")).toBe(false);
+        expect(hasSearch("| -")).toBe(false);
+    });
+});
 
 describe("sidebarTags", () => {
     test("sorts tags by count, most used first, then by name", () => {
@@ -88,6 +98,27 @@ describe("sidebarTags", () => {
         ]);
     });
 
+    test("a query the boxes can't hold marks only the tags it asks for, not the ones it leaves out", () => {
+        const tags = sidebarTags(
+            [
+                { tag: "a", count: 1 },
+                { tag: "b", count: 1 },
+            ],
+            "a | -b",
+        );
+        expect(tags.map(({ tag, active }) => [tag, active])).toEqual([
+            ["a", true],
+            ["b", false],
+        ]);
+        // leaving out a group that leaves out a tag asks for that tag again
+        expect(
+            sidebarTags([{ tag: "a", count: 1 }], "-(-a b)").map(({ tag, active }) => [
+                tag,
+                active,
+            ]),
+        ).toEqual([["a", true]]);
+    });
+
     test("clicking the only active tag clears the query", () => {
         expect(sidebarTags([{ tag: "testing", count: 3 }], "testing")[0].query).toBeNull();
     });
@@ -124,6 +155,41 @@ describe("TagSidebar", () => {
         const later = screen.getByRole("link", { name: /^later/ });
         expect(later).toHaveAttribute("href", "/profile/demo");
         expect(later).toHaveAttribute("aria-current", "true");
+    });
+
+    test("a tag the search leaves out is struck through, and says a click stops leaving it out", () => {
+        render(<TagSidebar username="demo" tags={[{ tag: "later", count: 1 }]} query="-later" />);
+        const later = screen.getByRole("link", { name: /^later/ });
+        expect(later).toHaveAttribute("data-excluded", "");
+        expect(later).toHaveClass("line-through");
+        expect(later).toHaveAttribute("title", "Without later: click to stop leaving it out");
+        expect(later).toHaveAttribute("href", "/profile/demo");
+    });
+
+    test("in the phone's chip row, the active tag is scrolled into sight", () => {
+        const scrolledTo = jest.fn();
+        const proto = HTMLUListElement.prototype;
+        const restore = (["scrollWidth", "clientWidth", "scrollLeft"] as const).map((name) => [
+            name,
+            Object.getOwnPropertyDescriptor(Element.prototype, name),
+        ]);
+        Object.defineProperty(proto, "scrollWidth", { configurable: true, get: () => 600 });
+        Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => 300 });
+        Object.defineProperty(proto, "scrollLeft", {
+            configurable: true,
+            get: () => 0,
+            set: scrolledTo,
+        });
+        try {
+            render(
+                <TagSidebar username="demo" tags={[{ tag: "later", count: 1 }]} query="later" />,
+            );
+            expect(scrolledTo).toHaveBeenCalledWith(-16);
+        } finally {
+            for (const [name] of restore) {
+                delete (proto as unknown as Record<string, unknown>)[name as string];
+            }
+        }
     });
 
     test("All is active when there is no query", () => {

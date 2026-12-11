@@ -1,7 +1,10 @@
 /**
  * @jest-environment node
  */
-import { signUpErrors } from "./sign-up";
+import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
+import { createUser, signUpErrors } from "./sign-up";
+
+jest.mock("./account-repository");
 
 const valid = { username: "alice", password: "Passw0rdx", email: "alice@example.com" };
 
@@ -44,5 +47,28 @@ describe("signUpErrors()", () => {
             "password",
             "email",
         ]);
+    });
+});
+
+describe("createUser()", () => {
+    const find = jest.mocked(findAccountsByUsernameOrEmail);
+    const create = jest.mocked(createAccount);
+
+    afterEach(() => jest.resetAllMocks());
+
+    test("creates the account when nothing's wrong or taken", async () => {
+        find.mockResolvedValue([]);
+        create.mockResolvedValue({ id: "account-1" });
+        expect(await createUser(valid)).toEqual({ id: "account-1" });
+        expect(find).toHaveBeenCalledWith("alice", "alice@example.com");
+        expect(create).toHaveBeenCalledWith(valid);
+    });
+
+    test("throws the errors, and creates nothing, when the username is taken", async () => {
+        find.mockResolvedValue([
+            { id: "account-2", username: "alice", email: "other@example.com" },
+        ]);
+        await expect(createUser(valid)).rejects.toEqual({ username: "username already taken" });
+        expect(create).not.toHaveBeenCalled();
     });
 });

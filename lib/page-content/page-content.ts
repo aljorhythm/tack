@@ -77,5 +77,3 @@ export async function getText(url: string): Promise<string | null> {
         return null;
     }
 }
-const exports = {};
-export default exports;

@@ -15,11 +15,11 @@ export async function generateAccessToken(id: string): Promise<string> {
             },
             AUTH_TOKEN_SECRET,
             (err: Error | null, token: string | undefined) => {
-                if (err) {
-                    reject(err);
+                if (err || !token) {
+                    reject(err ?? new Error("signing gave no token"));
                     return;
                 }
-                resolve(token || "");
+                resolve(token);
             },
         );
     });
@@ -40,6 +40,3 @@ export async function verifyToken(token: string) {
         jwt.verify(token, AUTH_TOKEN_SECRET, callback);
     });
 }
-
-const exports = { verifyToken, generateAccessToken };
-export default exports;

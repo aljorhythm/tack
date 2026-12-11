@@ -71,6 +71,11 @@ describe("getTitle()", () => {
         }
     });
 
+    test("a url without a scheme is fetched over https", async () => {
+        // the .invalid domain never resolves, so this fails at once without the internet
+        expect(await getTitle("tack-test.invalid/page")).toBeNull();
+    });
+
     test("still gives up eventually: no title rather than a hung request", async () => {
         const page = await slowPage(1000);
         try {

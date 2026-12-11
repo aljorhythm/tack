@@ -57,7 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         };
     }, []);
     return (
-        <div onKeyDown={(event) => {}} className="space-y-4">
+        <div className="space-y-4">
             <Navbar />
             <GlobalToast />
             <main className="grid w-full">{children}</main>

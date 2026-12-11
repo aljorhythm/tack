@@ -22,9 +22,10 @@ makefile).
 
 Follow the `dev-loop` skill. For tack:
 
--   **Commands:** `tack-todo` (work items), `tack-check` (typecheck + lint + unit tests),
-    `tack-e2e`, `tack-format-check` (the pinned prettier), `tack-evidence` (UI screenshots), and the
-    `tack-tdd` and `tack-preview` skills.
+-   **Commands:** `tack-todo` (work items), `tack-check` (typecheck + lint + unit tests at 100%
+    coverage: new code comes with unit tests that keep it there), `tack-e2e`, `tack-format-check`
+    (the pinned prettier), `tack-evidence` (UI screenshots), and the `tack-tdd` and `tack-preview`
+    skills.
 -   **Skills present:** `ls .claude/skills/*/SKILL.md` should list ten (six pinned + `dev-loop`,
     `check-prs`, `parallelize`, `capture-learnings`). If any is missing, run `tack-skills-install`.
 -   **WebKit flake:** if a WebKit (iPhone 11) test times out, rerun that file before blaming the

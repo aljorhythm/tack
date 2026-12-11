@@ -1,0 +1,210 @@
+import { act, fireEvent, render } from "@testing-library/react";
+import { useState } from "react";
+import type { TagSearch } from "../lib/tacks/tag-boxes";
+import { emptySearch } from "../lib/tacks/tag-boxes";
+import TagSearchInput, { resolveTyped, suggestTags } from "./tag-search-input";
+
+const tags = [
+    { tag: "testing", count: 3 },
+    { tag: "react", count: 2 },
+    { tag: "later", count: 2 },
+    { tag: "playwright", count: 1 },
+];
+
+function Harness({
+    start = emptySearch(),
+    onSubmit = jest.fn(),
+}: {
+    start?: TagSearch;
+    onSubmit?: (search: TagSearch) => void;
+}) {
+    const [value, setValue] = useState<TagSearch>(start);
+    return (
+        <>
+            <TagSearchInput value={value} onChange={setValue} tags={tags} onSubmit={onSubmit} />
+            <output>{JSON.stringify(value)}</output>
+            <button type="button">elsewhere</button>
+        </>
+    );
+}
+
+const setup = (start?: TagSearch, onSubmit = jest.fn()) => {
+    const rendered = render(<Harness start={start} onSubmit={onSubmit} />);
+    const field = rendered.getByRole("textbox", { name: "Filter by tags" });
+    const search = () => JSON.parse(rendered.container.querySelector("output")!.textContent!);
+    const suggested = () =>
+        Array.from(rendered.container.querySelectorAll(".suggestion-tag")).map(
+            (el) => el.textContent,
+        );
+    return { rendered, field, search, suggested, onSubmit };
+};
+
+describe("suggestTags() and resolveTyped()", () => {
+    test("names starting with what's typed come first, then names containing it", () => {
+        expect(suggestTags(tags, emptySearch(), "la").map((t) => t.tag)).toEqual([
+            "later",
+            "playwright",
+        ]);
+    });
+
+    test("a typed word is the tag with its name, else the first suggestion, else as typed", () => {
+        expect(resolveTyped(tags, emptySearch(), "#React")).toBe("react");
+        expect(resolveTyped(tags, emptySearch(), "test")).toBe("testing");
+        expect(resolveTyped(tags, emptySearch(), "zzz")).toBe("zzz");
+        expect(resolveTyped(tags, emptySearch(), "")).toBe("");
+    });
+});
+
+describe("TagSearchInput", () => {
+    test("arrow keys move through the suggestions, and Enter adds the one picked", () => {
+        const { field, search, suggested } = setup();
+        fireEvent.click(field);
+        expect(suggested()).toEqual(["testing", "react", "later", "playwright"]);
+        fireEvent.keyDown(field, { key: "ArrowDown" });
+        fireEvent.keyDown(field, { key: "ArrowDown" });
+        fireEvent.keyDown(field, { key: "ArrowUp" });
+        fireEvent.keyDown(field, { key: "ArrowUp" });
+        fireEvent.keyDown(field, { key: "ArrowDown" });
+        fireEvent.keyDown(field, { key: "ArrowDown" });
+        fireEvent.keyDown(field, { key: "Enter" });
+        expect(search()).toEqual({ boxes: [["react"]], without: [] });
+    });
+
+    test("Enter with nothing picked searches what's chosen plus the word typed", () => {
+        const { field, onSubmit } = setup({ boxes: [["testing"]], without: [] });
+        fireEvent.change(field, { target: { value: "reac" } });
+        fireEvent.keyDown(field, { key: "Enter" });
+        expect(onSubmit).toHaveBeenCalledWith({ boxes: [["testing"], ["react"]], without: [] });
+    });
+
+    test("space or comma after a word adds it as a pill; with nothing typed, nothing", () => {
+        const { field, search } = setup();
+        fireEvent.keyDown(field, { key: " " });
+        expect(search()).toEqual({ boxes: [], without: [] });
+        fireEvent.change(field, { target: { value: "play" } });
+        fireEvent.keyDown(field, { key: "," });
+        expect(search()).toEqual({ boxes: [["playwright"]], without: [] });
+    });
+
+    test("Escape closes the suggestions", () => {
+        const { rendered, field } = setup();
+        fireEvent.click(field);
+        expect(rendered.getByRole("list", { name: "Suggested tags" })).toBeVisible();
+        fireEvent.keyDown(field, { key: "Escape" });
+        expect(rendered.queryByRole("list", { name: "Suggested tags" })).toBeNull();
+    });
+
+    test("Backspace with nothing typed highlights the last pill, then removes it; a without tag goes first", () => {
+        const { rendered, field, search } = setup({
+            boxes: [["testing"], ["react"]],
+            without: ["later"],
+        });
+        const highlighted = () =>
+            rendered.container.querySelector(".tag-pill[data-highlighted]")?.textContent;
+        fireEvent.keyDown(field, { key: "Backspace" });
+        expect(highlighted()).toBe("later");
+        fireEvent.keyDown(field, { key: "Backspace" });
+        expect(search()).toEqual({ boxes: [["testing"], ["react"]], without: [] });
+        fireEvent.keyDown(field, { key: "Backspace" });
+        expect(highlighted()).toBe("react");
+        fireEvent.keyDown(field, { key: "Backspace" });
+        expect(search()).toEqual({ boxes: [["testing"]], without: [] });
+    });
+
+    test("other keys just type", () => {
+        const { field, search } = setup({ boxes: [["testing"]], without: [] });
+        expect(fireEvent.keyDown(field, { key: "a" })).toBe(true);
+        expect(search()).toEqual({ boxes: [["testing"]], without: [] });
+    });
+
+    test("× on a pill removes it", () => {
+        const { rendered, search } = setup({ boxes: [["testing"], ["react"]], without: [] });
+        fireEvent.click(rendered.getByRole("button", { name: "Remove tag react" }));
+        expect(search()).toEqual({ boxes: [["testing"]], without: [] });
+    });
+
+    test("a without pill's menu includes it again, and clicking the pill again closes the menu", async () => {
+        const { rendered, search } = setup({ boxes: [["testing"]], without: ["later"] });
+        const options = rendered.getByRole("button", { name: "later (without): options" });
+        await act(async () => {
+            fireEvent.click(options);
+        });
+        fireEvent.click(rendered.getByRole("menuitem", { name: "Include" }));
+        expect(search()).toEqual({ boxes: [["testing"], ["later"]], without: [] });
+
+        const testing = rendered.getByRole("button", { name: "testing: options" });
+        await act(async () => {
+            fireEvent.click(testing);
+        });
+        expect(rendered.getByRole("menu", { name: "Search for testing" })).toBeVisible();
+        await act(async () => {
+            fireEvent.click(testing);
+        });
+        expect(rendered.queryByRole("menu")).toBeNull();
+    });
+
+    test("the menu's Remove takes the pill out; × on a pill with its menu open closes the menu", async () => {
+        const { rendered, search } = setup({ boxes: [["testing"], ["react"]], without: [] });
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "react: options" }));
+        });
+        fireEvent.click(rendered.getByRole("menuitem", { name: "Remove" }));
+        expect(search()).toEqual({ boxes: [["testing"]], without: [] });
+
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "testing: options" }));
+        });
+        fireEvent.click(rendered.getByRole("button", { name: "Remove tag testing" }));
+        expect(search()).toEqual({ boxes: [], without: [] });
+        expect(rendered.queryByRole("menu")).toBeNull();
+    });
+
+    test("a search of only without tags reads 'not', not 'and not'", () => {
+        const { rendered } = setup({ boxes: [], without: ["later"] });
+        const box = rendered.container.querySelector(".nav-input-box")!;
+        expect(box).toHaveTextContent(/not\s*later/);
+        expect(box).not.toHaveTextContent(/and not/);
+    });
+
+    test("in the menu, arrow keys go round its items, and Escape goes back to the field", async () => {
+        const { rendered, field } = setup({ boxes: [["testing"]], without: [] });
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "testing: options" }));
+        });
+        const [exclude, remove] = rendered.getAllByRole("menuitem");
+        const menu = rendered.getByRole("menu");
+        expect(exclude).toHaveFocus();
+        fireEvent.keyDown(menu, { key: "ArrowUp" });
+        expect(remove).toHaveFocus();
+        fireEvent.keyDown(menu, { key: "ArrowDown" });
+        expect(exclude).toHaveFocus();
+        fireEvent.keyDown(menu, { key: "Tab" });
+        expect(exclude).toHaveFocus();
+        fireEvent.keyDown(menu, { key: "Escape" });
+        expect(rendered.queryByRole("menu")).toBeNull();
+        expect(field).toHaveFocus();
+    });
+
+    test("focus moving inside the search keeps the panel open; leaving it closes the panel", () => {
+        const { rendered, field } = setup({ boxes: [["testing"]], without: [] });
+        fireEvent.click(field);
+        const panel = () => rendered.queryByRole("list", { name: "Suggested tags" });
+        fireEvent.blur(field, {
+            relatedTarget: rendered.getByRole("button", { name: "Remove tag testing" }),
+        });
+        expect(panel()).toBeVisible();
+        fireEvent.blur(field, {
+            relatedTarget: rendered.getByRole("button", { name: "elsewhere" }),
+        });
+        expect(panel()).toBeNull();
+    });
+
+    test("clicking the box around the pills focuses the field", () => {
+        const { rendered, field } = setup({ boxes: [["testing"]], without: [] });
+        fireEvent.click(rendered.container.querySelector(".nav-input-box")!);
+        expect(field).toHaveFocus();
+        (document.activeElement as HTMLElement).blur();
+        fireEvent.click(rendered.getByRole("button", { name: "Remove tag testing" }));
+        expect(field).toHaveFocus();
+    });
+});

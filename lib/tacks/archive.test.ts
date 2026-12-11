@@ -1,4 +1,10 @@
-import { toArchive, parseArchive, archiveKey, ARCHIVE_VERSION } from "./archive";
+import {
+    toArchive,
+    parseArchive,
+    archiveKey,
+    ARCHIVE_VERSION,
+    InvalidArchiveError,
+} from "./archive";
 import type { Tack } from "./tack";
 
 const tack: Tack = {
@@ -66,12 +72,13 @@ describe("parseArchive()", () => {
         ["null", null],
         ["unknown version", { ...valid(), version: 99 }],
         ["tacks not a list", { ...valid(), tacks: {} }],
+        ["a tack that isn't an object", { ...valid(), tacks: [null] }],
         ["tack without url", { ...valid(), tacks: [{ ...valid().tacks[0], url: "" }] }],
         ["tags not strings", { ...valid(), tacks: [{ ...valid().tacks[0], tags: [1] }] }],
         ["title a number", { ...valid(), tacks: [{ ...valid().tacks[0], title: 5 }] }],
         ["bad date", { ...valid(), tacks: [{ ...valid().tacks[0], created_at: "yesterday" }] }],
     ])("rejects %s", (_, input) => {
-        expect(() => parseArchive(input)).toThrow();
+        expect(() => parseArchive(input)).toThrow(InvalidArchiveError);
     });
 });
 

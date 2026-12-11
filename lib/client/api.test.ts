@@ -24,3 +24,145 @@ describe("api.getMe", () => {
         expect(await api.getMe()).toEqual(user);
     });
 });
+
+// fetch answers once with this status and body; the test reads back what was asked
+function answer(status: number, body: unknown) {
+    const fetchMock = jest.fn().mockResolvedValue({
+        ok: status >= 200 && status < 300,
+        status,
+        json: async () => body,
+    });
+    global.fetch = fetchMock;
+    return fetchMock;
+}
+
+const json = { "Content-Type": "application/json" };
+
+describe("api calls", () => {
+    test("getTackText reads a tack's text", async () => {
+        const fetchMock = answer(200, { text: "the text" });
+        expect(await api.getTackText("t1")).toBe("the text");
+        expect(fetchMock).toHaveBeenCalledWith("/api/tack/t1/text", {
+            method: "GET",
+            headers: json,
+        });
+    });
+
+    test("createLoginLink makes a link, or null when refused", async () => {
+        const link = { url: "http://x/login/link?code=c", expiresAt: "2026-12-11T00:10:00Z" };
+        const fetchMock = answer(200, link);
+        expect(await api.createLoginLink()).toEqual(link);
+        expect(fetchMock).toHaveBeenCalledWith("/api/login-links", { method: "POST" });
+
+        answer(401, { error: "not logged in" });
+        expect(await api.createLoginLink()).toBeNull();
+    });
+
+    test("deleteMyTack deletes one of my tacks", async () => {
+        const fetchMock = answer(200, true);
+        expect(await api.deleteMyTack("t1")).toBe(true);
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", {
+            method: "DELETE",
+            headers: json,
+        });
+    });
+
+    test("editMyTack sends the tags as typed", async () => {
+        const fetchMock = answer(200, true);
+        expect(await api.editMyTack("t1", "a #b")).toBe(true);
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", {
+            method: "PATCH",
+            headers: json,
+            body: JSON.stringify({ tagsString: "a #b" }),
+        });
+    });
+
+    test("signUp gives the response, or throws it when refused", async () => {
+        const fetchMock = answer(200, { errors: [] });
+        expect(await api.signUp("me@example.com", "pw", "me")).toEqual({ errors: [] });
+        expect(fetchMock).toHaveBeenCalledWith("/api/user", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ email: "me@example.com", password: "pw", username: "me" }),
+        });
+
+        const refused = { errors: [{ field: "email", message: "taken" }] };
+        answer(400, refused);
+        await expect(api.signUp("me@example.com", "pw", "me")).rejects.toEqual(refused);
+    });
+
+    test("login gives the token, or throws the error when refused", async () => {
+        const fetchMock = answer(200, { token: "jwt" });
+        expect(await api.login("me@example.com", "pw")).toBe("jwt");
+        expect(fetchMock).toHaveBeenCalledWith("/api/token", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ email: "me@example.com", password: "pw" }),
+        });
+
+        answer(401, { error: "wrong password" });
+        await expect(api.login("me@example.com", "nope")).rejects.toEqual({
+            error: "wrong password",
+        });
+    });
+
+    test("addTack sends the tack input", async () => {
+        const fetchMock = answer(200, { id: "t1" });
+        expect(await api.addTack("https://example.com #a")).toEqual({ id: "t1" });
+        expect(fetchMock).toHaveBeenCalledWith("/api/tack", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ inputString: "https://example.com #a" }),
+        });
+    });
+
+    test("importTacks sends the file, and throws the server's reason when refused", async () => {
+        const fetchMock = answer(200, { imported: 2, skipped: 0 });
+        expect(await api.importTacks({ version: 1, tacks: [] })).toEqual({
+            imported: 2,
+            skipped: 0,
+        });
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/import", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ version: 1, tacks: [] }),
+        });
+
+        answer(400, { error: "not a tack export file" });
+        await expect(api.importTacks({})).rejects.toThrow("not a tack export file");
+        answer(500, {});
+        await expect(api.importTacks({})).rejects.toThrow("could not import");
+    });
+
+    test("getMyTags gives my tags, or none when refused", async () => {
+        const fetchMock = answer(200, [{ tag: "a", count: 1 }]);
+        expect(await api.getMyTags()).toEqual([{ tag: "a", count: 1 }]);
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/tags");
+
+        answer(401, { error: "not logged in" });
+        expect(await api.getMyTags()).toEqual([]);
+    });
+
+    test("renameMyTag renames, and throws the server's reason when refused", async () => {
+        const fetchMock = answer(200, { to: "b", tacks: 2 });
+        expect(await api.renameMyTag("a", "b")).toEqual({ to: "b", tacks: 2 });
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/tags", {
+            method: "PATCH",
+            headers: json,
+            body: JSON.stringify({ from: "a", to: "b" }),
+        });
+
+        answer(400, { error: "a tag is one word, without spaces" });
+        await expect(api.renameMyTag("a", "b c")).rejects.toThrow(
+            "a tag is one word, without spaces",
+        );
+        answer(500, {});
+        await expect(api.renameMyTag("a", "b")).rejects.toThrow("could not rename the tag");
+    });
+
+    test("getMyTack reads one of my tacks", async () => {
+        const fetchMock = answer(200, { id: "t1" });
+        expect(await api.getMyTack("t1")).toEqual({ id: "t1" });
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", { headers: json });
+    });
+});

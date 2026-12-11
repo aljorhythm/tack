@@ -89,6 +89,3 @@ export function parseArchive(raw: any): ImportableTack[] {
 export function archiveKey(tack: { url: string; created_at: Date }): string {
     return `${new Date(tack.created_at).toISOString()} ${tack.url}`;
 }
-
-const e = { toArchive, parseArchive, archiveKey };
-export default e;
