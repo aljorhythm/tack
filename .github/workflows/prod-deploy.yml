@@ -18,6 +18,8 @@ jobs:
     deploy:
         timeout-minutes: 15
         runs-on: ubuntu-latest
+        # Limited to main, even when run by hand; holds DOPPLER_TOKEN (Doppler tack/prd).
+        environment: Production
 
         steps:
             - uses: actions/checkout@v4
