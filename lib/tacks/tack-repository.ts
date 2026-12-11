@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import log from "../../log";
 import { connectToDatabase } from "../shared/mongodb";
 import type { Tack } from "./tack";
+import { renameTag } from "./tags";
 
 // a tack as stored in MongoDB
 export type DbTack = {
@@ -75,6 +76,23 @@ export async function updateTack(
     update: UpdateFilter<DbTack>,
 ): Promise<number> {
     const result = await (await tacksCollection()).updateOne(filter, update);
+    return result.modifiedCount;
+}
+
+// Renames a tag on all of a user's tacks (merging where a tack has both); returns how many changed.
+export async function renameTagByUserId(userId: string, from: string, to: string): Promise<number> {
+    const tacks = await tacksCollection();
+    const having = await tacks
+        .find({ userId: new ObjectId(userId), tags: from }, { projection: { tags: 1 } })
+        .toArray();
+    if (having.length === 0) {
+        return 0;
+    }
+    const result = await tacks.bulkWrite(
+        having.map(({ _id, tags }) => ({
+            updateOne: { filter: { _id }, update: { $set: { tags: renameTag(tags, from, to) } } },
+        })),
+    );
     return result.modifiedCount;
 }
 

@@ -8,6 +8,7 @@ export interface User {
     getTacksByUserId(username: string, query?: string | null): Promise<Tack[]>;
     getUserByUsername(username: string | null): Promise<User | null>;
     getMyPopularTags(): Promise<PopularTag[]>;
+    renameMyTag(request: unknown): Promise<TagRenameResponse>;
     getTagCountsByUserId(userId: string): Promise<PopularTag[]>;
     countTacksByUserId(userId: string): Promise<number>;
     getTackText(arg0: string): Promise<string | null>;
@@ -35,3 +36,6 @@ export type CreateResponse = {
 };
 
 export type UserEditTagResponse = boolean;
+
+// A renamed tag: its new name as stored, and how many of your tacks changed.
+export type TagRenameResponse = { to: string; tacks: number };

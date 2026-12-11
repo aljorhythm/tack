@@ -10,6 +10,20 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Rename a tag on all your tacks; renaming to a tag you have merges them (2026-12-11)
+
+On Explore, each of your tags has a pencil: give it a new name and every one of your tacks with it
+changes. If the new name is a tag you already have, the button says "Merge into …" and the two
+become one: a tack with both keeps it once, where it was. The new name follows the tag rules (one
+word, `#` and case dropped). Only your own tacks change.
+
+-   **Why:** the data review found 43 groups of near-duplicate tags (`microservice` /
+    `microservices`, `gitflow` / `git-flow`). Merging them makes a plain search find everything,
+    with no need for "or".
+-   **Rejected:** a separate merge action (rename already does it, and the button says which one
+    happens); suggesting duplicates automatically (later, once renaming is in use); an undo (the
+    merge can't be split again, so the button names the tag it merges into).
+
 ### The search box joins tag pills with a clickable and/or (2026-12-10)
 
 Searching needs no syntax. Each tag you add is a pill, joined to the one before by a small "and", so

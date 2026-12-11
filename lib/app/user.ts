@@ -1,6 +1,6 @@
 import type { Filter } from "mongodb";
 import { ObjectId } from "mongodb";
-import { tagsFrom } from "../tacks/tags";
+import { parseTagRename, tagsFrom } from "../tacks/tags";
 import { parseTagQuery } from "../tacks/tag-query";
 import { tagQueryFilter } from "../tacks/tag-query-filter";
 import type { DbTack } from "../tacks/tack-repository";
@@ -13,6 +13,7 @@ import {
     groupTagsByUserId,
     countTacksByUserId,
     deleteTackWithUserId,
+    renameTagByUserId,
 } from "../tacks/tack-repository";
 import type { DbUser } from "../accounts/account-repository";
 import {
@@ -24,7 +25,7 @@ import type { UserType } from "../accounts/account";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
 import { mergeTags, parseTackInput, titleFrom } from "../tacks/tack";
 import { getText, getTitle } from "../page-content/page-content";
-import type { CreateResponse, User } from "./types";
+import type { CreateResponse, TagRenameResponse, User } from "./types";
 import type { Archive, ImportResponse } from "../tacks/archive";
 import { archiveKey, parseArchive, toArchive } from "../tacks/archive";
 
@@ -65,6 +66,11 @@ export class UserClass implements User {
     async getMyPopularTags(): Promise<PopularTag[]> {
         const result = await groupTagsByUserId(this.id);
         return result;
+    }
+
+    async renameMyTag(request: unknown): Promise<TagRenameResponse> {
+        const { from, to } = parseTagRename(request);
+        return { to, tacks: await renameTagByUserId(this.id, from, to) };
     }
 
     async getTagCountsByUserId(userId: string): Promise<PopularTag[]> {

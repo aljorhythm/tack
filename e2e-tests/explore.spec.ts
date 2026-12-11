@@ -1,5 +1,5 @@
 import type { TestTack } from "../test-helpers/tacks";
-import { createTestTacks } from "../test-helpers/tacks";
+import { createTacks, createTestTacks, invalidUrl } from "../test-helpers/tacks";
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import type { PopularTag } from "../lib/tacks/tack";
@@ -89,5 +89,52 @@ test.describe.serial("explore tacks", async () => {
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow).toBeLessThanOrEqual(0);
+    });
+});
+
+test.describe("rename tags", () => {
+    test("rename a tag, or merge it into one you already have", async ({ browser }) => {
+        const { context } = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        await createTacks(context.request, [
+            { inputString: `${invalidUrl()} #gitflow` },
+            { inputString: `${invalidUrl()} #git-flow` },
+            { inputString: `${invalidUrl()} #git-flow #reading` },
+        ]);
+        const page = await context.newPage();
+        await page.goto(`/explore`);
+        const tiles = page.locator(".popular-tags .popular-tag");
+        const shown = () => tiles.allInnerTexts();
+
+        // a new name you don't have: rename
+        await page.getByRole("button", { name: "Rename reading" }).click();
+        const readingName = page.getByRole("textbox", { name: "New name for reading" });
+        await expect(readingName).toHaveValue("reading");
+        await readingName.fill("#Later");
+        await page.getByRole("button", { name: "Rename", exact: true }).click();
+        await expect.poll(shown).toEqual(["git-flow\n2", "gitflow\n1", "later\n1"]);
+
+        // the name of a tag you have: merge
+        await page.getByRole("button", { name: "Rename gitflow" }).click();
+        await page.getByRole("textbox", { name: "New name for gitflow" }).fill("git-flow");
+        await page.getByRole("button", { name: "Merge into git-flow" }).click();
+        await expect.poll(shown).toEqual(["git-flow\n3", "later\n1"]);
+
+        // Escape leaves the name as it was
+        await page.getByRole("button", { name: "Rename later" }).click();
+        await page.getByRole("textbox", { name: "New name for later" }).fill("soon");
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("textbox", { name: "New name for later" })).toHaveCount(0);
+        await expect.poll(shown).toEqual(["git-flow\n3", "later\n1"]);
+    });
+
+    test("a name with a space isn't taken", async ({ browser }) => {
+        const { context } = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        await createTacks(context.request, [{ inputString: `${invalidUrl()} #gitflow` }]);
+        const page = await context.newPage();
+        await page.goto(`/explore`);
+        await page.getByRole("button", { name: "Rename gitflow" }).click();
+        await page.getByRole("textbox", { name: "New name for gitflow" }).fill("git flow");
+        await expect(page.getByRole("button", { name: "Rename", exact: true })).toBeDisabled();
+        await expect(page.getByText("A tag is one word, without spaces")).toBeVisible();
     });
 });
