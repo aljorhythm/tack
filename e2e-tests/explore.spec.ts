@@ -4,6 +4,7 @@ import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import type { PopularTag } from "../lib/tacks/tack";
 import e2eTestHelper from "../test-helpers/e2e-user";
+import { screenshot } from "../test-helpers/screenshot";
 
 test.describe.serial("explore tacks", async () => {
     let testTacks: { [key: string]: TestTack };
@@ -37,7 +38,7 @@ test.describe.serial("explore tacks", async () => {
             });
     });
 
-    test("should show tags with counts at /explore, most used first", async () => {
+    test("should show tags with counts at /explore, most used first", async ({}, testInfo) => {
         const page = await context.newPage();
         await page.goto(`/explore`);
         await expect(page.getByRole("heading", { name: "Your tags" })).toBeVisible();
@@ -59,6 +60,7 @@ test.describe.serial("explore tacks", async () => {
             (a, b) => b.count - a.count || a.tag.localeCompare(b.tag),
         );
         expect(received).toEqual(sorted);
+        await screenshot(page, testInfo, "explore");
     });
 
     test("each tag is a link to your profile filtered by it", async () => {
