@@ -49,6 +49,12 @@ jobs:
               with:
                   name: test-results
                   path: test-results
+            # The preview has served its tests: remove it however they ended (passed, failed or
+            # cancelled), so previews don't pile up holding connections to the database.
+            # Prod is a separate deployment (prod-deploy.yml), untouched by this.
+            - name: Remove the preview deployment
+              if: always() && steps.deploy.outcome == 'success'
+              run: vercel remove "$(cat deployment-url.txt)" --yes --token="$VERCEL_TOKEN"
 
     deploy_prod:
         needs: build_and_deploy

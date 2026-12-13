@@ -73,8 +73,9 @@ Follow the `dev-loop` skill. For tack:
     (`gh run watch <id> --exit-status`) and fix failures before handing over.
 -   **Pushes to `main` deploy to prod.** `main.yml` runs unit tests, a build, a Vercel **preview**
     deploy and the API and browser tests against it (the preview url is in the "Extract deployment
-    URL" step). If those pass, it calls `prod-deploy.yml`, which deploys to https://tack.vercel.app
-    and fails unless prod's `/api/health` then reports the merged commit. `prod-deploy.yml` can also
-    be run by hand to redeploy.
+    URL" step), then removes the preview, whether they passed or not. If they pass, it calls
+    `prod-deploy.yml`, which deploys to https://tack.vercel.app and fails unless prod's
+    `/api/health` then reports the merged commit. `prod-deploy.yml` can also be run by hand to
+    redeploy.
 -   Check a run with `gh run list --branch <branch>` and `gh run view <id> --log-failed`.
 -   The running version is in the page footer and on `/api/health` (`version.sha`, `builtAt`).
