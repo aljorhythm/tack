@@ -22,17 +22,12 @@ export function Toast({ milliseconds, message, id }: ToastProps) {
     const isVisible = milliseconds > 0 && expiredId !== id;
 
     return isVisible ? (
+        // at the bottom, clear of the navbar's url field; full width less a gutter on phone
         <div
             role="status"
-            className="bg-slate-200 p-4 rounded"
-            style={{
-                position: "fixed",
-                left: "50%",
-                transform: "translateX(-50%)",
-                top: "3%",
-            }}
+            className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-md rounded-md border-l-4 border-orange-500 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 shadow-lg sm:bottom-6"
         >
-            {message}{" "}
+            {message}
         </div>
     ) : (
         <></>

@@ -98,6 +98,10 @@ test.describe("navbar", async () => {
         await urlInput.fill(`${url} #first #second`);
         await add.click();
         await expect(page.getByRole("status")).toHaveText("Already saved: added second");
+        // the toast stays clear of the url field, so you can type the next one
+        const toastBox = await page.getByRole("status").boundingBox();
+        const fieldBox = await page.locator("nav .nav-input-box").boundingBox();
+        expect(toastBox!.y).toBeGreaterThan(fieldBox!.y + fieldBox!.height);
         const tack = page.locator(`.tack:has-text("${url}")`);
         await expect(tack).toHaveCount(1);
         await expect(tack.locator(".tag")).toHaveText(["first", "second"]);
