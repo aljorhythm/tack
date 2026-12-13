@@ -80,10 +80,11 @@ description.**
 
 3. Open the PR and check that the images render.
 
-**Demo data only.** Cloudinary images are public to anyone with the link, so never screenshot a real
-account or the deployed app. The scripts refuse any host but `localhost`. If `tack-secrets-check`
-reports missing keys (or Doppler isn't logged in), say so in the PR and ask for them; don't leave
-the section out silently.
+**Demo data only on Cloudinary.** Its images are public to anyone with the link, so never upload a
+screenshot of a real account or the deployed app; the scripts refuse any host but `localhost`.
+Screenshots of the deployed app for debugging or observing it are fine; they stay private (local, or
+CI's test-results artifact). If `tack-secrets-check` reports missing keys (or Doppler isn't logged
+in), say so in the PR and ask for them; don't leave the section out silently.
 
 ## Pages
 

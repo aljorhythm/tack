@@ -88,9 +88,12 @@ jobs:
               run: source commands.sh && tack-check
             - if: env.DOCS_ONLY != 'true'
               run: source commands.sh && tack-e2e
+            # every run, not only failures: the screenshots of the main screens (test-helpers/screenshot.ts) are
+            # in it, from this commit, for each device
             - uses: actions/upload-artifact@v4
-              if: failure()
+              if: always() && env.DOCS_ONLY != 'true'
               with:
                   name: test-results
                   path: test-results
                   retention-days: 7
+                  if-no-files-found: ignore

@@ -5,6 +5,7 @@ import sites from "../test-helpers/test-sites";
 import { createTack, createTacks, invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
 import log from "../log";
+import { screenshot } from "../test-helpers/screenshot";
 const site = sites[0];
 
 test.describe("profile", async () => {
@@ -26,10 +27,12 @@ test.describe("profile", async () => {
         await expect(page.locator(`text=@${username}`)).toBeVisible();
     });
 
-    test("should show profile page elements when logged in", async () => {
+    test("should show profile page elements when logged in", async ({}, testInfo) => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
         await expect(page.locator(`text=@${username}`)).toBeVisible();
+        await expect(page.locator(".tack").first()).toBeVisible();
+        await screenshot(page, testInfo, "profile");
     });
 
     test("only the owner gets edit and delete on their tacks", async ({ browser }) => {

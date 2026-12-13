@@ -91,6 +91,11 @@ screenshots in its description, from the local app with demo data, never a real 
 (`tack-evidence`, see the `tack-preview` skill). They go under the PR template's **Evidence**
 section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
 
+**Screenshots from the tests:** the browser tests keep a screenshot of the main screens (profile,
+explore) on every device, with `test-helpers/screenshot.ts`. CI keeps them in each run's
+`test-results` artifact: a PR's from the local app, `main`'s from the deployed preview. Add one to a
+test when a reviewer would want to see that screen; not every flow needs one.
+
 ## Ubiquitous language
 
 | Term                | Meaning                                                                                                                                    |
