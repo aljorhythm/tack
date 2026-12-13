@@ -4,6 +4,8 @@
 #   tack-e2e                           local: builds, starts the app on $PORT with the
 #                                      local dev database, tests, then stops it
 #   HOST=https://... tack-e2e          against an existing deployment (CI uses this)
+#   tack-e2e e2e-tests/x.spec.ts ...   only these specs (API specs run on desktop chromium only, like
+#                                      the full API suite); the full suites run in CI on every PR
 
 PORT="${PORT:-3100}"
 HOST="${HOST:-}"
@@ -44,16 +46,33 @@ if [ -z "$CI" ]; then
     PLAYWRIGHT_SLOW_MO=0
 fi
 
+# Specs named on the command line: split into API and browser specs; with none, both full suites.
+API_SPECS="" BROWSER_SPECS=""
+for spec in "$@"; do
+    case "$spec" in
+    api-tests/* | ./api-tests/*) API_SPECS="$API_SPECS $spec" ;;
+    *) BROWSER_SPECS="$BROWSER_SPECS $spec" ;;
+    esac
+done
+if [ $# -eq 0 ]; then API_SPECS=./api-tests BROWSER_SPECS=./e2e-tests; fi
+
 # Run both suites even when the first fails, so one run reports every failure.
-echo testing api
-TEST_HOST=$HOST npx playwright test ./api-tests --project=chromium
-API_STATUS=$?
+API_STATUS="" BROWSER_STATUS=""
+if [ -n "$API_SPECS" ]; then
+    echo testing api
+    # shellcheck disable=SC2086 # the spec list splits on spaces on purpose
+    TEST_HOST=$HOST npx playwright test $API_SPECS --project=chromium
+    API_STATUS=$?
+fi
 
-echo testing with browser
-TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test ./e2e-tests
-BROWSER_STATUS=$?
+if [ -n "$BROWSER_SPECS" ]; then
+    echo testing with browser
+    # shellcheck disable=SC2086
+    TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test $BROWSER_SPECS
+    BROWSER_STATUS=$?
+fi
 
-result() { [ "$1" -eq 0 ] && echo passed || echo FAILED; }
-echo "api tests:     $(result $API_STATUS)"
-echo "browser tests: $(result $BROWSER_STATUS)"
-[ "$API_STATUS" -eq 0 ] && [ "$BROWSER_STATUS" -eq 0 ]
+result() { if [ -z "$1" ]; then echo "not run"; elif [ "$1" -eq 0 ]; then echo passed; else echo FAILED; fi; }
+echo "api tests:     $(result "$API_STATUS")"
+echo "browser tests: $(result "$BROWSER_STATUS")"
+[ "${API_STATUS:-0}" -eq 0 ] && [ "${BROWSER_STATUS:-0}" -eq 0 ]
