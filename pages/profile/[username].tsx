@@ -8,7 +8,7 @@ import TagSidebar from "../../components/tag-sidebar";
 import SearchSummary from "../../components/search-summary";
 import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../lib/tacks/tag-boxes";
 import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
-import { useToast, GlobalToast } from "../../components/toast";
+import { useToast } from "../../components/toast";
 import api from "../../lib/client/api";
 import NotLoggedInUserClass from "../../lib/app/visitor";
 import type { Tack } from "../../lib/tacks/tack";
