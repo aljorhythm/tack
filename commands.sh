@@ -32,7 +32,7 @@ tack-typecheck() ( cd "$TACK_ROOT" && _tack_node npx tsc --noEmit -p . )
 tack-lint()      ( cd "$TACK_ROOT" && _tack_node npx eslint . "$@" )             # ESLint (Next's rules, React hooks)
 tack-check()     ( cd "$TACK_ROOT" && tack-typecheck && tack-lint && tack-coverage --verbose )   # typecheck + lint + unit tests at 100% coverage — before committing
 tack-build()     ( cd "$TACK_ROOT" && _tack_node npm run build )
-tack-e2e()       ( cd "$TACK_ROOT" && _tack_node sh test-e2e.sh )                  # build, start on PORT (3100), API + browser tests, stop
+tack-e2e()       ( cd "$TACK_ROOT" && _tack_node sh test-e2e.sh "$@" )             # build, start on PORT (3100), API + browser tests, stop; [spec ...] only those
 tack-format()       ( cd "$TACK_ROOT" && _tack_node npx prettier --write . )
 tack-format-check() ( cd "$TACK_ROOT" && _tack_node npx prettier --check . )
 
@@ -123,7 +123,8 @@ tack commands (source commands.sh to get them):
             tack-check            typecheck + lint + unit tests at 100% coverage, before committing
             tack-build            production build
             tack-e2e              build, start on PORT (default 3100) with the local db, API + browser tests, stop
-                                  (HOST=https://... to test a deployment instead, HEADED=1 to watch)
+                                  (HOST=https://... to test a deployment instead, HEADED=1 to watch;
+                                  tack-e2e <spec> ... runs only those specs)
             tack-format           prettier --write          tack-format-check   prettier --check
 
   run       tack-dev              dev server + local MongoDB → http://localhost:3100 (PORT to change)
