@@ -85,7 +85,7 @@ tack-evidence() (                                                               
   tack-seed >&2 || exit 1
   files=$(tack-screenshot "$@") || exit 1
   # Secrets exist only inside this doppler run; always signed mode (API key), never an unsigned preset.
-  doppler run -- bash -c '
+  doppler run --project tack --config dev -- bash -c '
     unset CLOUDINARY_UPLOAD_PRESET; export EVIDENCE_FOLDER="${EVIDENCE_FOLDER:-tack}"
     while IFS= read -r png; do
       [ -n "$png" ] && .claude/skills/gather-evidence/scripts/upload-evidence.sh "$png" "tack $(basename "$png" .png) (demo data)"
