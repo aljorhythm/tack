@@ -82,9 +82,9 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
     `docs/`) runs documentation checks (`scripts/doc-check.sh`, prettier) instead of the code
     checks. **Pushes to `main` deploy to prod**: `main.yml` runs unit tests, a build, a Vercel
-    preview deploy and the API and browser tests against it; if they pass, it calls
-    `prod-deploy.yml`, which deploys https://tack.vercel.app and checks that `/api/health` reports
-    the merged commit. `prod-deploy.yml` can also be run by hand.
+    preview deploy and the API and browser tests against it, then removes the preview; if they pass,
+    it calls `prod-deploy.yml`, which deploys https://tack.vercel.app and checks that `/api/health`
+    reports the merged commit. `prod-deploy.yml` can also be run by hand.
 
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account
