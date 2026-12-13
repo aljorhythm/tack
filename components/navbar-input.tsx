@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import api from "../lib/client/api";
 import classNames from "classnames";
-import { getFirstParamValue } from "../lib/web/request";
+import { getFirstParamValue } from "../lib/web/params";
 import { Command } from "./command";
 import { toInputString } from "./tag-pills";
 import PillTagsInput, { withPending } from "./pill-tags-input";

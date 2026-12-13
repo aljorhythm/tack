@@ -27,6 +27,8 @@ export default class PageObjectModel {
         const page = this.page;
         await page.goto("/");
         await page.locator(`nav >> text=Logout`).click();
+        // the session ends on the server, then the page reloads logged out
+        await page.locator(`nav >> text=Sign Up`).waitFor();
     }
 
     async login(email: string, password: string) {

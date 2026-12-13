@@ -2,37 +2,30 @@ import type { Db } from "mongodb";
 import { MongoClient } from "mongodb";
 import log, { maskEveryFour } from "../../log";
 
-const MONGODB_URI = process.env.MONGODB_URI || "";
 const MONGODB_DB = "tack";
 
 let cachedClient: MongoClient | null = null;
-let cachedDb: Db | null = null;
+
+// The app's one client, made without connecting: the driver connects on the first operation.
+// Better Auth needs the database when it's set up, before anything has been awaited.
+export function mongoClient(): MongoClient {
+    if (!cachedClient) {
+        const uri = process.env.MONGODB_URI || "";
+        if (!uri) {
+            throw new Error("Define the MONGODB_URI environmental variable");
+        }
+        log("MONGODB_URI:", maskEveryFour(uri));
+        cachedClient = new MongoClient(uri);
+    }
+    return cachedClient;
+}
+
+export function database(): Db {
+    return mongoClient().db(MONGODB_DB);
+}
 
 export async function connectToDatabase(): Promise<{ client: MongoClient; db: Db }> {
-    if (cachedClient && cachedDb) {
-        return {
-            client: cachedClient,
-            db: cachedDb,
-        };
-    }
-
-    if (!MONGODB_URI) {
-        throw new Error("Define the MONGODB_URI environmental variable");
-    } else {
-        log("MONGODB_URI:", maskEveryFour(MONGODB_URI));
-    }
-
-    let client = new MongoClient(MONGODB_URI);
+    const client = mongoClient();
     await client.connect();
-    let db = client.db(MONGODB_DB);
-
-    cachedClient = client;
-    cachedDb = db;
-
-    log("set cachedClient, cachedDb");
-
-    return {
-        client: cachedClient,
-        db: cachedDb,
-    };
+    return { client, db: database() };
 }

@@ -18,12 +18,11 @@
     },
     "dependencies": {
         "@ark-ui/react": "^5.40.1",
-        "@types/jsonwebtoken": "^9.0.10",
         "axios": "^1.21.1",
         "bcryptjs": "^2.4.3",
+        "better-auth": "^1.7.30",
         "classnames": "^2.3.1",
         "install": "^0.13.0",
-        "jsonwebtoken": "^9.0.3",
         "mongodb": "^7.10.0",
         "next": "16.5.0",
         "next-connect": "^0.13.0",
@@ -32,11 +31,11 @@
         "playwright": "^1.55.0",
         "qrcode": "^1.5.4",
         "react": "19.3.1",
-        "react-cookie": "^4.1.1",
         "react-dom": "19.3.1",
         "react-hooks-global-state": "^2.0.0",
         "react-icons": "^4.4.0",
-        "validator": "^13.7.0"
+        "validator": "^13.7.0",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@faker-js/faker": "^10.6.0",

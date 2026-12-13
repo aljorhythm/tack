@@ -15,7 +15,10 @@ const customJestConfig = {
     testEnvironment: "jest-environment-jsdom",
     // jsdom picks bson's browser build, an ES module Jest can't load; the mongodb driver (6+)
     // needs its Node build
-    moduleNameMapper: { "^bson$": require.resolve("bson") },
+    moduleNameMapper: {
+        "^bson$": require.resolve("bson"),
+        "^better-auth(/.*)?$": "<rootDir>/test-helpers/better-auth-stub.ts",
+    },
     modulePathIgnorePatterns: ["e2e-tests", "api-tests", "<rootDir>/.claude/"],
     setupFilesAfterEnv: ["./jest.setup.js"],
     // tack-coverage: measure every source file, not only the ones the tests load
@@ -34,6 +37,9 @@ const customJestConfig = {
         // MongoDB persistence: the API tests run it against a real database (tack-e2e).
         "!lib/**/*-repository.ts",
         "!lib/shared/mongodb.ts",
+        // Better Auth's setup and its login-link endpoint: the API tests run them against a real
+        // database (tack-e2e)
+        "!lib/identity/auth.ts",
     ],
     // tack-check runs with coverage: a change below 100% fails it, locally and in CI
     coverageThreshold: {

@@ -5,56 +5,87 @@ import type { NextApiResponse } from "next";
 import type { User } from "../app/types";
 import type { TackApiRequest, TackServerSidePropsContext } from "./request";
 import attachUserToRequest, {
-    getFirstParamValue,
     getTackServerSideProps,
-    getUserFromToken,
+    getSessionUser,
+    passOnCookies,
+    sessionHeaders,
     tackNextConnect,
     withUser,
 } from "./request";
-import { verifyToken } from "../identity/token";
+import { sessionUserId } from "../identity/auth";
 
-jest.mock("../identity/token", () => ({ verifyToken: jest.fn() }));
+jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
 jest.mock("../../log", () => ({ logError: jest.fn() }));
 
-const verify = verifyToken as jest.MockedFunction<typeof verifyToken>;
+const session = jest.mocked(sessionUserId);
 const alice = { id: "alice" } as unknown as User;
 
 function request(headers: Record<string, string> = {}, cookies: Record<string, string> = {}) {
     return { headers, cookies } as unknown as TackApiRequest;
 }
 
-describe("getUserFromToken()", () => {
-    beforeEach(() => verify.mockReset());
+describe("sessionHeaders()", () => {
+    test("the request's headers, a header sent twice joined", () => {
+        const headers = sessionHeaders(
+            request({
+                cookie: "better-auth.session_token=abc",
+                "x-forwarded-for": ["a", "b"],
+            } as any),
+        );
+        expect(headers.get("cookie")).toBe("better-auth.session_token=abc");
+        expect(headers.get("x-forwarded-for")).toBe("a, b");
+        expect(headers.get("authorization")).toBeNull();
+    });
 
-    test("no token, no user", async () => {
+    test("a token header becomes a bearer token; sent twice, the first", () => {
+        expect(sessionHeaders(request({ token: "t1" })).get("authorization")).toBe("Bearer t1");
+        expect(sessionHeaders(request({ token: ["t1", "t2"] } as any)).get("authorization")).toBe(
+            "Bearer t1",
+        );
+    });
+
+    test("a header without a value is left out", () => {
+        expect(sessionHeaders(request({ cookie: undefined } as any)).has("cookie")).toBe(false);
+    });
+});
+
+describe("getSessionUser()", () => {
+    beforeEach(() => session.mockReset());
+
+    test("no session, no user", async () => {
+        session.mockResolvedValue(null);
         const findUserById = jest.fn();
-        expect(await getUserFromToken(request(), findUserById)).toBeNull();
+        expect(await getSessionUser(request(), findUserById)).toBeNull();
         expect(findUserById).not.toHaveBeenCalled();
     });
 
-    test("the token header finds the user, before the cookie", async () => {
-        verify.mockResolvedValue({ id: "alice" });
+    test("the session's account is the user", async () => {
+        session.mockResolvedValue("alice");
         const findUserById = jest.fn().mockResolvedValue(alice);
-        const user = await getUserFromToken(
-            request({ token: "header-token" }, { token: "cookie-token" }),
-            findUserById,
-        );
-        expect(user).toBe(alice);
-        expect(verify).toHaveBeenCalledWith("header-token");
+        expect(await getSessionUser(request({ token: "t1" }), findUserById)).toBe(alice);
+        expect(session.mock.calls[0][0].get("authorization")).toBe("Bearer t1");
         expect(findUserById).toHaveBeenCalledWith("alice");
     });
 
-    test("without the header, the token cookie is used", async () => {
-        verify.mockResolvedValue({ id: "alice" });
-        await getUserFromToken(request({}, { token: "cookie-token" }), jest.fn());
-        expect(verify).toHaveBeenCalledWith("cookie-token");
-    });
-
-    test("an invalid token is no user, not an error", async () => {
-        verify.mockRejectedValue(new Error("invalid signature"));
+    test("a session that can't be read is no user, not an error", async () => {
+        session.mockRejectedValue(new Error("database down"));
         const findUserById = jest.fn();
-        expect(await getUserFromToken(request({ token: "forged" }), findUserById)).toBeNull();
+        expect(await getSessionUser(request(), findUserById)).toBeNull();
         expect(findUserById).not.toHaveBeenCalled();
+    });
+});
+
+describe("passOnCookies()", () => {
+    test("every cookie Better Auth set, and nothing when it set none", () => {
+        const res = { setHeader: jest.fn() };
+        const answer = (cookies: string[]) =>
+            ({ headers: { getSetCookie: () => cookies } } as unknown as Response);
+        passOnCookies(answer(["a=1; HttpOnly", "b=2"]), res);
+        expect(res.setHeader).toHaveBeenCalledWith("Set-Cookie", ["a=1; HttpOnly", "b=2"]);
+
+        res.setHeader.mockReset();
+        passOnCookies(answer([]), res);
+        expect(res.setHeader).not.toHaveBeenCalled();
     });
 });
 
@@ -84,10 +115,10 @@ describe("withUser()", () => {
     });
 });
 
-test("attachUserToRequest() puts the token's user on the request, then goes on", async () => {
-    verify.mockReset();
-    verify.mockResolvedValue({ id: "alice" });
-    const req = request({ token: "jwt" });
+test("attachUserToRequest() puts the session's user on the request, then goes on", async () => {
+    session.mockReset();
+    session.mockResolvedValue("alice");
+    const req = request({ token: "t1" });
     const next = jest.fn();
 
     await attachUserToRequest(jest.fn().mockResolvedValue(alice), jest.fn() as any)(
@@ -121,10 +152,10 @@ describe("the user on API requests (tackNextConnect)", () => {
         return res;
     }
 
-    beforeEach(() => verify.mockReset());
+    beforeEach(() => session.mockReset());
 
-    test("a handler sees the user from the token, or null without one", async () => {
-        verify.mockResolvedValue({ id: "alice" });
+    test("a handler sees the session's user, or null without one", async () => {
+        session.mockResolvedValueOnce("alice").mockResolvedValueOnce(null);
         const findUserById = jest.fn().mockResolvedValue(alice);
         const seen: Array<User | null | undefined> = [];
         const handler = tackNextConnect(findUserById, jest.fn() as any).get(async (req, res) => {
@@ -135,7 +166,7 @@ describe("the user on API requests (tackNextConnect)", () => {
         await call(handler, apiRequest("GET", { token: ["first", "second"] }));
         await call(handler, apiRequest("GET"));
 
-        expect(verify).toHaveBeenCalledWith("first");
+        expect(session.mock.calls[0][0].get("authorization")).toBe("Bearer first");
         expect(findUserById).toHaveBeenCalledWith("alice");
         expect(seen).toEqual([alice, null]);
     });
@@ -160,12 +191,12 @@ describe("getTackServerSideProps()", () => {
     const context = (cookies: Record<string, string> = {}) =>
         ({ req: { headers: {}, cookies } } as unknown as TackServerSidePropsContext);
 
-    beforeEach(() => verify.mockReset());
+    beforeEach(() => session.mockReset());
 
     test("logged in, the page gets the user and no visitor", async () => {
-        verify.mockResolvedValue({ id: "alice" });
+        session.mockResolvedValue("alice");
         const page = jest.fn().mockResolvedValue({ props: {} });
-        const ctx = context({ token: "jwt" });
+        const ctx = context();
 
         await getTackServerSideProps(page, jest.fn().mockResolvedValue(alice), Visitor as any)(ctx);
 
@@ -210,14 +241,5 @@ describe("getTackServerSideProps()", () => {
 
         expect(await run(redirect)).toBe(redirect);
         expect(await run(pending)).toBe(pending);
-    });
-});
-
-describe("getFirstParamValue()", () => {
-    test("the value, or the first of several, or null when absent", () => {
-        expect(getFirstParamValue({ q: "a" }, "q")).toBe("a");
-        expect(getFirstParamValue({ q: ["a", "b"] }, "q")).toBe("a");
-        expect(getFirstParamValue({}, "q")).toBeNull();
-        expect(getFirstParamValue(undefined, "q")).toBeNull();
     });
 });

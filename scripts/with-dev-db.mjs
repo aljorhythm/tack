@@ -38,7 +38,8 @@ const env = {
     ...process.env,
     PATH: `node_modules/.bin:${process.env.PATH}`,
     MONGODB_URI: uri,
-    AUTH_TOKEN_SECRET: process.env.AUTH_TOKEN_SECRET || "dev-only-secret",
+    // signs session cookies; Better Auth wants at least 32 characters
+    AUTH_TOKEN_SECRET: process.env.AUTH_TOKEN_SECRET || "dev-only-secret-not-for-deployments",
 };
 
 const child = spawn(cmd, args, { env, stdio: "inherit" });

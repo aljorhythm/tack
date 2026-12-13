@@ -3,6 +3,7 @@ import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import type { SignUpResponse } from "../lib/accounts/account";
 import { generatePassword } from "../test-helpers/user";
+import { signUp } from "../test-helpers/api-user";
 
 let email = `${Date.now().toString()}${faker.internet.email()}`;
 let password = generatePassword();
@@ -107,7 +108,7 @@ test.describe.serial("sign up, login and token issuance", async () => {
                 expect(response.ok()).toBeTruthy();
                 const body = await response.json();
                 expect(body).toMatchObject({
-                    email: email,
+                    email: email.toLowerCase(), // stored in lowercase, as Better Auth looks it up
                     id: expect.any(String),
                 });
                 expect(body.password).not.toBeDefined();
@@ -116,13 +117,47 @@ test.describe.serial("sign up, login and token issuance", async () => {
     });
 
     test("should fail to auth non-existing user", async ({ request }) => {
-        const response = await request.post(`/api/auth/token`, {
+        const response = await request.post(`/api/token`, {
             data: {
                 email: `${email}.net`,
                 password: generatePassword(),
             },
         });
         expect(response.ok()).not.toBeTruthy();
+    });
+});
+
+test.describe("sessions", async () => {
+    test("logging in sets a session cookie page scripts can't read; logging out ends the session", async ({
+        playwright,
+        baseURL,
+    }) => {
+        const request = await playwright.request.newContext({ baseURL });
+        const { email, password } = await signUp(request);
+        await request.dispose();
+
+        const browser = await playwright.request.newContext({ baseURL });
+        const login = await browser.post(`/api/token`, { data: { email, password } });
+        expect(login.ok()).toBeTruthy();
+        const { token } = await login.json();
+        const cookie = login.headersArray().find((h) => h.name.toLowerCase() === "set-cookie");
+        expect(cookie?.value).toMatch(/HttpOnly/i);
+
+        expect((await browser.get(`/api/user`)).ok()).toBeTruthy();
+        // a browser sends its Origin; Better Auth refuses a cookie-carrying POST without one
+        const signOut = await browser.post(`/api/auth/sign-out`, {
+            data: {},
+            headers: { origin: baseURL! },
+        });
+        expect(signOut.ok()).toBeTruthy();
+        expect((await browser.get(`/api/user`)).status()).toEqual(401);
+        expect((await browser.get(`/api/user`, { headers: { token } })).status()).toEqual(401);
+        await browser.dispose();
+    });
+
+    test("an unknown token is logged out, not an error", async ({ request }) => {
+        const response = await request.get(`/api/user`, { headers: { token: "not-a-session" } });
+        expect(response.status()).toEqual(401);
     });
 });
 

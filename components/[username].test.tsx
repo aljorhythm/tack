@@ -2,6 +2,7 @@ import type { Queries, RenderResult } from "@testing-library/react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import Profile from "../pages/profile/[username]";
 import Layout from "./layout";
+import api from "../lib/client/api";
 
 // Next 13+ throws if useRouter() runs with no router mounted (Next 12 returned null).
 jest.mock("next/router", () => ({
@@ -19,6 +20,8 @@ jest.mock("next/router", () => ({
 
 describe("copy to clipboard", () => {
     test("should show toast", async () => {
+        // the navbar asks who is signed in: nobody
+        jest.spyOn(api, "getMe").mockResolvedValue(null);
         let rendered: RenderResult<Queries, HTMLElement, HTMLElement>;
         await act(() => {
             rendered = render(

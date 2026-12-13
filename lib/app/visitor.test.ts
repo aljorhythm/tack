@@ -10,7 +10,6 @@ jest.mock("../tacks/tack-repository", () => ({
 }));
 jest.mock("../accounts/account-repository", () => ({
     findAccount: jest.fn(),
-    findAccountByEmailAndPassword: jest.fn(),
     findAccountById: jest.fn(),
 }));
 jest.mock("../page-content/page-content", () => ({ getText: jest.fn(), getTitle: jest.fn() }));

@@ -24,6 +24,10 @@ sessions with existing accounts and passwords kept, then add Google sign-in. Wit
 -   **Google works on prod and localhost only:** Google needs exact redirect urls, and preview urls
     change with every deploy.
 
+Since the switch: sessions last 7 days unused and end on logout; emails are stored and matched in
+lowercase (Better Auth looks them up that way, and existing accounts were moved over in lowercase);
+the username rule is unchanged.
+
 -   **Why:** Google sign-in needs OAuth done right (state, PKCE, verifying the id token), and the
     library also fixes three of the hardening items: sessions behind an HttpOnly cookie that expire
     and can be revoked, and rate limits on sign-in. A spike (below) showed it fits tack's data.

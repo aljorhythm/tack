@@ -2,7 +2,8 @@ import type { GetServerSidePropsResult } from "next";
 import NotLoggedInUserClass from "../../lib/app/visitor";
 import { findUserById } from "../../lib/app/user";
 import type { TackServerSidePropsContext } from "../../lib/web/request";
-import { getFirstParamValue, getTackServerSideProps } from "../../lib/web/request";
+import { getTackServerSideProps } from "../../lib/web/request";
+import { getFirstParamValue } from "../../lib/web/params";
 
 // The old search page is gone: navbar search and your profile's tag filter replace it. Old links
 // redirect to your own profile, filtered by the same query; logged out, to home.

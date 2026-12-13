@@ -1,10 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { signInWithLoginCode } from "../../../lib/app/login-link";
-import { loginLinkUrl, requestOrigin, tokenCookie } from "../../../lib/web/login-link";
+import { isAPIError } from "better-auth/api";
+import { auth } from "../../../lib/identity/auth";
+import { loginLinkUrl } from "../../../lib/web/login-link";
+import { passOnCookies, sessionHeaders } from "../../../lib/web/request";
 
-// The "Log in as @username" button on /login/link: uses up the code, sets the same token cookie a
-// normal login sets, and goes to the profile. A used or expired code goes back to /login/link, which
-// says so.
+// The "Log in as @username" button on /login/link: uses up the code, starts a session (the same
+// cookie a normal login sets), and goes to the profile. A used or expired code goes back to
+// /login/link, which says so.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Cache-Control", "no-store");
@@ -14,12 +16,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return;
     }
     const code = typeof req.body?.code === "string" ? req.body.code : "";
-    const origin = requestOrigin(req.headers);
-    const signedIn = await signInWithLoginCode(code);
-    if (!signedIn) {
+    const used = await auth()
+        .api.useLoginLink({ body: { code }, headers: sessionHeaders(req), asResponse: true })
+        .catch((e: unknown) => {
+            if (isAPIError(e)) {
+                return null;
+            }
+            throw e;
+        });
+    if (!used?.ok) {
         res.redirect(303, loginLinkUrl("", code));
         return;
     }
-    res.setHeader("Set-Cookie", tokenCookie(signedIn.token, origin));
-    res.redirect(303, `/profile/${encodeURIComponent(signedIn.username)}`);
+    passOnCookies(used, res);
+    const { username } = (await used.json()) as { username: string };
+    res.redirect(303, `/profile/${encodeURIComponent(username)}`);
 }

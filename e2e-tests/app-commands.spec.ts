@@ -11,6 +11,8 @@ test.describe("keypresses", () => {
     test("focus on navbar input when CTRL a", async () => {
         const page = await contextDetails.context.newPage();
         await page.goto("/");
+        // the navbar shows the tack input once it knows who is signed in
+        await page.locator("nav .set-mode-icon").waitFor();
         while (await page.locator("nav >> text=add").isVisible()) {
             await page.locator("nav >> .set-mode-icon").click();
         }

@@ -6,13 +6,12 @@ import type {
     NextApiResponse,
 } from "next";
 import type { Middleware } from "next-connect";
-import { verifyToken } from "../identity/token";
+import { sessionUserId } from "../identity/auth";
 import type { UserType } from "../accounts/account";
 import type { User } from "../app/types";
 import nc from "next-connect";
 import { logError } from "../../log";
 import type { NotLoggedInUser } from "../app/types";
-import type { ParsedUrlQuery } from "querystring";
 
 type UserConstructor = new (createFrom: UserType) => User;
 
@@ -22,30 +21,34 @@ export type TackApiRequest = NextApiRequest & {
 
 type FindUserById = (id: string) => Promise<User | null>;
 
-export async function getUserFromToken(
+// The request's headers as Better Auth reads them. tack's API takes a session token in a `token`
+// header too (tack-open, the API tests): it goes on as a bearer token, ahead of any cookie.
+export function sessionHeaders(req: { headers: TackApiRequest["headers"] }): Headers {
+    const headers = new Headers();
+    for (const [name, value] of Object.entries(req.headers)) {
+        if (value !== undefined) {
+            headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+        }
+    }
+    const token = req.headers.token;
+    if (token) {
+        headers.set("authorization", `Bearer ${Array.isArray(token) ? token[0] : token}`);
+    }
+    return headers;
+}
+
+export async function getSessionUser(
     req: TackApiRequest,
     findUserById: FindUserById,
 ): Promise<User | null> {
-    let tokens: string | string[] | null | undefined = req.headers.token;
-
-    if (!tokens) {
-        tokens = req.cookies.token;
-    }
-
-    const token = Array.isArray(tokens) ? tokens[0] : tokens;
-
-    if (!token) {
-        return null;
-    }
-
     let id;
     try {
-        id = (await verifyToken(token)).id;
+        id = await sessionUserId(sessionHeaders(req));
     } catch (e) {
         logError(e);
         return null;
     }
-    return await findUserById(id);
+    return id ? await findUserById(id) : null;
 }
 
 const attachUserToRequest = function (
@@ -57,7 +60,7 @@ const attachUserToRequest = function (
         _: NextApiResponse,
         next: Function,
     ) => {
-        req.user = await getUserFromToken(req, findUserById);
+        req.user = await getSessionUser(req, findUserById);
         next();
     };
     return fn;
@@ -76,7 +79,7 @@ export const getTackServerSideProps = function (
     notLoggedInUserConstructor: new () => NotLoggedInUser,
 ): GetServerSideProps {
     const wrapped: GetServerSideProps = async function (context: TackServerSidePropsContext) {
-        const user = await getUserFromToken(context.req as TackApiRequest, findUserById);
+        const user = await getSessionUser(context.req as TackApiRequest, findUserById);
         context.user = user;
         if (!context.user) {
             context.notLoggedInUser = new notLoggedInUserConstructor();
@@ -120,18 +123,10 @@ export function withUser(
     };
 }
 
-export function getFirstParamValue(params: ParsedUrlQuery | undefined, key: string): string | null {
-    if (!params) {
-        return null;
+// Copies the cookies a Better Auth response sets (the session) onto a Next API response.
+export function passOnCookies(from: Response, res: Pick<NextApiResponse, "setHeader">): void {
+    const cookies = from.headers.getSetCookie();
+    if (cookies.length > 0) {
+        res.setHeader("Set-Cookie", cookies);
     }
-    const values = params[key];
-
-    if (typeof values === "undefined") {
-        return null;
-    }
-    if (Array.isArray(values)) {
-        return values[0];
-    }
-
-    return values;
 }

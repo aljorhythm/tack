@@ -2,18 +2,16 @@ import type { Collection, Filter, WithId } from "mongodb";
 import { MongoServerError, ObjectId } from "mongodb";
 import { connectToDatabase } from "../shared/mongodb";
 
-import bcrypt from "bcryptjs";
+import { auth } from "../identity/auth";
 import log, { logError } from "../../log";
 import type { UserType } from "./account";
-import { AccountTakenError } from "./account";
-
-const DUPLICATE_KEY = 11000;
+import { AccountTakenError, EMAIL_TAKEN, USERNAME_TAKEN } from "./account";
+import { signUpErrors } from "./sign-up";
 
 // an account as stored in MongoDB
 export type DbUser = {
     _id?: ObjectId;
     email: string;
-    password: string;
     username: string;
 };
 
@@ -59,8 +57,6 @@ async function createUniqueIndexes(users: Collection<DbUser>): Promise<void> {
     }
 }
 
-export const saltRounds = bcrypt.genSaltSync();
-
 function toAccount(dbUser: WithId<DbUser>): UserType {
     return {
         id: dbUser._id.toString(),
@@ -74,41 +70,51 @@ export async function findAccountById(id: string): Promise<UserType | null> {
     return user ? toAccount(user) : null;
 }
 
-export async function findAccountByEmailAndPassword(
-    email: string,
-    password: string,
-): Promise<UserType | null> {
-    const user = await (await usersCollection()).findOne({ email });
-
-    if (!user) {
-        return null;
-    }
-
-    if (!(await bcrypt.compare(password, user.password))) {
-        return null;
-    }
-
-    return toAccount(user);
-}
-
-export async function createAccount(request: CreateAccountRequest): Promise<{ id: string } | null> {
-    request.password = await bcrypt.hash(request.password, saltRounds);
+// Creates an account through Better Auth, which stores the password (bcrypt) apart from the user,
+// in its `account` collection.
+export async function createAccount(
+    request: CreateAccountRequest,
+    headers: Headers,
+): Promise<{ id: string } | null> {
     try {
-        const response = await (await usersCollection()).insertOne(request);
-        return { id: response.insertedId.toString() };
+        const { user } = await auth().api.signUpEmail({
+            body: {
+                email: request.email,
+                password: request.password,
+                name: request.username,
+                username: request.username,
+            },
+            headers,
+        });
+        return { id: user.id };
     } catch (e) {
-        if (e instanceof MongoServerError && e.code === DUPLICATE_KEY) {
-            throw new AccountTakenError(e.keyPattern?.username ? "username" : "email");
+        // Refused: when it's because another account has the email or username (a sign-up at the
+        // same time, stopped by the unique index), say which. Better Auth doesn't pass that on.
+        const taken = signUpErrors(
+            request,
+            await findAccountsByUsernameOrEmail(request.username, request.email),
+        );
+        if (taken.email === EMAIL_TAKEN) {
+            throw new AccountTakenError("email");
+        }
+        if (taken.username === USERNAME_TAKEN) {
+            throw new AccountTakenError("username");
         }
         throw e;
     }
 }
 
+// Emails are stored in lowercase (Better Auth, and the accounts moved to it).
 export async function findAccountsByUsernameOrEmail(
     username: string,
     email: string,
 ): Promise<UserType[]> {
-    const response = await (await usersCollection()).find({ $or: [{ email }, { username }] });
+    const response = await (
+        await usersCollection()
+    ).find({
+        // a sign-up can leave it out (then sign-up's own check reports it)
+        $or: [{ email: typeof email === "string" ? email.toLowerCase() : email }, { username }],
+    });
     const arr = await response.toArray();
     return arr.map(toAccount);
 }

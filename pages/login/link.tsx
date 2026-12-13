@@ -1,7 +1,7 @@
 import type { GetServerSideProps } from "next";
 import Link from "next/link";
 import { loginLinkUsername } from "../../lib/app/login-link";
-import { getFirstParamValue } from "../../lib/web/request";
+import { getFirstParamValue } from "../../lib/web/params";
 
 type Props = { code: string; username: string | null };
 

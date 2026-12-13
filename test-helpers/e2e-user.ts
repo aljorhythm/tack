@@ -1,6 +1,5 @@
 import { faker } from "@faker-js/faker";
 import type { Browser, BrowserContext } from "@playwright/test";
-import { test } from "@playwright/test";
 import { generatePassword } from "./user";
 
 export type ContextDetails = {
@@ -12,8 +11,8 @@ export type ContextDetails = {
 
 async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetails> {
     const context = await browser.newContext();
-    // through the API, without loading a page first: the token cookie only needs the app's url
-    const baseURL = test.info().project.use.baseURL!;
+    // through the API, without loading a page first: the context's requests share its cookies, so
+    // logging in sets the session cookie for its pages too
     const email = `${Date.now()}${faker.internet.email()}`;
     const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
     const password = generatePassword();
@@ -27,7 +26,7 @@ async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetail
             },
         });
         if (!(await response.ok())) {
-            throw "signup failed";
+            throw `signup failed: ${response.status()} ${await response.text()}`;
         }
     })();
 
@@ -41,9 +40,6 @@ async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetail
         if (!(await response.ok())) {
             throw "login failed";
         }
-        const body = await response.json();
-
-        await context.addCookies([{ name: "token", value: body.token, url: baseURL }]);
     })();
 
     return { context, username, email, password };
