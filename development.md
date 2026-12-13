@@ -89,7 +89,10 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account
 (`tack-evidence`, see the `tack-preview` skill). They go under the PR template's **Evidence**
-section. Cloudinary keys come from Doppler (see the `tack-secrets` skill).
+section. Cloudinary keys come from Doppler (see the `tack-secrets` skill). The "PR screenshots"
+check (`.github/workflows/pr-screenshots.yml`, `scripts/pr-screenshot-check.sh`) fails a PR that
+changes UI files without screenshots that load, unless a line in the description starts "No UI
+change"; it reruns when the description is edited.
 
 ## Ubiquitous language
 

@@ -1,0 +1,39 @@
+name: PR screenshots
+
+# A PR that changes what the app shows needs desktop and phone screenshots in its description, or a line
+# starting "No UI change" (scripts/pr-screenshot-check.sh, shared with other repos). Its own workflow, so
+# editing the description reruns only this, not the full PR checks.
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened, edited]
+
+concurrency:
+    group: pr-screenshots-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    screenshots:
+        timeout-minutes: 5
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: Screenshots for UI changes
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  # passed as data, never interpolated into the script
+                  PR_BODY: ${{ github.event.pull_request.body }}
+                  # what the app shows: pages (not pages/api/, the API routes), components (not their
+                  # tests), styles, the files public/ serves (not public/test-sites/, pages for tests),
+                  # and the Tailwind and PostCSS config. Not lib/ (logic), tests or scripts. Extended regex
+                  # has no lookahead, so the pages/ part spells out "first folder isn't api".
+                  UI_PATHS: >-
+                      ^pages/([^a/]|a[^p/]|ap[^i/]|api[^/])|^components/[^.]+\.tsx?$|^styles/|^public/[^/]+$|^(tailwind|postcss)\.config\.js$
+              run: |
+                  CHANGED_FILES=$(gh pr diff ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --name-only)
+                  export CHANGED_FILES
+                  bash scripts/pr-screenshot-check.sh

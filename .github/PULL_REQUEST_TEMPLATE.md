@@ -20,7 +20,8 @@ tack-e2e: …
 <!--
 UI changes: desktop and phone screenshots from `tack-evidence`, local app with demo data only, never a real account.
 Put each `![caption](url)` on its own line, not in a list or table.
-No UI change: a curl response or test output in a code block instead.
+No UI change: a line starting "No UI change", then a curl response or test output in a code block instead.
+The "PR screenshots" check fails a PR that changes UI files (pages, components, styles) with neither.
 -->
 
 ## Checklist
