@@ -4,7 +4,8 @@ status: next
 
 # Switch sign-in to Better Auth, keeping every account and password
 
-Second step of the move to Better Auth (`product.md`, 2026-12-13), after `mongodb-driver-7`.
+Second step of the move to Better Auth (`product.md`, 2026-12-13), after the MongoDB driver upgrade
+(done).
 
 -   **Wire it in:** `pages/api/auth/[...all].ts` with `toNodeHandler`; the MongoDB adapter with the
     `client` (prod's Atlas is a replica set, so writes use transactions); `user.modelName: "users"`;

@@ -11,7 +11,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
-// The app's mongodb@4.8 driver supports servers up to 6.0.
+// Kept at 6.0 for now; the mongodb 7 driver supports newer servers, so this can follow prod's Atlas.
 const MONGO_VERSION = "6.0.14";
 const DB_PATH = ".dev-db";
 
