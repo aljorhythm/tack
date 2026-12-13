@@ -1,4 +1,6 @@
 #!/bin/bash
+# Seconds, on every commit (and every amend): leftover debug statements and formatting. The unit tests run
+# once, in the pre-push hook (tack-check, with coverage), not here as well.
 
 SCRIPT_NAME=test_unwanted_strings.sh
 SCRIPT_PATH="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
@@ -7,6 +9,5 @@ sh $SCRIPT_PATH/$SCRIPT_NAME || { echo 'test unwanted strings failed'; exit 1;}
 . "$SCRIPT_PATH/../commands.sh"
 
 tack-format-check || { echo 'format failed. run "tack-format" to format your files.' ; exit 1; }
-tack-test || { echo 'tests failed.' ; exit 1; }
 
 exit 0

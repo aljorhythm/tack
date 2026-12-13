@@ -59,8 +59,10 @@ Follow the `dev-loop` skill. For tack:
     (`tack-skills-install`).
 -   **Git author** isn't set: use the one on the repo's recent commits, for this repo only
     (`git config user.name/user.email`).
--   **The pre-push hook** (`.githooks/pre-push`) runs `tack-format-check`, `tack-check` and a build,
-    which work offline; external and browser tests are left to CI.
+-   **The pre-commit hook** (`.githooks/pre-commit`) takes seconds: leftover debug statements and
+    `tack-format-check`. **The pre-push hook** (`.githooks/pre-push`) runs `tack-format-check`,
+    `tack-check` (the unit tests, once) and a build, which work offline; external and browser tests
+    are left to CI.
 
 ## CI and deploys
 
