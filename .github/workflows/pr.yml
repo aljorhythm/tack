@@ -5,6 +5,7 @@ name: PR checks
 # A docs-only PR (every changed file is *.md, or under todo/ or docs/) runs documentation checks
 # instead: scripts/doc-check.sh and prettier on the changed Markdown. It is still the `checks` job,
 # the required check (a workflow skipped by `paths-ignore` would never report it).
+# A PR that changes skills/ or skills-lock.json also checks that the lock matches our own skills.
 
 on:
     pull_request:
@@ -24,6 +25,7 @@ jobs:
         outputs:
             docs_only: ${{ steps.scope.outputs.docs_only }}
             files: ${{ steps.scope.outputs.files }}
+            skills: ${{ steps.scope.outputs.skills }}
         steps:
             - name: Docs only?
               id: scope
@@ -36,6 +38,9 @@ jobs:
                   if [ -n "$files" ] && ! grep -qvE '(\.md$|^todo/|^docs/)' <<<"$files"; then
                       echo "docs_only=true" >> "$GITHUB_OUTPUT"
                       echo "Only documentation changed: running documentation checks, skipping code checks."
+                  fi
+                  if grep -qE '^(skills/|skills-lock\.json$)' <<<"$files"; then
+                      echo "skills=true" >> "$GITHUB_OUTPUT"
                   fi
 
     checks:
@@ -81,6 +86,16 @@ jobs:
                   bash scripts/doc-check.sh "${md[@]}"
                   if [ "$DOCS_ONLY" = true ] && [ ${#md[@]} -gt 0 ]; then
                       npx prettier --check "${md[@]}"
+                  fi
+            # our own skills are copied into the lock with a hash: an edit to skills/ needs tack-skills-own
+            # and the new skills-lock.json committed with it (a skills-only PR is docs-only, so this runs for both)
+            - name: skills-lock.json matches skills/
+              if: needs.scope.outputs.skills == 'true'
+              run: |
+                  source commands.sh && tack-skills-own
+                  if ! git diff --exit-code -- skills-lock.json; then
+                      echo "::error file=skills-lock.json::skills/ changed but skills-lock.json wasn't updated. Run tack-skills-own and commit skills-lock.json."
+                      exit 1
                   fi
             - if: env.DOCS_ONLY != 'true'
               run: source commands.sh && tack-format-check
