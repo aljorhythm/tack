@@ -73,5 +73,5 @@ export async function consumeLoginCode(
     const record = await (
         await loginLinksCollection()
     ).findOneAndDelete({ code_hash: hashLoginCode(code) });
-    return userIdIfUsable(record.value, now);
+    return userIdIfUsable(record, now);
 }

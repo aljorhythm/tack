@@ -13,6 +13,9 @@ const customJestConfig = {
     // if using TypeScript with a baseUrl set to the root directory then you need the below for alias' to work
     moduleDirectories: ["node_modules", "<rootDir>/"],
     testEnvironment: "jest-environment-jsdom",
+    // jsdom picks bson's browser build, an ES module Jest can't load; the mongodb driver (6+)
+    // needs its Node build
+    moduleNameMapper: { "^bson$": require.resolve("bson") },
     modulePathIgnorePatterns: ["e2e-tests", "api-tests", "<rootDir>/.claude/"],
     setupFilesAfterEnv: ["./jest.setup.js"],
     // tack-coverage: measure every source file, not only the ones the tests load

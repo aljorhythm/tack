@@ -7,9 +7,9 @@ status: later
 Found while reviewing auth and secrets (2026-12-13). Nothing here is known to be exploited; each
 bullet can become its own item, and PR, when picked up.
 
--   **Dependencies:** `npm audit --omit=dev` reports 7 (1 critical, 3 moderate, 3 low). The critical
-    one is the `mongodb` driver (fixed in 7.10.0, a major upgrade); also `node-html-parser` (fixed
-    in 9.x) and `react-cookie` (fixed in 8.x). Upgrade, with `tack-check` and `tack-e2e` green.
+-   **Dependencies:** `npm audit --omit=dev` reports 6 (3 moderate, 3 low): `node-html-parser`
+    (fixed in 9.x) and `react-cookie` (fixed in 8.x). Upgrade, with `tack-check` and `tack-e2e`
+    green.
 -   **Tokens never expire:** `generateAccessToken` (`lib/identity/token.ts`) signs a JWT with no
     `expiresIn`, and logging out only deletes the cookie, so a stolen token works for good. Add an
     expiry, and a way to sign out everywhere (e.g. a per-account token version checked on verify).
