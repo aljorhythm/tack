@@ -97,11 +97,12 @@ tack-secrets-setup() ( cd "$TACK_ROOT" && doppler setup --no-interactive )      
 tack-secrets-check() (                                                             # which keys are present? (never prints values)
   cd "$TACK_ROOT" || exit 1
   command -v doppler >/dev/null || { echo "Needs the Doppler CLI: brew install dopplerhq/cli/doppler && doppler login" >&2; exit 1; }
-  _check() { doppler run -c "$1" -- bash -c 'shift; for k in "$@"; do
-      [[ -n "${!k:-}" && "${!k}" != *"\${"* ]] && echo "ok       $k" || { echo "missing  $k"; missing=1; }; done; exit ${missing:-0}' _ "$@"; }
-  echo "dev:"; _check dev CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET; dev=$?
-  echo "prd:"; _check prd MONGODB_URI AUTH_TOKEN_SECRET VERCEL_TOKEN
-  exit $dev                                                                        # only dev keys are required day to day
+  # tack/dev only: prod secrets are for CI (tack-secrets skill)
+  doppler run -p tack -c dev -- true 2>/dev/null || { echo "can't read Doppler tack/dev: run doppler login, or ask for access to project tack" >&2; exit 1; }
+  echo "tack/dev:"
+  doppler run -p tack -c dev -- bash -c 'for k in "$@"; do
+      [[ -n "${!k:-}" && "${!k}" != *"\${"* ]] && echo "ok       $k" || { echo "missing  $k"; missing=1; }; done; exit ${missing:-0}' _ \
+    CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET
 )
 
 # ── agent skills ───────────────────────────────────────────────────────────────────────────────────────────
