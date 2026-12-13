@@ -9,7 +9,8 @@ on:
 
 jobs:
     build_and_deploy:
-        timeout-minutes: 8
+        # install, unit tests, two builds, a preview deploy and both e2e suites: about 8-10 minutes
+        timeout-minutes: 20
         runs-on: ubuntu-latest
         # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
         environment: Preview
