@@ -10,6 +10,34 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Accounts and sign-in move to Better Auth, then Google sign-in is added (2026-12-13)
+
+tack's hand-written auth (bcrypt passwords, a JWT in a cookie, login links) moves to
+[Better Auth](https://better-auth.com), in steps: upgrade the MongoDB driver, switch to Better Auth
+sessions with existing accounts and passwords kept, then add Google sign-in. With Google:
+
+-   **The same email as an existing account** signs in to that account (Google has verified the
+    email).
+-   **A new user** picks a username on a short page after Google, since usernames are in profile
+    urls.
+-   **Passwords stay** alongside Google.
+-   **Google works on prod and localhost only:** Google needs exact redirect urls, and preview urls
+    change with every deploy.
+
+-   **Why:** Google sign-in needs OAuth done right (state, PKCE, verifying the id token), and the
+    library also fixes three of the hardening items: sessions behind an HttpOnly cookie that expire
+    and can be revoked, and rate limits on sign-in. A spike (below) showed it fits tack's data.
+-   **Rejected:** adding Google to the hand-written auth (more security code of our own to get
+    right); next-auth / Auth.js (its latest release is still v4; v5 has stayed in beta).
+-   **Spike (2026-12-13, better-auth 1.7.30, local throwaway data):** an account stored as tack
+    stores it today, moved over by copying its bcrypt hash into Better Auth's `account` collection,
+    signed in by username and by email with its old password, and kept its `_id` (so tacks keep
+    their `userId`). Sign-up with a username works and refuses a taken one; passwords stay bcrypt.
+    The session cookie is `HttpOnly; SameSite=Lax`, lasts 7 days, and `revokeSessions` signs out
+    everywhere. A one-time token works once; it can be set to last 10 minutes and be stored hashed,
+    as login links are. Rate limits, stored in the database (Vercel is serverless), returned 429
+    after the limit. The Google redirect carries state and PKCE.
+
 ### With a query, the tag sidebar counts only the tacks it finds (2026-12-12)
 
 On a profile with a query, the tag sidebar lists the tags of the tacks the query finds, each with
