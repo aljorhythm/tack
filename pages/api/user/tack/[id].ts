@@ -1,6 +1,7 @@
 import { UserClass } from "../../../../lib/app/user";
 import { findUserById } from "../../../../lib/app/user";
-import { getFirstParamValue, tackNextConnect, withUser } from "../../../../lib/web/request";
+import { tackNextConnect, withUser } from "../../../../lib/web/request";
+import { getFirstParamValue } from "../../../../lib/web/params";
 import type { UserEditTagResponse } from "../../../../lib/app/types";
 
 const handler = tackNextConnect(findUserById, UserClass)

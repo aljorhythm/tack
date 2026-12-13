@@ -4,9 +4,9 @@ status: next
 
 # Sign in with Google
 
-Third step of the move to Better Auth (`product.md`, 2026-12-13), after `better-auth-sessions`. The
-decisions (same email signs in to that account, new users pick a username, passwords stay, prod and
-localhost only) are in `product.md`.
+Third step of the move to Better Auth (`product.md`, 2026-12-13), after the switch to Better Auth
+sessions (done). The decisions (same email signs in to that account, new users pick a username,
+passwords stay, prod and localhost only) are in `product.md`.
 
 -   **The user sets up Google:** an OAuth client in Google Cloud Console with redirect urls
     `https://tack.vercel.app/api/auth/callback/google` and

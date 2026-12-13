@@ -106,6 +106,16 @@ describe("api calls", () => {
         });
     });
 
+    test("logout ends the session on the server", async () => {
+        const fetchMock = answer(200, { success: true });
+        await api.logout();
+        expect(fetchMock).toHaveBeenCalledWith("/api/auth/sign-out", {
+            method: "POST",
+            headers: json,
+            body: "{}",
+        });
+    });
+
     test("addTack sends the tack input", async () => {
         const fetchMock = answer(200, { id: "t1" });
         expect(await api.addTack("https://example.com #a")).toEqual({ id: "t1" });

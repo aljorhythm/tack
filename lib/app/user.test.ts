@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { UserClass, asUser, findUser, findUserByEmailAndPassword, findUserById } from "./user";
+import { UserClass, asUser, findUser, findUserById } from "./user";
 import * as tacks from "../tacks/tack-repository";
 import * as accounts from "../accounts/account-repository";
 import * as pageContent from "../page-content/page-content";
@@ -20,7 +20,6 @@ jest.mock("../tacks/tack-repository", () => ({
 }));
 jest.mock("../accounts/account-repository", () => ({
     findAccount: jest.fn(),
-    findAccountByEmailAndPassword: jest.fn(),
     findAccountById: jest.fn(),
 }));
 jest.mock("../page-content/page-content", () => ({
@@ -285,18 +284,12 @@ describe("finding users", () => {
         expect(asUser(null)).toBeNull();
     });
 
-    test("by id, by email and password, or by any filter", async () => {
+    test("by id, or by any filter", async () => {
         accountRepo.findAccountById.mockResolvedValue(account);
-        accountRepo.findAccountByEmailAndPassword.mockResolvedValue(null);
         accountRepo.findAccount.mockResolvedValue(account);
 
         expect((await findUserById(userId))?.toObject()).toEqual(account);
         expect(accountRepo.findAccountById).toHaveBeenCalledWith(userId);
-        expect(await findUserByEmailAndPassword("me@example.com", "wrong")).toBeNull();
-        expect(accountRepo.findAccountByEmailAndPassword).toHaveBeenCalledWith(
-            "me@example.com",
-            "wrong",
-        );
         expect((await findUser({ email: "me@example.com" }))?.toObject()).toEqual(account);
         expect(accountRepo.findAccount).toHaveBeenCalledWith({ email: "me@example.com" });
     });

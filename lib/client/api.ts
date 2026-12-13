@@ -88,6 +88,16 @@ const api = {
         const { token } = (await response.json()) as TokenResponse;
         return token;
     },
+    // ends the session (Better Auth), which also clears its cookie
+    async logout(): Promise<void> {
+        await fetch("/api/auth/sign-out", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: "{}",
+        });
+    },
     async addTack(addTackUrl: string): Promise<CreateResponse> {
         const createTackFrom: CreateTackFrom = {
             inputString: addTackUrl,

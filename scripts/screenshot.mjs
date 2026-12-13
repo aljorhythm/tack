@@ -19,7 +19,7 @@ const viewports = {
     phone: devices["Pixel 5"],
 };
 
-const token = await login(baseUrl);
+await login(baseUrl); // makes the demo user if it isn't there yet
 await mkdir("screenshots", { recursive: true });
 const browser = await chromium.launch();
 try {
@@ -27,7 +27,10 @@ try {
         const name = path.replace(/^\/+|\/+$/g, "").replace(/[^a-zA-Z0-9]+/g, "-") || "home";
         for (const [size, options] of Object.entries(viewports)) {
             const context = await browser.newContext(options);
-            await context.addCookies([{ name: "token", value: token, url: baseUrl }]);
+            // logging in through the context sets its session cookie (HttpOnly)
+            await context.request.post(`${baseUrl}/api/token`, {
+                data: { email: DEMO.email, password: DEMO.password },
+            });
             const page = await context.newPage();
             await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
             const file = `screenshots/${name}-${size}.png`;

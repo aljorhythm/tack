@@ -16,11 +16,7 @@ import {
     renameTagByUserId,
 } from "../tacks/tack-repository";
 import type { DbUser } from "../accounts/account-repository";
-import {
-    findAccount,
-    findAccountByEmailAndPassword,
-    findAccountById,
-} from "../accounts/account-repository";
+import { findAccount, findAccountById } from "../accounts/account-repository";
 import type { UserType } from "../accounts/account";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
 import { mergeTags, parseTackInput, titleFrom } from "../tacks/tack";
@@ -182,13 +178,6 @@ export function asUser(account: UserType | null): User | null {
 
 export async function findUserById(id: string): Promise<User | null> {
     return asUser(await findAccountById(id));
-}
-
-export async function findUserByEmailAndPassword(
-    email: string,
-    password: string,
-): Promise<User | null> {
-    return asUser(await findAccountByEmailAndPassword(email, password));
 }
 
 export async function findUser(filter: Filter<DbUser>): Promise<User | null> {

@@ -61,4 +61,4 @@ Both are optional locally:
 
 -   `MONGODB_URI`: if unset, `tack-dev` and `tack-e2e` start a local MongoDB 6.0 via
     `mongodb-memory-server`, with data kept in `.dev-db/` (`tack-db-reset` empties it).
--   `AUTH_TOKEN_SECRET`: defaults to a dev-only value locally.
+-   `AUTH_TOKEN_SECRET`: signs session cookies (Better Auth); defaults to a dev-only value locally.

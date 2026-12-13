@@ -17,7 +17,8 @@ import { findUserById } from "../../lib/app/user";
 import type { UserType } from "../../lib/accounts/account";
 import type { PopularTag } from "../../lib/tacks/tack";
 import type { TackServerSidePropsContext } from "../../lib/web/request";
-import { getFirstParamValue, getTackServerSideProps } from "../../lib/web/request";
+import { getTackServerSideProps } from "../../lib/web/request";
+import { getFirstParamValue } from "../../lib/web/params";
 
 type Props = {
     user: UserType;

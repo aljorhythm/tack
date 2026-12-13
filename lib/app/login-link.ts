@@ -1,8 +1,8 @@
 import { findAccountById } from "../accounts/account-repository";
-import { consumeLoginCode, findLoginCodeUser } from "../identity/login-link-repository";
-import { generateAccessToken } from "../identity/token";
+import { findLoginCodeUser } from "../identity/login-link-repository";
 
-// "Log in on another device": joins identity (codes, tokens) with accounts (who the code is for).
+// "Log in on another device": joins identity (codes) with accounts (who the code is for). Using a
+// code starts a session: lib/identity/auth.ts.
 
 async function usernameOf(userId: string | null): Promise<string | null> {
     if (!userId) {
@@ -14,17 +14,4 @@ async function usernameOf(userId: string | null): Promise<string | null> {
 // Who a login link would sign in as, leaving its code usable: null if unknown, used or expired.
 export async function loginLinkUsername(code: string): Promise<string | null> {
     return usernameOf(await findLoginCodeUser(code));
-}
-
-// Uses up a login link's code: the token and username it signs in as, or null if the code is
-// unknown, used or expired (or its account is gone).
-export async function signInWithLoginCode(
-    code: string,
-): Promise<{ token: string; username: string } | null> {
-    const userId = await consumeLoginCode(code);
-    const username = await usernameOf(userId);
-    if (!userId || !username) {
-        return null;
-    }
-    return { token: await generateAccessToken(userId), username };
 }

@@ -1,5 +1,5 @@
 import validator from "validator";
-import { AccountTakenError } from "./account";
+import { AccountTakenError, EMAIL_TAKEN, USERNAME_TAKEN } from "./account";
 import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
 import { isValidPassword } from "./password";
 
@@ -29,24 +29,28 @@ export function signUpErrors(
         errors["email"] = "invalid email";
     }
     for (const account of existing) {
-        if (account.email === request.email) {
-            errors["email"] = "email already taken";
+        if (request.email && account.email === request.email.toLowerCase()) {
+            errors["email"] = EMAIL_TAKEN;
         }
         if (account.username === request.username) {
-            errors["username"] = "username already taken";
+            errors["username"] = USERNAME_TAKEN;
         }
     }
     return errors;
 }
 
-export async function createUser(userRequest: CreateUserRequest): Promise<{ id: string } | null> {
+// `headers` are the sign-up request's: Better Auth reads the host from them.
+export async function createUser(
+    userRequest: CreateUserRequest,
+    headers: Headers,
+): Promise<{ id: string } | null> {
     const existing = await findAccountsByUsernameOrEmail(userRequest.username, userRequest.email);
     const errors = signUpErrors(userRequest, existing);
     if (Object.keys(errors).length > 0) {
         throw { ...errors };
     }
     try {
-        return await createAccount(userRequest);
+        return await createAccount(userRequest, headers);
     } catch (e) {
         if (e instanceof AccountTakenError) {
             throw { [e.field]: e.message };

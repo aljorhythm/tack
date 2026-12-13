@@ -15,10 +15,3 @@ export function requestOrigin(headers: IncomingHttpHeaders): string {
 export function loginLinkUrl(origin: string, code: string): string {
     return `${origin}/login/link?code=${encodeURIComponent(code)}`;
 }
-
-// The cookie a normal login sets (react-cookie in useSessionUser): readable by the page, which uses
-// it to know it's signed in, so not HttpOnly. Secure when the app is on https.
-export function tokenCookie(token: string, origin: string): string {
-    const secure = origin.startsWith("https:") ? "; Secure" : "";
-    return `token=${token}; Path=/; SameSite=Lax${secure}`;
-}

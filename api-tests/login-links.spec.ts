@@ -16,10 +16,6 @@ function useCode(request: APIRequestContext, code: string) {
     return request.post("/api/login-links/use", { form: { code }, maxRedirects: 0 });
 }
 
-function tokenFrom(setCookie: string | undefined) {
-    return /(?:^|\n)token=([^;]+)/.exec(setCookie || "")?.[1];
-}
-
 test.describe("login links", () => {
     test("logged out, you can't make one", async ({ request }) => {
         const response = await request.post("/api/login-links");
@@ -38,7 +34,11 @@ test.describe("login links", () => {
         expect(minutes).toBeLessThanOrEqual(10.1);
     });
 
-    test("opening the link only shows the button: the code stays usable", async ({ request }) => {
+    test("opening the link only shows the button: the code stays usable", async ({
+        request,
+        playwright,
+        baseURL,
+    }) => {
         const { token, username } = await signUp(request);
         const { code } = await makeLink(request, token);
 
@@ -50,16 +50,17 @@ test.describe("login links", () => {
             expect(await page.text()).toContain(`Log in as @<!-- -->${username}`);
         }
 
-        const used = await useCode(request, code);
+        // the other device: its own cookies, signed in only by the link
+        const device = await playwright.request.newContext({ baseURL });
+        const used = await useCode(device, code);
         expect(used.status()).toBe(303);
         expect(used.headers()["location"]).toBe(`/profile/${username}`);
         expect(used.headers()["referrer-policy"]).toBe("no-referrer");
-        expect(used.headers()["set-cookie"]).toMatch(/^token=[^;]+; Path=\/; SameSite=Lax/);
+        expect(used.headers()["set-cookie"]).toMatch(/session_token=[^;]+;.*HttpOnly/i);
 
-        const me = await request.get("/api/user", {
-            headers: { token: tokenFrom(used.headers()["set-cookie"])! },
-        });
+        const me = await device.get("/api/user");
         expect((await me.json()).username).toBe(username);
+        await device.dispose();
     });
 
     test("a link works once", async ({ request }) => {
@@ -77,16 +78,20 @@ test.describe("login links", () => {
         );
     });
 
-    test("a link signs in only as the user who made it", async ({ request }) => {
+    test("a link signs in only as the user who made it", async ({
+        request,
+        playwright,
+        baseURL,
+    }) => {
         const alice = await signUp(request);
-        const bob = await signUp(request);
+        const bob = await signUp(request); // the request's cookie is now bob's session
         const { code } = await makeLink(request, alice.token);
 
-        const used = await useCode(request, code);
-        const me = await request.get("/api/user", {
-            headers: { token: tokenFrom(used.headers()["set-cookie"])! },
-        });
+        const device = await playwright.request.newContext({ baseURL });
+        await useCode(device, code);
+        const me = await device.get("/api/user");
         expect((await me.json()).username).toBe(alice.username);
+        await device.dispose();
         expect(alice.username).not.toBe(bob.username);
     });
 

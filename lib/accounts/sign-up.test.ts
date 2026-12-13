@@ -5,8 +5,12 @@ import { AccountTakenError } from "./account";
 import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
 import { createUser, signUpErrors } from "./sign-up";
 
-jest.mock("./account-repository");
+jest.mock("./account-repository", () => ({
+    createAccount: jest.fn(),
+    findAccountsByUsernameOrEmail: jest.fn(),
+}));
 
+const headers = new Headers({ host: "localhost:3100" });
 const valid = { username: "alice", password: "Passw0rdx", email: "alice@example.com" };
 
 describe("signUpErrors()", () => {
@@ -42,6 +46,14 @@ describe("signUpErrors()", () => {
         });
     });
 
+    test("an email is taken whatever its case: emails are stored in lowercase", () => {
+        expect(
+            signUpErrors({ ...valid, email: "Alice@Example.com" }, [
+                { username: "bob", email: "alice@example.com" },
+            ]),
+        ).toEqual({ email: "email already taken" });
+    });
+
     test("every problem is reported at once", () => {
         expect(Object.keys(signUpErrors({ username: "", password: "", email: "" }, []))).toEqual([
             "username",
@@ -60,31 +72,35 @@ describe("createUser()", () => {
     test("creates the account when nothing's wrong or taken", async () => {
         find.mockResolvedValue([]);
         create.mockResolvedValue({ id: "account-1" });
-        expect(await createUser(valid)).toEqual({ id: "account-1" });
+        expect(await createUser(valid, headers)).toEqual({ id: "account-1" });
         expect(find).toHaveBeenCalledWith("alice", "alice@example.com");
-        expect(create).toHaveBeenCalledWith(valid);
+        expect(create).toHaveBeenCalledWith(valid, headers);
     });
 
     test("throws the errors, and creates nothing, when the username is taken", async () => {
         find.mockResolvedValue([
             { id: "account-2", username: "alice", email: "other@example.com" },
         ]);
-        await expect(createUser(valid)).rejects.toEqual({ username: "username already taken" });
+        await expect(createUser(valid, headers)).rejects.toEqual({
+            username: "username already taken",
+        });
         expect(create).not.toHaveBeenCalled();
     });
 
     test("a sign-up at the same time that took the email or username first is reported as taken", async () => {
         find.mockResolvedValue([]);
         create.mockRejectedValueOnce(new AccountTakenError("email"));
-        await expect(createUser(valid)).rejects.toEqual({ email: "email already taken" });
+        await expect(createUser(valid, headers)).rejects.toEqual({ email: "email already taken" });
         create.mockRejectedValueOnce(new AccountTakenError("username"));
-        await expect(createUser(valid)).rejects.toEqual({ username: "username already taken" });
+        await expect(createUser(valid, headers)).rejects.toEqual({
+            username: "username already taken",
+        });
     });
 
     test("any other failure to create the account is passed on", async () => {
         find.mockResolvedValue([]);
         const failure = new Error("database down");
         create.mockRejectedValue(failure);
-        await expect(createUser(valid)).rejects.toBe(failure);
+        await expect(createUser(valid, headers)).rejects.toBe(failure);
     });
 });
