@@ -3,9 +3,9 @@ name: tack-secrets
 description:
     Where tack's secrets live (Doppler project `tack`) and how to use them without ever printing or
     storing a value — link a checkout, check which keys are present, run a command with secrets
-    injected, add or rotate a key. Use when a command or skill needs a secret (Cloudinary for
-    gather-evidence, the prod MongoDB URI, the Vercel token), when one is reported missing, or when
-    asked to set up, add, rotate or check secrets.
+    injected, add or rotate a key. Prod secrets are for CI only. Use when a command or skill needs a
+    secret (Cloudinary for gather-evidence), when a task seems to need prod access, when one is
+    reported missing, or when asked to set up, add, rotate or check secrets.
 ---
 
 # tack secrets — Doppler
@@ -15,13 +15,18 @@ profiles or chat. A command gets them only while it runs, through `doppler run -
 
 ## Configs
 
-| Config | Holds                                                                                           | Used by                                                                                                                                                                                      |
-| ------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`) | `gather-evidence` (PR screenshots)                                                                                                                                                           |
-| `prd`  | `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`        | prod operations; the deployed app reads its own copies from Vercel env; CI reads this config with `DOPPLER_TOKEN`, in the GitHub environments Preview and Production, both limited to `main` |
+| Config | Holds                                                                                                                | Used by                                                                                                                                                                                  |
+| ------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`)                      | `gather-evidence` (PR screenshots)                                                                                                                                                       |
+| `prd`  | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; prod's `MONGODB_URI` and `AUTH_TOKEN_SECRET` are in Vercel env | **CI only**: CI reads this config with `DOPPLER_TOKEN`, in the GitHub environments Preview and Production, both limited to `main`; the deployed app reads its own copies from Vercel env |
 
 Local development needs **no secrets**: `tack-dev` and `tack-e2e` use a local MongoDB and a dev-only
 `AUTH_TOKEN_SECRET`.
+
+**No prod access from a local machine** (a laptop or a cloud session), unless it is super urgent and
+the user says so for that one task. Anything that needs prod (a data check, an `explain()`, a
+cleanup) runs in CI: a workflow on `main` in the Production environment, run by the user, that
+prints counts and ids, never emails, tokens or tack contents. A prod write is the user's call.
 
 **References, not copies.** Secrets used by more than one project live once in **Doppler project
 `shared`** (config `dev`), and each project references them: `tack/dev` has
@@ -35,14 +40,13 @@ tack-only secrets (the prod database, Vercel) in `tack`.
 brew install dopplerhq/cli/doppler     # if `doppler --version` fails
 doppler login
 source commands.sh && tack-secrets-setup   # links this checkout to tack/dev (reads doppler.yaml)
-tack-secrets-check                     # names only: ok / missing per key
+tack-secrets-check                     # names only: ok / missing per key in tack/dev
 ```
 
 ## Use a secret
 
 ```bash
 doppler run -- <command>                            # dev config (this checkout's default)
-doppler run -c prd -- <command>                     # prod config, for a single command
 doppler run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check without printing
 ```
 
@@ -53,8 +57,9 @@ doppler run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check
     name only (`tack-secrets-check`, or `test -n` as above).
 -   **Never write values to disk:** no `.env` files, no `doppler secrets download`, no `export` in a
     profile.
--   **Scope prod to one command.** Use `doppler run -c prd -- <cmd>` for the single command that
-    needs it; never make `prd` this checkout's default.
+-   **Don't use `prd` locally.** Not even read-only. Go through CI (above). If the user says it's
+    super urgent, scope it to that one command (`doppler run -c prd -- <cmd>`), never make `prd` the
+    checkout's default, and say afterwards what was run.
 -   **Adding or rotating a key:** the user sets the value (`doppler secrets set KEY -c <config>`
     prompts for it, or the Doppler dashboard). Don't ask them to paste it into the chat. If the
     secret is (or will be) used by another project too, put it in `shared` and set a reference here:
@@ -68,7 +73,9 @@ doppler run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check
 ## Troubleshooting
 
 -   **`You must provide a token` / `Unable to get token`:** not logged in; run `doppler login`.
--   **`tack-secrets-check` says missing:** the key isn't in that config yet; ask the user to add it
+-   **`tack-secrets-check` says missing:** the key isn't in `tack/dev` yet; ask the user to add it
     (see Rules).
+-   **`tack-secrets-check` says it can't read `tack/dev`:** not logged in, or your Doppler user has
+    no access to the project.
 -   **A reference shows up as literal `${...}`:** the referenced project or key doesn't exist, or
     your Doppler user can't read it.

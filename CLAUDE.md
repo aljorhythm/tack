@@ -41,6 +41,10 @@ Follow the `dev-loop` skill. For tack:
 -   **Secrets** live in Doppler (`tack-secrets` skill). Never print, log, commit or store a value;
     check presence by name (`tack-secrets-check`). CI reads its secrets from Doppler `tack/prd`;
     GitHub holds only `DOPPLER_TOKEN`. Add or rotate a CI secret in Doppler, never in GitHub.
+-   **No prod access from local** (a laptop or a cloud session), unless it's super urgent and the
+    user says so for that task. Prod checks and fixes go through a CI workflow on `main` that the
+    user runs; it prints counts and ids, never emails, tokens or tack contents. A prod write is the
+    user's call.
 -   **No internet in tests:** use `test-helpers/test-sites.ts` pages or `invalidUrl()`.
 -   **Local only for demo data and screenshots.** Never screenshot a real account or the deployed
     app; Cloudinary links are public.

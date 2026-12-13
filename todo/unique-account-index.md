@@ -12,7 +12,8 @@ through), MongoDB can't build that index: the app logs
 `no unique index on users.<field>: accounts may already share one (DuplicateKey)` and carries on
 without it, so the race stays open for that field.
 
-Check prod for duplicates (read-only, in `mongosh` against the `tack` database):
+Check prod for duplicates through the `prod-check-workflow`, not from a local machine. It runs this
+read-only query and prints only the counts and account ids, never the emails or usernames:
 
 ```js
 db.users.aggregate([
@@ -31,7 +32,7 @@ db.users.aggregate([
 ]);
 ```
 
-If both lists are empty, the indexes build on the next deploy: check with `db.users.getIndexes()`
-(`email_1` and `username_1`, `unique: true`) and delete this file. If not, deciding which account
-keeps the email or username (and what happens to the other's tacks) is a prod write, so it's the
-user's call.
+If both lists are empty, the indexes build on the next deploy: the workflow's index list should show
+`email_1` and `username_1` with `unique: true`; then delete this file. If not, deciding which
+account keeps the email or username (and what happens to the other's tacks) is a prod write, so it's
+the user's call.
