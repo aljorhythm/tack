@@ -1,6 +1,7 @@
 import "../styles/globals.css";
 import type { AppProps } from "next/app";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { PageErrorBoundary } from "../components/error-boundary";
 import Layout from "../components/layout";
 import Head from "next/head";
 
@@ -16,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
     variable: "--font-mono",
 });
 
-function MyApp({ Component, pageProps }: AppProps) {
+function MyApp({ Component, pageProps, router }: AppProps) {
     return (
         <div className={`${plexSans.variable} ${plexMono.variable} font-sans`}>
             <Layout>
@@ -26,7 +27,10 @@ function MyApp({ Component, pageProps }: AppProps) {
                     <link rel="icon" href="/favicon.ico" sizes="any" />
                     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
                 </Head>
-                <Component {...pageProps} />
+                {/* a drawing error says what failed, not a blank app; another page draws again */}
+                <PageErrorBoundary retry={router.asPath}>
+                    <Component {...pageProps} />
+                </PageErrorBoundary>
             </Layout>
         </div>
     );
