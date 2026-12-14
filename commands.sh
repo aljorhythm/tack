@@ -22,7 +22,7 @@ _tack_node() {
 
 # ── develop ────────────────────────────────────────────────────────────────────────────────────────────────
 tack-install()   ( cd "$TACK_ROOT" && _tack_node npm ci && _tack_node npx playwright install ${CI:+--with-deps} chromium webkit \
-                   && { [ -n "${CI:-}" ] || _tack_node npx -y skills install -y; } && git config core.hooksPath .githooks )  # deps, browsers, agent skills (not in CI), git hooks
+                   && { [ -n "${CI:-}" ] || _tack_node npx -y skills install --frozen-lockfile; } && git config core.hooksPath .githooks )  # deps, browsers, agent skills (not in CI), git hooks
 tack-test()      ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --ci "$@" )   # unit tests once
 tack-watch()     ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --watch "$@" )  # re-run unit tests on save (TDD loop)
 tack-coverage()  ( cd "$TACK_ROOT" && _tack_node npx jest --ci --coverage "$@" )   # unit tests + coverage of every source file → coverage/
@@ -107,7 +107,7 @@ tack-secrets-check() (                                                          
 
 # ── agent skills ───────────────────────────────────────────────────────────────────────────────────────────
 tack-skills()         ( cd "$TACK_ROOT" && npx -y skills list )                    # project skills
-tack-skills-install() ( cd "$TACK_ROOT" && npx -y skills install -y )              # restore from skills-lock.json
+tack-skills-install() ( cd "$TACK_ROOT" && npx -y skills install --frozen-lockfile )              # restore from skills-lock.json
 tack-skills-update()  ( cd "$TACK_ROOT" && npx -y skills update -p -y )            # newer third-party versions
 tack-skills-own()     ( cd "$TACK_ROOT" && npx -y skills add ./skills --skill '*' -a claude-code -y )  # re-copy ours after editing skills/
 

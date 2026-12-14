@@ -155,7 +155,8 @@ and installed at project level, like dependencies and a lock file:
 -   **Committed:** `skills-lock.json`, which pins every skill (third-party ones to an exact commit),
     and `skills/`, the source of our own skills.
 -   **Git-ignored:** `.claude/skills/` (links) and `.agents/skills/` (the installed copies).
-    `npx skills install -y` (`tack-skills-install`, also part of `tack-install`) restores them.
+    `npx skills install --frozen-lockfile` (`tack-skills-install`, also part of `tack-install`)
+    restores them.
 
 ```sh
 tack-skills            # what's installed
