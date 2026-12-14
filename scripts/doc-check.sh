@@ -53,6 +53,12 @@ check_links() {
     grep -oE '\]\([^) ]+' | sed 's/^](//' || true)
 }
 
+# No files is a pass (a PR that only deletes files gives none), but say so: "0 files ok" read like a real check.
+if [ "$#" -eq 0 ]; then
+  echo "doc-check: no files given, nothing checked (usage: bash scripts/doc-check.sh <file>...)"
+  exit 0
+fi
+
 for f in "$@"; do
   [ -f "$f" ] || continue
   case "$f" in
