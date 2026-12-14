@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 30,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/session-start-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" || true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" opened || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" stop || true"
+          }
+        ]
+      }
+    ]
+  }
+}
