@@ -217,7 +217,9 @@ test.describe("profile with query", () => {
         const randomString = faker.word.sample();
         await page.goto(`/profile/${username}?query=${randomString}`);
         await expect(page.locator(`nav .tag-pill`)).toHaveText([randomString.toLowerCase()]);
-        await expect(page.locator("nav").getByPlaceholder("Filter by tags")).toHaveValue("");
+        await expect(
+            page.locator("nav").getByPlaceholder("Search tags or paste a url"),
+        ).toHaveValue("");
     });
 
     test("copy to clipboard", async () => {

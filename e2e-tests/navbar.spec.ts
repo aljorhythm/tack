@@ -1,10 +1,30 @@
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
 import { invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
 const site = sites[0];
+
+// One field: it searches by tags until it gets a url, which it tacks.
+const FIELD = "Search tags or paste a url";
+const field = (page: Page) => page.locator("nav").getByPlaceholder(FIELD);
+const urlField = (page: Page) => page.locator("nav").getByRole("textbox", { name: "Url to tack" });
+const tagsField = (page: Page) => page.locator("nav").getByPlaceholder("tags");
+const button = (page: Page, name: "search" | "tack") =>
+    page.locator("nav").getByRole("button", { name, exact: true });
+
+// a paste, as the browser sends it (reading the real clipboard needs permissions not every browser
+// here grants)
+async function paste(page: Page, text: string) {
+    await field(page).evaluate((input, text) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", text);
+        input.dispatchEvent(
+            new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+        );
+    }, text);
+}
 
 test.describe("navbar", async () => {
     let context: BrowserContext;
@@ -29,40 +49,34 @@ test.describe("navbar", async () => {
         await expect(page.locator("nav .nav-input-box")).toBeVisible();
     });
 
-    test("should go to profile page with added tack on add tack", async () => {
+    test("a url filled in with tags is tacked, with its title, and you go to your profile", async () => {
         const page = await context.newPage();
         await page.goto("/");
 
         const { url, title } = site;
-        const inputString = `${url} #hello #there`;
-
-        await page.locator("nav >> [placeholder='Tack a url https://...']").fill(inputString);
-        await page.locator('nav >> button:text("add")').click();
+        await field(page).fill(`${url} #hello #there`);
+        await button(page, "tack").click();
 
         await page.waitForURL(`/profile/${username}`);
 
-        await page.waitForSelector(`.tack:has-text("${url}")`);
-        const tack = await page.locator(`.tack:has-text("${url}")`);
+        const tack = page.locator(`.tack:has-text("${url}")`);
         await expect(tack).toBeVisible();
-
-        const tagElements = await (await tack.locator(`.tag`)).elementHandles();
-        await expect(tagElements.length).toBe(2);
-
-        const titleElement = await tack.locator(`.title`);
-        expect(await titleElement.textContent()).toBe(title);
-
-        const createdAtElement = await tack.locator(`.created-at`);
-        await expect((await createdAtElement.allInnerTexts())[0]).toMatch(
+        await expect(tack.locator(".tag")).toHaveCount(2);
+        await expect(tack.locator(".title")).toHaveText(title);
+        await expect(tack.locator(".created-at")).toHaveText(
             /^[0-3]?[0-9] (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4}$/,
         );
     });
 
-    test("tags typed after the url become pills and are saved with the tack", async () => {
+    test("typing a url turns the field into a tack; tags typed after it become pills", async () => {
         const page = await context.newPage();
         await page.goto("/");
         const url = invalidUrl();
-        await page.getByRole("textbox", { name: "Url to tack" }).click();
+        await field(page).click();
         await page.keyboard.type(`${url} #Pill-One pill-two # pill-two pill-three `, { delay: 30 });
+        await expect(urlField(page)).toHaveValue(url);
+        await expect(button(page, "tack")).toBeVisible();
+        await expect(page.locator("nav .tack-hint")).toBeVisible();
         await expect(page.locator("nav .tag-pill")).toHaveText([
             "pill-one",
             "pill-two",
@@ -76,29 +90,68 @@ test.describe("navbar", async () => {
         // ← moves between pills
         await page.keyboard.press("ArrowLeft");
         await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("pill-one");
-        await page.locator('nav >> button:text("add")').click();
+        await button(page, "tack").click();
 
         await page.waitForURL(`/profile/${username}`);
         const tack = page.locator(`.tack:has-text("${url}")`);
         await expect(tack.locator(".tag")).toHaveText(["pill-one", "pill-two"]);
     });
 
+    test("pasting a url puts you in its tags; Enter tacks it", async () => {
+        const page = await context.newPage();
+        await page.goto("/");
+        const url = invalidUrl();
+        await field(page).click();
+        await paste(page, `${url} pasted`);
+        await expect(urlField(page)).toHaveValue(url);
+        await expect(tagsField(page)).toBeFocused();
+        await page.keyboard.type("typed", { delay: 30 });
+        await page.keyboard.press("Enter");
+
+        await page.waitForURL(`/profile/${username}`);
+        const tack = page.locator(`.tack:has-text("${url}")`);
+        await expect(tack.locator(".tag")).toHaveText(["pasted", "typed"]);
+        // and the field searches again
+        await expect(field(page)).toBeVisible();
+    });
+
+    test("Escape, or ×, goes back to the search you had", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}?query=hello`);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
+
+        await field(page).click();
+        await paste(page, invalidUrl());
+        await expect(button(page, "tack")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(field(page)).toBeFocused();
+        await expect(urlField(page)).toHaveCount(0);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
+        await expect(button(page, "search")).toBeVisible();
+
+        // a whole url at once, as a phone keyboard's clipboard chip types it; then × (no Escape
+        // key on a phone)
+        await page.keyboard.insertText(invalidUrl());
+        await expect(tagsField(page)).toBeFocused();
+        await page.locator("nav").getByRole("button", { name: "Search instead" }).click();
+        await expect(field(page)).toBeFocused();
+        await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
+    });
+
     test("tacking a url you already have adds the new tags to it and says so", async () => {
         const page = await context.newPage();
         await page.goto("/");
         const url = invalidUrl();
-        const urlInput = page.locator("nav >> [placeholder='Tack a url https://...']");
-        const add = page.locator('nav >> button:text("add")');
 
-        await urlInput.fill(`${url} #first`);
-        await add.click();
+        await field(page).fill(`${url} #first`);
+        await button(page, "tack").click();
         await page.waitForURL(`/profile/${username}`);
         await expect(page.locator(`.tack:has-text("${url}")`)).toHaveCount(1);
 
-        await urlInput.fill(`${url} #first #second`);
-        await add.click();
+        await field(page).fill(`${url} #first #second`);
+        await button(page, "tack").click();
         await expect(page.getByRole("status")).toHaveText("Already saved: added second");
-        // the toast stays clear of the url field, so you can type the next one
+        // the toast stays clear of the field, so you can type the next one
         const toastBox = await page.getByRole("status").boundingBox();
         const fieldBox = await page.locator("nav .nav-input-box").boundingBox();
         expect(toastBox!.y).toBeGreaterThan(fieldBox!.y + fieldBox!.height);
@@ -110,23 +163,18 @@ test.describe("navbar", async () => {
     test("should go to profile page with query on search", async () => {
         const page = await context.newPage();
         await page.goto("/");
-
-        const inputString = `#hello #there`;
-
-        await page.locator("nav >> .search-mode").click();
-        await page.locator("nav >> [placeholder='Filter by tags']").fill(inputString);
-        await page.locator('nav >> button:text("search")').click();
-
+        await field(page).fill(`#hello #there`);
+        await button(page, "search").click();
         await page.waitForURL(`/profile/${username}?query=hello+there`);
     });
 
     test("search terms become pills as you type, and Enter filters by all of them", async () => {
         const page = await context.newPage();
         await page.goto("/");
-        await page.locator("nav >> .search-mode").click();
+        await field(page).click();
         await page.keyboard.type("Hello #there  ");
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "there"]);
-        await expect(page.locator("nav").getByPlaceholder("Filter by tags")).toHaveValue("");
+        await expect(field(page)).toHaveValue("");
         // Backspace highlights the pill next to the cursor, a second one deletes it
         await page.keyboard.press("Backspace");
         await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("there");
@@ -136,6 +184,46 @@ test.describe("navbar", async () => {
         await page.keyboard.press("Enter");
         await page.waitForURL(`/profile/${username}?query=hello+again`);
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "again"]);
+    });
+
+    // the test user's long username (up to 16rem) checks the account links don't push it either
+    test("the field sits in the middle of the page; tacking, nothing scrolls sideways", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}`);
+        const bar = page.locator("nav .navbar-field");
+        await expect(field(page)).toBeVisible();
+        const viewport = page.viewportSize()!;
+        // the page's width, without any scrollbar
+        const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+        const offCentre = async () => {
+            const box = (await bar.boundingBox())!;
+            return Math.abs(box.x + box.width / 2 - pageWidth / 2);
+        };
+        expect(await offCentre()).toBeLessThanOrEqual(3);
+
+        // a long url and tags, with the hint
+        await field(page).click();
+        await paste(page, `${invalidUrl()}${"a-long-path/".repeat(8)} one two three four`);
+        const hint = page.locator("nav .tack-hint");
+        await expect(hint).toBeVisible();
+        expect(await offCentre()).toBeLessThanOrEqual(3);
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        const hintBox = (await hint.boundingBox())!;
+        expect(hintBox.x).toBeGreaterThanOrEqual(0);
+        expect(hintBox.x + hintBox.width).toBeLessThanOrEqual(viewport.width);
+        // big enough to tap
+        for (const target of [
+            page.locator("nav .nav-input-box"),
+            button(page, "tack"),
+            page.locator("nav").getByRole("button", { name: "Search instead" }),
+        ]) {
+            const box = (await target.boundingBox())!;
+            expect(box.height).toBeGreaterThanOrEqual(40);
+            expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+        }
     });
 
     test("should go to home when press on logo", async () => {

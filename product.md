@@ -10,6 +10,26 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### One field searches, and tacks a url when it gets one (2026-12-15)
+
+The navbar has one field, centred, with no modes. Typing tags searches, as before. When the field
+gets a url (text starting `http://` or `https://`, any case, typed or pasted), it becomes a tack: a
+`+` icon, the url, a tags field after it, a "tack" button and a hint ("Enter tacks this url · Esc to
+search instead"). Escape, the × in the field (a phone has no Escape key) or deleting the url goes
+back to searching, with the search as it was. Pasting a url puts you in its tags; typing one keeps
+you in the url until space or Tab. Ctrl+A focuses the field.
+
+-   **Why:** the old `+` / magnifier icon looked like an "add" button but only switched modes, and
+    the mode showed only in the placeholder. A url can't be mistaken for tags, so the field can tell
+    what you mean. On a phone, pasting a url is the main way to tack.
+-   **A tag can start with `http://`** (`sanitizeTag` only drops `#` and lowercases), but such text
+    is taken as a url; type `#` first (`#https://…`) to search for that tag. A url without
+    `http(s)://` (`example.com`) is searched as a tag: tack needs the scheme, which a pasted url
+    has.
+-   **Rejected:** a separate "+ Tack" button opening a panel (one more step on every tack, and a
+    second field in a small header); a labelled Search | Tack toggle (still two modes to keep in
+    mind, and a toggle to miss before pasting).
+
 ### Accounts and sign-in move to Better Auth, then Google sign-in is added (2026-12-13)
 
 tack's hand-written auth (bcrypt passwords, a JWT in a cookie, login links) moves to

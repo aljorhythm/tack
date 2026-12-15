@@ -8,26 +8,17 @@ test.describe("keypresses", () => {
         contextDetails = await e2eTestHelper.newContextSignUpAndLogin(browser);
     });
 
-    test("focus on navbar input when CTRL a", async () => {
+    test("Ctrl+A focuses the navbar field", async () => {
         const page = await contextDetails.context.newPage();
         await page.goto("/");
-        // the navbar shows the tack input once it knows who is signed in
-        await page.locator("nav .set-mode-icon").waitFor();
-        while (await page.locator("nav >> text=add").isVisible()) {
-            await page.locator("nav >> .set-mode-icon").click();
-        }
-
+        const field = page.locator("nav").getByPlaceholder("Search tags or paste a url");
+        // the navbar shows the field once it knows who is signed in
+        await field.waitFor();
         await page.locator("main").click();
+        await expect(field).not.toBeFocused();
 
-        await expect(page.locator("nav").getByPlaceholder("Filter by tags")).not.toBeFocused();
-
-        page.keyboard.down("Control");
-        page.keyboard.down("a");
-        page.keyboard.up("a");
-        page.keyboard.up("Control");
-        expect(await page.waitForSelector("nav >> text=add")).not.toBeNull();
-
-        await expect(page.getByRole("textbox", { name: "Url to tack" })).toBeFocused();
+        await page.keyboard.press("Control+a");
+        await expect(field).toBeFocused();
     });
 });
 

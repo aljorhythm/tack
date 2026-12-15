@@ -258,7 +258,7 @@ export default function TagSearchInput({
             }}
         >
             <div
-                className="nav-input-box flex h-9 min-w-0 flex-1 flex-nowrap items-center gap-x-1 overflow-x-auto rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 [scrollbar-width:none] focus-within:ring-orange-500"
+                className="nav-input-box flex h-10 min-w-0 flex-1 flex-nowrap items-center gap-x-1 overflow-x-auto rounded-md bg-zinc-800 px-3 ring-1 ring-inset ring-zinc-700 [scrollbar-width:none] focus-within:ring-orange-500"
                 onClick={(event) => event.target === event.currentTarget && input.current?.focus()}
             >
                 <FaSearch className="mr-1 shrink-0 text-zinc-400" />
@@ -323,9 +323,11 @@ export default function TagSearchInput({
                     onKeyDown={onInputKeyDown}
                     onClick={() => setOpen(true)}
                     type="text"
-                    aria-label="Filter by tags"
-                    placeholder="Filter by tags"
+                    aria-label="Search tags or paste a url"
+                    placeholder="Search tags or paste a url"
                     autoComplete="off"
+                    autoCapitalize="none"
+                    enterKeyHint="search"
                     className="h-7 min-w-[6rem] flex-1 border-none bg-transparent font-mono text-[13px] text-zinc-50 placeholder:text-zinc-500 focus:outline-none"
                 />
             </div>

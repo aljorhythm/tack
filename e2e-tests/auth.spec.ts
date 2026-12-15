@@ -63,9 +63,10 @@ test.describe.serial("auth with sign up", async () => {
         await page.goto("/");
         await expect(page.locator(`main :text-is("Welcome!")`)).toBeVisible();
 
-        await expect(await page.locator("nav >> text=Tacks").count()).toEqual(0);
-        await expect(await page.locator("nav >> text=Search").count()).toEqual(0);
-        await expect(await page.locator("nav >> text=Explore").count()).toEqual(0);
+        // no old nav links (the field's own "search" button doesn't count)
+        for (const name of ["Tacks", "Search", "Explore"]) {
+            await expect(page.locator("nav").getByRole("link", { name })).toHaveCount(0);
+        }
 
         await page.goto("/");
         expect(await page.locator(`nav >> text=Sign Up`).count()).toBe(0);
