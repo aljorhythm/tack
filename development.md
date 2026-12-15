@@ -102,7 +102,7 @@ test when a reviewer would want to see that screen; not every flow needs one.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                 |
 | **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                         |
-| **Tack input**      | What you type in the navbar: a url followed by tags, `example.com #reading #later`.                                                        |
+| **Tack input**      | In the navbar field: a url (`http(s)://`) then tags, `https://example.com #reading #later`. Without a url, the field searches.             |
 | **Query**           | Tags combined with and (space), or (`\|`), not (`-`) and parentheses (`lib/tacks/tag-query.ts`); the search box builds one from pills.     |
 | **Profile**         | `/profile/<username>`: a user's tacks, public to everyone. Owner-only actions (edit, delete, export, import) need a matching login.        |
 | **Tag sidebar**     | Your tags with counts (of the tacks a query finds) beside your tacks; clicking one searches for it, or takes it out of the search.         |

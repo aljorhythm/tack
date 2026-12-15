@@ -30,7 +30,7 @@ function Harness({
 
 const setup = (start?: TagSearch, onSubmit = jest.fn()) => {
     const rendered = render(<Harness start={start} onSubmit={onSubmit} />);
-    const field = rendered.getByRole("textbox", { name: "Filter by tags" });
+    const field = rendered.getByRole("textbox", { name: "Search tags or paste a url" });
     const search = () => JSON.parse(rendered.container.querySelector("output")!.textContent!);
     const suggested = () =>
         Array.from(rendered.container.querySelectorAll(".suggestion-tag")).map(

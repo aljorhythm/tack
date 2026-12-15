@@ -46,7 +46,7 @@ test.describe("search with and/or pills", () => {
     const lower = (...list: string[]) => list.map((url) => url.toLowerCase()).sort();
 
     async function pick(page: Page, typed: string, button: RegExp | string) {
-        await page.locator("nav").getByPlaceholder("Filter by tags").fill(typed);
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").fill(typed);
         if (typeof button === "string") {
             await page.locator("nav").getByRole("button", { name: button }).click();
         } else {
@@ -76,7 +76,6 @@ test.describe("search with and/or pills", () => {
     test("build testing and (react or playwright), not later, by clicking; reload keeps it", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
-        await page.locator("nav >> .search-mode").click();
 
         await pick(page, "tes", /^testing$/);
         await pick(page, "rea", "Add react with and");
@@ -119,8 +118,7 @@ test.describe("search with and/or pills", () => {
     test("Enter on a partly typed tag searches the tag it suggests", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
-        await page.locator("nav >> .search-mode").click();
-        const field = page.locator("nav").getByPlaceholder("Filter by tags");
+        const field = page.locator("nav").getByPlaceholder("Search tags or paste a url");
         await field.fill("playw");
         await expect(page.locator("nav .suggestion-tag")).toHaveText(["playwright"]);
         await field.press("Enter");
@@ -134,7 +132,7 @@ test.describe("search with and/or pills", () => {
         await page.locator("nav").getByRole("button", { name: "react: options" }).click();
         await page.locator("nav").getByRole("menuitem", { name: "Exclude (without)" }).click();
         await expect.poll(() => shownPills(page)).toEqual(["testing", "-react"]);
-        await page.locator("nav").getByPlaceholder("Filter by tags").press("Enter");
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").press("Enter");
         await page.waitForURL((url) => url.searchParams.get("query") === "testing -react");
         await expect(shownUrls(page)).toHaveCount(2);
     });
@@ -159,7 +157,7 @@ test.describe("search with and/or pills", () => {
     test("with the suggestions open, nothing scrolls sideways", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}?query=testing (react | playwright) -later`);
-        await page.locator("nav").getByPlaceholder("Filter by tags").click();
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").click();
         await expect(page.locator("nav .search-panel")).toBeVisible();
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

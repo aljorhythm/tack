@@ -17,7 +17,7 @@ function NavbarRight({
     isLoggedIn: boolean;
     user?: UserType | null;
 }) {
-    const item = "h-9 inline-flex items-center px-1 text-sm text-zinc-300 hover:text-white";
+    const item = "h-10 inline-flex items-center px-1 text-sm text-zinc-300 hover:text-white";
     return (
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {isLoggedIn ? (
@@ -62,14 +62,21 @@ export default function Navbar() {
     }
 
     return (
-        <nav className="bg-zinc-900 px-4 py-2.5 sm:px-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/" className="font-mono text-lg font-medium text-zinc-50 hover:text-white">
+        // a phone: the logo and account links, then the field on a row of its own. Wider: three
+        // columns, the field in the middle one; the side ones are always equal, so the field stays
+        // in the centre of the page whatever is on either side
+        <nav className="bg-zinc-900 px-4 py-2.5 sm:px-5 flex flex-wrap items-center gap-x-5 gap-y-2 md:grid md:grid-cols-[minmax(0,1fr)_min(44rem,56%)_minmax(0,1fr)]">
+            <Link
+                href="/"
+                className="font-mono text-lg font-medium text-zinc-50 hover:text-white md:justify-self-start"
+            >
                 tack<span className="text-orange-400">_</span>
             </Link>
-            <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1 sm:max-w-3xl">
+            <div className="order-last w-full md:order-none">
                 {isLoggedIn ? <NavbarInput username={user?.username || ""} /> : <></>}
             </div>
-            <div className="ml-auto min-w-0">
+            {/* fills its column, so a long username is cut short rather than spilling over */}
+            <div className="ml-auto min-w-0 md:ml-0 md:flex md:justify-end">
                 <NavbarRight
                     logout={logout}
                     goToProfile={goToProfile}
