@@ -1,4 +1,4 @@
-import type { Collection, Filter, WithId } from "mongodb";
+import type { Collection, Db, Filter, WithId } from "mongodb";
 import { MongoServerError, ObjectId } from "mongodb";
 import { connectToDatabase } from "../shared/mongodb";
 
@@ -34,7 +34,7 @@ export async function usersCollection(): Promise<Collection<DbUser>> {
         log("collection 'users' probably exists");
     }
     const users = db.collection<DbUser>("users");
-    await createUniqueIndexes(users);
+    await createAccountIndexes(db);
     collection = users;
     return collection;
 }
@@ -42,8 +42,10 @@ export async function usersCollection(): Promise<Collection<DbUser>> {
 // Unique indexes make sure no two accounts share an email or a username, even when two sign-ups
 // at the same time both pass sign-up's check. MongoDB can't build one while accounts already share
 // that field: then it's logged and the app carries on without it (sign-up's check still applies),
-// and the next start tries again once the duplicates are gone.
-async function createUniqueIndexes(users: Collection<DbUser>): Promise<void> {
+// and the next start tries again once the duplicates are gone. Made at startup
+// (instrumentation.ts), since Better Auth writes accounts without going through usersCollection().
+export async function createAccountIndexes(db: Db): Promise<void> {
+    const users = db.collection<DbUser>("users");
     for (const field of ["email", "username"]) {
         try {
             await users.createIndex({ [field]: 1 }, { unique: true });
