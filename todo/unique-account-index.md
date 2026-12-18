@@ -1,38 +1,27 @@
 ---
-status: next
+status: now
 ---
 
-# Remove duplicate accounts in prod so the unique indexes build
+# Check prod and the previews for shared emails and usernames, so the unique indexes build
 
-The app creates unique indexes on `users.email` and `users.username` when it first uses the users
-collection (`lib/accounts/account-repository.ts`), and sign-up answers "already taken" when the
-index stops a second sign-up at the same time. If prod already has accounts sharing an email or a
-username (the AND query before the `$or` fix let a taken username with a new email, or the reverse,
-through), MongoDB can't build that index: the app logs
-`no unique index on users.<field>: accounts may already share one (DuplicateKey)` and carries on
-without it, so the race stays open for that field.
+The app creates unique indexes on `users.email` and `users.username` when an instance starts
+(`instrumentation.ts`). They are what stops two sign-ups at the same time from making two accounts
+with one email or username: Better Auth checks first and then inserts, so without the index both get
+through. If accounts already share an email or a username, MongoDB can't build that index: the app
+logs `no unique index on users.<field>: accounts may already share one (DuplicateKey)` and carries
+on without it.
 
-Check prod for duplicates through the `prod-check-workflow`, not from a local machine. It runs this
-read-only query and prints only the counts and account ids, never the emails or usernames:
+main's API tests against the Vercel preview make 3 accounts with one email, which suggests the
+previews' database has no unique index, likely because earlier runs already left duplicates.
 
-```js
-db.users.aggregate([
-    {
-        $facet: {
-            email: [
-                { $group: { _id: "$email", count: { $sum: 1 }, ids: { $push: "$_id" } } },
-                { $match: { count: { $gt: 1 } } },
-            ],
-            username: [
-                { $group: { _id: "$username", count: { $sum: 1 }, ids: { $push: "$_id" } } },
-                { $match: { count: { $gt: 1 } } },
-            ],
-        },
-    },
-]);
-```
+1. After this is on `main`, the user runs **database check** (Actions → "database check (read-only)"
+   → Run workflow) with `preview`, then with `production`. It prints the indexes on `users` and the
+   emails and usernames more than one account shares, as counts and account ids.
+2. If both indexes show `unique` and nothing is shared: delete this file and
+   `main-deploy-failing.md` once main's run passes.
+3. If accounts share one: deciding which keeps it (and what happens to the other's tacks) is a
+   database write, so it's the user's call. On the previews' database (test accounts only) deleting
+   the extra test accounts is likely fine; on prod, decide account by account.
 
-If both lists are empty, the indexes build on the next deploy: the workflow's index list should show
-`email_1` and `username_1` with `unique: true`; then delete this file. If not, deciding which
-account keeps the email or username (and what happens to the other's tacks) is a prod write, so it's
-the user's call.
+Also for the user: limit Doppler `tack/prd` to the CI service token, so a local Doppler login can't
+read it.
