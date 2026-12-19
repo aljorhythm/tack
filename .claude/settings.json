@@ -9,7 +9,7 @@
           {
             "type": "command",
             "timeout": 30,
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/session-start-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" || true"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/session-start-hook.sh\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/dev-loop/scripts/session-start-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" || true"
           }
         ]
       }
@@ -21,7 +21,7 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" opened || true"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" opened || true"
           }
         ]
       }
@@ -32,7 +32,7 @@
           {
             "type": "command",
             "timeout": 20,
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" stop || true"
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/dev-loop/scripts/pr-listen-hook.sh\"; [ -f \"$f\" ] && bash \"$f\" stop || true"
           }
         ]
       }
