@@ -1,35 +1,35 @@
 {
   "skills": {
     "capture-learnings": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
       "computedHash": "08634b6d74a84b23d5db7aa7256c4430e6eeb1520fe8f5416e015c3e5a898692",
       "skillPath": "skills/capture-learnings/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
     "check-prs": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
-      "computedHash": "e00e40449d2816cc2477395667198d823494a2a2599a45b9a2248fd961ed0e98",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
+      "computedHash": "c9875d9ca8775669202bafadc116b545de2cda94934499265bed0f1d3e540277",
       "skillPath": "skills/check-prs/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
     "dev-loop": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
-      "computedHash": "d2776d44db8c7a9f2bc252f3083959f4fddb1c49d7ea3e34ffdca0716cc286be",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
+      "computedHash": "421871bc4f30c87c58a387934a831a657d6607c351e5e694ad3d57859b61437d",
       "skillPath": "skills/dev-loop/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
     "gather-evidence": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
       "computedHash": "b5771fd643525209c037ee24181e1184f7d122f45f6f3e7ed372d07739717dae",
       "skillPath": "skills/gather-evidence/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
     "parallelize": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
       "computedHash": "1a595d9b5f848327de39b9b33eec237160ba3bd2ec23931610d62157722b4d29",
       "skillPath": "skills/parallelize/SKILL.md",
       "source": "aljorhythm/devtools",
@@ -43,8 +43,8 @@
       "sourceType": "github"
     },
     "ship-changes": {
-      "commit": "1b053b48a07f2d9b941f0d33da2709c3cbc2d9f6",
-      "computedHash": "e4d8106ba1d434ac031ad798910b643793f91b3344e51ce1e705524fc47e9219",
+      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
+      "computedHash": "06d444627891bd0cf312fabe10c1b44b54574ce171fa28dabaf186091b0c99c7",
       "skillPath": "skills/ship-changes/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
