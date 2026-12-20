@@ -7,7 +7,7 @@ Google has no API or CLI for this kind of client, so it's done in the
 
 | Where       | What                                                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Branding    | App name tack, home page `https://tack.vercel.app`, authorised domain `tack.vercel.app`. No privacy policy yet                                               |
+| Branding    | App name tack, home page `https://tack.vercel.app`, authorised domain `tack.vercel.app`. Privacy policy: `/privacy`, not linked yet                          |
 | Audience    | External, in **Testing**: only the listed test users can sign in ([to publish](../todo/publish-google-app.md))                                               |
 | Data access | `openid`, `userinfo.email`, `userinfo.profile`                                                                                                               |
 | Clients     | Web application "tack", redirect urls `https://tack.vercel.app/api/auth/callback/google` and `http://localhost:3100/api/auth/callback/google`, exactly these |
