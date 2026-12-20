@@ -88,6 +88,11 @@ export async function createAccount(
             },
             headers,
         });
+        // Better Auth answers a taken email with a made-up account (it hides which emails have one),
+        // whose id isn't one of MongoDB's
+        if (!ObjectId.isValid(user.id)) {
+            throw new AccountTakenError("email");
+        }
         return { id: user.id };
     } catch (e) {
         // Refused: when it's because another account has the email or username (a sign-up at the
