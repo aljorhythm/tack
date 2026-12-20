@@ -36,6 +36,10 @@ function Footer() {
             ·{" "}
             <Link href="/docs" className="hover:text-zinc-800 hover:underline">
                 docs
+            </Link>{" "}
+            ·{" "}
+            <Link href="/privacy" className="hover:text-zinc-800 hover:underline">
+                privacy
             </Link>
         </footer>
     );
