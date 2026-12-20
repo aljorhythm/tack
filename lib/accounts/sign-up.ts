@@ -1,6 +1,7 @@
 import validator from "validator";
 import {
     AccountTakenError,
+    SignUpRefusedError,
     EMAIL_TAKEN,
     USERNAME_INVALID,
     USERNAME_TAKEN,
@@ -60,13 +61,13 @@ export async function createUser(
     const existing = await findAccountsByUsernameOrEmail(userRequest.username, userRequest.email);
     const errors = signUpErrors(userRequest, existing);
     if (Object.keys(errors).length > 0) {
-        throw { ...errors };
+        throw new SignUpRefusedError(errors);
     }
     try {
         return await createAccount(userRequest, headers);
     } catch (e) {
         if (e instanceof AccountTakenError) {
-            throw { [e.field]: e.message };
+            throw new SignUpRefusedError({ [e.field]: e.message });
         }
         throw e;
     }

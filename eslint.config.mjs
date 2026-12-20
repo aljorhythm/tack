@@ -5,6 +5,7 @@ const config = [
     ...nextVitals,
     {
         // Type-only imports must be `import type`: Turbopack can't load a .d.ts at runtime.
+        // No type assertions: parse outside data or narrow it instead (`as const` is allowed).
         files: ["**/*.ts", "**/*.tsx"],
         plugins: { "@typescript-eslint": tsPlugin },
         rules: {
@@ -13,6 +14,7 @@ const config = [
                 { fixStyle: "separate-type-imports" },
             ],
             "@typescript-eslint/no-import-type-side-effects": "error",
+            "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
         },
     },
     {

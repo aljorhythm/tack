@@ -177,8 +177,8 @@ export default function TagSearchInput({
     }
 
     function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-        const items = menuItems.current.filter(Boolean) as HTMLButtonElement[];
-        const at = items.indexOf(document.activeElement as HTMLButtonElement);
+        const items = menuItems.current.filter((item) => item !== null);
+        const at = items.findIndex((item) => item === document.activeElement);
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             const step = event.key === "ArrowDown" ? 1 : -1;
@@ -249,7 +249,8 @@ export default function TagSearchInput({
             // the panel opens when you click the field or type, not on focus alone: the navbar
             // focuses the field when a search page loads, and the panel would cover the page
             onBlur={(event) => {
-                if (!root.current?.contains(event.relatedTarget as Node | null)) {
+                const next = event.relatedTarget;
+                if (!(next instanceof Node && root.current?.contains(next))) {
                     setOpen(false);
                     setMenuTag(null);
                     setActive(-1);

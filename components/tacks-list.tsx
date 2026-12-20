@@ -7,7 +7,7 @@ export default function TacksList({
     canEdit = false,
     canReadText = false,
 }: {
-    tacks: Array<Tack>;
+    tacks?: Array<Tack>;
     tagOnClick?: (tag: string) => void;
     canEdit?: boolean;
     canReadText?: boolean;

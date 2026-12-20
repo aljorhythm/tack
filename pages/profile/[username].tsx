@@ -11,6 +11,7 @@ import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../li
 import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
 import { useToast } from "../../components/toast";
 import api from "../../lib/client/api";
+import { errorMessage } from "../../lib/shared/error-message";
 import NotLoggedInUserClass from "../../lib/app/visitor";
 import type { Tack } from "../../lib/tacks/tack";
 import { findUserById } from "../../lib/app/user";
@@ -70,7 +71,7 @@ const Profile: NextPage<Props> = ({
             );
             router.replace(router.asPath);
         } catch (e) {
-            toast(`import failed: ${(e as Error).message}`, 5000);
+            toast(`import failed: ${errorMessage(e)}`, 5000);
         } finally {
             input.value = "";
         }

@@ -1,17 +1,17 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { useRouter } from "next/router";
 import api from "./api";
 import useSessionUser from "./useSessionUser";
 
-jest.mock("next/router", () => ({ useRouter: jest.fn() }));
+// the router the hook sees: a test changes asPath to navigate
+const mockRouter = { push: jest.fn(), reload: jest.fn(), asPath: "/" };
+jest.mock("next/router", () => ({ useRouter: () => mockRouter }));
 
 const user = { id: "1", email: "me@example.com", username: "me" };
-const router = { push: jest.fn(), reload: jest.fn() };
 
 beforeEach(() => {
     jest.resetAllMocks();
     localStorage.clear();
-    jest.mocked(useRouter).mockReturnValue(router as any);
+    mockRouter.asPath = "/";
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -51,11 +51,11 @@ test("no session (logged out, expired or signed out elsewhere): no user, and the
 
 test("after a navigation it asks again: logging in moves to / without reloading", async () => {
     const getMe = jest.spyOn(api, "getMe").mockResolvedValueOnce(null).mockResolvedValueOnce(user);
-    jest.mocked(useRouter).mockReturnValue({ ...router, asPath: "/login" } as any);
+    mockRouter.asPath = "/login";
     const { result, rerender } = renderHook(() => useSessionUser());
     await waitFor(() => expect(getMe).toHaveBeenCalledTimes(1));
 
-    jest.mocked(useRouter).mockReturnValue({ ...router, asPath: "/" } as any);
+    mockRouter.asPath = "/";
     rerender();
 
     await waitFor(() => expect(result.current[0]).toEqual(user));
@@ -70,7 +70,7 @@ test("logging in goes home (the server sets the session cookie)", async () => {
     await act(async () => result.current[2]("me@example.com", "pw"));
 
     expect(api.login).toHaveBeenCalledWith("me@example.com", "pw");
-    expect(router.push).toHaveBeenCalledWith("/");
+    expect(mockRouter.push).toHaveBeenCalledWith("/");
     expect(result.current[3]).toBeNull();
 });
 
@@ -82,7 +82,7 @@ test("a refused login says so and stays", async () => {
     await act(async () => result.current[2]("me@example.com", "nope"));
 
     expect(result.current[3]).toBe("Login unsuccessful");
-    expect(router.push).not.toHaveBeenCalled();
+    expect(mockRouter.push).not.toHaveBeenCalled();
 });
 
 test("logging out ends the session on the server, forgets the user and reloads", async () => {
@@ -95,5 +95,5 @@ test("logging out ends the session on the server, forgets the user and reloads",
 
     expect(api.logout).toHaveBeenCalled();
     expect(localStorage.getItem("sessionUser")).toBeNull();
-    expect(router.reload).toHaveBeenCalled();
+    expect(mockRouter.reload).toHaveBeenCalled();
 });

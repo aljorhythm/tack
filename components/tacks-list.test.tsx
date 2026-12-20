@@ -32,7 +32,7 @@ describe("TacksList", () => {
     });
 
     test("no tacks, nothing shown", () => {
-        const rendered = render(<TacksList tacks={undefined as unknown as Tack[]} />);
+        const rendered = render(<TacksList />);
         expect(rendered.container).toBeEmptyDOMElement();
     });
 });

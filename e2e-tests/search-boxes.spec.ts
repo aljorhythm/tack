@@ -20,17 +20,15 @@ test.describe("search with and/or pills", () => {
         const details = await e2eTestHelper.newContextSignUpAndLogin(browser);
         username = details.username;
         context = details.context;
-        const tags: Record<keyof typeof urls, string> = {
-            reactTesting: "#testing #react",
-            playwrightTesting: "#testing #playwright",
-            reactLater: "#testing #react #later",
-            vueTesting: "#testing #vue",
-            docs: "#docs",
-        };
-        for (const [name, tagString] of Object.entries(tags)) {
-            await createTack(context.request, {
-                inputString: `${urls[name as keyof typeof urls]} ${tagString}`,
-            });
+        const tags = [
+            [urls.reactTesting, "#testing #react"],
+            [urls.playwrightTesting, "#testing #playwright"],
+            [urls.reactLater, "#testing #react #later"],
+            [urls.vueTesting, "#testing #vue"],
+            [urls.docs, "#docs"],
+        ];
+        for (const [url, tagString] of tags) {
+            await createTack(context.request, { inputString: `${url} ${tagString}` });
         }
     });
 
@@ -39,8 +37,8 @@ test.describe("search with and/or pills", () => {
     // the browser lowercases a link's host
     const shownHrefs = async (page: Page) =>
         (
-            await shownUrls(page).evaluateAll((links) =>
-                links.map((a) => (a as HTMLAnchorElement).href),
+            await shownUrls(page).evaluateAll((links: HTMLAnchorElement[]) =>
+                links.map((a) => a.href),
             )
         ).sort();
     const lower = (...list: string[]) => list.map((url) => url.toLowerCase()).sort();

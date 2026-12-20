@@ -5,6 +5,7 @@ import api from "../lib/client/api";
 import { Command } from "./command";
 import NavbarInput, { alreadySavedMessage, isUrlStart } from "./navbar-input";
 import { GlobalToast } from "./toast";
+import { elementOf } from "../test-helpers/testing-library";
 
 const mockQuery = jest.fn();
 const mockPush = jest.fn();
@@ -309,7 +310,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await user.type(field(rendered), "https://example.com ");
         expect(rendered.getByPlaceholderText("tags")).toHaveFocus();
         await user.keyboard("{Backspace}");
-        const url = urlField(rendered) as HTMLInputElement;
+        const url = elementOf(HTMLInputElement, urlField(rendered));
         expect(url).toHaveFocus();
         expect(url.selectionStart).toBe(url.value.length);
     });
@@ -319,9 +320,9 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await act(async () => {
             fireEvent.change(field(rendered), { target: { value: "https://" } });
         });
-        const url = urlField(rendered);
+        const url = elementOf(HTMLInputElement, urlField(rendered));
         fireEvent.change(url, { target: { value: "https://example.com" } });
-        (url as HTMLInputElement).setSelectionRange(19, 19);
+        url.setSelectionRange(19, 19);
         expect(fireEvent.keyDown(url, { key: "Tab", shiftKey: true })).toBe(true);
         expect(fireEvent.keyDown(url, { key: "Tab" })).toBe(false);
         expect(rendered.getByPlaceholderText("tags")).toHaveFocus();
@@ -331,7 +332,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         const user = userEvent.setup();
         const rendered = await renderField();
         await user.type(field(rendered), "https://x");
-        (document.activeElement as HTMLElement).blur();
+        elementOf(HTMLElement, document.activeElement).blur();
         fireEvent.click(rendered.container.querySelector(".tack-box")!);
         expect(urlField(rendered)).toHaveFocus();
     });

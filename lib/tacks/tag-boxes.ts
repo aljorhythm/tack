@@ -21,6 +21,8 @@ export function isEmptySearch(search: TagSearch): boolean {
 }
 
 const tagNode = (tag: string): TagQuery => ({ kind: "tag", tag });
+const isTagNode = (part: TagQuery): part is Extract<TagQuery, { kind: "tag" }> =>
+    part.kind === "tag";
 
 function boxNode(box: string[]): TagQuery {
     return box.length === 1 ? tagNode(box[0]) : { kind: "or", of: box.map(tagNode) };
@@ -51,8 +53,8 @@ export function searchFromQuery(query: string | null): TagSearch | null {
             search.boxes.push([part.tag]);
         } else if (part.kind === "not" && part.of.kind === "tag") {
             search.without.push(part.of.tag);
-        } else if (part.kind === "or" && part.of.every((p) => p.kind === "tag")) {
-            search.boxes.push(part.of.map((p) => (p as { tag: string }).tag));
+        } else if (part.kind === "or" && part.of.every(isTagNode)) {
+            search.boxes.push(part.of.map((p) => p.tag));
         } else {
             return null;
         }

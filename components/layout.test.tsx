@@ -19,7 +19,7 @@ jest.mock(
 
 describe("Layout", () => {
     const footer = (version: VersionDisplay) => {
-        (describeVersion as jest.Mock).mockReturnValue(version);
+        jest.mocked(describeVersion).mockReturnValue(version);
         return render(<Layout>page</Layout>).container.querySelector(".app-version")!;
     };
 
@@ -59,7 +59,8 @@ describe("Layout", () => {
 
     test("Ctrl+A asks the navbar to focus adding a tack, and only while the page is shown", () => {
         const commands: unknown[] = [];
-        const listener = (event: Event) => commands.push((event as CustomEvent).detail.command);
+        const listener = (event: Event) =>
+            event instanceof CustomEvent && commands.push(event.detail.command);
         document.addEventListener("tack_command", listener);
         const rendered = render(<Layout>page</Layout>);
 

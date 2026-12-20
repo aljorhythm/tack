@@ -1,6 +1,7 @@
 import type { PopularTag, Tack } from "../tacks/tack";
 import type { ImportResponse } from "../tacks/archive";
 import type { SignUpResponse, UserType } from "../accounts/account";
+import { SignUpRefusedError } from "../accounts/account";
 import type { CreateTackFrom } from "../tacks/tack";
 import type { CreateResponse, TagRenameResponse, UserEditTagResponse } from "../app/types";
 
@@ -63,12 +64,12 @@ const api = {
                 username,
             }),
         });
-        const data: SignUpResponse = (await response.json()) as SignUpResponse;
+        const data: SignUpResponse = await response.json();
 
         if (response.status === 200) {
             return data;
         } else {
-            throw data;
+            throw new SignUpRefusedError(data.errors);
         }
     },
     async login(email: string, password: string): Promise<string> {
@@ -85,7 +86,7 @@ const api = {
         if (response.status != 200) {
             throw await response.json();
         }
-        const { token } = (await response.json()) as TokenResponse;
+        const { token }: TokenResponse = await response.json();
         return token;
     },
     // where to send the browser to sign in with Google

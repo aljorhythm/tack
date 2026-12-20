@@ -188,8 +188,9 @@ test.describe.serial("tacks api", async () => {
         const gotGetResponse = await request.get(`/api/tack/tacks`, {
             headers: { token },
         });
+        const tacks: Tack[] = await gotGetResponse.json();
         expect(
-            ((await gotGetResponse.json()) as Tack[]).some((t) => {
+            tacks.some((t) => {
                 return t.url === java.url;
             }),
         ).toBe(true);
@@ -229,12 +230,12 @@ test.describe.serial("tacks api", async () => {
     }) => {
         const tag = `spaces${Date.now()}`;
         await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
-        const search = async (query: string) =>
-            (await (
+        const search = async (query: string): Promise<Tack[]> =>
+            (
                 await request.get(`/api/tack/tacks?query=${encodeURIComponent(query)}`, {
                     headers: { token },
                 })
-            ).json()) as Tack[];
+            ).json();
         expect(await search(tag)).toHaveLength(1);
         expect(await search(`${tag} `)).toHaveLength(1);
         expect(await search(`  ${tag}   `)).toHaveLength(1);

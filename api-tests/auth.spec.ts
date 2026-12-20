@@ -204,10 +204,10 @@ test.describe("sign-ups at the same time can't share an email or a username", as
             ),
         );
         return Promise.all(
-            responses.map(async (response) => ({
-                status: response.status(),
-                body: (await response.json()) as SignUpResponse,
-            })),
+            responses.map(async (response) => {
+                const body: SignUpResponse = await response.json();
+                return { status: response.status(), body };
+            }),
         );
     }
 

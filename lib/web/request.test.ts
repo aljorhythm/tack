@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import type { NextApiResponse } from "next";
+import type { IncomingHttpHeaders } from "node:http";
 import type { User } from "../app/types";
 import type { TackApiRequest, TackServerSidePropsContext } from "./request";
 import attachUserToRequest, {
@@ -14,15 +15,17 @@ import attachUserToRequest, {
 } from "./request";
 import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
+import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
+import { apiRequest, apiResponse, pageContext } from "../../test-helpers/next-api";
 
 jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
 jest.mock("../../log", () => ({ logError: jest.fn() }));
 
 const session = jest.mocked(sessionUserId);
-const alice = { id: "alice" } as unknown as User;
+const alice = new FakeUser();
 
-function request(headers: Record<string, string> = {}, cookies: Record<string, string> = {}) {
-    return { headers, cookies } as unknown as TackApiRequest;
+function request(headers: IncomingHttpHeaders = {}): TackApiRequest {
+    return apiRequest({ headers });
 }
 
 describe("sessionHeaders()", () => {
@@ -31,7 +34,7 @@ describe("sessionHeaders()", () => {
             request({
                 cookie: "better-auth.session_token=abc",
                 "x-forwarded-for": ["a", "b"],
-            } as any),
+            }),
         );
         expect(headers.get("cookie")).toBe("better-auth.session_token=abc");
         expect(headers.get("x-forwarded-for")).toBe("a, b");
@@ -40,13 +43,13 @@ describe("sessionHeaders()", () => {
 
     test("a token header becomes a bearer token; sent twice, the first", () => {
         expect(sessionHeaders(request({ token: "t1" })).get("authorization")).toBe("Bearer t1");
-        expect(sessionHeaders(request({ token: ["t1", "t2"] } as any)).get("authorization")).toBe(
+        expect(sessionHeaders(request({ token: ["t1", "t2"] })).get("authorization")).toBe(
             "Bearer t1",
         );
     });
 
     test("a header without a value is left out", () => {
-        expect(sessionHeaders(request({ cookie: undefined } as any)).has("cookie")).toBe(false);
+        expect(sessionHeaders(request({ cookie: undefined })).has("cookie")).toBe(false);
     });
 });
 
@@ -79,8 +82,7 @@ describe("getSessionUser()", () => {
 describe("passOnCookies()", () => {
     test("every cookie Better Auth set, and nothing when it set none", () => {
         const res = { setHeader: jest.fn() };
-        const answer = (cookies: string[]) =>
-            ({ headers: { getSetCookie: () => cookies } } as unknown as Response);
+        const answer = (cookies: string[]) => ({ headers: { getSetCookie: () => cookies } });
         passOnCookies(answer(["a=1; HttpOnly", "b=2"]), res);
         expect(res.setHeader).toHaveBeenCalledWith("Set-Cookie", ["a=1; HttpOnly", "b=2"]);
 
@@ -91,11 +93,7 @@ describe("passOnCookies()", () => {
 });
 
 describe("withUser()", () => {
-    function response() {
-        const res = { status: jest.fn(), json: jest.fn() };
-        res.status.mockReturnValue(res);
-        return res as unknown as NextApiResponse & typeof res;
-    }
+    const response = apiResponse;
 
     test("logged out: 401 and the handler doesn't run", async () => {
         const handler = jest.fn();
@@ -122,9 +120,9 @@ test("attachUserToRequest() puts the session's user on the request, then goes on
     const req = request({ token: "t1" });
     const next = jest.fn();
 
-    await attachUserToRequest(jest.fn().mockResolvedValue(alice), jest.fn() as any)(
+    await attachUserToRequest(jest.fn().mockResolvedValue(alice), FakeUser)(
         req,
-        {} as NextApiResponse,
+        apiResponse(),
         next,
     );
 
@@ -133,23 +131,20 @@ test("attachUserToRequest() puts the session's user on the request, then goes on
 });
 
 describe("the user on API requests (tackNextConnect)", () => {
-    // a response that says when it has ended: next-connect resolves before async middleware is done
-    function apiResponse() {
-        let ended: () => void = () => {};
-        const done = new Promise<void>((resolve) => (ended = resolve));
-        const res = { status: jest.fn(), end: jest.fn(() => ended()), json: jest.fn(), done };
-        res.status.mockReturnValue(res);
-        return res as unknown as NextApiResponse & typeof res;
+    // next-connect waits for the response to finish, which ending it does
+    function endingResponse() {
+        const res = apiResponse();
+        res.end.mockImplementation(() => res.emit("finish"));
+        return res;
     }
-    const apiRequest = (method: string, headers: Record<string, string | string[]> = {}) =>
-        ({ method, url: "/api/x", headers, cookies: {} } as unknown as TackApiRequest);
+    const request = (method: string, headers: IncomingHttpHeaders = {}) =>
+        apiRequest({ method, headers });
     async function call(
         handler: (req: TackApiRequest, res: NextApiResponse) => unknown,
         req: TackApiRequest,
     ) {
-        const res = apiResponse();
+        const res = endingResponse();
         await handler(req, res);
-        await res.done;
         return res;
     }
 
@@ -159,13 +154,13 @@ describe("the user on API requests (tackNextConnect)", () => {
         session.mockResolvedValueOnce("alice").mockResolvedValueOnce(null);
         const findUserById = jest.fn().mockResolvedValue(alice);
         const seen: Array<User | null | undefined> = [];
-        const handler = tackNextConnect(findUserById, jest.fn() as any).get(async (req, res) => {
+        const handler = tackNextConnect(findUserById, FakeUser).get(async (req, res) => {
             seen.push(req.user);
             res.status(200).end();
         });
 
-        await call(handler, apiRequest("GET", { token: ["first", "second"] }));
-        await call(handler, apiRequest("GET"));
+        await call(handler, request("GET", { token: ["first", "second"] }));
+        await call(handler, request("GET"));
 
         expect(session.mock.calls[0][0].get("authorization")).toBe("Bearer first");
         expect(findUserById).toHaveBeenCalledWith("alice");
@@ -173,15 +168,15 @@ describe("the user on API requests (tackNextConnect)", () => {
     });
 
     test("a handler that throws is a 500; a method with no handler is a 404", async () => {
-        const handler = tackNextConnect(jest.fn(), jest.fn() as any).get(async () => {
+        const handler = tackNextConnect(jest.fn(), FakeUser).get(async () => {
             throw new Error("boom");
         });
 
-        const failed = await call(handler, apiRequest("GET"));
+        const failed = await call(handler, request("GET"));
         expect(failed.status).toHaveBeenCalledWith(500);
         expect(failed.end).toHaveBeenCalledWith("Something broke!");
 
-        const unmatched = await call(handler, apiRequest("POST"));
+        const unmatched = await call(handler, request("POST"));
         expect(unmatched.status).toHaveBeenCalledWith(404);
         expect(unmatched.end).toHaveBeenCalledWith("Page is not found");
     });
@@ -196,16 +191,15 @@ describe("the user on API requests (tackNextConnect)", () => {
             [[], "send a JSON object"],
             [undefined, "send a JSON object"],
         ])("%j", async (body, error) => {
-            const handler = tackNextConnect(jest.fn(), jest.fn() as any).post(async (req, res) => {
+            const handler = tackNextConnect(jest.fn(), FakeUser).post(async (req, res) => {
                 schema.parse(req.body);
                 res.status(200).end();
             });
-            const req = { ...apiRequest("POST"), body } as TackApiRequest;
+            const req = apiRequest({ method: "POST", body });
 
-            const res = apiResponse();
+            const res = endingResponse();
             res.json.mockImplementation(() => res.end());
             await handler(req, res);
-            await res.done;
 
             expect(res.status).toHaveBeenCalledWith(400);
             expect(res.json).toHaveBeenCalledWith({ error });
@@ -218,9 +212,8 @@ describe("the user on API requests (tackNextConnect)", () => {
 });
 
 describe("getTackServerSideProps()", () => {
-    class Visitor {}
-    const context = (cookies: Record<string, string> = {}) =>
-        ({ req: { headers: {}, cookies } } as unknown as TackServerSidePropsContext);
+    const Visitor = FakeVisitor;
+    const context = (): TackServerSidePropsContext => pageContext();
 
     beforeEach(() => session.mockReset());
 
@@ -229,7 +222,7 @@ describe("getTackServerSideProps()", () => {
         const page = jest.fn().mockResolvedValue({ props: {} });
         const ctx = context();
 
-        await getTackServerSideProps(page, jest.fn().mockResolvedValue(alice), Visitor as any)(ctx);
+        await getTackServerSideProps(page, jest.fn().mockResolvedValue(alice), Visitor)(ctx);
 
         expect(ctx.user).toBe(alice);
         expect(ctx.notLoggedInUser).toBeUndefined();
@@ -242,7 +235,7 @@ describe("getTackServerSideProps()", () => {
         await getTackServerSideProps(
             jest.fn().mockResolvedValue({ props: {} }),
             jest.fn(),
-            Visitor as any,
+            Visitor,
         )(ctx);
 
         expect(ctx.user).toBeNull();
@@ -252,13 +245,13 @@ describe("getTackServerSideProps()", () => {
     test("an account without a chosen username is sent to choose one, whatever the page", async () => {
         session.mockResolvedValue("new");
         const page = jest.fn();
-        const pending = { id: "new", usernamePending: true } as unknown as User;
+        const pending = new FakeUser({ usernamePending: true });
 
         expect(
             await getTackServerSideProps(
                 page,
                 jest.fn().mockResolvedValue(pending),
-                Visitor as any,
+                Visitor,
             )(context()),
         ).toEqual({ redirect: { destination: "/login/username", permanent: false } });
         expect(page).not.toHaveBeenCalled();
@@ -269,7 +262,7 @@ describe("getTackServerSideProps()", () => {
         const result = await getTackServerSideProps(
             jest.fn().mockResolvedValue({ props: { tack: { created_at } } }),
             jest.fn(),
-            Visitor as any,
+            Visitor,
         )(context());
 
         expect(result).toEqual({ props: { tack: { created_at: "2026-12-01T00:00:00.000Z" } } });
@@ -282,7 +275,7 @@ describe("getTackServerSideProps()", () => {
             getTackServerSideProps(
                 jest.fn().mockResolvedValue(result),
                 jest.fn(),
-                Visitor as any,
+                Visitor,
             )(context());
 
         expect(await run(redirect)).toBe(redirect);

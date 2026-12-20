@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import * as z from "zod";
 import { auth } from "../../../lib/identity/auth";
 import { googleClient } from "../../../lib/identity/google";
 import { passOnCookies, sessionHeaders } from "../../../lib/web/request";
@@ -21,6 +22,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         asResponse: true,
     });
     passOnCookies(started, res);
-    const { url } = (await started.json()) as { url: string };
+    const { url } = z.object({ url: z.string() }).parse(await started.json());
     res.status(200).json({ url });
 }

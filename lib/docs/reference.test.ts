@@ -77,7 +77,7 @@ describe("endpointDoc()", () => {
 
 describe("openApi()", () => {
     const { paths, info } = openApi(ENDPOINTS, "abc1234");
-    const operation = (path: string, method: string) => paths[path][method] as any;
+    const operation = (path: string, method: string) => paths[path][method];
 
     test("has every endpoint, under its path and method", () => {
         const listed = Object.entries(paths).flatMap(([path, methods]) =>

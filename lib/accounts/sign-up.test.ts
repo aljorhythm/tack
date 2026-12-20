@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { AccountTakenError, UsernameRefusedError } from "./account";
+import { AccountTakenError, SignUpRefusedError, UsernameRefusedError } from "./account";
 import {
     createAccount,
     findAccountsByUsernameOrEmail,
@@ -86,8 +86,11 @@ describe("createUser()", () => {
         find.mockResolvedValue([
             { id: "account-2", username: "alice", email: "other@example.com" },
         ]);
-        await expect(createUser(valid, headers)).rejects.toEqual({
-            username: "username already taken",
+        await expect(createUser(valid, headers)).rejects.toBeInstanceOf(SignUpRefusedError);
+        await expect(createUser(valid, headers)).rejects.toMatchObject({
+            errors: {
+                username: "username already taken",
+            },
         });
         expect(create).not.toHaveBeenCalled();
     });
@@ -95,10 +98,14 @@ describe("createUser()", () => {
     test("a sign-up at the same time that took the email or username first is reported as taken", async () => {
         find.mockResolvedValue([]);
         create.mockRejectedValueOnce(new AccountTakenError("email"));
-        await expect(createUser(valid, headers)).rejects.toEqual({ email: "email already taken" });
+        await expect(createUser(valid, headers)).rejects.toMatchObject({
+            errors: { email: "email already taken" },
+        });
         create.mockRejectedValueOnce(new AccountTakenError("username"));
-        await expect(createUser(valid, headers)).rejects.toEqual({
-            username: "username already taken",
+        await expect(createUser(valid, headers)).rejects.toMatchObject({
+            errors: {
+                username: "username already taken",
+            },
         });
     });
 

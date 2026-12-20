@@ -1,6 +1,7 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import api from "../lib/client/api";
 import LoginLinkButton from "./login-link-button";
+import { elementOf } from "../test-helpers/testing-library";
 
 jest.mock("qrcode", () => ({
     toDataURL: jest.fn(async (text: string) => `data:image/png;base64,qr-of-${text.length}`),
@@ -65,7 +66,10 @@ describe("LoginLinkButton", () => {
         await act(async () => {
             fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
         });
-        const link = rendered.getByRole("textbox", { name: "Login link" }) as HTMLInputElement;
+        const link = elementOf(
+            HTMLInputElement,
+            rendered.getByRole("textbox", { name: "Login link" }),
+        );
         fireEvent.focus(link);
         expect([link.selectionStart, link.selectionEnd]).toEqual([0, url.length]);
     });

@@ -22,10 +22,13 @@ describe("withUsername()", () => {
 
     test("an account without one gets a random one, to be replaced", () => {
         const first = withUsername({ email: "a@example.com" });
+        if (!("username" in first)) {
+            throw new Error("no username");
+        }
         expect(first).toEqual({
             email: "a@example.com",
             username: expect.stringMatching(/^user[0-9a-f]{12}$/),
-            displayUsername: (first as { username?: string }).username,
+            displayUsername: first.username,
             usernamePending: true,
         });
         expect(withUsername({ email: "a@example.com" })).not.toEqual(first);

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { TagSearch } from "../lib/tacks/tag-boxes";
 import { emptySearch } from "../lib/tacks/tag-boxes";
 import TagSearchInput, { resolveTyped, suggestTags } from "./tag-search-input";
+import { elementOf } from "../test-helpers/testing-library";
 
 const tags = [
     { tag: "testing", count: 3 },
@@ -204,7 +205,7 @@ describe("TagSearchInput", () => {
         const { rendered, field } = setup({ boxes: [["testing"]], without: [] });
         fireEvent.click(rendered.container.querySelector(".nav-input-box")!);
         expect(field).toHaveFocus();
-        (document.activeElement as HTMLElement).blur();
+        elementOf(HTMLElement, document.activeElement).blur();
         fireEvent.click(rendered.getByRole("button", { name: "Remove tag testing" }));
         expect(field).toHaveFocus();
     });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import GoogleButton from "../components/google-button";
 import { googleClient } from "../lib/identity/google";
 import api from "../lib/client/api";
-import type { SignUpResponse } from "../lib/accounts/account";
+import { SignUpRefusedError } from "../lib/accounts/account";
 
 type Props = { google: boolean };
 
@@ -19,9 +19,12 @@ const Signup: NextPage<Props> = ({ google }) => {
         try {
             await api.signUp(email, password, username);
             router.push("/login");
-        } catch (data) {
+        } catch (refused) {
+            if (!(refused instanceof SignUpRefusedError)) {
+                throw refused;
+            }
             setErrorMessage(
-                Object.values((data as SignUpResponse).errors)
+                Object.values(refused.errors)
                     .map((e) => `${e}.`)
                     .join(" "),
             );
