@@ -1,0 +1,42 @@
+name: database check (read-only)
+
+# Run by hand ("Run workflow") on main, to look at prod's database from CI instead of a local machine.
+# Only reads, and prints only index names and counts (scripts/db-check.mjs): these logs are public.
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        timeout-minutes: 10
+        runs-on: ubuntu-latest
+        # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
+        environment: Production
+
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: "npm"
+            - run: npm ci
+            - name: Secrets from Doppler
+              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+              with:
+                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+                  inject-env-vars: true
+            - name: Install Vercel CLI
+              run: npm install --global vercel@latest
+            # The database url comes from Vercel's own settings, so it isn't copied into Doppler.
+            - name: Database url from Vercel
+              run:
+                  vercel env pull "$RUNNER_TEMP/vercel.env" --yes --environment=production
+                  --token="$VERCEL_TOKEN" > /dev/null
+            - name: Check the database
+              run: node --env-file="$RUNNER_TEMP/vercel.env" scripts/db-check.mjs
+            - name: Remove the pulled settings
+              if: always()
+              run: rm -f "$RUNNER_TEMP/vercel.env"
