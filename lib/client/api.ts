@@ -1,9 +1,25 @@
+import * as z from "zod";
+import { POPULAR_TAG, TACK_JSON, TACK_TEXT, tackFromJson } from "../tacks/tack";
 import type { PopularTag, Tack } from "../tacks/tack";
+import { IMPORT_RESPONSE } from "../tacks/archive";
 import type { ImportResponse } from "../tacks/archive";
+import { SIGN_UP_RESPONSE, TOKEN_RESPONSE, USER } from "../accounts/account";
 import type { SignUpResponse, UserType } from "../accounts/account";
 import { SignUpRefusedError } from "../accounts/account";
 import type { CreateTackFrom } from "../tacks/tack";
+import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
 import type { CreateResponse, TagRenameResponse, UserEditTagResponse } from "../app/types";
+import { ERROR } from "../shared/error-message";
+import { LOGIN_LINK } from "../web/login-link";
+import type { LoginLinkResponse } from "../web/login-link";
+
+// A refused request as an error: the server's reason, or `fallback` when it gave none.
+async function refusal(response: Response, fallback: string): Promise<Error> {
+    const body = ERROR.partial()
+        .nullable()
+        .parse(await response.json());
+    return new Error(body?.error || fallback);
+}
 
 const api = {
     async getTackText(tackId: string): Promise<string | null> {
@@ -13,32 +29,32 @@ const api = {
                 "Content-Type": "application/json",
             },
         });
-        const { text } = await response.json();
+        const { text } = TACK_TEXT.parse(await response.json());
         return text;
     },
     // "Log in on another device": a link that signs another browser in as me, once
-    async createLoginLink(): Promise<{ url: string; expiresAt: string } | null> {
+    async createLoginLink(): Promise<LoginLinkResponse | null> {
         const response = await fetch("/api/login-links", { method: "POST" });
         if (!response.ok) {
             return null;
         }
-        return await response.json();
+        return LOGIN_LINK.parse(await response.json());
     },
     async getMe(): Promise<UserType | null> {
         const response = await fetch("/api/user");
         if (!response.ok) {
             return null;
         }
-        return await response.json();
+        return USER.parse(await response.json());
     },
-    async deleteMyTack(tackId: string) {
+    async deleteMyTack(tackId: string): Promise<boolean> {
         const response = await fetch(`/api/user/tack/${tackId}`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
             },
         });
-        return await response.json();
+        return CHANGED.parse(await response.json());
     },
     async editMyTack(tackId: string, tagsString: string): Promise<UserEditTagResponse> {
         const response = await fetch(`/api/user/tack/${tackId}`, {
@@ -50,7 +66,7 @@ const api = {
                 tagsString,
             }),
         });
-        return await response.json();
+        return CHANGED.parse(await response.json());
     },
     async signUp(email: string, password: string, username: string): Promise<SignUpResponse> {
         const response = await fetch("/api/user", {
@@ -64,7 +80,7 @@ const api = {
                 username,
             }),
         });
-        const data: SignUpResponse = await response.json();
+        const data = SIGN_UP_RESPONSE.parse(await response.json());
 
         if (response.status === 200) {
             return data;
@@ -84,9 +100,9 @@ const api = {
             }),
         });
         if (response.status != 200) {
-            throw await response.json();
+            throw await refusal(response, "login refused");
         }
-        const { token }: TokenResponse = await response.json();
+        const { token } = TOKEN_RESPONSE.parse(await response.json());
         return token;
     },
     // where to send the browser to sign in with Google
@@ -95,7 +111,7 @@ const api = {
         if (!response.ok) {
             throw new Error("could not start Google sign-in");
         }
-        return (await response.json()).url;
+        return z.object({ url: z.string() }).parse(await response.json()).url;
     },
     // an account made with Google: choose its username, once
     async chooseUsername(username: string): Promise<string> {
@@ -104,11 +120,10 @@ const api = {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username }),
         });
-        const data = await response.json();
         if (!response.ok) {
-            throw new Error(data.error || "could not set the username");
+            throw await refusal(response, "could not set the username");
         }
-        return data.username;
+        return USER.pick({ username: true }).parse(await response.json()).username;
     },
     // ends the session (Better Auth), which also clears its cookie
     async logout(): Promise<void> {
@@ -132,7 +147,7 @@ const api = {
             body: JSON.stringify(createTackFrom),
         });
 
-        return await response.json();
+        return CREATE_RESPONSE.parse(await response.json());
     },
     async importTacks(archive: unknown): Promise<ImportResponse> {
         const response = await fetch("/api/user/import", {
@@ -142,11 +157,10 @@ const api = {
             },
             body: JSON.stringify(archive),
         });
-        const data = await response.json();
         if (response.status !== 200) {
-            throw new Error(data.error || "could not import");
+            throw await refusal(response, "could not import");
         }
-        return data;
+        return IMPORT_RESPONSE.parse(await response.json());
     },
     // my tags with counts, most used first: the search box suggests from these
     async getMyTags(): Promise<PopularTag[]> {
@@ -154,7 +168,7 @@ const api = {
         if (!response.ok) {
             return [];
         }
-        return await response.json();
+        return z.array(POPULAR_TAG).parse(await response.json());
     },
     // rename one of my tags on all my tacks (merging into `to` if I have it)
     async renameMyTag(from: string, to: string): Promise<TagRenameResponse> {
@@ -163,11 +177,10 @@ const api = {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ from, to }),
         });
-        const data = await response.json();
         if (!response.ok) {
-            throw new Error(data.error || "could not rename the tag");
+            throw await refusal(response, "could not rename the tag");
         }
-        return data;
+        return TAG_RENAME_RESPONSE.parse(await response.json());
     },
     async getMyTack(tackId: string): Promise<Tack> {
         const response = await fetch(`/api/user/tack/${tackId}`, {
@@ -175,7 +188,7 @@ const api = {
                 "Content-Type": "application/json",
             },
         });
-        return await response.json();
+        return tackFromJson(TACK_JSON.parse(await response.json()));
     },
 };
 

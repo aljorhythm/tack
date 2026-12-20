@@ -79,15 +79,15 @@ describe("api calls", () => {
     });
 
     test("signUp gives the response, or throws it when refused", async () => {
-        const fetchMock = answer(200, { errors: [] });
-        expect(await api.signUp("me@example.com", "pw", "me")).toEqual({ errors: [] });
+        const fetchMock = answer(200, { errors: {}, id: "u1" });
+        expect(await api.signUp("me@example.com", "pw", "me")).toEqual({ errors: {}, id: "u1" });
         expect(fetchMock).toHaveBeenCalledWith("/api/user", {
             method: "POST",
             headers: json,
             body: JSON.stringify({ email: "me@example.com", password: "pw", username: "me" }),
         });
 
-        const refused = { errors: [{ field: "email", message: "taken" }] };
+        const refused = { errors: { email: "email already taken" } };
         answer(400, refused);
         await expect(api.signUp("me@example.com", "pw", "me")).rejects.toMatchObject(refused);
         await expect(api.signUp("me@example.com", "pw", "me")).rejects.toBeInstanceOf(
@@ -104,10 +104,19 @@ describe("api calls", () => {
             body: JSON.stringify({ email: "me@example.com", password: "pw" }),
         });
 
-        answer(401, { error: "wrong password" });
-        await expect(api.login("me@example.com", "nope")).rejects.toEqual({
-            error: "wrong password",
-        });
+        answer(400, null);
+        await expect(api.login("me@example.com", "nope")).rejects.toThrow("login refused");
+        answer(401, { error: "not logged in" });
+        await expect(api.login("me@example.com", "nope")).rejects.toThrow("not logged in");
+    });
+
+    test("an answer that isn't what the API says is an error, not a wrong value", async () => {
+        answer(200, { id: "t1" });
+        await expect(api.getMyTack("t1")).rejects.toThrow();
+        answer(200, { token: 1 });
+        await expect(api.login("me@example.com", "pw")).rejects.toThrow();
+        answer(200, "yes");
+        await expect(api.deleteMyTack("t1")).rejects.toThrow();
     });
 
     test("logout ends the session on the server", async () => {
@@ -198,9 +207,20 @@ describe("api calls", () => {
         await expect(api.chooseUsername("alice")).rejects.toThrow("could not set the username");
     });
 
-    test("getMyTack reads one of my tacks", async () => {
-        const fetchMock = answer(200, { id: "t1" });
-        expect(await api.getMyTack("t1")).toEqual({ id: "t1" });
+    test("getMyTack reads one of my tacks, its date a date", async () => {
+        const tack = {
+            id: "t1",
+            url: "https://example.com",
+            title: null,
+            tags: ["a"],
+            created_at: "2026-12-20T09:15:00.000Z",
+            userId: "u1",
+        };
+        const fetchMock = answer(200, tack);
+        expect(await api.getMyTack("t1")).toEqual({
+            ...tack,
+            created_at: new Date("2026-12-20T09:15:00.000Z"),
+        });
         expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", { headers: json });
     });
 });

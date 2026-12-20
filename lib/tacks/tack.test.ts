@@ -1,4 +1,21 @@
-import { mergeTags, parseTackInput, titleFrom } from "./tack";
+import { mergeTags, parseTackInput, tackFromJson, titleFrom } from "./tack";
+
+describe("tackFromJson()", () => {
+    test("is the tack, its created_at a date again", () => {
+        const json = {
+            id: "t1",
+            url: "https://example.com",
+            title: "Example",
+            tags: ["a"],
+            created_at: "2026-12-20T09:15:00.000Z",
+            userId: "u1",
+        };
+        expect(tackFromJson(json)).toEqual({
+            ...json,
+            created_at: new Date("2026-12-20T09:15:00.000Z"),
+        });
+    });
+});
 
 describe("mergeTags()", () => {
     test("keeps the existing tags and adds only the new ones, in order", () => {

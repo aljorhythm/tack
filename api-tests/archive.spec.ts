@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
-import type { Tack } from "../lib/tacks/tack";
-import type { Archive, ImportResponse } from "../lib/tacks/archive";
+import * as z from "zod";
+import { TACK_JSON } from "../lib/tacks/tack";
+import { ARCHIVE, IMPORT_RESPONSE } from "../lib/tacks/archive";
+import { ERROR } from "../lib/shared/error-message";
+import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 
@@ -20,25 +23,27 @@ test.describe("export and import my tacks", async () => {
         expect(exportResponse.headers()["content-disposition"]).toMatch(
             /^attachment; filename="tack-export-.+\.json"$/,
         );
-        const archive: Archive = await exportResponse.json();
+        const download: unknown = await exportResponse.json();
+        expect(JSON.stringify(download)).not.toContain("userId");
+        const archive = ARCHIVE.parse(download);
         expect(archive.version).toBe(1);
         expect(archive.username).toBe(source.username);
         expect(archive.tacks.map((t) => t.url).sort()).toEqual([...urls].sort());
         expect(archive.tacks.find((t) => t.url === urls[0])!.tags).toEqual(["one", "two"]);
-        expect(JSON.stringify(archive)).not.toContain("userId");
 
         const target = await signUp(request);
         const importResponse = await request.post(`/api/user/import`, {
-            data: archive,
+            data: download,
             headers: { token: target.token },
         });
         expect(importResponse.ok()).toBeTruthy();
-        const imported: ImportResponse = await importResponse.json();
+        const imported = await jsonOf(importResponse, IMPORT_RESPONSE);
         expect(imported).toEqual({ imported: 2, skipped: 0 });
 
-        const targetTacks: Tack[] = await (
-            await request.get(`/api/tack/tacks`, { headers: { token: target.token } })
-        ).json();
+        const targetTacks = await jsonOf(
+            await request.get(`/api/tack/tacks`, { headers: { token: target.token } }),
+            z.array(TACK_JSON),
+        );
         expect(targetTacks.length).toBe(2);
         for (const exported of archive.tacks) {
             const got = targetTacks.find((t) => t.url === exported.url)!;
@@ -47,17 +52,19 @@ test.describe("export and import my tacks", async () => {
             expect(new Date(got.created_at).toISOString()).toBe(exported.created_at);
         }
 
-        const again: ImportResponse = await (
+        const again = await jsonOf(
             await request.post(`/api/user/import`, {
-                data: archive,
+                data: download,
                 headers: { token: target.token },
-            })
-        ).json();
+            }),
+            IMPORT_RESPONSE,
+        );
         expect(again).toEqual({ imported: 0, skipped: 2 });
 
-        const sourceTacks: Tack[] = await (
-            await request.get(`/api/tack/tacks`, { headers: { token: source.token } })
-        ).json();
+        const sourceTacks = await jsonOf(
+            await request.get(`/api/tack/tacks`, { headers: { token: source.token } }),
+            z.array(TACK_JSON),
+        );
         expect(sourceTacks.length).toBe(2);
     });
 
@@ -78,9 +85,10 @@ test.describe("export and import my tacks", async () => {
         });
         expect(imported.ok()).toBeTruthy();
 
-        const listed: Tack[] = await (
-            await request.get(`/api/tack/tacks`, { headers: { token } })
-        ).json();
+        const listed = await jsonOf(
+            await request.get(`/api/tack/tacks`, { headers: { token } }),
+            z.array(TACK_JSON),
+        );
         expect(listed.map((t) => t.title)).toEqual(["28", "15", "10", "03"]);
     });
 
@@ -91,7 +99,7 @@ test.describe("export and import my tacks", async () => {
             headers: { token },
         });
         expect(response.status()).toBe(400);
-        expect((await response.json()).error).toBeTruthy();
+        expect((await jsonOf(response, ERROR)).error).toBeTruthy();
     });
 
     test("requires login", async ({ request }) => {

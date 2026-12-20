@@ -1,8 +1,9 @@
 import type { Collection, Filter, UpdateFilter, WithId } from "mongodb";
 import { ObjectId } from "mongodb";
+import * as z from "zod";
 import log from "../../log";
 import { connectToDatabase } from "../shared/mongodb";
-import type { Tack } from "./tack";
+import type { PopularTag, Tack } from "./tack";
 import { renameTag } from "./tags";
 
 // a tack as stored in MongoDB
@@ -126,7 +127,10 @@ export async function countTacksByUserId(userId: string): Promise<number> {
     return (await tacksCollection()).countDocuments({ userId: new ObjectId(userId) });
 }
 
-export async function groupTagsByUserId(userId: string): Promise<{ tag: string; count: number }[]> {
+// a row of the tag counts below: the tag is the group's _id
+const TAG_COUNT_ROW = z.object({ _id: z.string(), count: z.number() });
+
+export async function groupTagsByUserId(userId: string): Promise<PopularTag[]> {
     const results = await (
         await tacksCollection()
     ).aggregate([
@@ -146,10 +150,8 @@ export async function groupTagsByUserId(userId: string): Promise<{ tag: string; 
             },
         },
     ]);
-    const array = await results.toArray();
-    return array.map((row) => {
-        return { tag: row._id, count: row.count };
-    });
+    const rows = z.array(TAG_COUNT_ROW).parse(await results.toArray());
+    return rows.map(({ _id, count }) => ({ tag: _id, count }));
 }
 
 export async function findOneById(id: string): Promise<null | Tack> {

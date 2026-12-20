@@ -6,6 +6,7 @@ import type { IncomingHttpHeaders } from "node:http";
 import type { User } from "../app/types";
 import type { TackApiRequest, TackServerSidePropsContext } from "./request";
 import attachUserToRequest, {
+    BODY_FIELDS,
     getTackServerSideProps,
     getSessionUser,
     passOnCookies,
@@ -76,6 +77,15 @@ describe("getSessionUser()", () => {
         const findUserById = jest.fn();
         expect(await getSessionUser(request(), findUserById)).toBeNull();
         expect(findUserById).not.toHaveBeenCalled();
+    });
+});
+
+describe("BODY_FIELDS", () => {
+    test("a body's fields, still to be checked; a body that isn't an object has none", () => {
+        expect(BODY_FIELDS.parse({ code: "c", n: 1 })).toEqual({ code: "c", n: 1 });
+        expect(BODY_FIELDS.parse(undefined)).toEqual({});
+        expect(BODY_FIELDS.parse("code=c")).toEqual({});
+        expect(BODY_FIELDS.parse(["c"])).toEqual({});
     });
 });
 

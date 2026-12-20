@@ -1,6 +1,9 @@
 import type { APIResponse } from "@playwright/test";
 import { test, expect } from "@playwright/test";
+import * as z from "zod";
 import { ENDPOINTS, NOT_LOGGED_IN } from "../lib/docs/api";
+import { CHANGED, CREATE_RESPONSE } from "../lib/app/types";
+import { jsonOf } from "../test-helpers/json";
 import { signUp } from "../test-helpers/api-user";
 import { invalidUrl } from "../test-helpers/tacks";
 
@@ -15,7 +18,7 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
         method: string,
         path: string,
         { id = "", data, query }: { id?: string; data?: unknown; query?: string } = {},
-    ): Promise<{ response: APIResponse; body: any }> {
+    ): Promise<{ response: APIResponse; body: unknown }> {
         const { needsToken, body, answer, refusal } = endpointFor(method, path);
         const response = await request.fetch(path.replace("{id}", id), {
             method,
@@ -25,8 +28,7 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
         });
         const refused = response.status() === refusal?.status;
         expect(refused ? 200 : response.status(), `${method} ${path}`).toEqual(200);
-        const answered = await response.json();
-        (refused ? refusal! : answer).schema.parse(answered);
+        const answered = (refused ? refusal! : answer).schema.parse(await response.json());
         if (!refused) {
             body?.schema.parse(data);
             called.add(`${method} ${path}`);
@@ -37,7 +39,9 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
     await call("POST", "/api/token", { data: { email, password } });
     await call("GET", "/api/user");
     const inputString = `${invalidUrl()} testing tdd`;
-    const { id } = (await call("POST", "/api/tack", { data: { inputString } })).body;
+    const { id } = CREATE_RESPONSE.parse(
+        (await call("POST", "/api/tack", { data: { inputString } })).body,
+    );
     const again = await call("POST", "/api/tack", { data: { inputString: `${inputString} new` } });
     expect(again.body).toEqual({ id, alreadySaved: { addedTags: ["new"] } });
     expect((await call("GET", "/api/tack/tacks")).body).toHaveLength(1);
@@ -47,13 +51,12 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
     await call("GET", "/api/user/tack/{id}", { id });
     await call("GET", "/api/tack/{id}/text", { id });
     const tagsString = "testing tdd";
-    expect((await call("PATCH", "/api/user/tack/{id}", { id, data: { tagsString } })).body).toBe(
-        true,
-    );
+    const edited = await call("PATCH", "/api/user/tack/{id}", { id, data: { tagsString } });
+    expect(CHANGED.parse(edited.body)).toBe(true);
     await call("GET", "/api/user/tags");
     await call("PATCH", "/api/user/tags", { data: { from: "tdd", to: "test-driven" } });
     const { body: download } = await call("GET", "/api/user/export");
-    expect((await call("DELETE", "/api/user/tack/{id}", { id })).body).toBe(true);
+    expect(CHANGED.parse((await call("DELETE", "/api/user/tack/{id}", { id })).body)).toBe(true);
     expect((await call("POST", "/api/user/import", { data: download })).body).toEqual({
         imported: 1,
         skipped: 0,
@@ -87,7 +90,10 @@ test("without a token, the endpoints that need one say so", async ({ request }) 
 test("the OpenAPI document is served, for any website or tool", async ({ request }) => {
     const response = await request.get("/api/openapi");
     expect(response.headers()["access-control-allow-origin"]).toEqual("*");
-    const { openapi, paths } = await response.json();
+    const { openapi, paths } = await jsonOf(
+        response,
+        z.object({ openapi: z.string(), paths: z.record(z.string(), z.unknown()) }),
+    );
     expect(openapi).toEqual("3.1.0");
     expect(Object.keys(paths)).toContain("/api/tack");
 });

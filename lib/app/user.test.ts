@@ -77,13 +77,15 @@ describe("adding a tack", () => {
             userId: new ObjectId(userId),
             url: "https://example.com/b",
         });
-        expect(repo.createTack).toHaveBeenCalledWith({
+        expect(repo.createTack).toHaveBeenCalledTimes(1);
+        const [{ created_at, ...created }] = repo.createTack.mock.calls[0];
+        expect(created).toEqual({
             url: "https://example.com/b",
             tags: ["one", "two"],
             title: "The title",
-            created_at: expect.any(Date),
             userId: new ObjectId(userId),
         });
+        expect(created_at).toBeInstanceOf(Date);
     });
 
     test("a url I already have gets only its new tags, in the same tack", async () => {

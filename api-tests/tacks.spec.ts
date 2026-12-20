@@ -1,8 +1,13 @@
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
-import type { Tack } from "../lib/tacks/tack";
-import type { CreateTackFrom } from "../lib/tacks/tack";
+import * as z from "zod";
+import { POPULAR_TAG, TACK_JSON } from "../lib/tacks/tack";
+import type { CreateTackFrom, TackJson } from "../lib/tacks/tack";
+import { CREATE_RESPONSE } from "../lib/app/types";
 import type { CreateResponse } from "../lib/app/types";
+import { jsonOf } from "../test-helpers/json";
+
+const TACKS = z.array(TACK_JSON);
 import randomCase from "random-case";
 
 import type { TestTack } from "../test-helpers/tacks";
@@ -33,7 +38,7 @@ test.describe.serial("tacks api", async () => {
         request: APIRequestContext,
         inputString: string,
         assertGotCreateResponseBody: (body: CreateResponse) => void,
-        assertGotTacksResponseBody: (body: Array<Tack>, id: string) => void,
+        assertGotTacksResponseBody: (body: Array<TackJson>, id: string) => void,
         token: string,
     ) {
         const data: CreateTackFrom = {
@@ -42,14 +47,14 @@ test.describe.serial("tacks api", async () => {
         const gotCreateResponse = await createTack(request, data, token);
         expect(gotCreateResponse.ok()).toBeTruthy();
 
-        const gotCreateResponseBody: CreateResponse = await gotCreateResponse.json();
+        const gotCreateResponseBody = await jsonOf(gotCreateResponse, CREATE_RESPONSE);
         assertGotCreateResponseBody(gotCreateResponseBody);
 
         const gotGetResponse = await request.get(`/api/tack/tacks`, {
             headers: { token },
         });
         expect(gotGetResponse.ok()).toBeTruthy();
-        const gotTacks: Array<Tack> = await gotGetResponse.json();
+        const gotTacks = await jsonOf(gotGetResponse, TACKS);
         assertGotTacksResponseBody(gotTacks, gotCreateResponseBody.id);
     }
 
@@ -107,11 +112,11 @@ test.describe.serial("tacks api", async () => {
             token,
         );
         expect(created.ok()).toBeTruthy();
-        const { id }: CreateResponse = await created.json();
+        const { id } = await jsonOf(created, CREATE_RESPONSE);
 
         const tagsOf = async () => {
             const response = await request.get(`/api/tack/tacks`, { headers: { token } });
-            const tacks: Array<Tack> = await response.json();
+            const tacks = await jsonOf(response, TACKS);
             return tacks.find((tack) => tack.id === id)?.tags;
         };
         expect(await tagsOf()).toEqual(["hello", "there"]);
@@ -128,9 +133,10 @@ test.describe.serial("tacks api", async () => {
         request,
     }) => {
         const url = invalidUrl();
-        const first: CreateResponse = await (
-            await createTack(request, { inputString: `${url} #old #both` }, token)
-        ).json();
+        const first = await jsonOf(
+            await createTack(request, { inputString: `${url} #old #both` }, token),
+            CREATE_RESPONSE,
+        );
 
         const again = await createTack(request, { inputString: `${url} #both #new` }, token);
         expect(again.ok()).toBeTruthy();
@@ -139,9 +145,10 @@ test.describe.serial("tacks api", async () => {
             alreadySaved: { addedTags: ["new"] },
         });
 
-        const tacks: Tack[] = await (
-            await request.get(`/api/tack/tacks`, { headers: { token } })
-        ).json();
+        const tacks = await jsonOf(
+            await request.get(`/api/tack/tacks`, { headers: { token } }),
+            TACKS,
+        );
         const withUrl = tacks.filter((tack) => tack.url === url);
         expect(withUrl).toHaveLength(1);
         expect(withUrl[0].tags).toEqual(["old", "both", "new"]);
@@ -154,9 +161,10 @@ test.describe.serial("tacks api", async () => {
         await createTack(request, { inputString: `${url} #mine` }, token);
         const other = await signUp(request);
 
-        const response: CreateResponse = await (
-            await createTack(request, { inputString: `${url} #theirs` }, other.token)
-        ).json();
+        const response = await jsonOf(
+            await createTack(request, { inputString: `${url} #theirs` }, other.token),
+            CREATE_RESPONSE,
+        );
         expect(response.alreadySaved).toBeUndefined();
     });
 
@@ -188,7 +196,7 @@ test.describe.serial("tacks api", async () => {
         const gotGetResponse = await request.get(`/api/tack/tacks`, {
             headers: { token },
         });
-        const tacks: Tack[] = await gotGetResponse.json();
+        const tacks = await jsonOf(gotGetResponse, TACKS);
         expect(
             tacks.some((t) => {
                 return t.url === java.url;
@@ -205,7 +213,7 @@ test.describe.serial("tacks api", async () => {
                 params: { query },
                 headers: { token: token },
             });
-            const gotTacks: Array<Tack> = await gotQueryResponse.json();
+            const gotTacks = await jsonOf(gotQueryResponse, TACKS);
             expect(
                 gotTacks.map((tack) => {
                     return { url: tack.url, tags: tack.tags };
@@ -221,7 +229,7 @@ test.describe.serial("tacks api", async () => {
         await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
         const response = await request.get(`/api/user/tags`, { headers: { token } });
         expect(response.ok()).toBeTruthy();
-        const tags: Array<{ tag: string; count: number }> = await response.json();
+        const tags = await jsonOf(response, z.array(POPULAR_TAG));
         expect(tags).toContainEqual({ tag, count: 2 });
     });
 
@@ -230,12 +238,13 @@ test.describe.serial("tacks api", async () => {
     }) => {
         const tag = `spaces${Date.now()}`;
         await createTack(request, { inputString: `${invalidUrl()} #${tag}` }, token);
-        const search = async (query: string): Promise<Tack[]> =>
-            (
+        const search = async (query: string) =>
+            jsonOf(
                 await request.get(`/api/tack/tacks?query=${encodeURIComponent(query)}`, {
                     headers: { token },
-                })
-            ).json();
+                }),
+                TACKS,
+            );
         expect(await search(tag)).toHaveLength(1);
         expect(await search(`${tag} `)).toHaveLength(1);
         expect(await search(`  ${tag}   `)).toHaveLength(1);
@@ -270,7 +279,7 @@ test.describe.serial("tacks api", async () => {
                 headers: { token },
             });
             expect(response.ok()).toBeTruthy();
-            const got: Tack[] = await response.json();
+            const got = await jsonOf(response, TACKS);
             return Object.keys(urls)
                 .filter((name) => got.some((tack) => tack.url === urls[name]))
                 .sort();
@@ -325,7 +334,7 @@ test.describe.serial("tacks api", async () => {
                     params: { query: randomCase(query) },
                     headers: { token: token },
                 });
-                const gotTacks: Array<Tack> = await gotQueryResponse.json();
+                const gotTacks = await jsonOf(gotQueryResponse, TACKS);
                 expect(
                     gotTacks.map((gotTack) => {
                         return { url: gotTack.url, tags: gotTack.tags };

@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import type { VersionDisplay } from "./app-version";
 import { describeVersion } from "./app-version";
-import { Command } from "./command";
+import { COMMAND_DETAIL, Command } from "./command";
 import Layout from "./layout";
 
 jest.mock("./app-version", () => ({
@@ -60,7 +60,8 @@ describe("Layout", () => {
     test("Ctrl+A asks the navbar to focus adding a tack, and only while the page is shown", () => {
         const commands: unknown[] = [];
         const listener = (event: Event) =>
-            event instanceof CustomEvent && commands.push(event.detail.command);
+            event instanceof CustomEvent &&
+            commands.push(COMMAND_DETAIL.parse(event.detail).command);
         document.addEventListener("tack_command", listener);
         const rendered = render(<Layout>page</Layout>);
 

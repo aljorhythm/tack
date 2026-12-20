@@ -2,9 +2,11 @@ import {
     toArchive,
     parseArchive,
     archiveKey,
+    ARCHIVE,
     ARCHIVE_VERSION,
     InvalidArchiveError,
 } from "./archive";
+import type { Archive } from "./archive";
 import type { Tack } from "./tack";
 
 const tack: Tack = {
@@ -36,8 +38,12 @@ describe("toArchive()", () => {
 });
 
 describe("parseArchive()", () => {
-    const valid = () =>
-        JSON.parse(JSON.stringify(toArchive("joel", [tack], new Date("2026-11-30T00:00:00.000Z"))));
+    const valid = (): Archive =>
+        ARCHIVE.parse(
+            JSON.parse(
+                JSON.stringify(toArchive("joel", [tack], new Date("2026-11-30T00:00:00.000Z"))),
+            ),
+        );
 
     test("round trips an archive", () => {
         expect(parseArchive(valid())).toEqual([
@@ -67,18 +73,39 @@ describe("parseArchive()", () => {
         expect(parseArchive(archive)[0].title).toBeNull();
     });
 
+    test("trims the url", () => {
+        const archive = valid();
+        archive.tacks[0].url = "  https://example.com \n";
+        expect(parseArchive(archive)[0].url).toBe("https://example.com");
+    });
+
+    const second = (tack: object) => ({ ...valid(), tacks: [valid().tacks[0], tack] });
     test.each([
-        ["not an object", "nope"],
-        ["null", null],
-        ["unknown version", { ...valid(), version: 99 }],
-        ["tacks not a list", { ...valid(), tacks: {} }],
-        ["a tack that isn't an object", { ...valid(), tacks: [null] }],
-        ["tack without url", { ...valid(), tacks: [{ ...valid().tacks[0], url: "" }] }],
-        ["tags not strings", { ...valid(), tacks: [{ ...valid().tacks[0], tags: [1] }] }],
-        ["title a number", { ...valid(), tacks: [{ ...valid().tacks[0], title: 5 }] }],
-        ["bad date", { ...valid(), tacks: [{ ...valid().tacks[0], created_at: "yesterday" }] }],
-    ])("rejects %s", (_, input) => {
-        expect(() => parseArchive(input)).toThrow(InvalidArchiveError);
+        ["not an object", "nope", "not a tack export file"],
+        ["null", null, "not a tack export file"],
+        ["unknown version", { ...valid(), version: 99 }, "unsupported export version: 99"],
+        ["no version", { tacks: [] }, "unsupported export version: undefined"],
+        ["tacks not a list", { ...valid(), tacks: {} }, "tacks must be a list"],
+        ["a tack that isn't an object", { ...valid(), tacks: [null] }, "tack 1: is not an object"],
+        ["tack without url", second({ ...valid().tacks[0], url: " " }), "tack 2: url is missing"],
+        ["tack with no url", second({ tags: [], title: null }), "tack 2: url is missing"],
+        [
+            "tags not strings",
+            second({ ...valid().tacks[0], tags: [1] }),
+            "tack 2: tags must be a list of text",
+        ],
+        [
+            "title a number",
+            second({ ...valid().tacks[0], title: 5 }),
+            "tack 2: title must be text or empty",
+        ],
+        [
+            "bad date",
+            second({ ...valid().tacks[0], created_at: "yesterday" }),
+            "tack 2: created_at is not a date",
+        ],
+    ])("rejects %s, saying what's wrong", (_, input, reason) => {
+        expect(() => parseArchive(input)).toThrow(new InvalidArchiveError(reason));
     });
 });
 

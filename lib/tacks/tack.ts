@@ -1,3 +1,4 @@
+import * as z from "zod";
 import { tagsFrom } from "./tags";
 import { withoutTracking } from "./url";
 
@@ -10,15 +11,38 @@ export type Tack = {
     title: string | null;
 };
 
+// A tack as the API answers it, in JSON: created_at is an ISO date. Clients parse answers with
+// these schemas; lib/docs/api.ts documents them (and the API tests hold the answers to that).
+export const TACK_JSON = z.object({
+    id: z.string(),
+    url: z.string(),
+    title: z.string().nullable().describe("the page's title; null if it couldn't be read"),
+    tags: z.array(z.string()),
+    created_at: z.iso.datetime(),
+    userId: z.string(),
+});
+export type TackJson = z.infer<typeof TACK_JSON>;
+
+// A tack from its JSON: created_at a date again.
+export function tackFromJson(json: TackJson): Tack {
+    return { ...json, created_at: new Date(json.created_at) };
+}
+
+// The text of a tack's page, read when asked.
+export const TACK_TEXT = z.object({
+    text: z.string().nullable().describe("null if it couldn't be read"),
+});
+
 // What you type to tack a url: `example.com #reading #later`.
 export type CreateTackFrom = {
     inputString: string;
 };
 
-export type PopularTag = {
-    tag: string;
-    count: number;
-};
+export const POPULAR_TAG = z.object({
+    tag: z.string(),
+    count: z.number().int().describe("how many of your tacks have it"),
+});
+export type PopularTag = z.infer<typeof POPULAR_TAG>;
 
 // Tacking a url you already have: keep its tags and add the new ones, once each, in order.
 export function mergeTags(

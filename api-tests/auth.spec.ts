@@ -1,9 +1,10 @@
 import { faker } from "@faker-js/faker";
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
-import type { SignUpResponse } from "../lib/accounts/account";
+import { SIGN_UP_RESPONSE, TOKEN_RESPONSE } from "../lib/accounts/account";
 import { generatePassword } from "../test-helpers/user";
 import { signUp } from "../test-helpers/api-user";
+import { jsonOf } from "../test-helpers/json";
 
 let email = `${Date.now().toString()}${faker.internet.email()}`;
 let password = generatePassword();
@@ -35,7 +36,7 @@ test.describe.serial("sign up, login and token issuance", async () => {
         });
 
         expect(response.ok()).toBeTruthy();
-        const data: SignUpResponse = await response.json();
+        const data = await jsonOf(response, SIGN_UP_RESPONSE);
         expect(data.id).toBeTruthy();
         expect(data.errors).toEqual({});
     });
@@ -94,9 +95,8 @@ test.describe.serial("sign up, login and token issuance", async () => {
             },
         });
         expect(response.ok()).toBeTruthy();
-        const body = await response.json();
-        expect(body.token).toBeDefined();
-        token = body.token;
+        ({ token } = await jsonOf(response, TOKEN_RESPONSE));
+        expect(token).toBeTruthy();
     });
 
     test("should get user details with token", async ({ request }) => {
@@ -106,12 +106,12 @@ test.describe.serial("sign up, login and token issuance", async () => {
                     headers: { token: token },
                 });
                 expect(response.ok()).toBeTruthy();
-                const body = await response.json();
+                const body: unknown = await response.json();
                 expect(body).toMatchObject({
                     email: email.toLowerCase(), // stored in lowercase, as Better Auth looks it up
                     id: expect.any(String),
                 });
-                expect(body.password).not.toBeDefined();
+                expect(body).not.toHaveProperty("password");
             }),
         );
     });
@@ -139,7 +139,7 @@ test.describe("sessions", async () => {
         const browser = await playwright.request.newContext({ baseURL });
         const login = await browser.post(`/api/token`, { data: { email, password } });
         expect(login.ok()).toBeTruthy();
-        const { token } = await login.json();
+        const { token } = await jsonOf(login, TOKEN_RESPONSE);
         const cookie = login.headersArray().find((h) => h.name.toLowerCase() === "set-cookie");
         expect(cookie?.value).toMatch(/HttpOnly/i);
 
@@ -205,7 +205,7 @@ test.describe("sign-ups at the same time can't share an email or a username", as
         );
         return Promise.all(
             responses.map(async (response) => {
-                const body: SignUpResponse = await response.json();
+                const body = await jsonOf(response, SIGN_UP_RESPONSE);
                 return { status: response.status(), body };
             }),
         );

@@ -7,7 +7,7 @@ import {
     findAccountsByUsernameOrEmail,
     setChosenUsername,
 } from "./account-repository";
-import { chooseUsername, createUser, signUpErrors } from "./sign-up";
+import { SIGN_UP_INPUT, chooseUsername, createUser, signUpErrors } from "./sign-up";
 
 jest.mock("./account-repository", () => ({
     createAccount: jest.fn(),
@@ -17,6 +17,21 @@ jest.mock("./account-repository", () => ({
 
 const headers = new Headers({ host: "localhost:3100" });
 const valid = { username: "alice", password: "Passw0rdx", email: "alice@example.com" };
+
+describe("SIGN_UP_INPUT", () => {
+    test("keeps the fields, and reads one that isn't text as empty, which is refused", () => {
+        const sent = { email: "a@example.com", password: "Passw0rd", username: "alice" };
+        expect(SIGN_UP_INPUT.parse({ ...sent, extra: 1 })).toEqual(sent);
+        const empty = { email: "", password: "", username: "" };
+        expect(SIGN_UP_INPUT.parse({})).toEqual(empty);
+        expect(SIGN_UP_INPUT.parse({ email: 1, password: null, username: ["a"] })).toEqual(empty);
+        expect(Object.keys(signUpErrors(empty, [])).sort()).toEqual([
+            "email",
+            "password",
+            "username",
+        ]);
+    });
+});
 
 describe("signUpErrors()", () => {
     test("a valid request with nothing taken has no errors", () => {

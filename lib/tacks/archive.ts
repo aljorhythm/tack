@@ -1,23 +1,21 @@
+import * as z from "zod";
 import { tagsFrom } from "./tags";
-import { titleFrom } from "./tack";
+import { TACK_JSON, titleFrom } from "./tack";
 import type { Tack } from "./tack";
 
 // The file a user downloads with all their tacks, and can import again.
 export const ARCHIVE_VERSION = 1;
 
-export type ArchivedTack = {
-    url: string;
-    tags: string[];
-    title: string | null;
-    created_at: string;
-};
+export const ARCHIVED_TACK = TACK_JSON.omit({ id: true, userId: true });
+export type ArchivedTack = z.infer<typeof ARCHIVED_TACK>;
 
-export type Archive = {
-    version: number;
-    exported_at: string;
-    username: string;
-    tacks: ArchivedTack[];
-};
+export const ARCHIVE = z.object({
+    version: z.literal(ARCHIVE_VERSION),
+    exported_at: z.iso.datetime(),
+    username: z.string(),
+    tacks: z.array(ARCHIVED_TACK),
+});
+export type Archive = z.infer<typeof ARCHIVE>;
 
 export type ImportableTack = {
     url: string;
@@ -26,7 +24,8 @@ export type ImportableTack = {
     created_at: Date;
 };
 
-export type ImportResponse = { imported: number; skipped: number };
+export const IMPORT_RESPONSE = z.object({ imported: z.number().int(), skipped: z.number().int() });
+export type ImportResponse = z.infer<typeof IMPORT_RESPONSE>;
 
 export function toArchive(username: string, tacks: Tack[], now: Date): Archive {
     return {
@@ -44,45 +43,50 @@ export function toArchive(username: string, tacks: Tack[], now: Date): Archive {
 
 export class InvalidArchiveError extends Error {}
 
-function parseTack(raw: any, index: number): ImportableTack {
-    const fail = (reason: string) => {
-        throw new InvalidArchiveError(`tack ${index + 1}: ${reason}`);
-    };
-    if (!raw || typeof raw !== "object") {
-        fail("is not an object");
+// What an import reads of a file: only what it needs, each refusal saying what's wrong.
+const IMPORTED_TACK = z.object(
+    {
+        url: z.string("url is missing").trim().min(1, "url is missing"),
+        tags: z.array(z.string("tags must be a list of text"), "tags must be a list of text"),
+        title: z.string("title must be text or empty").nullable(),
+        created_at: z
+            .string("created_at is not a date")
+            .refine((date) => !isNaN(new Date(date).getTime()), "created_at is not a date"),
+    },
+    "is not an object",
+);
+const IMPORTED_ARCHIVE = z.object(
+    {
+        version: z.literal(ARCHIVE_VERSION, {
+            error: (issue) => `unsupported export version: ${String(issue.input)}`,
+        }),
+        tacks: z.array(IMPORTED_TACK, "tacks must be a list"),
+    },
+    "not a tack export file",
+);
+
+// A file that isn't one throws the first thing wrong with it, and which tack it's in.
+function importedArchive(raw: unknown): z.infer<typeof IMPORTED_ARCHIVE> {
+    try {
+        return IMPORTED_ARCHIVE.parse(raw);
+    } catch (e) {
+        const [{ path, message }] = z.instanceof(z.ZodError).parse(e).issues;
+        const [field, index] = path;
+        throw new InvalidArchiveError(
+            field === "tacks" && typeof index === "number"
+                ? `tack ${index + 1}: ${message}`
+                : message,
+        );
     }
-    if (typeof raw.url !== "string" || !raw.url.trim()) {
-        fail("url is missing");
-    }
-    if (!Array.isArray(raw.tags) || raw.tags.some((tag: unknown) => typeof tag !== "string")) {
-        fail("tags must be a list of text");
-    }
-    if (raw.title !== null && typeof raw.title !== "string") {
-        fail("title must be text or empty");
-    }
-    const created_at = new Date(raw.created_at);
-    if (typeof raw.created_at !== "string" || isNaN(created_at.getTime())) {
-        fail("created_at is not a date");
-    }
-    return {
-        url: raw.url.trim(),
-        tags: tagsFrom(raw.tags),
-        title: titleFrom(raw.title),
-        created_at,
-    };
 }
 
-export function parseArchive(raw: any): ImportableTack[] {
-    if (!raw || typeof raw !== "object") {
-        throw new InvalidArchiveError("not a tack export file");
-    }
-    if (raw.version !== ARCHIVE_VERSION) {
-        throw new InvalidArchiveError(`unsupported export version: ${raw.version}`);
-    }
-    if (!Array.isArray(raw.tacks)) {
-        throw new InvalidArchiveError("tacks must be a list");
-    }
-    return raw.tacks.map(parseTack);
+export function parseArchive(raw: unknown): ImportableTack[] {
+    return importedArchive(raw).tacks.map((tack) => ({
+        url: tack.url,
+        tags: tagsFrom(tack.tags),
+        title: titleFrom(tack.title),
+        created_at: new Date(tack.created_at),
+    }));
 }
 
 // Two tacks with the same key are the same tack; import skips ones the user already has.

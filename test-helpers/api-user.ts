@@ -1,5 +1,7 @@
 import { faker } from "@faker-js/faker";
 import type { APIRequestContext } from "@playwright/test";
+import { TOKEN_RESPONSE } from "../lib/accounts/account";
+import { jsonOf } from "./json";
 import { generatePassword } from "./user";
 
 export async function signUp(request: APIRequestContext): Promise<{
@@ -21,14 +23,14 @@ export async function signUp(request: APIRequestContext): Promise<{
         data: userData,
     });
 
-    const response = await (
+    const { token } = await jsonOf(
         await request.post(`/api/token`, {
             data: userData,
-        })
-    ).json();
-    const body = await response;
+        }),
+        TOKEN_RESPONSE,
+    );
     return {
-        token: body.token || "",
+        token,
         username,
         email,
         password,
