@@ -10,8 +10,8 @@ Product decisions, such as tags having no spaces, stay in [product.md](../../pro
 here is for a technical choice that's expensive to reverse: storage, hosting, sign-in, how the app
 is built and deployed.
 
--   [0001](0001-record-architecture-decisions.md): Record architecture decisions. Proposed.
+-   [0001](0001-record-architecture-decisions.md): Record architecture decisions. Accepted.
 -   [0002](0002-api-reference-from-zod-schemas.md): Make the API reference from zod schemas, not
-    from inferred types. Proposed.
+    from inferred types. Accepted.
 -   [0003](0003-previews-use-their-own-database.md): Previews start on a new database,
-    `tack-preview`. Proposed.
+    `tack-preview`. Accepted.
