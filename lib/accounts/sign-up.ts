@@ -1,6 +1,16 @@
 import validator from "validator";
-import { AccountTakenError, EMAIL_TAKEN, USERNAME_TAKEN } from "./account";
-import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
+import {
+    AccountTakenError,
+    EMAIL_TAKEN,
+    USERNAME_INVALID,
+    USERNAME_TAKEN,
+    UsernameRefusedError,
+} from "./account";
+import {
+    createAccount,
+    findAccountsByUsernameOrEmail,
+    setChosenUsername,
+} from "./account-repository";
 import { isValidPassword } from "./password";
 
 // Signing up: checks the username, password and email, and that neither is taken.
@@ -12,14 +22,17 @@ export type CreateUserRequest = {
 
 type SignUpErrors = { [field: string]: string };
 
+const isValidUsername = (username: unknown): username is string =>
+    typeof username === "string" && validator.isAlphanumeric(username);
+
 // The rule: every problem with the request at once, given the accounts that share its username or email.
 export function signUpErrors(
     request: CreateUserRequest,
     existing: { username: string; email: string }[],
 ): SignUpErrors {
     const errors: SignUpErrors = {};
-    if (!request.username || !validator.isAlphanumeric(request.username)) {
-        errors["username"] = "username must be non-empty alphanumeric";
+    if (!isValidUsername(request.username)) {
+        errors["username"] = USERNAME_INVALID;
     }
     if (!isValidPassword(request.password)) {
         errors["password"] =
@@ -57,4 +70,18 @@ export async function createUser(
         }
         throw e;
     }
+}
+
+// Choosing the username of an account made with Google: the same rules as signing up, once.
+export async function chooseUsername(id: string, username: unknown): Promise<string> {
+    if (!isValidUsername(username)) {
+        throw new UsernameRefusedError(USERNAME_INVALID);
+    }
+    const result = await setChosenUsername(id, username);
+    if (result !== "chosen") {
+        throw new UsernameRefusedError(
+            result === "taken" ? USERNAME_TAKEN : "username already chosen",
+        );
+    }
+    return username;
 }

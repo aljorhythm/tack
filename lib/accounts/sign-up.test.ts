@@ -1,13 +1,18 @@
 /**
  * @jest-environment node
  */
-import { AccountTakenError } from "./account";
-import { createAccount, findAccountsByUsernameOrEmail } from "./account-repository";
-import { createUser, signUpErrors } from "./sign-up";
+import { AccountTakenError, UsernameRefusedError } from "./account";
+import {
+    createAccount,
+    findAccountsByUsernameOrEmail,
+    setChosenUsername,
+} from "./account-repository";
+import { chooseUsername, createUser, signUpErrors } from "./sign-up";
 
 jest.mock("./account-repository", () => ({
     createAccount: jest.fn(),
     findAccountsByUsernameOrEmail: jest.fn(),
+    setChosenUsername: jest.fn(),
 }));
 
 const headers = new Headers({ host: "localhost:3100" });
@@ -102,5 +107,37 @@ describe("createUser()", () => {
         const failure = new Error("database down");
         create.mockRejectedValue(failure);
         await expect(createUser(valid, headers)).rejects.toBe(failure);
+    });
+});
+
+describe("chooseUsername()", () => {
+    const set = jest.mocked(setChosenUsername);
+
+    afterEach(() => jest.resetAllMocks());
+
+    test("sets it on the account", async () => {
+        set.mockResolvedValue("chosen");
+        expect(await chooseUsername("account-1", "alice")).toBe("alice");
+        expect(set).toHaveBeenCalledWith("account-1", "alice");
+    });
+
+    test("refuses what sign-up would, without trying", async () => {
+        for (const username of ["", "al ice", 1, undefined]) {
+            await expect(chooseUsername("account-1", username)).rejects.toThrow(
+                new UsernameRefusedError("username must be non-empty alphanumeric"),
+            );
+        }
+        expect(set).not.toHaveBeenCalled();
+    });
+
+    test("says when it's taken, or was chosen before", async () => {
+        set.mockResolvedValue("taken");
+        await expect(chooseUsername("account-1", "alice")).rejects.toThrow(
+            "username already taken",
+        );
+        set.mockResolvedValue("not pending");
+        await expect(chooseUsername("account-1", "alice")).rejects.toThrow(
+            "username already chosen",
+        );
     });
 });

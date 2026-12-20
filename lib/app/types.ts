@@ -4,6 +4,9 @@ import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
 
 // What a signed-in user can do: their account, their tacks, and reading pages.
 export interface User {
+    // made with Google, username still to be chosen
+    usernamePending?: boolean;
+    chooseUsername(username: unknown): Promise<string>;
     deleteMyTack(tackId: string): Promise<boolean>;
     getTacksByUserId(username: string, query?: string | null): Promise<Tack[]>;
     getUserByUsername(username: string | null): Promise<User | null>;

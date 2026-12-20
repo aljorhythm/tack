@@ -18,6 +18,7 @@ import {
 import type { DbUser } from "../accounts/account-repository";
 import { findAccount, findAccountById } from "../accounts/account-repository";
 import type { UserType } from "../accounts/account";
+import { chooseUsername } from "../accounts/sign-up";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
 import { mergeTags, parseTackInput, titleFrom } from "../tacks/tack";
 import { getText, getTitle } from "../page-content/page-content";
@@ -33,11 +34,19 @@ export class UserClass implements User {
     id: string;
     email: string;
     username: string;
+    usernamePending?: boolean;
 
     constructor(createFrom: ConstructUserFrom) {
         this.id = createFrom.id;
         this.email = createFrom.email;
         this.username = createFrom.username;
+        if (createFrom.usernamePending) {
+            this.usernamePending = true;
+        }
+    }
+
+    async chooseUsername(username: unknown): Promise<string> {
+        return await chooseUsername(this.id, username);
     }
 
     async deleteMyTack(tackId: string): Promise<boolean> {

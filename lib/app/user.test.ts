@@ -21,6 +21,7 @@ jest.mock("../tacks/tack-repository", () => ({
 jest.mock("../accounts/account-repository", () => ({
     findAccount: jest.fn(),
     findAccountById: jest.fn(),
+    setChosenUsername: jest.fn(),
 }));
 jest.mock("../page-content/page-content", () => ({
     getText: jest.fn(),
@@ -53,6 +54,14 @@ test("editing tags: a double space or a lone # adds no empty tag", () => {
 
 test("toObject is the account without anything else", () => {
     expect(me().toObject()).toEqual(account);
+});
+
+test("an account made with Google says its username is still to be chosen, and sets it", async () => {
+    const pending = new UserClass({ ...account, usernamePending: true });
+    expect(pending.usernamePending).toBe(true);
+    accountRepo.setChosenUsername.mockResolvedValue("chosen");
+    expect(await pending.chooseUsername("me2")).toBe("me2");
+    expect(accountRepo.setChosenUsername).toHaveBeenCalledWith(userId, "me2");
 });
 
 describe("adding a tack", () => {

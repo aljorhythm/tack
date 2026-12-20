@@ -1,8 +1,12 @@
-import type { NextPage } from "next";
+import type { GetServerSideProps, NextPage } from "next";
 import { useState } from "react";
+import GoogleButton from "../components/google-button";
+import { googleClient } from "../lib/identity/google";
 import useSessionUser from "../lib/client/useSessionUser";
 
-const Login: NextPage = () => {
+type Props = { google: boolean; googleFailed: boolean };
+
+const Login: NextPage<Props> = ({ google, googleFailed }) => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [_, isLoggedIn, hookLogin, loginErrorMessage] = useSessionUser();
@@ -15,6 +19,13 @@ const Login: NextPage = () => {
         <div className="place-self-center w-96">
             {!isLoggedIn ? (
                 <>
+                    {googleFailed && (
+                        <p role="alert" className="mb-4 text-sm text-red-700">
+                            Google sign-in didn&apos;t work. Try again, or log in with your
+                            password.
+                        </p>
+                    )}
+                    {google && <GoogleButton />}
                     <div>
                         <label
                             htmlFor="email"
@@ -64,5 +75,10 @@ const Login: NextPage = () => {
         </div>
     );
 };
+
+// Google (or Better Auth) sends a sign-in that failed back here with ?error=
+export const getServerSideProps: GetServerSideProps<Props> = async ({ query }) => ({
+    props: { google: googleClient() !== null, googleFailed: query.error !== undefined },
+});
 
 export default Login;

@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import validator from "validator";
 import * as z from "zod";
 import { database } from "../shared/mongodb";
+import { googleClient, withUsername } from "./google";
 import { consumeLoginCode } from "./login-link-repository";
 import log, { logError } from "../../log";
 
@@ -37,6 +38,7 @@ const loginLinks = () => ({
 });
 
 function makeAuth() {
+    const google = googleClient();
     return betterAuth({
         secret: process.env.AUTH_TOKEN_SECRET,
         // its message only: Better Auth's details can quote an email or username (a duplicate key)
@@ -53,7 +55,23 @@ function makeAuth() {
         // WebKit refuses them
         advanced: { useSecureCookies: process.env.VERCEL === "1" },
         database: mongodbAdapter(database()),
-        user: { modelName: "users" },
+        user: {
+            modelName: "users",
+            additionalFields: {
+                // made with Google, and its owner hasn't chosen a username yet
+                usernamePending: { type: "boolean", required: false, input: false },
+            },
+        },
+        databaseHooks: {
+            user: { create: { before: async (user) => ({ data: withUsername(user) }) } },
+        },
+        socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
+        account: {
+            // Google signs in to the account that has its (verified) email, though tack never checked
+            // that whoever signed up with that email owns it: accepted (product.md, 2026-12-20)
+            accountLinking: { requireLocalEmailVerified: false },
+        },
+        onAPIError: { errorURL: "/login" },
         emailAndPassword: {
             enabled: true,
             autoSignIn: false,
