@@ -11,17 +11,14 @@ through. If accounts already share an email or a username, MongoDB can't build t
 logs `no unique index on users.<field>: accounts may already share one (DuplicateKey)` and carries
 on without it.
 
-main's API tests against the Vercel preview make 3 accounts with one email, which suggests the
-previews' database has no unique index, likely because earlier runs already left duplicates.
+main's runs have passed since 1285e8a (2026-12-19), concurrent sign-up tests included, which
+suggests the indexes are now in place; the check below confirms it.
 
-1. After this is on `main`, the user runs **database check** (Actions → "database check (read-only)"
-   → Run workflow) with `preview`, then with `production`. It prints the indexes on `users` and the
+1. Once `db-check.yml` is on `main` (`db-check-workflow.md`), the user runs **database check**
+   (Actions → "database check (read-only)" → Run workflow) with `production`. The previews use the
+   same database until `previews-own-database.md` is done. It prints the indexes on `users` and the
    emails and usernames more than one account shares, as counts and account ids.
-2. If both indexes show `unique` and nothing is shared: delete this file and
-   `main-deploy-failing.md` once main's run passes.
-3. If accounts share one: deciding which keeps it (and what happens to the other's tacks) is a
-   database write, so it's the user's call. On the previews' database (test accounts only) deleting
-   the extra test accounts is likely fine; on prod, decide account by account.
-
-Also for the user: limit Doppler `tack/prd` to the CI service token, so a local Doppler login can't
-read it.
+2. If both indexes show `unique` and nothing is shared: delete this file.
+3. If accounts share one: deciding which keeps it (and what happens to the other's tacks) is a prod
+   write, so it's the user's call, through a CI workflow on `main`. Shared ones left by main's test
+   runs are test accounts; real ones are decided account by account.
