@@ -64,7 +64,8 @@ Follow the `dev-loop` skill. For tack:
     `tack-check` (the unit tests, once) and a build, which work offline; external and browser tests
     are left to CI.
 -   **The post-merge hook** (`.githooks/post-merge`) runs `tack-skills-install` after a pull that
-    changed `skills-lock.json`, in the main checkout only (not a linked worktree).
+    changed `skills-lock.json`, in the main checkout only (not a linked worktree). Its logic is
+    `scripts/post-merge.mts`, copied from devtools' `shared/`: never edit the copy.
 
 ## CI and deploys
 
