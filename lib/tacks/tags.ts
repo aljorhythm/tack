@@ -40,10 +40,9 @@ export class InvalidTagRenameError extends Error {}
 
 // A rename request's body, checked: `from` is one of your tags as stored, `to` the name typed for it.
 export function parseTagRename(body: unknown): { from: string; to: string } {
-    const { from, to } = (typeof body === "object" && body !== null ? body : {}) as Record<
-        string,
-        unknown
-    >;
+    const fields = typeof body === "object" && body !== null ? body : {};
+    const from = "from" in fields ? fields.from : undefined;
+    const to = "to" in fields ? fields.to : undefined;
     if (typeof from !== "string" || from === "" || typeof to !== "string") {
         throw new InvalidTagRenameError("send the tag to rename (from) and its new name (to)");
     }

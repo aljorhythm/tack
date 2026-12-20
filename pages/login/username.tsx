@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { findUserById } from "../../lib/app/user";
 import api from "../../lib/client/api";
 import { getSessionUser } from "../../lib/web/request";
-import type { TackApiRequest } from "../../lib/web/request";
+import { errorMessage } from "../../lib/shared/error-message";
 
 // The last step of a first sign-in with Google. Every other page leads here until it's done.
 export default function ChooseUsername() {
@@ -18,7 +18,7 @@ export default function ChooseUsername() {
         try {
             router.push(`/profile/${await api.chooseUsername(username)}`);
         } catch (refused) {
-            setError((refused as Error).message);
+            setError(errorMessage(refused));
         }
     }
 
@@ -59,7 +59,7 @@ export default function ChooseUsername() {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ req }) => {
-    const user = await getSessionUser(req as TackApiRequest, findUserById);
+    const user = await getSessionUser(req, findUserById);
     if (user?.usernamePending) {
         return { props: {} };
     }

@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import * as z from "zod";
 import { isAPIError } from "better-auth/api";
 import { auth } from "../../../lib/identity/auth";
 import { loginLinkUrl } from "../../../lib/web/login-link";
@@ -29,6 +30,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return;
     }
     passOnCookies(used, res);
-    const { username } = (await used.json()) as { username: string };
+    const { username } = z.object({ username: z.string() }).parse(await used.json());
     res.redirect(303, `/profile/${encodeURIComponent(username)}`);
 }

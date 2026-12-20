@@ -2,7 +2,6 @@
  * @jest-environment node
  */
 import http from "node:http";
-import type { AddressInfo } from "node:net";
 import { getTitle, pageTitle } from "./page-content";
 
 describe("pageTitle()", () => {
@@ -39,7 +38,11 @@ async function slowPage(delayMs: number) {
         }, delayMs);
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    const { port } = server.address() as AddressInfo;
+    const address = server.address();
+    if (address === null || typeof address === "string") {
+        throw new Error("the test server isn't listening on a port");
+    }
+    const { port } = address;
     return {
         url: `http://127.0.0.1:${port}/`,
         seen,

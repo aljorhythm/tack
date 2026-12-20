@@ -13,7 +13,7 @@ export type TagQuery =
 
 type Token = { kind: "tag"; tag: string } | { kind: "(" | ")" | "|" | "&" | "-" };
 
-const OPERATORS = "()|&";
+const OPERATORS = ["(", ")", "|", "&"] as const;
 // where a bare (unquoted) term ends
 const TERM_END = /[\s()|&"]/;
 
@@ -22,10 +22,11 @@ function tokenize(query: string): Token[] {
     let i = 0;
     while (i < query.length) {
         const char = query[i];
+        const operator = OPERATORS.find((op) => op === char);
         if (/\s/.test(char)) {
             i++;
-        } else if (OPERATORS.includes(char)) {
-            tokens.push({ kind: char as "(" | ")" | "|" | "&" });
+        } else if (operator) {
+            tokens.push({ kind: operator });
             i++;
         } else if (char === '"') {
             const close = query.indexOf('"', i + 1);

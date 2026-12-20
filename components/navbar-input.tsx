@@ -97,7 +97,7 @@ export default function NavbarInput({ username }: { username: string }) {
     });
 
     function tackCommandHandler(event: Event) {
-        if ((event as CustomEvent).detail.command === Command.focus_nav_add) {
+        if (event instanceof CustomEvent && event.detail.command === Command.focus_nav_add) {
             focusAtEnd((tacking ? urlRef : searchRef).current);
         }
     }
@@ -137,9 +137,9 @@ export default function NavbarInput({ username }: { username: string }) {
 
     // the search field's text and pastes bubble up here, so TagSearchInput needn't know about urls
     function onSearchChange(event: FormEvent<HTMLDivElement>) {
-        const { value } = event.target as HTMLInputElement;
-        if (isUrlStart(value)) {
-            startTack(value);
+        const field = event.target;
+        if (field instanceof HTMLInputElement && isUrlStart(field.value)) {
+            startTack(field.value);
         }
     }
 

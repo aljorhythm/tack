@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import api from "../lib/client/api";
+import { errorMessage } from "../lib/shared/error-message";
 import { tagName } from "../lib/tacks/tags";
 import { EditIcon } from "./tack-item";
 
@@ -42,7 +43,7 @@ export default function TagTile({ tag, count, username, otherTags, onRenamed }: 
             setEditing(false);
             onRenamed();
         } catch (e) {
-            setError((e as Error).message);
+            setError(errorMessage(e));
         } finally {
             setSaving(false);
         }

@@ -1,3 +1,4 @@
+import { SignUpRefusedError } from "../accounts/account";
 import api from "./api";
 
 describe("api.getMe", () => {
@@ -88,7 +89,10 @@ describe("api calls", () => {
 
         const refused = { errors: [{ field: "email", message: "taken" }] };
         answer(400, refused);
-        await expect(api.signUp("me@example.com", "pw", "me")).rejects.toEqual(refused);
+        await expect(api.signUp("me@example.com", "pw", "me")).rejects.toMatchObject(refused);
+        await expect(api.signUp("me@example.com", "pw", "me")).rejects.toBeInstanceOf(
+            SignUpRefusedError,
+        );
     });
 
     test("login gives the token, or throws the error when refused", async () => {

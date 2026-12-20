@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import useSessionUser from "../lib/client/useSessionUser";
 import Navbar from "./navbar";
+import type { UserType } from "../lib/accounts/account";
 
 jest.mock("../lib/client/useSessionUser");
 jest.mock(
@@ -18,9 +19,9 @@ jest.mock(
         },
 );
 
-const session = useSessionUser as jest.MockedFunction<typeof useSessionUser>;
-const signedIn = (user: { username: string } | null) =>
-    session.mockReturnValue([user as never, true, jest.fn(), null, jest.fn()]);
+const session = jest.mocked(useSessionUser);
+const signedIn = (user: UserType | null) =>
+    session.mockReturnValue([user, true, jest.fn(), null, jest.fn()]);
 
 describe("Navbar", () => {
     beforeEach(() => jest.clearAllMocks());
@@ -34,7 +35,7 @@ describe("Navbar", () => {
     });
 
     test("logged in: the input, and your name opening settings; no log out in the header", () => {
-        signedIn({ username: "demo" });
+        signedIn({ id: "1", email: "demo@example.com", username: "demo" });
         const rendered = render(<Navbar />);
         expect(rendered.getByText("input for demo")).toBeVisible();
         expect(rendered.getByRole("link", { name: "demo" })).toHaveAttribute("href", "/settings");

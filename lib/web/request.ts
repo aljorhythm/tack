@@ -39,7 +39,7 @@ export function sessionHeaders(req: { headers: TackApiRequest["headers"] }): Hea
 }
 
 export async function getSessionUser(
-    req: TackApiRequest,
+    req: { headers: TackApiRequest["headers"] },
     findUserById: FindUserById,
 ): Promise<User | null> {
     let id;
@@ -80,7 +80,7 @@ export const getTackServerSideProps = function (
     notLoggedInUserConstructor: new () => NotLoggedInUser,
 ): GetServerSideProps {
     const wrapped: GetServerSideProps = async function (context: TackServerSidePropsContext) {
-        const user = await getSessionUser(context.req as TackApiRequest, findUserById);
+        const user = await getSessionUser(context.req, findUserById);
         if (user?.usernamePending) {
             return { redirect: { destination: "/login/username", permanent: false } };
         }
@@ -139,7 +139,10 @@ export function withUser(
 }
 
 // Copies the cookies a Better Auth response sets (the session) onto a Next API response.
-export function passOnCookies(from: Response, res: Pick<NextApiResponse, "setHeader">): void {
+export function passOnCookies(
+    from: { headers: Pick<Headers, "getSetCookie"> },
+    res: Pick<NextApiResponse, "setHeader">,
+): void {
     const cookies = from.headers.getSetCookie();
     if (cookies.length > 0) {
         res.setHeader("Set-Cookie", cookies);

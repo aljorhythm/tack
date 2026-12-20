@@ -31,7 +31,8 @@ const loginLinks = () => ({
                 }
                 const session = await ctx.context.internalAdapter.createSession(user.id);
                 await setSessionCookie(ctx, { session, user });
-                return ctx.json({ username: (user as { username?: string }).username ?? "" });
+                const username = "username" in user ? user.username : undefined;
+                return ctx.json({ username: typeof username === "string" ? username : "" });
             },
         ),
     },

@@ -187,10 +187,8 @@ describe("TagSidebar", () => {
     test("in the phone's chip row, the active tag is scrolled into sight", () => {
         const scrolledTo = jest.fn();
         const proto = HTMLUListElement.prototype;
-        const restore = (["scrollWidth", "clientWidth", "scrollLeft"] as const).map((name) => [
-            name,
-            Object.getOwnPropertyDescriptor(Element.prototype, name),
-        ]);
+        // set on the list's prototype here, deleted after so Element's own show through again
+        const overridden = ["scrollWidth", "clientWidth", "scrollLeft"];
         Object.defineProperty(proto, "scrollWidth", { configurable: true, get: () => 600 });
         Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => 300 });
         Object.defineProperty(proto, "scrollLeft", {
@@ -204,8 +202,8 @@ describe("TagSidebar", () => {
             );
             expect(scrolledTo).toHaveBeenCalledWith(-16);
         } finally {
-            for (const [name] of restore) {
-                delete (proto as unknown as Record<string, unknown>)[name as string];
+            for (const name of overridden) {
+                Reflect.deleteProperty(proto, name);
             }
         }
     });

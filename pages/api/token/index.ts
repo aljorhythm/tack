@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import * as z from "zod";
 import { isAPIError } from "better-auth/api";
 import { auth } from "../../../lib/identity/auth";
 import { passOnCookies, sessionHeaders } from "../../../lib/web/request";
@@ -31,6 +32,6 @@ export default async function handler(
         return;
     }
     passOnCookies(signedIn, res);
-    const { token } = (await signedIn.json()) as { token: string };
+    const { token } = z.object({ token: z.string() }).parse(await signedIn.json());
     res.status(200).json({ token });
 }

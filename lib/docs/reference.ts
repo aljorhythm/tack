@@ -16,6 +16,19 @@ type JsonSchema = {
     additionalProperties?: boolean;
 };
 
+// What reference.ts reads of a JSON schema; other keywords (formats, patterns) are kept as they are.
+const JSON_SCHEMA: z.ZodType<JsonSchema> = z.lazy(() =>
+    z.looseObject({
+        type: z.union([z.string(), z.array(z.string())]).optional(),
+        const: z.unknown().optional(),
+        description: z.string().optional(),
+        properties: z.record(z.string(), JSON_SCHEMA).optional(),
+        required: z.array(z.string()).optional(),
+        items: JSON_SCHEMA.optional(),
+        additionalProperties: z.boolean().optional(),
+    }),
+);
+
 // Without "no other fields": the tests hold tack to that, but clients should expect new ones.
 function jsonSchema(schema: z.ZodType): JsonSchema {
     const { $schema: _, ...json } = z.toJSONSchema(schema, {
@@ -23,7 +36,7 @@ function jsonSchema(schema: z.ZodType): JsonSchema {
             delete jsonSchema.additionalProperties;
         },
     });
-    return json as JsonSchema;
+    return JSON_SCHEMA.parse(json);
 }
 
 function typeName(schema: JsonSchema): string {
@@ -161,7 +174,7 @@ function operation(endpoint: Endpoint) {
 
 // The OpenAPI 3.1 document, for API clients, generators and agents.
 export function openApi(endpoints: Endpoint[], version: string) {
-    const paths: Record<string, Record<string, unknown>> = {};
+    const paths: Record<string, Record<string, ReturnType<typeof operation>>> = {};
     for (const endpoint of endpoints) {
         paths[endpoint.path] = {
             ...paths[endpoint.path],

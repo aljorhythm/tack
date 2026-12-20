@@ -1,8 +1,8 @@
 import fetch from "node-fetch";
 import { parse } from "node-html-parser";
-import type { AxiosError } from "axios";
 import axios from "axios";
 import { log } from "../../log";
+import { errorMessage } from "../shared/error-message";
 
 // Many sites refuse or strip a bare HTTP client, so ask like a browser does.
 const BROWSER_HEADERS = {
@@ -43,7 +43,7 @@ export async function getTitle(
         });
         return pageTitle(String(response.data));
     } catch (e) {
-        log("getTitle", url, (e as AxiosError).message);
+        log("getTitle", url, errorMessage(e));
         return null;
     }
 }
