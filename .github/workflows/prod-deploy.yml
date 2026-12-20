@@ -64,4 +64,13 @@ jobs:
                   exit 1
             - name: Check prod offers Google sign-in
               if: env.GOOGLE_CLIENT_ID != '' && env.GOOGLE_CLIENT_SECRET != ''
-              run: curl -sf -m 30 --retry 3 "$PROD_URL/login" | grep -q "Sign in with Google"
+              # retried: right after the switch, prod can still answer with the old login page
+              run: |
+                  for i in $(seq 1 20); do
+                      if curl -s -m 10 "$PROD_URL/login" | grep "Sign in with Google" > /dev/null; then
+                          echo "the login page has the button"; exit 0
+                      fi
+                      sleep 6
+                  done
+                  echo "no Google button on prod's login page" >&2
+                  exit 1
