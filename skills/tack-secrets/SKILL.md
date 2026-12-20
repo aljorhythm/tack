@@ -51,12 +51,12 @@ tack-doppler dev run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present' 
 tack-doppler dev secrets --only-names                                             # names, never values
 ```
 
-**Always `tack-doppler <config>`, never bare `doppler`.** It runs `scripts/doppler.sh`, which names
-`--project tack --config <config>` on every call and ignores the machine's defaults (`DOPPLER_*`
-variables, a `doppler setup` for a folder or for `/`). A session worktree is a new folder that no
-`doppler setup` linked, so a bare `doppler run` there reaches whatever the machine defaults to, and
-keys that exist look missing. _(Source: yat6-me, a cloud session defaulted to another project,
-2026-12-13; carried to tack, 2026-12-20.)_
+**Always `tack-doppler <config>`, never bare `doppler`.** It runs `scripts/doppler.mts` (copied from
+devtools, never edited here), which names `--project tack --config <config>` on every call and
+ignores the machine's defaults (`DOPPLER_*` variables, a `doppler setup` for a folder or for `/`). A
+session worktree is a new folder that no `doppler setup` linked, so a bare `doppler run` there
+reaches whatever the machine defaults to, and keys that exist look missing. _(Source: yat6-me, a
+cloud session defaulted to another project, 2026-12-13; carried to tack, 2026-12-20.)_
 
 ## Rules
 

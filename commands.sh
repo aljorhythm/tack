@@ -92,10 +92,10 @@ tack-evidence() (                                                               
 )
 
 # ── secrets (Doppler project tack: configs dev, stg, prd; see the tack-secrets skill) ───────────────────────
-# Every Doppler call goes through tack-doppler (scripts/doppler.sh): it always names the project and config and ignores
+# Every Doppler call goes through tack-doppler (scripts/doppler.mts, copied from devtools): it always names the project and config and ignores
 # the machine's defaults (DOPPLER_* variables, a `doppler setup` for this folder or for /), so the same command reaches
 # the same secrets in any checkout or session worktree. One-time per machine: doppler login.
-tack-doppler() { bash "$TACK_ROOT/scripts/doppler.sh" "$@"; }                      # <dev|stg|prd> <doppler args> [-- cmd]
+tack-doppler() { node "$TACK_ROOT/scripts/doppler.mts" --app tack --configs dev,stg,prd "$@"; }          # <dev|stg|prd> <doppler args> [-- cmd]
 tack-secrets-check() (                                                             # which keys are present? (never prints values)
   cd "$TACK_ROOT" || exit 1
   # tack/dev only: prod secrets are for CI (tack-secrets skill)
