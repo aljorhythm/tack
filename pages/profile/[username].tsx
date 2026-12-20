@@ -1,7 +1,6 @@
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
-import type { ChangeEvent } from "react";
-import { FaCopy, FaDownload, FaUpload } from "react-icons/fa";
+import { FaCopy } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
 import Link from "next/link";
 import TagSidebar, { hasSearch } from "../../components/tag-sidebar";
@@ -10,8 +9,6 @@ import SearchSummary from "../../components/search-summary";
 import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../lib/tacks/tag-boxes";
 import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
 import { useToast } from "../../components/toast";
-import api from "../../lib/client/api";
-import { errorMessage } from "../../lib/shared/error-message";
 import NotLoggedInUserClass from "../../lib/app/visitor";
 import type { Tack } from "../../lib/tacks/tack";
 import { findUserById } from "../../lib/app/user";
@@ -55,26 +52,6 @@ const Profile: NextPage<Props> = ({
         );
 
         toast("copied to clipboard", 600);
-    }
-
-    async function importFile(event: ChangeEvent<HTMLInputElement>) {
-        const input = event.target;
-        const file = input.files?.[0];
-        if (!file) {
-            return;
-        }
-        try {
-            const { imported, skipped } = await api.importTacks(JSON.parse(await file.text()));
-            toast(
-                `imported ${imported} tacks` + (skipped ? `, ${skipped} already there` : ""),
-                3000,
-            );
-            router.replace(router.asPath);
-        } catch (e) {
-            toast(`import failed: ${errorMessage(e)}`, 5000);
-        } finally {
-            input.value = "";
-        }
     }
 
     const actionClass =
@@ -146,34 +123,6 @@ const Profile: NextPage<Props> = ({
                     >
                         <FaCopy />
                     </button>
-                    {isOwner ? (
-                        <>
-                            <a
-                                className={`export-tacks ${actionClass}`}
-                                href="/api/user/export"
-                                download
-                                title="download all my tacks"
-                                aria-label="download all my tacks"
-                            >
-                                <FaDownload />
-                            </a>
-                            <label
-                                className={`import-tacks ${actionClass}`}
-                                title="import tacks from a downloaded file"
-                                aria-label="import tacks from a downloaded file"
-                            >
-                                <FaUpload />
-                                <input
-                                    type="file"
-                                    accept="application/json,.json"
-                                    className="hidden"
-                                    onChange={importFile}
-                                />
-                            </label>
-                        </>
-                    ) : (
-                        <></>
-                    )}
                 </div>
             </header>
             <TagSidebar

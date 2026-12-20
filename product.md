@@ -226,9 +226,10 @@ counts, and day-first dates (`28 Nov 2026`).
 
 ### Your data is yours to take (2026-12-03)
 
-From your own profile you can download all your tacks as one versioned JSON file and import it into
-any account. Import skips tacks you already have (same url and time), so importing twice is safe.
-The file has no ids, so it moves between accounts and databases.
+From settings you can download all your tacks as one versioned JSON file and import it into any
+account (until 2026-12-20 both were on your own profile). Import skips tacks you already have (same
+url and time), so importing twice is safe. The file has no ids, so it moves between accounts and
+databases.
 
 -   **Why:** tack had no way to back up or move data; the first need after three years dormant was a
     safe copy.
