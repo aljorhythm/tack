@@ -31,7 +31,7 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     `.dev-db/`) and use a dev-only `AUTH_TOKEN_SECRET`. Real secrets live in Doppler; see the
     `tack-secrets` skill.
 -   **Stack:** Next.js 16 (pages router, Turbopack, API routes with `next-connect`), React 19,
-    TypeScript 5.9, MongoDB driver 4.17, Tailwind 3.
+    TypeScript 5.9, MongoDB driver 7, Tailwind 3.
 -   **Type-only imports use `import type`** (`verbatimModuleSyntax` is on): Turbopack loads every
     import at runtime, and a type-only module has nothing to load. Types live in `.ts` files, not
     `.d.ts`; global declarations go in `types/`.
@@ -86,6 +86,24 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     it calls `prod-deploy.yml`, which deploys https://tack.vercel.app and checks that `/api/health`
     reports the merged commit. `prod-deploy.yml` can also be run by hand.
 
+**Which database:** each environment has its own.
+
+| Where            | `MONGODB_URI`                             | Database       |
+| ---------------- | ----------------------------------------- | -------------- |
+| Prod             | Vercel's, for Production                  | `tack`         |
+| Vercel previews  | Vercel's, for all other environments      | `tack-preview` |
+| Local, PR checks | none: a local MongoDB (`with-dev-db.mjs`) | `tack`         |
+
+-   `/api/health` names the one in use, and `main.yml` won't test a preview that isn't on
+    `tack-preview`. Why: [ADR 0003](docs/adr/0003-previews-use-their-own-database.md).
+-   **To look at prod's,** run the **database check (read-only)** workflow on `main`
+    (`gh workflow run db-check.yml`). It prints only index names and counts, as CI logs are public.
+    Add a count to `scripts/db-check.mjs` rather than connecting from a laptop.
+-   **Unique indexes** on `users.email` and `users.username` stop two sign-ups at the same time from
+    sharing one. tack makes them at startup (`email_1`, `username_1`) and Better Auth makes its own
+    (`users_email_uidx`, `users_username_uidx`). MongoDB can't build one while accounts already
+    share a value: if the "sign-ups at the same time" tests fail, check that first.
+
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account
 (`tack-evidence`, see the `tack-preview` skill). They go under the PR template's **Evidence**
@@ -126,7 +144,7 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   web/                request.ts: puts req.user on API requests and context.user on pages
   docs/               the API as documented (api.ts): /docs and /api/openapi are made from it
   client/             browser side: api.ts (API calls), useSessionUser.ts
-  shared/             mongodb.ts (the connection)
+  shared/             mongodb.ts (the connection), database-name.ts (which database)
 components/           React components (+ their tests)
 test-helpers/         sign-up/login and tack helpers shared by API and browser tests
 api-tests/            API tests (Playwright)
