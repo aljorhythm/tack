@@ -141,7 +141,8 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   identity/           sign-in and sessions (Better Auth, auth.ts) and login links
   app/                joins across subdomains, what a person can do: user.ts (UserClass, a
                       signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
-  web/                request.ts: puts req.user on API requests and context.user on pages
+  web/                request.ts: puts req.user on API requests and context.user on pages;
+                      checked.ts: refuses a request that isn't what its schema says (a 400)
   docs/               the API as documented (api.ts): /docs and /api/openapi are made from it
   client/             browser side: api.ts (API calls), useSessionUser.ts
   shared/             mongodb.ts (the connection), database-name.ts (which database)
@@ -158,8 +159,9 @@ commands.sh           everyday commands as tack-* shell functions (source it)
 
 -   **New thing a logged-in user can do:** add a method to the `User` interface (`lib/app/types.ts`)
     and `UserClass` (`lib/app/user.ts`), keep its rules in a pure function in the subdomain that
-    owns them with unit tests, add a thin handler under `pages/api/`, and an API test that signs up
-    its own user.
+    owns them with unit tests, add a thin handler under `pages/api/` that checks its request
+    (`checked()`) with the schema that documents it (`lib/docs/api.ts`), and an API test that signs
+    up its own user.
 -   **New page or UI:** a browser test in `e2e-tests/` first; show owner-only controls from a
     server-computed prop.
 -   **New field on a tack:** update `Tack` and `DbTack` (`lib/tacks/tack.ts`, `tack-repository.ts`),

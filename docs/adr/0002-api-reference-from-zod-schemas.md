@@ -36,7 +36,7 @@ Tools considered on 2026-12-20, from their docs and npm pages; none was tried on
 
 -   The description is written by hand, but a wrong answer schema or a missing endpoint fails a
     test. Summaries and explanations aren't checked.
--   Requests still aren't checked when they arrive. The next step, not done yet, is to move each
-    description into its endpoint and have the endpoint run on it:
-    [endpoints-run-on-their-schemas](../../todo/endpoints-run-on-their-schemas.md).
+-   Requests weren't checked on arrival when this was decided. Since then, endpoints check them with
+    the same schemas (`lib/web/checked.ts`), which stay in `lib/docs/api.ts`: importing them from
+    the endpoints would bring the database into the docs and tests.
 -   Revisit if tack moves to the App Router, where next-openapi-gen can infer more.
