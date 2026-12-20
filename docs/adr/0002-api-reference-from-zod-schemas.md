@@ -1,6 +1,6 @@
 # 0002. Make the API reference from zod schemas, not from inferred types
 
--   **Status:** Proposed
+-   **Status:** Accepted
 -   **Date:** 2026-12-20
 
 ## Context
