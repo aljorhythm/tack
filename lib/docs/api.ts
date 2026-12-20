@@ -2,8 +2,8 @@ import * as z from "zod";
 
 // tack's API as documented: /docs and /api/openapi are made from this, api-tests/docs.spec.ts checks
 // the real answers against it, and api.test.ts fails when an endpoint is missing from it. Endpoints
-// check requests with the schemas exported here (lib/web/checked.ts); importing a download and
-// renaming a tag check their own, in lib/tacks.
+// parse requests with the schemas exported here (a ZodError is a 400, lib/web/request.ts); importing
+// a download and renaming a tag parse their own, in lib/tacks.
 
 export const API_URL = "https://tack.vercel.app";
 
@@ -25,7 +25,7 @@ const error = z.strictObject({ error: z.string().describe("what's wrong") });
 // what every endpoint that needs a token answers without one
 export const NOT_LOGGED_IN = { status: 401, schema: error, example: { error: "not logged in" } };
 
-// What requests are checked against: the messages are what a refused one is told.
+// What requests are parsed with: the messages are what a refused one is told.
 export const TACK_PATH = z.object({
     id: z.string().regex(/^[0-9a-f]{24}$/i, "a tack's id is 24 letters and digits"),
 });

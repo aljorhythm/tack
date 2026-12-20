@@ -12,6 +12,7 @@ import attachUserToRequest, {
     tackNextConnect,
     withUser,
 } from "./request";
+import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
 
 jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
@@ -183,6 +184,36 @@ describe("the user on API requests (tackNextConnect)", () => {
         const unmatched = await call(handler, apiRequest("POST"));
         expect(unmatched.status).toHaveBeenCalledWith(404);
         expect(unmatched.end).toHaveBeenCalledWith("Page is not found");
+    });
+
+    describe("a request a handler can't parse is a 400 that says what's wrong", () => {
+        const schema = z.object({ name: z.string("must be text") });
+
+        test.each([
+            [{}, "name: must be text"],
+            [{ name: 1 }, "name: must be text"],
+            ["name=a", "send a JSON object"],
+            [[], "send a JSON object"],
+            [undefined, "send a JSON object"],
+        ])("%j", async (body, error) => {
+            const handler = tackNextConnect(jest.fn(), jest.fn() as any).post(async (req, res) => {
+                schema.parse(req.body);
+                res.status(200).end();
+            });
+            const req = { ...apiRequest("POST"), body } as TackApiRequest;
+
+            const res = apiResponse();
+            res.json.mockImplementation(() => res.end());
+            await handler(req, res);
+            await res.done;
+
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(res.json).toHaveBeenCalledWith({ error });
+        });
+
+        test("what it parses has no fields the schema doesn't know", () => {
+            expect(schema.parse({ name: "a", other: 1 })).toEqual({ name: "a" });
+        });
     });
 });
 

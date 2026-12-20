@@ -1,33 +1,26 @@
 import { UserClass } from "../../../../lib/app/user";
 import { findUserById } from "../../../../lib/app/user";
 import { TACK_PATH, TAGS_INPUT } from "../../../../lib/docs/api";
-import { checked } from "../../../../lib/web/checked";
 import { tackNextConnect, withUser } from "../../../../lib/web/request";
 
 const handler = tackNextConnect(findUserById, UserClass)
     .get(
         withUser(async (req, res, user) => {
-            const tack = checked(res, TACK_PATH, req.query);
-            if (tack) {
-                res.send(await user.getTack(tack.id));
-            }
+            const { id } = TACK_PATH.parse(req.query);
+            res.send(await user.getTack(id));
         }),
     )
     .patch(
         withUser(async (req, res, user) => {
-            const tack = checked(res, TACK_PATH, req.query);
-            const input = tack && checked(res, TAGS_INPUT, req.body);
-            if (input) {
-                res.send(await user.editTags(tack.id, input.tagsString));
-            }
+            const { id } = TACK_PATH.parse(req.query);
+            const { tagsString } = TAGS_INPUT.parse(req.body);
+            res.send(await user.editTags(id, tagsString));
         }),
     )
     .delete(
         withUser(async (req, res, user) => {
-            const tack = checked(res, TACK_PATH, req.query);
-            if (tack) {
-                res.send(await user.deleteMyTack(tack.id));
-            }
+            const { id } = TACK_PATH.parse(req.query);
+            res.send(await user.deleteMyTack(id));
         }),
     );
 

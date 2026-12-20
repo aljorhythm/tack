@@ -10,6 +10,7 @@ import { sessionUserId } from "../identity/auth";
 import type { UserType } from "../accounts/account";
 import type { User } from "../app/types";
 import nc from "next-connect";
+import * as z from "zod";
 import { logError } from "../../log";
 import type { NotLoggedInUser } from "../app/types";
 
@@ -100,7 +101,13 @@ function toJsonProps<P>(result: GetServerSidePropsResult<P>): GetServerSideProps
 
 export function tackNextConnect(findUserById: FindUserById, userConstructor: UserConstructor) {
     return nc<TackApiRequest, NextApiResponse>({
+        // Handlers parse their requests with the schemas that document them (lib/docs/api.ts):
+        // one that isn't what its schema says is a 400 that says what's wrong.
         onError: (err, req, res, next) => {
+            if (err instanceof z.ZodError) {
+                res.status(400).json({ error: reason(err) });
+                return;
+            }
             logError(err.stack);
             res.status(500).end("Something broke!");
         },
@@ -108,6 +115,11 @@ export function tackNextConnect(findUserById: FindUserById, userConstructor: Use
             res.status(404).end("Page is not found");
         },
     }).use(attachUserToRequest(findUserById, userConstructor));
+}
+
+function reason(err: z.ZodError): string {
+    const [{ path, message }] = err.issues;
+    return path.length > 0 ? `${path.join(".")}: ${message}` : "send a JSON object";
 }
 
 // Wraps a handler that needs a logged-in user: answers 401 when there is none.
