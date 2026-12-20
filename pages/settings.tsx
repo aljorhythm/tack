@@ -1,8 +1,13 @@
 import type { GetServerSidePropsResult } from "next";
+import type { ChangeEvent, ReactNode } from "react";
+import { FaDownload, FaUpload } from "react-icons/fa";
 import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
 import LoginLinkButton from "../components/login-link-button";
+import { useToast } from "../components/toast";
+import api from "../lib/client/api";
+import { errorMessage } from "../lib/shared/error-message";
 import type { TackServerSidePropsContext } from "../lib/web/request";
 import { getTackServerSideProps } from "../lib/web/request";
 
@@ -11,35 +16,83 @@ type Props = { username: string };
 // Your name in the header opens this: what you do now and then with your account.
 export default function Settings({ username }: Props) {
     const [, , , , logout] = useSessionUser();
+    const [toast] = useToast();
+
+    // a file from Download, into this account: tacks you already have are skipped
+    async function importFile(event: ChangeEvent<HTMLInputElement>) {
+        const input = event.target;
+        const file = input.files?.[0];
+        if (!file) {
+            return;
+        }
+        try {
+            const { imported, skipped } = await api.importTacks(JSON.parse(await file.text()));
+            toast(
+                `imported ${imported} tacks` + (skipped ? `, ${skipped} already there` : ""),
+                3000,
+            );
+        } catch (e) {
+            toast(`import failed: ${errorMessage(e)}`, 5000);
+        } finally {
+            input.value = "";
+        }
+    }
+
     return (
         <div className="mx-auto w-full min-w-0 max-w-3xl px-4">
             <header className="border-b border-zinc-200 pb-3">
                 <h1 className="text-lg font-semibold text-zinc-900">Settings</h1>
                 <p className="truncate text-xs text-zinc-500">@{username}</p>
             </header>
-            <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
-                <div className="min-w-0">
-                    <h2 className="text-sm font-medium text-zinc-900">Log in on another device</h2>
-                    <p className="text-xs text-zinc-500">
-                        A link and QR code for a phone or another browser, that work once
-                    </p>
-                </div>
+            <Row title="Download your tacks" about="All of them, as one file you can import again">
+                <a className={`export-tacks ${button}`} href="/api/user/export" download>
+                    <FaDownload aria-hidden="true" />
+                    Download
+                </a>
+            </Row>
+            <Row
+                title="Import tacks"
+                about="From a downloaded file; tacks you have already are skipped"
+            >
+                <label className={`import-tacks ${button} cursor-pointer`}>
+                    <FaUpload aria-hidden="true" />
+                    Import a file
+                    <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={importFile}
+                    />
+                </label>
+            </Row>
+            <Row
+                title="Log in on another device"
+                about="A link and QR code for a phone or another browser, that work once"
+            >
                 <LoginLinkButton />
-            </section>
-            <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
-                <div className="min-w-0">
-                    <h2 className="text-sm font-medium text-zinc-900">Log out</h2>
-                    <p className="text-xs text-zinc-500">Of tack, in this browser</p>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => logout()}
-                    className="h-9 shrink-0 rounded border border-zinc-200 bg-white px-3 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900"
-                >
+            </Row>
+            <Row title="Log out" about="Of tack, in this browser">
+                <button type="button" onClick={() => logout()} className={button}>
                     Log out
                 </button>
-            </section>
+            </Row>
         </div>
+    );
+}
+
+const button =
+    "inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded border border-zinc-200 bg-white px-3 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900";
+
+// one thing you can do: what it is, a line about it, and its control
+function Row({ title, about, children }: { title: string; about: string; children: ReactNode }) {
+    return (
+        <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
+            <div className="min-w-0">
+                <h2 className="text-sm font-medium text-zinc-900">{title}</h2>
+                <p className="text-xs text-zinc-500">{about}</p>
+            </div>
+            {children}
+        </section>
     );
 }
 
