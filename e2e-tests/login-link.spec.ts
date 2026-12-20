@@ -18,7 +18,7 @@ test.describe("log in on another device", () => {
         await other.goto(url);
         await other.getByRole("button", { name: `Log in as @${username}` }).click();
         await other.waitForURL(`/profile/${username}`);
-        await expect(other.getByRole("button", { name: "Logout" })).toBeVisible();
+        await expect(other.locator("nav").getByRole("link", { name: username })).toBeVisible();
 
         // a third browser can't use it again
         const third = await (await browser.newContext()).newPage();
