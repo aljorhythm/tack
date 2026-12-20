@@ -120,7 +120,8 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   accounts/           users, sign-up, passwords: account.ts, sign-up.ts, password.ts,
                       account-repository.ts (MongoDB)
   page-content/       a web page's title and text
-  identity/           sign-in and sessions (Better Auth, auth.ts) and login links
+  identity/           sign-in and sessions (Better Auth, auth.ts), login links, and the limit on
+                      wrong passwords (login-limit.ts)
   app/                joins across subdomains, what a person can do: user.ts (UserClass, a
                       signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
   web/                request.ts: puts req.user on API requests and context.user on pages

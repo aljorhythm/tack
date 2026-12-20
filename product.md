@@ -10,6 +10,17 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Too many wrong passwords pause logging in (2026-12-20)
+
+After 10 wrong passwords for an account from one address (100 from that address over all accounts),
+logging in from there is refused until 15 minutes after the first one, even with the right password,
+and the login page says when to try again. A successful login clears the account's count.
+
+-   **Why:** passwords could be guessed as fast as a client liked. Counting wrong passwords, not
+    logins, never slows down someone who logs in often, or the tests.
+-   **Rejected:** Better Auth's own limiter (it only sees requests to `/api/auth`, not tack's
+    `/api/token`); a limit per account whatever the address (anyone could lock its owner out).
+
 ### One field searches, and tacks a url when it gets one (2026-12-15)
 
 The navbar has one field, centred, with no modes. Typing tags searches, as before. When the field
