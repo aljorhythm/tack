@@ -11,7 +11,8 @@ description:
 # tack secrets — Doppler
 
 All of tack's secrets live in **Doppler project `tack`**, never in the repo, `.env` files, shell
-profiles or chat. A command gets them only while it runs, through `doppler run -- <cmd>`.
+profiles or chat. A command gets them only while it runs, through
+`tack-doppler <config> run -- <cmd>`.
 
 ## Configs
 
@@ -39,16 +40,23 @@ tack-only secrets (the prod database, Vercel) in `tack`.
 ```bash
 brew install dopplerhq/cli/doppler     # if `doppler --version` fails
 doppler login
-source commands.sh && tack-secrets-setup   # links this checkout to tack/dev (reads doppler.yaml)
-tack-secrets-check                     # names only: ok / missing per key in tack/dev
+source commands.sh && tack-secrets-check   # names only: ok / missing per key in tack/dev
 ```
 
 ## Use a secret
 
 ```bash
-doppler run -- <command>                            # dev config (this checkout's default)
-doppler run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check without printing
+tack-doppler dev run -- <command>
+tack-doppler dev run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check without printing
+tack-doppler dev secrets --only-names                                             # names, never values
 ```
+
+**Always `tack-doppler <config>`, never bare `doppler`.** It runs `scripts/doppler.sh`, which names
+`--project tack --config <config>` on every call and ignores the machine's defaults (`DOPPLER_*`
+variables, a `doppler setup` for a folder or for `/`). A session worktree is a new folder that no
+`doppler setup` linked, so a bare `doppler run` there reaches whatever the machine defaults to, and
+keys that exist look missing. _(Source: yat6-me, a cloud session defaulted to another project,
+2026-12-13; carried to tack, 2026-12-20.)_
 
 ## Rules
 
@@ -58,12 +66,12 @@ doppler run -- bash -c 'test -n "$CLOUDINARY_API_KEY" && echo present'   # check
 -   **Never write values to disk:** no `.env` files, no `doppler secrets download`, no `export` in a
     profile.
 -   **Don't use `prd` locally.** Not even read-only. Go through CI (above). If the user says it's
-    super urgent, scope it to that one command (`doppler run -c prd -- <cmd>`), never make `prd` the
-    checkout's default, and say afterwards what was run.
--   **Adding or rotating a key:** the user sets the value (`doppler secrets set KEY -c <config>`
+    super urgent, scope it to that one command (`tack-doppler prd run -- <cmd>`), and say afterwards
+    what was run.
+-   **Adding or rotating a key:** the user sets the value (`tack-doppler <config> secrets set KEY`
     prompts for it, or the Doppler dashboard). Don't ask them to paste it into the chat. If the
     secret is (or will be) used by another project too, put it in `shared` and set a reference here:
-    `doppler secrets set --silent 'KEY=${shared.dev.KEY}' -c <config>`.
+    `tack-doppler <config> secrets set --silent 'KEY=${shared.dev.KEY}'`.
 -   **Copying a value between configs** without seeing it: pipe it,
     `doppler secrets get KEY -p <from> -c <cfg> --plain | tr -d '\n' | doppler secrets set KEY -p <to> -c <cfg> --silent`,
     then compare hashes (`... --plain | shasum`), never the values.
