@@ -166,3 +166,20 @@ export function tagQueryText(query: TagQuery): string {
             return query.of.map(tagQueryText).join(" | ");
     }
 }
+
+// Whether a tack with these tags is found by the query, as the database does it (tag-query-filter).
+export function matchesTagQuery(query: TagQuery | null, tags: string[]): boolean {
+    if (query === null) {
+        return false;
+    }
+    switch (query.kind) {
+        case "tag":
+            return tags.includes(query.tag);
+        case "not":
+            return !matchesTagQuery(query.of, tags);
+        case "and":
+            return query.of.every((part) => matchesTagQuery(part, tags));
+        case "or":
+            return query.of.some((part) => matchesTagQuery(part, tags));
+    }
+}

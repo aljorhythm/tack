@@ -1,5 +1,7 @@
 import "../styles/globals.css";
+import type { NextPage } from "next";
 import type { AppProps } from "next/app";
+import type { ReactNode } from "react";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { PageErrorBoundary } from "../components/error-boundary";
 import Layout from "../components/layout";
@@ -17,10 +19,20 @@ const plexMono = IBM_Plex_Mono({
     variable: "--font-mono",
 });
 
-function MyApp({ Component, pageProps, router }: AppProps) {
+// A page can bring its own layout (/demo does: its navbar works on the demo's tacks)
+export type PageWithLayout<P = {}> = NextPage<P> & {
+    Layout?: (props: { children: ReactNode }) => ReactNode;
+};
+
+function MyApp({
+    Component,
+    pageProps,
+    router,
+}: Omit<AppProps, "Component"> & { Component: PageWithLayout<any> }) {
+    const PageLayout = Component.Layout ?? Layout;
     return (
         <div className={`${plexSans.variable} ${plexMono.variable} font-sans`}>
-            <Layout>
+            <PageLayout>
                 <Head>
                     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -31,7 +43,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
                 <PageErrorBoundary retry={router.asPath}>
                     <Component {...pageProps} />
                 </PageErrorBoundary>
-            </Layout>
+            </PageLayout>
         </div>
     );
 }

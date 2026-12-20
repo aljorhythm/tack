@@ -36,7 +36,13 @@ function Footer() {
     );
 }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function Layout({
+    children,
+    navbar = <Navbar />,
+}: {
+    children: React.ReactNode;
+    navbar?: React.ReactNode;
+}) {
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.ctrlKey && event.key === "a") {
@@ -58,7 +64,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }, []);
     return (
         <div className="space-y-4">
-            <Navbar />
+            {navbar}
             <GlobalToast />
             <main className="grid w-full">{children}</main>
             <Footer />

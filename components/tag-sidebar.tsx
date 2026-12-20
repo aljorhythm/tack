@@ -3,6 +3,7 @@ import classNames from "classnames";
 import { useEffect, useRef } from "react";
 import type { PopularTag } from "../lib/tacks/tack";
 import type { TagQuery } from "../lib/tacks/tag-query";
+import { useBackend } from "../lib/client/backend";
 import { parseTagQuery } from "../lib/tacks/tag-query";
 import { allTags, removeTag, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
 
@@ -82,8 +83,8 @@ export default function TagSidebar({
     query: string | null;
     className?: string;
 }) {
-    const href = (query: string | null) =>
-        query ? { pathname: `/profile/${username}`, query: { query } } : `/profile/${username}`;
+    const { tacksHref } = useBackend();
+    const href = (query: string | null) => tacksHref(username, query);
     const rows = sidebarTags(tags, query);
     const allActive = !hasSearch(query);
     const list = useRef<HTMLUListElement>(null);

@@ -10,6 +10,17 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### A demo without an account, at /demo (2026-12-20)
+
+`/demo` is the tack screens on 30 sample tacks: search, tack a url, edit and delete. Everything
+happens in the page and is gone when you leave or reload it. The home page links to it when you're
+logged out. It can't do what takes the server: read a page's title or text, export and import.
+
+-   **Why:** tack showed nothing without an account. The demo uses the real components, so it can't
+    fall behind them, and it's a static page, so it costs the database nothing.
+-   **Rejected:** a shared demo account (strangers would write into prod's database); GitHub Pages
+    (tack's API and server-rendered pages can't be exported, so it'd be a second app to keep up).
+
 ### One field searches, and tacks a url when it gets one (2026-12-15)
 
 The navbar has one field, centred, with no modes. Typing tags searches, as before. When the field

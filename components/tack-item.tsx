@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
 import type { Tack } from "../lib/tacks/tack";
-import api from "../lib/client/api";
+import { useBackend } from "../lib/client/backend";
 import PillTagsInput, { withPending } from "./pill-tags-input";
 
 // "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.
@@ -200,6 +200,7 @@ export default function TackItem({
     // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
     canReadText?: boolean;
 }) {
+    const { api } = useBackend();
     const [tack, setTack] = useState<Tack>(tackArg);
     const [isViewing, setViewing] = useState(false);
     const [isViewingUrllToText, setViewingUrlToText] = useState(false);

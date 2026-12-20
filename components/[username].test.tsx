@@ -55,3 +55,34 @@ describe("copy to clipboard", () => {
         }
     });
 });
+
+describe("downloading and importing all the tacks", () => {
+    const profile = (isOwner: boolean) =>
+        render(
+            <Profile
+                key={null}
+                isOwner={isOwner}
+                isSignedIn
+                user={{ id: "1", email: "", username: "me" }}
+                tacks={[]}
+                query={null}
+                tags={[]}
+                total={0}
+            />,
+        );
+
+    test("on your own profile", () => {
+        const rendered = profile(true);
+        expect(rendered.getByRole("link", { name: "download all my tacks" })).toHaveAttribute(
+            "href",
+            "/api/user/export",
+        );
+        expect(rendered.getByLabelText("import tacks from a downloaded file")).toBeInTheDocument();
+    });
+
+    test("not on someone else's", () => {
+        const rendered = profile(false);
+        expect(rendered.queryByRole("link", { name: "download all my tacks" })).toBeNull();
+        expect(rendered.queryByLabelText("import tacks from a downloaded file")).toBeNull();
+    });
+});

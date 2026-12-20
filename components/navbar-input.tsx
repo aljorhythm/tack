@@ -2,7 +2,7 @@ import { FaPlus } from "react-icons/fa";
 import type { ClipboardEvent, FormEvent, KeyboardEvent, MouseEvent, RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import api from "../lib/client/api";
+import { useBackend } from "../lib/client/backend";
 import { getFirstParamValue } from "../lib/web/params";
 import { Command } from "./command";
 import { toInputString } from "./tag-pills";
@@ -62,6 +62,7 @@ const kbd = "rounded bg-zinc-800 px-1 font-mono text-zinc-200 ring-1 ring-inset 
 
 export default function NavbarInput({ username }: { username: string }) {
     const router = useRouter();
+    const { api, tacksHref } = useBackend();
     const [toast] = useToast();
     const hintId = useId();
     // depend on the query string, not the router's query object, so a new object with the same
@@ -83,7 +84,7 @@ export default function NavbarInput({ username }: { username: string }) {
     const [myTags, setMyTags] = useState<PopularTag[]>([]);
     useEffect(() => {
         api.getMyTags().then(setMyTags);
-    }, []);
+    }, [api]);
     const [loadingText, setLoadingText] = useState<string | null>(null);
 
     // switching between searching and tacking swaps the fields: focus the new one once it's
@@ -165,7 +166,7 @@ export default function NavbarInput({ username }: { username: string }) {
             toast(alreadySavedMessage(alreadySaved.addedTags), 4000);
         }
         if (id) {
-            router.push({ pathname: `/profile/${username}` });
+            router.push(tacksHref(username));
         }
     }
 
@@ -177,11 +178,7 @@ export default function NavbarInput({ username }: { username: string }) {
             "and",
         ),
     ) {
-        const query = { query: searchQuery(tags) };
-        router.push(
-            { pathname: `/profile/[username]`, query: query },
-            { pathname: `/profile/${username}`, query: query },
-        );
+        router.push(tacksHref(username, searchQuery(tags)));
     }
 
     async function triggerAction(searchTags?: TagSearch): Promise<void> {

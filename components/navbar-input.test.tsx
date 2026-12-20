@@ -94,10 +94,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
         const rendered = await renderField("demo");
         await user.type(field(rendered), "#http://x{Enter}");
         noUrlField(rendered);
-        expect(mockPush).toHaveBeenCalledWith(
-            { pathname: "/profile/[username]", query: { query: "http://x" } },
-            { pathname: "/profile/demo", query: { query: "http://x" } },
-        );
+        expect(mockPush).toHaveBeenCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "http://x" },
+        });
     });
 
     test("pasting 'url tag tag' tacks the url with those tags, and puts you in the tags", async () => {
@@ -391,10 +391,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
         const user = userEvent.setup();
         const rendered = await renderField("demo");
         await user.type(field(rendered), "Testing architecture{Enter}");
-        expect(mockPush).toHaveBeenCalledWith(
-            { pathname: "/profile/[username]", query: { query: "testing architecture" } },
-            { pathname: "/profile/demo", query: { query: "testing architecture" } },
-        );
+        expect(mockPush).toHaveBeenCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "testing architecture" },
+        });
     });
 
     test("space or comma in an empty search field does nothing (no stray spaces)", async () => {
@@ -469,10 +469,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
         );
         await user.click(field(rendered));
         await user.keyboard("{Enter}");
-        expect(mockPush).toHaveBeenLastCalledWith(
-            { pathname: "/profile/[username]", query: { query: "testing | tdd" } },
-            { pathname: "/profile/demo", query: { query: "testing | tdd" } },
-        );
+        expect(mockPush).toHaveBeenLastCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "testing | tdd" },
+        });
     });
 
     test("search: a pill's menu excludes it (without) and includes it again", async () => {
@@ -493,10 +493,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await user.click(rendered.getByRole("button", { name: "react: options" }));
         await user.click(rendered.getByRole("menuitem", { name: "Exclude (without)" }));
         await user.keyboard("{Enter}");
-        expect(mockPush).toHaveBeenLastCalledWith(
-            { pathname: "/profile/[username]", query: { query: "testing -react" } },
-            { pathname: "/profile/demo", query: { query: "testing -react" } },
-        );
+        expect(mockPush).toHaveBeenLastCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "testing -react" },
+        });
     });
 
     test("search: the pill menu works from the keyboard and Escape closes it", async () => {
@@ -541,13 +541,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
             "-later",
         ]);
         await user.click(rendered.getByRole("button", { name: "search" }));
-        expect(mockPush).toHaveBeenCalledWith(
-            {
-                pathname: "/profile/[username]",
-                query: { query: "testing (react | playwright) -later" },
-            },
-            { pathname: "/profile/demo", query: { query: "testing (react | playwright) -later" } },
-        );
+        expect(mockPush).toHaveBeenCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "testing (react | playwright) -later" },
+        });
     });
 
     test("search: Enter on a partly typed tag takes the tag it suggests, not the letters", async () => {
@@ -556,10 +553,10 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await user.type(field(rendered), "tes");
         await rendered.findByText("testing", { selector: ".suggestion-tag" });
         await user.keyboard("{Enter}");
-        expect(mockPush).toHaveBeenLastCalledWith(
-            { pathname: "/profile/[username]", query: { query: "testing" } },
-            { pathname: "/profile/demo", query: { query: "testing" } },
-        );
+        expect(mockPush).toHaveBeenLastCalledWith({
+            pathname: "/profile/demo",
+            query: { query: "testing" },
+        });
     });
 });
 

@@ -1,5 +1,5 @@
 import type { TagQuery } from "./tag-query";
-import { parseTagQuery, tagQueryText } from "./tag-query";
+import { parseTagQuery, tagQueryText, matchesTagQuery } from "./tag-query";
 
 const tag = (name: string): TagQuery => ({ kind: "tag", tag: name });
 const and = (...of: TagQuery[]): TagQuery => ({ kind: "and", of });
@@ -151,5 +151,25 @@ describe("tagQueryText()", () => {
     ])("parsing its text gives the same query: %s", (query) => {
         const parsed = parseTagQuery(query)!;
         expect(parseTagQuery(tagQueryText(parsed))).toEqual(parsed);
+    });
+});
+
+describe("matchesTagQuery()", () => {
+    const matches = (query: string, ...tags: string[]) =>
+        matchesTagQuery(parseTagQuery(query), tags);
+
+    test("no query finds nothing, as an empty search always has", () => {
+        expect(matches("", "a")).toBe(false);
+    });
+
+    test("a tag, all of several, any of several, and without", () => {
+        expect(matches("a", "a", "b")).toBe(true);
+        expect(matches("a", "b")).toBe(false);
+        expect(matches("a b", "a", "b")).toBe(true);
+        expect(matches("a b", "a")).toBe(false);
+        expect(matches("a | b", "b")).toBe(true);
+        expect(matches("a | b", "c")).toBe(false);
+        expect(matches("a -b", "a")).toBe(true);
+        expect(matches("a -b", "a", "b")).toBe(false);
     });
 });
