@@ -2,9 +2,10 @@
 status: next
 ---
 
-# Remove the empty tag from the one prod tack that has it
+# Remove the empty tag from the two prod tacks that have it
 
-One tack in the prod data has an empty tag `""` (data review 2026-12-06), saved before the empty-tag
-fix. Remove it (`$pull: {tags: ""}`) from CI, not locally: a one-off workflow on `main` that the
-user runs, after the `database check` workflow (`.github/workflows/db-check.yml`) confirms the
-count. It's a prod write, so the user decides.
+Two tacks in prod have an empty tag `""` (database check, 2026-12-20; the data review of 2026-12-06
+found one). Find out first how the second got there: the empty-tag fix should have stopped new ones.
+Remove it (`$pull: {tags: ""}`) from CI, not locally: a one-off workflow on `main` that the user
+runs. The `database check` workflow (`.github/workflows/db-check.yml`) counts them before and after.
+It's a prod write, so the user decides.

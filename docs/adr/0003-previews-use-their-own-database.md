@@ -1,37 +1,44 @@
-# 0003. Previews use their own database in prod's cluster
+# 0003. Previews start on a new database, tack-preview
 
 -   **Status:** Proposed
 -   **Date:** 2026-12-20
 
 ## Context
 
-Every push to `main` runs the API and browser tests against a Vercel preview, and previews used
-prod's database. Each run left test accounts and tacks in prod. It also undermined itself: the
-"sign-ups at the same time" tests fail when the unique indexes on `users` are missing, a failed run
-leaves accounts sharing a username, and MongoDB can't build a unique index while any do. On
-2026-12-20 two runs in a row failed on those tests, which blocked the prod deploy. The missing index
-is inferred from the test results, not seen in the database.
+Every push to `main` runs the API and browser tests against a Vercel preview. Vercel has had two
+`MONGODB_URI` settings since 2022, one for Production and one for everything else, so previews use a
+staging database shared by every run, not prod's. Both databases were named `tack`. (Our notes said
+previews used prod's, and #150 was written believing it. That was wrong.)
+
+On 2026-12-20 main's runs kept failing on the "sign-ups at the same time" tests, which blocked the
+prod deploy. Accounts with real ids got the same username, so staging's `users` most likely had no
+unique index on it. MongoDB can't build one while accounts share a username, and each failed run
+leaves more that do. We didn't look inside staging to confirm it.
+
+Prod was checked the same day (`db-check.yml`): both unique indexes are there, 5 accounts, none
+sharing an email or a username.
 
 Considered:
 
--   **A separate Atlas cluster for previews:** the strongest separation, but another cluster and
-    another secret to look after.
+-   **Clean the old staging database:** no code change, but needs access to it, and can happen
+    again.
 -   **A new database for each run, dropped afterwards:** always clean, but CI needs database access
     to drop it.
 -   **Railway,** with a database per PR environment: moves the hosting too.
 
 ## Decision
 
--   A preview (`VERCEL_ENV` is `preview`) uses the database `tack-preview`; prod and local servers
-    use `tack`. Same cluster, same `MONGODB_URI`.
+-   A preview (`VERCEL_ENV` is `preview`) uses the database `tack-preview`, on whatever server the
+    preview `MONGODB_URI` names; prod and local servers use `tack`.
 -   `/api/health` names the database, and `main.yml` runs the tests only if the preview says
     `tack-preview`.
 
 ## Consequences
 
--   Tests no longer write into prod's data, and a new database starts with its indexes.
--   No new account, cluster or secret.
--   Previews still share prod's connection limit and storage, and their credentials could reach
-    prod's data. Move to a separate cluster if that becomes a problem.
+-   The new database started empty, so its unique indexes could be built. main's first three runs on
+    it passed.
+-   If a preview is ever given prod's `MONGODB_URI` by mistake, the tests still stay out of prod's
+    data.
 -   Test data builds up in `tack-preview`. It can be dropped at any time; the app makes it again.
--   What earlier runs left in prod is still there: [todo](../../todo/unique-account-index.md).
+-   Staging's old `tack` database is unused by previews and can be dropped by hand in Atlas, after
+    checking it isn't prod's.
