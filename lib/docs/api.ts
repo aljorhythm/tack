@@ -267,7 +267,7 @@ export const ENDPOINTS: Endpoint[] = [
 
 // Endpoints left out of the docs on purpose: for tack's own pages or for running it.
 export const NOT_DOCUMENTED = [
-    "/api/auth/{...all}", // Better Auth's
+    "/api/auth/sign-out", // Better Auth's
     "/api/health",
     "/api/hello",
     "/api/login-links", // "log in on another device"
