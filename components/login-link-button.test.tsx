@@ -24,7 +24,7 @@ describe("LoginLinkButton", () => {
         expect(api.createLoginLink).not.toHaveBeenCalled();
 
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
 
         expect(api.createLoginLink).toHaveBeenCalledTimes(1);
@@ -41,7 +41,7 @@ describe("LoginLinkButton", () => {
         Object.assign(navigator, { clipboard: { writeText } });
         const rendered = render(<LoginLinkButton />);
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
 
         await act(async () => {
@@ -55,7 +55,7 @@ describe("LoginLinkButton", () => {
         jest.spyOn(api, "createLoginLink").mockResolvedValue(null);
         const rendered = render(<LoginLinkButton />);
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
         expect(await rendered.findByText("Couldn't make a link. Try again.")).toBeVisible();
         expect(rendered.queryByRole("textbox", { name: "Login link" })).toBeNull();
@@ -64,7 +64,7 @@ describe("LoginLinkButton", () => {
     test("clicking the link selects it, for copying by hand", async () => {
         const rendered = render(<LoginLinkButton />);
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
         const link = elementOf(
             HTMLInputElement,
@@ -76,7 +76,7 @@ describe("LoginLinkButton", () => {
 
     test("the button and Escape close the panel too", async () => {
         const rendered = render(<LoginLinkButton />);
-        const button = rendered.getByRole("button", { name: "Log in on another device" });
+        const button = rendered.getByRole("button", { name: "Make a link" });
         await act(async () => {
             fireEvent.click(button);
         });
@@ -95,7 +95,7 @@ describe("LoginLinkButton", () => {
     test("other keys leave the panel open", async () => {
         const rendered = render(<LoginLinkButton />);
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
         fireEvent.keyDown(rendered.getByRole("dialog"), { key: "Enter" });
         expect(rendered.getByRole("dialog")).toBeVisible();
@@ -104,7 +104,7 @@ describe("LoginLinkButton", () => {
     test("close hides the panel", async () => {
         const rendered = render(<LoginLinkButton />);
         await act(async () => {
-            fireEvent.click(rendered.getByRole("button", { name: "Log in on another device" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Make a link" }));
         });
         fireEvent.click(rendered.getByRole("button", { name: "Close" }));
         expect(rendered.queryByRole("textbox", { name: "Login link" })).toBeNull();

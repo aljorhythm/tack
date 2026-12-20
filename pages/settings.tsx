@@ -2,6 +2,7 @@ import type { GetServerSidePropsResult } from "next";
 import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
+import LoginLinkButton from "../components/login-link-button";
 import type { TackServerSidePropsContext } from "../lib/web/request";
 import { getTackServerSideProps } from "../lib/web/request";
 
@@ -17,7 +18,19 @@ export default function Settings({ username }: Props) {
                 <p className="truncate text-xs text-zinc-500">@{username}</p>
             </header>
             <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
-                <p className="text-sm text-zinc-700">Log out of tack in this browser</p>
+                <div className="min-w-0">
+                    <h2 className="text-sm font-medium text-zinc-900">Log in on another device</h2>
+                    <p className="text-xs text-zinc-500">
+                        A link and QR code for a phone or another browser, that work once
+                    </p>
+                </div>
+                <LoginLinkButton />
+            </section>
+            <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
+                <div className="min-w-0">
+                    <h2 className="text-sm font-medium text-zinc-900">Log out</h2>
+                    <p className="text-xs text-zinc-500">Of tack, in this browser</p>
+                </div>
                 <button
                     type="button"
                     onClick={() => logout()}

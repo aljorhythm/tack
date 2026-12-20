@@ -11,13 +11,6 @@ jest.mock(
             return <div>input for {username || "nobody"}</div>;
         },
 );
-jest.mock(
-    "./login-link-button",
-    () =>
-        function MockLoginLinkButton() {
-            return <button type="button">login link</button>;
-        },
-);
 
 const session = jest.mocked(useSessionUser);
 const signedIn = (user: UserType | null) =>
@@ -34,12 +27,13 @@ describe("Navbar", () => {
         expect(rendered.queryByText(/input for/)).toBeNull();
     });
 
-    test("logged in: the input, and your name opening settings; no log out in the header", () => {
+    test("logged in: the input, and your name opening settings; no account buttons in the header", () => {
         signedIn({ id: "1", email: "demo@example.com", username: "demo" });
         const rendered = render(<Navbar />);
         expect(rendered.getByText("input for demo")).toBeVisible();
         expect(rendered.getByRole("link", { name: "demo" })).toHaveAttribute("href", "/settings");
-        expect(rendered.queryByRole("button", { name: "Logout" })).toBeNull();
+        // log out and log in on another device are in settings
+        expect(rendered.queryAllByRole("button")).toEqual([]);
     });
 
     test("logged in before your account has loaded: no name yet", () => {

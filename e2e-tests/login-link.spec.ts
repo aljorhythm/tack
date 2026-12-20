@@ -5,9 +5,14 @@ test.describe("log in on another device", () => {
     test("a link made in one browser logs another browser in, once", async ({ browser }) => {
         const { context, username } = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const page = await context.newPage();
-        await page.goto("/");
+        await page.goto(`/profile/${username}`);
+        // in settings, not the header
+        const name = "Log in on another device";
+        await expect(page.locator("nav").getByRole("button", { name })).toHaveCount(0);
+        await page.locator("nav").getByRole("link", { name: username }).click();
+        await page.waitForURL("/settings");
 
-        await page.getByRole("button", { name: "Log in on another device" }).click();
+        await page.getByRole("button", { name: "Make a link" }).click();
         const dialog = page.getByRole("dialog", { name: "Log in on another device" });
         await expect(dialog.getByRole("img", { name: /QR code/ })).toBeVisible();
         await expect(dialog).toContainText("expires in 10 minutes");

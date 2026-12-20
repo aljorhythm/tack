@@ -162,10 +162,11 @@ parenthesis closes at the end and a stray operator is ignored.
 
 ### Log in on another device, by a link that works once (2026-12-09)
 
-A signed-in user can make a login link (the phone icon in the header): a link and its QR code that
-log another browser in as them. It works once and expires after 10 minutes; only a hash of its code
-is stored. Opening the link only shows a "Log in as @username" button, and the button uses it up:
-link previews in chat apps and mail scanners open urls too, and must not spend the code.
+A signed-in user can make a login link (in settings; it was the phone icon in the header): a link
+and its QR code that log another browser in as them. It works once and expires after 10 minutes;
+only a hash of its code is stored. Opening the link only shows a "Log in as @username" button, and
+the button uses it up: link previews in chat apps and mail scanners open urls too, and must not
+spend the code.
 
 -   **Why:** signing a phone in without typing a password; and local and preview access (`tack-open`
     logs in as demo through the public API and opens such a link) without any dev-only code in the
