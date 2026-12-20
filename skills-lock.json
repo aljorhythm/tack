@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "dev-loop": {
-      "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
-      "computedHash": "421871bc4f30c87c58a387934a831a657d6607c351e5e694ad3d57859b61437d",
+      "commit": "0066bc8535eb0cd0f189a86f88b59a13353320a9",
+      "computedHash": "55e4b82aa3c195a71fc5f03a1ec24978d8c7756bb11377a4ff7dcc04d5acb972",
       "skillPath": "skills/dev-loop/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
@@ -46,6 +46,13 @@
       "commit": "d2b8016e6f91160b41c3eaac42441580bb71fcfe",
       "computedHash": "06d444627891bd0cf312fabe10c1b44b54574ce171fa28dabaf186091b0c99c7",
       "skillPath": "skills/ship-changes/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
+    "sync-trunk": {
+      "commit": "0066bc8535eb0cd0f189a86f88b59a13353320a9",
+      "computedHash": "ae0e360a37b3ed6cc471d20792a53bd828f3d6aeffd72053f3b97ade4091d42e",
+      "skillPath": "skills/sync-trunk/SKILL.md",
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
