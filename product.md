@@ -53,17 +53,20 @@ tack's hand-written auth (bcrypt passwords, a JWT in a cookie, login links) move
 sessions with existing accounts and passwords kept, then add Google sign-in. With Google:
 
 -   **The same email as an existing account** signs in to that account (Google has verified the
-    email).
+    email). Confirmed 2026-12-20, knowing the risk: tack never checked that whoever signed up with
+    an email owns it, so someone who signed up with another person's email keeps their password to
+    the account that person's Google later opens. Rejected: asking for the password once before
+    connecting Google (Better Auth's default is to refuse).
 -   **A new user** picks a username on a short page after Google, since usernames are in profile
-    urls.
+    urls. Until then the account has a random one, and every page leads to that page.
 -   **Passwords stay** alongside Google.
 -   **Google works on prod and localhost only:** Google needs exact redirect urls, and preview urls
     change with every deploy.
 
 Since the switch: sessions last 7 days unused and end on logout; emails are stored and matched in
 lowercase (Better Auth looks them up that way, and existing accounts were moved over in lowercase);
-the username rule is unchanged. Of Better Auth's own endpoints only sign-out is served (2026-12-20):
-its sign-up skipped tack's username and password rules.
+the username rule is unchanged. Of Better Auth's own endpoints only sign-out and Google's callback
+are served (2026-12-20): its sign-up skipped tack's username and password rules.
 
 -   **Why:** Google sign-in needs OAuth done right (state, PKCE, verifying the id token), and the
     library also fixes three of the hardening items: sessions behind an HttpOnly cookie that expire

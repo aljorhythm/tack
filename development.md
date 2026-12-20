@@ -76,6 +76,10 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     itself from `public/test-sites/` (`test-helpers/test-sites.ts`), so the server fetches from its
     own host. Other test tacks use `.invalid` urls (`invalidUrl()` in `test-helpers/tacks.ts`),
     which fail instantly. Only `*.test.external.ts` reaches real websites, on purpose.
+-   **Google is faked in tests:** `tack-e2e` starts the app with `FAKE_GOOGLE=1`, which loads
+    `test-helpers/fake-google.mjs` into the server to answer its one call to Google, and the specs
+    play Google's page (`test-helpers/google.ts`). To look at it by hand, start the app the same
+    way; the real one needs [a client](docs/google-sign-in.md).
 -   **Known flake:** under heavy machine load, WebKit (iPhone 11) browser tests can time out waiting
     for an element. Rerun the failing file before suspecting the change.
 -   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,

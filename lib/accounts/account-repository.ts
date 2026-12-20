@@ -13,6 +13,8 @@ export type DbUser = {
     _id?: ObjectId;
     email: string;
     username: string;
+    displayUsername?: string;
+    usernamePending?: boolean | null;
 };
 
 let collection: Collection<DbUser> | null;
@@ -64,12 +66,35 @@ function toAccount(dbUser: WithId<DbUser>): UserType {
         id: dbUser._id.toString(),
         email: dbUser.email,
         username: dbUser.username,
+        ...(dbUser.usernamePending ? { usernamePending: true } : {}),
     };
 }
 
 export async function findAccountById(id: string): Promise<UserType | null> {
     const user = await (await usersCollection()).findOne({ _id: new ObjectId(id) });
     return user ? toAccount(user) : null;
+}
+
+// Gives an account still waiting for a username this one. The unique index refuses a taken one, even
+// when two people choose it at once.
+export async function setChosenUsername(
+    id: string,
+    username: string,
+): Promise<"chosen" | "taken" | "not pending"> {
+    try {
+        const { matchedCount } = await (
+            await usersCollection()
+        ).updateOne(
+            { _id: new ObjectId(id), usernamePending: true },
+            { $set: { username, displayUsername: username }, $unset: { usernamePending: "" } },
+        );
+        return matchedCount > 0 ? "chosen" : "not pending";
+    } catch (e) {
+        if (e instanceof MongoServerError && e.code === 11000) {
+            return "taken";
+        }
+        throw e;
+    }
 }
 
 // Creates an account through Better Auth, which stores the password (bcrypt) apart from the user,

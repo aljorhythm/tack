@@ -170,6 +170,30 @@ describe("api calls", () => {
         await expect(api.renameMyTag("a", "b")).rejects.toThrow("could not rename the tag");
     });
 
+    test("googleSignInUrl gives where to go, or throws", async () => {
+        const fetchMock = answer(200, { url: "https://accounts.google.com/x" });
+        expect(await api.googleSignInUrl()).toBe("https://accounts.google.com/x");
+        expect(fetchMock).toHaveBeenCalledWith("/api/auth/google", { method: "POST" });
+
+        answer(404, {});
+        await expect(api.googleSignInUrl()).rejects.toThrow("could not start Google sign-in");
+    });
+
+    test("chooseUsername sets it, and throws the server's reason when refused", async () => {
+        const fetchMock = answer(200, { username: "alice" });
+        expect(await api.chooseUsername("alice")).toBe("alice");
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/username", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ username: "alice" }),
+        });
+
+        answer(400, { error: "username already taken" });
+        await expect(api.chooseUsername("alice")).rejects.toThrow("username already taken");
+        answer(500, {});
+        await expect(api.chooseUsername("alice")).rejects.toThrow("could not set the username");
+    });
+
     test("getMyTack reads one of my tacks", async () => {
         const fetchMock = answer(200, { id: "t1" });
         expect(await api.getMyTack("t1")).toEqual({ id: "t1" });

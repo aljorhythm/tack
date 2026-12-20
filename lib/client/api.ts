@@ -88,6 +88,27 @@ const api = {
         const { token } = (await response.json()) as TokenResponse;
         return token;
     },
+    // where to send the browser to sign in with Google
+    async googleSignInUrl(): Promise<string> {
+        const response = await fetch("/api/auth/google", { method: "POST" });
+        if (!response.ok) {
+            throw new Error("could not start Google sign-in");
+        }
+        return (await response.json()).url;
+    },
+    // an account made with Google: choose its username, once
+    async chooseUsername(username: string): Promise<string> {
+        const response = await fetch("/api/user/username", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "could not set the username");
+        }
+        return data.username;
+    },
     // ends the session (Better Auth), which also clears its cookie
     async logout(): Promise<void> {
         await fetch("/api/auth/sign-out", {

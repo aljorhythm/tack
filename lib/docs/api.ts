@@ -267,10 +267,13 @@ export const ENDPOINTS: Endpoint[] = [
 
 // Endpoints left out of the docs on purpose: for tack's own pages or for running it.
 export const NOT_DOCUMENTED = [
+    "/api/auth/callback/google", // Better Auth's
+    "/api/auth/google", // "Sign in with Google"
     "/api/auth/sign-out", // Better Auth's
     "/api/health",
     "/api/hello",
     "/api/login-links", // "log in on another device"
     "/api/login-links/use",
     "/api/openapi", // this, as OpenAPI
+    "/api/user/username", // after a first sign-in with Google
 ];

@@ -249,6 +249,21 @@ describe("getTackServerSideProps()", () => {
         expect(ctx.notLoggedInUser).toBeInstanceOf(Visitor);
     });
 
+    test("an account without a chosen username is sent to choose one, whatever the page", async () => {
+        session.mockResolvedValue("new");
+        const page = jest.fn();
+        const pending = { id: "new", usernamePending: true } as unknown as User;
+
+        expect(
+            await getTackServerSideProps(
+                page,
+                jest.fn().mockResolvedValue(pending),
+                Visitor as any,
+            )(context()),
+        ).toEqual({ redirect: { destination: "/login/username", permanent: false } });
+        expect(page).not.toHaveBeenCalled();
+    });
+
     test("props become plain JSON: a date is an ISO string", async () => {
         const created_at = new Date("2026-12-01T00:00:00.000Z");
         const result = await getTackServerSideProps(

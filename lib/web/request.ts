@@ -81,6 +81,9 @@ export const getTackServerSideProps = function (
 ): GetServerSideProps {
     const wrapped: GetServerSideProps = async function (context: TackServerSidePropsContext) {
         const user = await getSessionUser(context.req as TackApiRequest, findUserById);
+        if (user?.usernamePending) {
+            return { redirect: { destination: "/login/username", permanent: false } };
+        }
         context.user = user;
         if (!context.user) {
             context.notLoggedInUser = new notLoggedInUserConstructor();

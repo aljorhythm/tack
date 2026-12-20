@@ -1,10 +1,14 @@
-import type { NextPage } from "next";
+import type { GetServerSideProps, NextPage } from "next";
 import { useRouter } from "next/router";
 import { useState } from "react";
+import GoogleButton from "../components/google-button";
+import { googleClient } from "../lib/identity/google";
 import api from "../lib/client/api";
 import type { SignUpResponse } from "../lib/accounts/account";
 
-const Signup: NextPage = () => {
+type Props = { google: boolean };
+
+const Signup: NextPage<Props> = ({ google }) => {
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -26,6 +30,7 @@ const Signup: NextPage = () => {
 
     return (
         <div className="place-self-center w-96">
+            {google && <GoogleButton />}
             <div>
                 <label
                     htmlFor="email"
@@ -86,5 +91,9 @@ const Signup: NextPage = () => {
         </div>
     );
 };
+
+export const getServerSideProps: GetServerSideProps<Props> = async () => ({
+    props: { google: googleClient() !== null },
+});
 
 export default Signup;
