@@ -1,4 +1,5 @@
 import validator from "validator";
+import * as z from "zod";
 import {
     AccountTakenError,
     SignUpRefusedError,
@@ -15,11 +16,13 @@ import {
 import { isValidPassword } from "./password";
 
 // Signing up: checks the username, password and email, and that neither is taken.
-export type CreateUserRequest = {
-    email: string;
-    password: string;
-    username: string;
-};
+// A field that isn't text (or is missing) is read as empty, which the checks below refuse.
+export const SIGN_UP_INPUT = z.object({
+    email: z.string().catch(""),
+    password: z.string().catch(""),
+    username: z.string().catch(""),
+});
+export type CreateUserRequest = z.infer<typeof SIGN_UP_INPUT>;
 
 type SignUpErrors = { [field: string]: string };
 

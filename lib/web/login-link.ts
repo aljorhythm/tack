@@ -1,4 +1,9 @@
 import type { IncomingHttpHeaders } from "http";
+import * as z from "zod";
+
+// "Log in on another device": the link, and when it stops working.
+export const LOGIN_LINK = z.object({ url: z.string(), expiresAt: z.string() });
+export type LoginLinkResponse = z.infer<typeof LOGIN_LINK>;
 
 function first(value: string | string[] | undefined): string | undefined {
     const one = Array.isArray(value) ? value[0] : value;

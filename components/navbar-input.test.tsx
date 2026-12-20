@@ -7,7 +7,7 @@ import NavbarInput, { alreadySavedMessage, isUrlStart } from "./navbar-input";
 import { GlobalToast } from "./toast";
 import { elementOf } from "../test-helpers/testing-library";
 
-const mockQuery = jest.fn();
+const mockQuery = jest.fn<Record<string, string>, []>();
 const mockPush = jest.fn();
 
 jest.mock("next/router", () => ({

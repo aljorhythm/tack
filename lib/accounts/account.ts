@@ -1,15 +1,24 @@
-export type UserType = {
-    id: string;
-    email: string;
-    username: string;
-    // made with Google, username still to be chosen (lib/identity/google.ts)
-    usernamePending?: boolean;
-};
+import * as z from "zod";
 
-export type SignUpResponse = {
-    errors: { [key: string]: string };
-    id?: string;
-};
+export const USER = z.object({
+    id: z.string(),
+    email: z.string(),
+    username: z.string(),
+    // made with Google, username still to be chosen (lib/identity/google.ts)
+    usernamePending: z.boolean().optional(),
+});
+export type UserType = z.infer<typeof USER>;
+
+// A sign-up's answer: the new account's id, or what's wrong, by field.
+export const SIGN_UP_RESPONSE = z.object({
+    errors: z.record(z.string(), z.string()),
+    id: z.string().optional(),
+});
+export type SignUpResponse = z.infer<typeof SIGN_UP_RESPONSE>;
+
+// A login's answer: the session token, for API clients to send in a `token` header.
+export const TOKEN_RESPONSE = z.object({ token: z.string() });
+export type TokenResponse = z.infer<typeof TOKEN_RESPONSE>;
 
 export const EMAIL_TAKEN = "email already taken";
 export const USERNAME_INVALID = "username must be non-empty alphanumeric";

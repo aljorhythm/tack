@@ -27,10 +27,11 @@ describe("withUsername()", () => {
         }
         expect(first).toEqual({
             email: "a@example.com",
-            username: expect.stringMatching(/^user[0-9a-f]{12}$/),
+            username: first.username,
             displayUsername: first.username,
             usernamePending: true,
         });
+        expect(first.username).toMatch(/^user[0-9a-f]{12}$/);
         expect(withUsername({ email: "a@example.com" })).not.toEqual(first);
     });
 });

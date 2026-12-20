@@ -1,3 +1,4 @@
+import * as z from "zod";
 import type { UserType } from "../accounts/account";
 import type { Archive, ImportResponse } from "../tacks/archive";
 import type { CreateTackFrom, PopularTag, Tack } from "../tacks/tack";
@@ -32,13 +33,23 @@ export interface NotLoggedInUser {
     countTacksByUserId(userId: string): Promise<number>;
 }
 
-export type CreateResponse = {
-    id: string;
+export const CREATE_RESPONSE = z.object({
+    id: z.string(),
     // set when the url was already one of your tacks: no new tack, its new tags added to that one
-    alreadySaved?: { addedTags: string[] };
-};
+    alreadySaved: z
+        .strictObject({ addedTags: z.array(z.string()) })
+        .optional()
+        .describe("only for a url you already had"),
+});
+export type CreateResponse = z.infer<typeof CREATE_RESPONSE>;
 
-export type UserEditTagResponse = boolean;
+// Editing or deleting a tack: whether anything changed.
+export const CHANGED = z.boolean();
+export type UserEditTagResponse = z.infer<typeof CHANGED>;
 
 // A renamed tag: its new name as stored, and how many of your tacks changed.
-export type TagRenameResponse = { to: string; tacks: number };
+export const TAG_RENAME_RESPONSE = z.object({
+    to: z.string(),
+    tacks: z.number().int().describe("how many tacks changed"),
+});
+export type TagRenameResponse = z.infer<typeof TAG_RENAME_RESPONSE>;

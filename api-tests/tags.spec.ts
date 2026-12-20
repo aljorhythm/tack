@@ -1,13 +1,16 @@
 import { test, expect } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
-import type { Tack } from "../lib/tacks/tack";
+import * as z from "zod";
+import { TACK_JSON } from "../lib/tacks/tack";
+import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 
 const myTags = async (request: APIRequestContext, token: string) => {
-    const tacks: Tack[] = await (
-        await request.get(`/api/tack/tacks`, { headers: { token } })
-    ).json();
+    const tacks = await jsonOf(
+        await request.get(`/api/tack/tacks`, { headers: { token } }),
+        z.array(TACK_JSON),
+    );
     return Object.fromEntries(tacks.map((tack) => [tack.url, tack.tags]));
 };
 

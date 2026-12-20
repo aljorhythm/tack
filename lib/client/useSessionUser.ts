@@ -1,13 +1,19 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import api from "./api";
+import { USER } from "../accounts/account";
 import type { UserType } from "../accounts/account";
 
 const STORED_USER = "sessionUser";
 
+// The user kept from the last page; none if nothing is kept, or what is kept isn't a user (garbage,
+// or kept by an older version of tack).
 function storedUser(): UserType | null {
-    const stored = localStorage.getItem(STORED_USER);
-    return stored ? JSON.parse(stored) : null;
+    try {
+        return USER.parse(JSON.parse(localStorage.getItem(STORED_USER) ?? "null"));
+    } catch {
+        return null;
+    }
 }
 
 // Who is signed in. The session cookie is HttpOnly, so the page asks the server (/api/user), again

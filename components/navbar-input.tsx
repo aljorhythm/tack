@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import api from "../lib/client/api";
 import { getFirstParamValue } from "../lib/web/params";
-import { Command } from "./command";
+import { COMMAND_DETAIL, Command } from "./command";
 import { toInputString } from "./tag-pills";
 import PillTagsInput, { withPending } from "./pill-tags-input";
 import TagSearchInput, { resolveTyped } from "./tag-search-input";
@@ -97,7 +97,10 @@ export default function NavbarInput({ username }: { username: string }) {
     });
 
     function tackCommandHandler(event: Event) {
-        if (event instanceof CustomEvent && event.detail.command === Command.focus_nav_add) {
+        if (
+            event instanceof CustomEvent &&
+            COMMAND_DETAIL.parse(event.detail).command === Command.focus_nav_add
+        ) {
             focusAtEnd((tacking ? urlRef : searchRef).current);
         }
     }

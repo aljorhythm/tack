@@ -1,9 +1,16 @@
 import * as z from "zod";
+import { TOKEN_RESPONSE, USER } from "../accounts/account";
+import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
+import { ERROR } from "../shared/error-message";
+import { ARCHIVE, ARCHIVED_TACK, IMPORT_RESPONSE } from "../tacks/archive";
+import { POPULAR_TAG, TACK_JSON, TACK_TEXT } from "../tacks/tack";
 
 // tack's API as documented: /docs and /api/openapi are made from this, api-tests/docs.spec.ts checks
 // the real answers against it, and api.test.ts fails when an endpoint is missing from it. Endpoints
 // parse requests with the schemas exported here (a ZodError is a 400, lib/web/request.ts); importing
-// a download and renaming a tag parse their own, in lib/tacks.
+// a download and renaming a tag parse their own, in lib/tacks. Answers are the schemas clients
+// parse them with, next to their types; here they allow no other fields, so the API tests notice
+// one that isn't documented.
 
 export const API_URL = "https://tack.vercel.app";
 
@@ -20,7 +27,7 @@ export type Endpoint = {
     refusal?: { status: number; when: string; schema: z.ZodType; example: unknown };
 };
 
-const error = z.strictObject({ error: z.string().describe("what's wrong") });
+const error = z.strictObject(ERROR.shape);
 
 // what every endpoint that needs a token answers without one
 export const NOT_LOGGED_IN = { status: 401, schema: error, example: { error: "not logged in" } };
@@ -46,14 +53,7 @@ const badId = {
     example: { error: "id: a tack's id is 24 letters and digits" },
 };
 
-const tack = z.strictObject({
-    id: z.string(),
-    url: z.string(),
-    title: z.string().nullable().describe("the page's title; null if it couldn't be read"),
-    tags: z.array(z.string()),
-    created_at: z.iso.datetime(),
-    userId: z.string(),
-});
+const tack = z.strictObject(TACK_JSON.shape);
 const exampleTack = {
     id: "6762a1f0c2a4b9d1e8f70123",
     url: "https://martinfowler.com/bliki/TestDrivenDevelopment.html",
@@ -64,10 +64,8 @@ const exampleTack = {
 };
 
 const archive = z.strictObject({
-    version: z.literal(1),
-    exported_at: z.iso.datetime(),
-    username: z.string(),
-    tacks: z.array(tack.omit({ id: true, userId: true })),
+    ...ARCHIVE.shape,
+    tacks: z.array(z.strictObject(ARCHIVED_TACK.shape)),
 });
 const { id: _id, userId: _userId, ...archivedTack } = exampleTack;
 const exampleArchive = {
@@ -89,7 +87,7 @@ export const ENDPOINTS: Endpoint[] = [
             schema: z.strictObject({ email: z.string(), password: z.string() }),
             example: { email: "you@example.com", password: "your password" },
         },
-        answer: { schema: z.strictObject({ token: z.string() }), example: { token: "kV3n…" } },
+        answer: { schema: z.strictObject(TOKEN_RESPONSE.shape), example: { token: "kV3n…" } },
         refusal: {
             status: 400,
             when: "the email or password is wrong",
@@ -109,13 +107,7 @@ export const ENDPOINTS: Endpoint[] = [
             example: { inputString: `${exampleTack.url} testing tdd` },
         },
         answer: {
-            schema: z.strictObject({
-                id: z.string(),
-                alreadySaved: z
-                    .strictObject({ addedTags: z.array(z.string()) })
-                    .optional()
-                    .describe("only for a url you already had"),
-            }),
+            schema: z.strictObject(CREATE_RESPONSE.shape),
             example: { id: exampleTack.id },
         },
         refusal: {
@@ -156,7 +148,7 @@ export const ENDPOINTS: Endpoint[] = [
             schema: TAGS_INPUT,
             example: { tagsString: "testing tdd later" },
         },
-        answer: { schema: z.boolean(), example: true },
+        answer: { schema: CHANGED, example: true },
         refusal: {
             status: 400,
             when: "the tags are missing, or the id can't be a tack's",
@@ -170,7 +162,7 @@ export const ENDPOINTS: Endpoint[] = [
         summary: "Delete a tack",
         details: "Answers whether it was there to delete.",
         needsToken: true,
-        answer: { schema: z.boolean(), example: true },
+        answer: { schema: CHANGED, example: true },
         refusal: badId,
     },
     {
@@ -180,9 +172,7 @@ export const ENDPOINTS: Endpoint[] = [
         details: "Fetched from the website when you ask.",
         needsToken: true,
         answer: {
-            schema: z.strictObject({
-                text: z.string().nullable().describe("null if it couldn't be read"),
-            }),
+            schema: z.strictObject(TACK_TEXT.shape),
             example: { text: "Test-Driven Development (TDD) is a technique…" },
         },
         refusal: badId,
@@ -194,12 +184,7 @@ export const ENDPOINTS: Endpoint[] = [
         details: "Most used first.",
         needsToken: true,
         answer: {
-            schema: z.array(
-                z.strictObject({
-                    tag: z.string(),
-                    count: z.number().int().describe("how many of your tacks have it"),
-                }),
-            ),
+            schema: z.array(z.strictObject(POPULAR_TAG.shape)),
             example: [{ tag: "testing", count: 9 }],
         },
     },
@@ -214,10 +199,7 @@ export const ENDPOINTS: Endpoint[] = [
             example: { from: "tdd", to: "test-driven" },
         },
         answer: {
-            schema: z.strictObject({
-                to: z.string(),
-                tacks: z.number().int().describe("how many tacks changed"),
-            }),
+            schema: z.strictObject(TAG_RENAME_RESPONSE.shape),
             example: { to: "test-driven", tacks: 3 },
         },
         refusal: {
@@ -243,7 +225,7 @@ export const ENDPOINTS: Endpoint[] = [
         needsToken: true,
         body: { schema: archive, example: exampleArchive },
         answer: {
-            schema: z.strictObject({ imported: z.number().int(), skipped: z.number().int() }),
+            schema: z.strictObject(IMPORT_RESPONSE.shape),
             example: { imported: 1, skipped: 0 },
         },
         refusal: {
@@ -259,7 +241,8 @@ export const ENDPOINTS: Endpoint[] = [
         summary: "Who the token belongs to",
         needsToken: true,
         answer: {
-            schema: z.strictObject({ id: z.string(), email: z.string(), username: z.string() }),
+            // usernamePending is for tack's own pages (an account made with Google)
+            schema: z.strictObject(USER.omit({ usernamePending: true }).shape),
             example: { id: exampleTack.userId, email: "you@example.com", username: "you" },
         },
     },

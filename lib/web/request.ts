@@ -1,11 +1,10 @@
 import type {
     GetServerSideProps,
     GetServerSidePropsContext,
-    GetServerSidePropsResult,
     NextApiRequest,
     NextApiResponse,
 } from "next";
-import type { Middleware } from "next-connect";
+import type { Middleware, NextHandler } from "next-connect";
 import { sessionUserId } from "../identity/auth";
 import type { UserType } from "../accounts/account";
 import type { User } from "../app/types";
@@ -59,7 +58,7 @@ const attachUserToRequest = function (
     const fn: Middleware<TackApiRequest, NextApiResponse> = async (
         req: TackApiRequest,
         _: NextApiResponse,
-        next: Function,
+        next: NextHandler,
     ) => {
         req.user = await getSessionUser(req, findUserById);
         next();
@@ -93,11 +92,14 @@ export const getTackServerSideProps = function (
     return wrapped;
 };
 
+type PropsResult = Awaited<ReturnType<GetServerSideProps>>;
+
 // Page props must be plain JSON: dates (a tack's created_at) become ISO strings, which the
 // components turn back into dates. Production builds did this silently; `next dev` rejects Dates.
-function toJsonProps<P>(result: GetServerSidePropsResult<P>): GetServerSidePropsResult<P> {
+function toJsonProps(result: PropsResult): PropsResult {
     if ("props" in result && !(result.props instanceof Promise)) {
-        return { ...result, props: JSON.parse(JSON.stringify(result.props)) };
+        const props = z.record(z.string(), z.unknown());
+        return { ...result, props: props.parse(JSON.parse(JSON.stringify(result.props))) };
     }
     return result;
 }
@@ -106,12 +108,12 @@ export function tackNextConnect(findUserById: FindUserById, userConstructor: Use
     return nc<TackApiRequest, NextApiResponse>({
         // Handlers parse their requests with the schemas that document them (lib/docs/api.ts):
         // one that isn't what its schema says is a 400 that says what's wrong.
-        onError: (err, req, res, next) => {
+        onError: (err: unknown, req, res, next) => {
             if (err instanceof z.ZodError) {
                 res.status(400).json({ error: reason(err) });
                 return;
             }
-            logError(err.stack);
+            logError(err); // its stack, for an Error
             res.status(500).end("Something broke!");
         },
         onNoMatch: (req, res) => {
@@ -124,6 +126,9 @@ function reason(err: z.ZodError): string {
     const [{ path, message }] = err.issues;
     return path.length > 0 ? `${path.join(".")}: ${message}` : "send a JSON object";
 }
+
+// A request body's fields, none of them trusted yet: a body that isn't an object has none.
+export const BODY_FIELDS = z.record(z.string(), z.unknown()).catch({});
 
 // Wraps a handler that needs a logged-in user: answers 401 when there is none.
 export function withUser(

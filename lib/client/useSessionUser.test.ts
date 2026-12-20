@@ -38,6 +38,23 @@ test("the kept user shows at once, before the server answers", async () => {
     expect(result.current[1]).toBe(true);
 });
 
+test.each([
+    ["isn't JSON", "{not json"],
+    ["isn't a user", JSON.stringify({ name: "me" })],
+])(
+    "a kept user that %s is no user: signed out until the server says otherwise",
+    async (_, kept) => {
+        localStorage.setItem("sessionUser", kept);
+        jest.spyOn(api, "getMe").mockReturnValue(new Promise(() => {}));
+
+        const { result } = renderHook(() => useSessionUser());
+
+        await waitFor(() => expect(api.getMe).toHaveBeenCalled());
+        expect(result.current[0]).toBeNull();
+        expect(result.current[1]).toBe(false);
+    },
+);
+
 test("no session (logged out, expired or signed out elsewhere): no user, and the kept one is forgotten", async () => {
     localStorage.setItem("sessionUser", JSON.stringify(user));
     jest.spyOn(api, "getMe").mockResolvedValue(null);

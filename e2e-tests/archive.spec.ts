@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "fs/promises";
+import { ARCHIVE } from "../lib/tacks/archive";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 
@@ -20,7 +21,7 @@ test.describe("export and import tacks", async () => {
         ]);
         expect(download.suggestedFilename()).toMatch(/^tack-export-.+\.json$/);
         const path = (await download.path())!;
-        const archive = JSON.parse(await readFile(path, "utf8"));
+        const archive = ARCHIVE.parse(JSON.parse(await readFile(path, "utf8")));
         expect(archive.tacks.length).toBe(2);
 
         const target = await e2eTestHelper.newContextSignUpAndLogin(browser);

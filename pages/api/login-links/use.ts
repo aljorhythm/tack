@@ -3,7 +3,7 @@ import * as z from "zod";
 import { isAPIError } from "better-auth/api";
 import { auth } from "../../../lib/identity/auth";
 import { loginLinkUrl } from "../../../lib/web/login-link";
-import { passOnCookies, sessionHeaders } from "../../../lib/web/request";
+import { BODY_FIELDS, passOnCookies, sessionHeaders } from "../../../lib/web/request";
 
 // The "Log in as @username" button on /login/link: uses up the code, starts a session (the same
 // cookie a normal login sets), and goes to the profile. A used or expired code goes back to
@@ -16,7 +16,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         res.status(405).end();
         return;
     }
-    const code = typeof req.body?.code === "string" ? req.body.code : "";
+    const { code: sent } = BODY_FIELDS.parse(req.body);
+    const code = typeof sent === "string" ? sent : "";
     const used = await auth()
         .api.useLoginLink({ body: { code }, headers: sessionHeaders(req), asResponse: true })
         .catch((e: unknown) => {

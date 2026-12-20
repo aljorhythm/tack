@@ -1,8 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import * as z from "zod";
 import { isAPIError } from "better-auth/api";
+import { TOKEN_RESPONSE } from "../../../lib/accounts/account";
+import type { TokenResponse } from "../../../lib/accounts/account";
 import { auth } from "../../../lib/identity/auth";
-import { passOnCookies, sessionHeaders } from "../../../lib/web/request";
+import { BODY_FIELDS, passOnCookies, sessionHeaders } from "../../../lib/web/request";
 
 // Logging in with email and password: sets the session cookie (HttpOnly) for the browser, and
 // answers the session token for API clients, which send it in a `token` header.
@@ -10,7 +11,7 @@ export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse<TokenResponse | null>,
 ) {
-    const { email, password } = req.body ?? {};
+    const { email, password } = BODY_FIELDS.parse(req.body);
     if (typeof email !== "string" || typeof password !== "string") {
         res.status(400).json(null);
         return;
@@ -32,6 +33,6 @@ export default async function handler(
         return;
     }
     passOnCookies(signedIn, res);
-    const { token } = z.object({ token: z.string() }).parse(await signedIn.json());
+    const { token } = TOKEN_RESPONSE.parse(await signedIn.json());
     res.status(200).json({ token });
 }
