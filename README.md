@@ -46,9 +46,9 @@ HEADED=1 tack-e2e               # watch the browser
 Secrets live in Doppler project `tack`; secrets shared with other projects, like Cloudinary, live
 once in project `shared` and are referenced from `tack`. Local development needs none. Once per
 machine: `doppler login`. Every Doppler call goes through `tack-doppler <config>`
-([`scripts/doppler.sh`](scripts/doppler.sh)), which always names project `tack` and ignores the
-machine's defaults; `tack-secrets-check` lists which keys are present (names only). Prod secrets are
-for CI only. The `tack-secrets` skill has the rules.
+([`scripts/doppler.mts`](scripts/doppler.mts), copied from devtools), which always names project
+`tack` and ignores the machine's defaults; `tack-secrets-check` lists which keys are present (names
+only). Prod secrets are for CI only. The `tack-secrets` skill has the rules.
 
 ## Agent skills
 
