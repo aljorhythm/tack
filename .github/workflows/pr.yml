@@ -55,14 +55,14 @@ jobs:
                 shell: bash # a container's default is sh, which has no `source`
 
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: "npm"
             - name: Cache the local MongoDB binary
               if: env.DOCS_ONLY != 'true'
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.cache/mongodb-binaries
                   key: mongodb-binaries-${{ runner.os }}-6.0.14
@@ -90,7 +90,7 @@ jobs:
               run: source commands.sh && tack-e2e
             # every run, not only failures: the screenshots of the main screens (test-helpers/screenshot.ts) are
             # in it, from this commit, for each device
-            - uses: actions/upload-artifact@v4
+            - uses: actions/upload-artifact@v7
               if: always() && env.DOCS_ONLY != 'true'
               with:
                   name: test-results
