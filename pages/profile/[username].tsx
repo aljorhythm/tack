@@ -21,7 +21,8 @@ import { getTackServerSideProps } from "../../lib/web/request";
 import { getFirstParamValue } from "../../lib/web/params";
 
 type Props = {
-    user: UserType;
+    // whose profile: sent to every visitor, so never the email
+    user: Pick<UserType, "id" | "username">;
     tacks: Tack[];
     key: string | null;
     query: string | null;
@@ -234,7 +235,7 @@ export const getServerSideProps = getTackServerSideProps(
         ]);
         const isOwner = context.user?.toObject().id === profileUser.id;
         const props: Props = {
-            user: profileUser,
+            user: { id: profileUser.id, username: profileUser.username },
             tacks,
             key: query,
             query,
