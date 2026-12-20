@@ -55,8 +55,9 @@ export default function useSessionUser(): [
             await api.login(email, password);
             setLoginErrorMessage(null);
             router.push("/");
-        } catch {
-            setLoginErrorMessage("Login unsuccessful");
+        } catch (refused) {
+            // the server's reason (too many tries), or that the email or password is wrong
+            setLoginErrorMessage(refused instanceof Error ? refused.message : "Login unsuccessful");
         }
     }
 
