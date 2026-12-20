@@ -25,8 +25,8 @@ export default class PageObjectModel {
 
     async logout() {
         const page = this.page;
-        await page.goto("/");
-        await page.locator(`nav >> text=Logout`).click();
+        await page.goto("/settings");
+        await page.getByRole("button", { name: "Log out" }).click();
         // the session ends on the server, then the page reloads logged out
         await page.locator(`nav >> text=Sign Up`).waitFor();
     }
@@ -39,7 +39,10 @@ export default class PageObjectModel {
         await page.locator("#email").fill(email);
         await page.locator("#password").fill(password);
         await page.locator('button:text("Login")').click();
-        expect(await page.waitForSelector(`nav >> text=Logout`));
+        await page
+            .locator("nav")
+            .getByRole("link", { name: "Sign Up" })
+            .waitFor({ state: "detached" });
         expect(await page.locator(`nav >> text=Sign Up`).count()).toBe(0);
         expect(await page.locator(`nav >> text=Login`).count()).toBe(0);
     }

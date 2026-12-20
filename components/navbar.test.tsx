@@ -2,8 +2,6 @@ import { fireEvent, render } from "@testing-library/react";
 import useSessionUser from "../lib/client/useSessionUser";
 import Navbar from "./navbar";
 
-const mockPush = jest.fn();
-jest.mock("next/router", () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock("../lib/client/useSessionUser");
 jest.mock(
     "./navbar-input",
@@ -21,40 +19,35 @@ jest.mock(
 );
 
 const session = useSessionUser as jest.MockedFunction<typeof useSessionUser>;
-const logout = jest.fn();
 const signedIn = (user: { username: string } | null) =>
-    session.mockReturnValue([user as never, true, jest.fn(), null, logout]);
+    session.mockReturnValue([user as never, true, jest.fn(), null, jest.fn()]);
 
 describe("Navbar", () => {
     beforeEach(() => jest.clearAllMocks());
 
     test("logged out: log in and sign up, no tack input", () => {
-        session.mockReturnValue([null, false, jest.fn(), null, logout]);
+        session.mockReturnValue([null, false, jest.fn(), null, jest.fn()]);
         const rendered = render(<Navbar />);
         expect(rendered.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
         expect(rendered.getByRole("link", { name: "Sign Up" })).toHaveAttribute("href", "/signup");
         expect(rendered.queryByText(/input for/)).toBeNull();
     });
 
-    test("logged in: the input, your name going to your profile, and logout", () => {
+    test("logged in: the input, and your name opening settings; no log out in the header", () => {
         signedIn({ username: "demo" });
         const rendered = render(<Navbar />);
         expect(rendered.getByText("input for demo")).toBeVisible();
-
-        fireEvent.click(rendered.getByRole("button", { name: "demo" }));
-        expect(mockPush).toHaveBeenCalledWith({ pathname: "/profile/demo" });
-
-        fireEvent.click(rendered.getByRole("button", { name: "Logout" }));
-        expect(logout).toHaveBeenCalled();
+        expect(rendered.getByRole("link", { name: "demo" })).toHaveAttribute("href", "/settings");
+        expect(rendered.queryByRole("button", { name: "Logout" })).toBeNull();
     });
 
-    test("logged in before your account has loaded: no name yet, logout still works", () => {
+    test("logged in before your account has loaded: no name yet", () => {
         signedIn(null);
         const rendered = render(<Navbar />);
         expect(rendered.getByText("input for nobody")).toBeVisible();
-        expect(rendered.getAllByRole("button").map((b) => b.textContent)).toEqual([
-            "login link",
-            "Logout",
+        // only the logo
+        expect(rendered.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+            "/",
         ]);
     });
 });

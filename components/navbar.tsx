@@ -1,43 +1,29 @@
 import Link from "next/link";
-import { useRouter } from "next/router";
 
 import type { UserType } from "../lib/accounts/account";
 import NavbarInput from "./navbar-input";
 import LoginLinkButton from "./login-link-button";
 import useSessionUser from "../lib/client/useSessionUser";
 
-function NavbarRight({
-    isLoggedIn,
-    user,
-    logout,
-    goToProfile,
-}: {
-    logout: Function;
-    goToProfile: Function;
-    isLoggedIn: boolean;
-    user?: UserType | null;
-}) {
+function NavbarRight({ isLoggedIn, user }: { isLoggedIn: boolean; user?: UserType | null }) {
     const item = "h-10 inline-flex items-center px-1 text-sm text-zinc-300 hover:text-white";
     return (
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {isLoggedIn ? (
                 <>
+                    {/* your name opens settings: log out and other account actions are there */}
                     {user ? (
-                        <button
-                            type="button"
-                            onClick={() => goToProfile()}
-                            title={user?.username}
+                        <Link
+                            href="/settings"
+                            title={`${user.username}: settings`}
                             className={`${item} min-w-0 max-w-[9rem] sm:max-w-[16rem]`}
                         >
-                            <span className="truncate">{user?.username}</span>
-                        </button>
+                            <span className="truncate">{user.username}</span>
+                        </Link>
                     ) : (
                         <></>
                     )}
                     <LoginLinkButton />
-                    <button type="button" onClick={() => logout()} className={item}>
-                        Logout
-                    </button>
                 </>
             ) : (
                 <>
@@ -54,12 +40,7 @@ function NavbarRight({
 }
 
 export default function Navbar() {
-    const [user, isLoggedIn, _, __, logout] = useSessionUser();
-    const router = useRouter();
-
-    function goToProfile() {
-        router.push({ pathname: `/profile/${user?.username}` });
-    }
+    const [user, isLoggedIn] = useSessionUser();
 
     return (
         // a phone: the logo and account links, then the field on a row of its own. Wider: three
@@ -77,12 +58,7 @@ export default function Navbar() {
             </div>
             {/* fills its column, so a long username is cut short rather than spilling over */}
             <div className="ml-auto min-w-0 md:ml-0 md:flex md:justify-end">
-                <NavbarRight
-                    logout={logout}
-                    goToProfile={goToProfile}
-                    user={user}
-                    isLoggedIn={isLoggedIn}
-                />
+                <NavbarRight user={user} isLoggedIn={isLoggedIn} />
             </div>
         </nav>
     );
