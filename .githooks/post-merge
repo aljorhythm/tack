@@ -1,0 +1,23 @@
+#!/bin/bash
+# After a pull or merge that changed skills-lock.json: install the skills it pins. .claude/skills/ is
+# git-ignored, so a pull alone leaves the old ones in place. Quiet otherwise, and a failed install only
+# says so: the merge is already done.
+
+changed=$(git diff --name-only ORIG_HEAD HEAD -- skills-lock.json 2>/dev/null)
+[ -n "$changed" ] || exit 0
+
+# a linked worktree (a parallel agent's) uses the main checkout's skills
+[ "$(git rev-parse --path-format=absolute --git-dir)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ] || exit 0
+
+root=$(git rev-parse --show-toplevel)
+# git's own variables would point the installer's git commands at this repo
+unset $(git rev-parse --local-env-vars)
+. "$root/commands.sh"
+
+echo 'skills-lock.json changed: installing the skills it pins'
+if ! out=$(tack-skills-install 2>&1); then
+  echo "$out" | tail -n 5
+  echo 'skills install failed: run tack-skills-install'
+fi
+
+exit 0
