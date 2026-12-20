@@ -11,3 +11,5 @@ here is for a technical choice that's expensive to reverse: storage, hosting, si
 is built and deployed.
 
 -   [0001](0001-record-architecture-decisions.md): Record architecture decisions. Proposed.
+-   [0002](0002-api-reference-from-zod-schemas.md): Make the API reference from zod schemas, not
+    from inferred types. Proposed.
