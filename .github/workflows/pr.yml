@@ -3,7 +3,7 @@ name: PR checks
 # Every pull request: format, typecheck, unit tests, then the API and browser tests against a local
 # production build with a local MongoDB (tack-e2e). Needs no secrets.
 # A docs-only PR (every changed file is *.md, or under todo/ or docs/) runs documentation checks
-# instead: scripts/doc-check.sh and prettier on the changed Markdown. It is still the `checks` job,
+# instead: scripts/doc-check.mts and prettier on the changed Markdown. It is still the `checks` job,
 # the required check (a workflow skipped by `paths-ignore` would never report it).
 
 on:
@@ -78,7 +78,7 @@ jobs:
                       # changed Markdown that still exists
                       if [[ $f == *.md && -f $f ]]; then md+=("$f"); fi
                   done <<<"$CHANGED_FILES"
-                  bash scripts/doc-check.sh "${md[@]}"
+                  node scripts/doc-check.mts "${md[@]}"
                   if [ "$DOCS_ONLY" = true ] && [ ${#md[@]} -gt 0 ]; then
                       npx prettier --check "${md[@]}"
                   fi
