@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import type { TagSearch } from "../lib/tacks/tag-boxes";
 import { emptySearch } from "../lib/tacks/tag-boxes";
@@ -173,7 +173,8 @@ describe("TagSearchInput", () => {
         });
         const [exclude, remove] = rendered.getAllByRole("menuitem");
         const menu = rendered.getByRole("menu");
-        expect(exclude).toHaveFocus();
+        // the menu focuses its first item just after it opens (a timer)
+        await waitFor(() => expect(exclude).toHaveFocus());
         fireEvent.keyDown(menu, { key: "ArrowUp" });
         expect(remove).toHaveFocus();
         fireEvent.keyDown(menu, { key: "ArrowDown" });
