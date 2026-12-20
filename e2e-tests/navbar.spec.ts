@@ -226,11 +226,11 @@ test.describe("navbar", async () => {
         }
     });
 
-    test("should go to home when press on logo", async () => {
+    test("the logo goes home, which is your tacks", async () => {
         const page = await context.newPage();
         await page.goto(`/${faker.word.sample()}`);
         await page.locator('nav >> :text("Tack")').click();
-        await page.waitForURL(`/`);
+        await page.waitForURL(`/profile/${username}`);
     });
 });
 
