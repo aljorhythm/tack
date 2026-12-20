@@ -1,8 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { connectToDatabase } from "../../lib/shared/mongodb";
+import { connectToDatabase, database } from "../../lib/shared/mongodb";
 import { buildVersion, type BuildVersion } from "../../components/app-version";
 type Response = {
     mongodb: string;
+    database: string; // its name: main.yml checks that a preview isn't on prod's
     version: BuildVersion;
 };
 
@@ -14,5 +15,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse<
             return doc && Object.keys(doc).length != 0 ? "OK" : "NOT OK";
         })(),
     ]);
-    res.status(200).json({ mongodb, version: buildVersion });
+    res.status(200).json({ mongodb, database: database().databaseName, version: buildVersion });
 }
