@@ -108,7 +108,7 @@ tack-secrets-check() (                                                          
 
 # ── agent skills ───────────────────────────────────────────────────────────────────────────────────────────
 tack-skills()         ( cd "$TACK_ROOT" && npx -y skills list )                    # project skills
-tack-skills-install() ( cd "$TACK_ROOT" && npx -y skills install --frozen-lockfile )              # restore from skills-lock.json
+tack-skills-install() ( cd "$TACK_ROOT" && npx -y skills install --frozen-lockfile "$@" )         # restore from skills-lock.json; --force reinstalls present ones
 tack-skills-update()  ( cd "$TACK_ROOT" && npx -y skills update -p -y )            # newer third-party versions
 tack-skills-own()     ( cd "$TACK_ROOT" && npx -y skills add ./skills --skill '*' -a claude-code -y )  # re-copy ours after editing skills/
 
@@ -146,7 +146,7 @@ tack commands (source commands.sh to get them):
             tack-doppler <config> <args> [-- cmd]   any other doppler call, always tack/<config>, never the machine's
                                   defaults          e.g. tack-doppler dev secrets --only-names
 
-  skills    tack-skills           list        tack-skills-install   restore from skills-lock.json
+  skills    tack-skills           list        tack-skills-install   [--force] restore from skills-lock.json
             tack-skills-own       re-copy our own skills after editing skills/
             tack-skills-update    newer third-party versions
 
