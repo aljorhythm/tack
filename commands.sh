@@ -81,26 +81,27 @@ tack-open()      ( cd "$TACK_ROOT" && _tack_node node scripts/open.mjs "$@" )   
 # ── PR evidence (Cloudinary keys via Doppler tack/dev → shared) ──────────────────────────────────────────────
 tack-evidence() (                                                                  # seed + screenshots of the running local app → Cloudinary → Markdown
   cd "$TACK_ROOT" || exit 1
-  command -v doppler >/dev/null || { echo "Needs the Doppler CLI: brew install dopplerhq/cli/doppler && doppler login" >&2; exit 1; }
   tack-seed >&2 || exit 1
   files=$(tack-screenshot "$@") || exit 1
   # Secrets exist only inside this doppler run; always signed mode (API key), never an unsigned preset.
-  doppler run --project tack --config dev -- bash -c '
+  tack-doppler dev run -- bash -c '
     unset CLOUDINARY_UPLOAD_PRESET; export EVIDENCE_FOLDER="${EVIDENCE_FOLDER:-tack}"
     while IFS= read -r png; do
       [ -n "$png" ] && .claude/skills/gather-evidence/scripts/upload-evidence.sh "$png" "tack $(basename "$png" .png) (demo data)"
     done <<< "$1"' _ "$files"
 )
 
-# ── secrets (Doppler project tack, see doppler.yaml and the tack-secrets skill) ─────────────────────────────
-tack-secrets-setup() ( cd "$TACK_ROOT" && doppler setup --no-interactive )         # link this checkout to Doppler tack/dev
+# ── secrets (Doppler project tack: configs dev, stg, prd; see the tack-secrets skill) ───────────────────────
+# Every Doppler call goes through tack-doppler (scripts/doppler.sh): it always names the project and config and ignores
+# the machine's defaults (DOPPLER_* variables, a `doppler setup` for this folder or for /), so the same command reaches
+# the same secrets in any checkout or session worktree. One-time per machine: doppler login.
+tack-doppler() { bash "$TACK_ROOT/scripts/doppler.sh" "$@"; }                      # <dev|stg|prd> <doppler args> [-- cmd]
 tack-secrets-check() (                                                             # which keys are present? (never prints values)
   cd "$TACK_ROOT" || exit 1
-  command -v doppler >/dev/null || { echo "Needs the Doppler CLI: brew install dopplerhq/cli/doppler && doppler login" >&2; exit 1; }
   # tack/dev only: prod secrets are for CI (tack-secrets skill)
-  doppler run -p tack -c dev -- true 2>/dev/null || { echo "can't read Doppler tack/dev: run doppler login, or ask for access to project tack" >&2; exit 1; }
+  tack-doppler dev run -- true 2>/dev/null || { echo "can't read Doppler tack/dev: run doppler login, or ask for access to project tack" >&2; exit 1; }
   echo "tack/dev:"
-  doppler run -p tack -c dev -- bash -c 'for k in "$@"; do
+  tack-doppler dev run -- bash -c 'for k in "$@"; do
       [[ -n "${!k:-}" && "${!k}" != *"\${"* ]] && echo "ok       $k" || { echo "missing  $k"; missing=1; }; done; exit ${missing:-0}' _ \
     CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET
 )
@@ -140,7 +141,10 @@ tack commands (source commands.sh to get them):
 
   PRs       tack-evidence [path ...]   seed + screenshots → Cloudinary (keys via Doppler) → Markdown for the PR
 
-  secrets   tack-secrets-setup    link this checkout to Doppler tack/dev    tack-secrets-check   keys present?
+  secrets   Doppler project tack, configs dev | stg | prd; one-time per machine: doppler login. Never prints a value.
+            tack-secrets-check    the Cloudinary keys present in tack/dev?
+            tack-doppler <config> <args> [-- cmd]   any other doppler call, always tack/<config>, never the machine's
+                                  defaults          e.g. tack-doppler dev secrets --only-names
 
   skills    tack-skills           list        tack-skills-install   restore from skills-lock.json
             tack-skills-own       re-copy our own skills after editing skills/
