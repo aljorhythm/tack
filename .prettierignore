@@ -17,3 +17,4 @@ AGENTS.md
 
 # copied from aljorhythm/devtools as it is (agent-conform checks its hash), never reformatted here
 scripts/doppler.mts
+scripts/post-merge.mts
