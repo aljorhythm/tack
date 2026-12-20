@@ -80,7 +80,7 @@ tack-evidence         # screenshots → Cloudinary → Markdown for the PR
     for an element. Rerun the failing file before suspecting the change.
 -   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,
     `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
-    `docs/`) runs documentation checks (`scripts/doc-check.sh`, prettier) instead of the code
+    `docs/`) runs documentation checks (`scripts/doc-check.mts`, prettier) instead of the code
     checks. **Pushes to `main` deploy to prod**: `main.yml` runs unit tests, a build, a Vercel
     preview deploy and the API and browser tests against it, then removes the preview; if they pass,
     it calls `prod-deploy.yml`, which deploys https://tack.vercel.app and checks that `/api/health`
@@ -130,7 +130,7 @@ components/           React components (+ their tests)
 test-helpers/         sign-up/login and tack helpers shared by API and browser tests
 api-tests/            API tests (Playwright)
 e2e-tests/            browser tests (Playwright)
-scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.sh (docs checks)
+scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.mts (docs checks, copied from devtools)
 skills/               source of our own agent skills
 commands.sh           everyday commands as tack-* shell functions (source it)
 ```
