@@ -31,7 +31,6 @@ describe("copy to clipboard", () => {
                     isSignedIn={false}
                     user={{
                         id: "",
-                        email: "",
                         username: "",
                     }}
                     tacks={[]}
