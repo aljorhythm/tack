@@ -42,6 +42,12 @@ jobs:
             - name: Extract deployment URL
               id: url
               run: echo "preview-url=$(cat deployment-url.txt)" >> $GITHUB_OUTPUT
+            # The tests sign up accounts and save tacks: never in prod's database (docs/adr/0003).
+            - name: Check the preview has its own database
+              run: |
+                  health=$(curl -s -m 30 --retry 3 "$(cat deployment-url.txt)/api/health")
+                  echo "$health" | head -c 500
+                  echo "$health" | grep -q '"database":"tack-preview"'
             - name: run e2e-test against ${{ steps.url.outputs.preview-url }}
               run: source commands.sh && HOST=${{ steps.url.outputs.preview-url }} tack-e2e
             - uses: actions/upload-artifact@v4

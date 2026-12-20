@@ -2,8 +2,7 @@ import type { Db } from "mongodb";
 import { MongoClient } from "mongodb";
 import { attachDatabasePool } from "@vercel/functions";
 import log, { maskEveryFour } from "../../log";
-
-const MONGODB_DB = "tack";
+import { databaseName } from "./database-name";
 
 let cachedClient: MongoClient | null = null;
 
@@ -31,7 +30,7 @@ export function mongoClient(): MongoClient {
 }
 
 export function database(): Db {
-    return mongoClient().db(MONGODB_DB);
+    return mongoClient().db(databaseName(process.env.VERCEL_ENV));
 }
 
 export async function connectToDatabase(): Promise<{ client: MongoClient; db: Db }> {

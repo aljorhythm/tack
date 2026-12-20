@@ -13,3 +13,5 @@ is built and deployed.
 -   [0001](0001-record-architecture-decisions.md): Record architecture decisions. Proposed.
 -   [0002](0002-api-reference-from-zod-schemas.md): Make the API reference from zod schemas, not
     from inferred types. Proposed.
+-   [0003](0003-previews-use-their-own-database.md): Previews use their own database in prod's
+    cluster. Proposed.
