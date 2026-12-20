@@ -55,13 +55,11 @@ test.describe.serial("auth with sign up", async () => {
         await page.locator('[placeholder="Email"]').fill(email);
         await page.locator('[placeholder="•••••••••"]').fill(password);
         await page.locator('button:text("Login")').click();
-        await page.waitForURL("/");
-
-        await page.locator(`nav >> text=${username}`).click();
+        // home, signed in, is your tacks
         await page.waitForURL(`/profile/${username}`);
 
         await page.goto("/");
-        await expect(page.locator(`main :text-is("Welcome!")`)).toBeVisible();
+        await page.waitForURL(`/profile/${username}`);
 
         // no old nav links (the field's own "search" button doesn't count)
         for (const name of ["Tacks", "Search", "Explore"]) {

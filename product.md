@@ -10,6 +10,22 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Home is your tacks; your name opens settings (2026-12-20)
+
+Signed in, home (`/`, the logo) is your tacks: it goes to your profile. Your name in the header
+opens a settings page, which holds what you do now and then: log out, log in on another device,
+download and import your tacks, a link to your tags. The header keeps only the logo, the field and
+your name. Logged out, home asks you to log in.
+
+-   **Why:** home was a "Welcome!" page with nothing to do, and your tacks were one click away
+    behind your name. Account actions (export, import, the login link) sat as unlabelled icons in
+    the header and on the page you use most; settings also has room for what comes next (API tokens,
+    Google sign-in). Copying the tacks you're looking at stays on the profile.
+-   **Rejected:** showing your tacks at `/` itself (two addresses for one page; the profile url is
+    the one to share); a menu under your name (a link is simpler).
+-   **Shipped in slices:** home first, then the settings page, then each action moves into it
+    (`todo/settings-page.md`).
+
 ### Docs for people, scripts and agents, at /docs (2026-12-20)
 
 `/docs` is a short guide and the API reference. The reference and an OpenAPI document

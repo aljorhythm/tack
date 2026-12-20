@@ -36,7 +36,9 @@ test("someone new gets an account, and chooses its username once", async ({ requ
     expect((await choose(request, username)).status()).toBe(200);
     const { id, ...chosen } = await me(request);
     expect(chosen).toEqual({ email: person.email.toLowerCase(), username });
-    expect((await request.get("/", { maxRedirects: 0 })).status()).toBe(200);
+    // home is your tacks now, not choosing a username
+    const homeAfter = await request.get("/", { maxRedirects: 0 });
+    expect(homeAfter.headers().location).toBe(`/profile/${username}`);
     expect((await choose(request, faker.string.alphanumeric(14))).status()).toBe(400);
 
     // next time: the same account, straight in
