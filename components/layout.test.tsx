@@ -51,6 +51,11 @@ describe("Layout", () => {
         expect(shown.querySelector("time")).toBeNull();
     });
 
+    test("the footer links to the docs", () => {
+        const rendered = render(<Layout>page</Layout>);
+        expect(rendered.getByRole("link", { name: "docs" })).toHaveAttribute("href", "/docs");
+    });
+
     test("Ctrl+A asks the navbar to focus adding a tack, and only while the page is shown", () => {
         const commands: unknown[] = [];
         const listener = (event: Event) => commands.push((event as CustomEvent).detail.command);

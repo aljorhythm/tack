@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useEffect } from "react";
 import { buildVersion, describeVersion } from "./app-version";
 import { Command } from "./command";
@@ -31,7 +32,11 @@ function Footer() {
                         built {builtAgo}
                     </time>
                 ) : null}
-            </span>
+            </span>{" "}
+            ·{" "}
+            <Link href="/docs" className="hover:text-zinc-800 hover:underline">
+                docs
+            </Link>
         </footer>
     );
 }

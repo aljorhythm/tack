@@ -10,6 +10,21 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Docs for people, scripts and agents, at /docs (2026-12-20)
+
+`/docs` is a short guide and the API reference. The reference and an OpenAPI document
+(`/api/openapi`) are made from one description of the API, `lib/docs/api.ts`; `/llms.txt` points
+agents to both. It documents the endpoints as they are. Why it's made this way, and the tools
+considered: [ADR 0002](docs/adr/0002-api-reference-from-zod-schemas.md).
+
+-   **Why:** people are expected to use tack through scripts and agents, not only its pages. The API
+    tests check real answers against the description, and an endpoint missing from it fails the unit
+    tests, so the docs stay true without being kept up by hand.
+-   **Rejected:** hand-written reference docs (they drift); a library to draw them (one more
+    dependency for a dozen endpoints); a `/demo` page with sample tacks (it needed its own copy of
+    the server's rules; a sample account's public profile does the job); a cleaner `/api/v1` (later,
+    if someone needs it).
+
 ### One field searches, and tacks a url when it gets one (2026-12-15)
 
 The navbar has one field, centred, with no modes. Typing tags searches, as before. When the field

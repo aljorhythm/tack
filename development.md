@@ -124,6 +124,7 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   app/                joins across subdomains, what a person can do: user.ts (UserClass, a
                       signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
   web/                request.ts: puts req.user on API requests and context.user on pages
+  docs/               the API as documented (api.ts): /docs and /api/openapi are made from it
   client/             browser side: api.ts (API calls), useSessionUser.ts
   shared/             mongodb.ts (the connection)
 components/           React components (+ their tests)
