@@ -105,7 +105,7 @@ describe("api calls", () => {
         });
 
         answer(400, null);
-        await expect(api.login("me@example.com", "nope")).rejects.toThrow("login refused");
+        await expect(api.login("me@example.com", "nope")).rejects.toThrow("Login unsuccessful");
         answer(401, { error: "not logged in" });
         await expect(api.login("me@example.com", "nope")).rejects.toThrow("not logged in");
     });

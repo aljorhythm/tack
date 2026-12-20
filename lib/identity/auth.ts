@@ -116,9 +116,11 @@ function makeAuth() {
                 verify: ({ hash, password }) => bcrypt.compare(password, hash),
             },
         },
-        // Not yet: every API and browser test signs in from one address, and a per-address limit
-        // would refuse them (todo/security-hardening.md).
+        // tack limits logins itself (login-limit): Better Auth's limiter only sees requests to
+        // /api/auth, and tack's login, /api/token, calls it directly.
         rateLimit: { enabled: false },
+        // off over http, where they'd skip that limit and tack's sign-up rules
+        disabledPaths: ["/sign-in/email", "/sign-in/username", "/sign-up/email"],
         plugins: [
             // tack's username rule, unchanged: alphanumeric, any length, kept as typed
             username({

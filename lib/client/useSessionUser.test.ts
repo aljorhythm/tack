@@ -102,6 +102,17 @@ test("a refused login says so and stays", async () => {
     expect(mockRouter.push).not.toHaveBeenCalled();
 });
 
+test("a login refused after too many tries says when to try again", async () => {
+    const error = "Too many tries. Try again in 15 minutes.";
+    jest.spyOn(api, "getMe").mockResolvedValue(null);
+    jest.spyOn(api, "login").mockRejectedValue(new Error(error));
+
+    const { result } = renderHook(() => useSessionUser());
+    await act(async () => result.current[2]("me@example.com", "nope"));
+
+    expect(result.current[3]).toBe(error);
+});
+
 test("logging out ends the session on the server, forgets the user and reloads", async () => {
     jest.spyOn(api, "getMe").mockResolvedValue(user);
     jest.spyOn(api, "logout").mockResolvedValue(undefined);

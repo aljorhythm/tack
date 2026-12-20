@@ -161,6 +161,57 @@ test.describe("sessions", async () => {
     });
 });
 
+test.describe("guessing a password", async () => {
+    test("after 10 wrong passwords even the right one is refused for a while; other accounts still log in", async ({
+        request,
+    }) => {
+        const { email, password } = await signUp(request);
+        const login = (data: { email: string; password: string }) =>
+            request.post(`/api/token`, { data });
+
+        // all at once: a burst gets no more tries than one at a time
+        const guesses = await Promise.all(
+            Array.from({ length: 15 }, () => login({ email, password: generatePassword() })),
+        );
+        const statuses = guesses.map((response) => response.status()).sort();
+        expect(statuses).toEqual([...Array<number>(10).fill(400), ...Array<number>(5).fill(429)]);
+
+        const refused = await login({ email, password });
+        expect(refused.status()).toEqual(429);
+        const retryAfter = Number(refused.headers()["retry-after"]);
+        expect(retryAfter).toBeGreaterThan(0);
+        expect(retryAfter).toBeLessThanOrEqual(15 * 60);
+
+        const other = await signUp(request);
+        expect((await login(other)).status()).toEqual(200);
+    });
+
+    test("logging in clears the wrong passwords before it", async ({ request }) => {
+        const { email, password } = await signUp(request);
+        const login = (data: { email: string; password: string }) =>
+            request.post(`/api/token`, { data });
+
+        for (let round = 0; round < 2; round++) {
+            for (let i = 0; i < 6; i++) {
+                const wrong = await login({ email, password: generatePassword() });
+                expect(wrong.status()).toEqual(400);
+            }
+            expect((await login({ email, password })).status()).toEqual(200);
+        }
+    });
+
+    // they would skip the limit, and tack's sign-up rules
+    for (const path of ["sign-in/email", "sign-in/username", "sign-up/email"]) {
+        test(`Better Auth's own /api/auth/${path} is off`, async ({ request, baseURL }) => {
+            const response = await request.post(`/api/auth/${path}`, {
+                data: {},
+                headers: { origin: baseURL! },
+            });
+            expect(response.status()).toEqual(404);
+        });
+    }
+});
+
 test.describe("endpoints that need a user answer 401 when logged out", async () => {
     const tackId = "000000000000000000000000";
     const endpoints: Array<{ method: "get" | "post" | "patch" | "delete"; path: string }> = [

@@ -100,7 +100,7 @@ const api = {
             }),
         });
         if (response.status != 200) {
-            throw await refusal(response, "login refused");
+            throw await refusal(response, "Login unsuccessful");
         }
         const { token } = TOKEN_RESPONSE.parse(await response.json());
         return token;
