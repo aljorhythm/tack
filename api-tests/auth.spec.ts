@@ -230,6 +230,23 @@ test.describe("sign-ups at the same time can't share an email or a username", as
         );
     });
 
+    // Better Auth answers a taken email with a made-up account, not an error. A sign-up only gets
+    // that far when the email is taken just after tack's own check, so these start 5 ms apart.
+    test("same email, moments apart: nobody is told they have an account that doesn't exist", async ({
+        request,
+    }) => {
+        const email = `${Date.now().toString()}${faker.internet.email()}`;
+        const statuses = await Promise.all(
+            Array.from({ length: 30 }, async (_, i) => {
+                await new Promise((resolve) => setTimeout(resolve, i * 5));
+                const username = `apart${Date.now().toString()}${i}`;
+                const data = { email, username, password: generatePassword() };
+                return (await request.post("/api/user", { data })).status();
+            }),
+        );
+        expect(statuses.filter((status) => status === 200)).toHaveLength(1);
+    });
+
     test("same username: one account, the others are told the username is taken", async ({
         request,
     }) => {
