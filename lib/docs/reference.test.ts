@@ -92,7 +92,7 @@ describe("openApi()", () => {
         const edit = operation("/api/user/tack/{id}", "patch");
         expect(edit.security).toEqual([{ token: [] }]);
         expect(edit.parameters).toMatchObject([{ name: "id", in: "path", required: true }]);
-        expect(Object.keys(edit.responses)).toEqual(["200", "401"]);
+        expect(Object.keys(edit.responses)).toEqual(["200", "400", "401"]);
 
         const login = operation("/api/token", "post");
         expect(login.security).toEqual([]);

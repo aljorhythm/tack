@@ -1,7 +1,9 @@
 import * as z from "zod";
 
 // tack's API as documented: /docs and /api/openapi are made from this, api-tests/docs.spec.ts checks
-// the real answers against it, and api.test.ts fails when an endpoint is missing from it.
+// the real answers against it, and api.test.ts fails when an endpoint is missing from it. Endpoints
+// check requests with the schemas exported here (lib/web/checked.ts); importing a download and
+// renaming a tag check their own, in lib/tacks.
 
 export const API_URL = "https://tack.vercel.app";
 
@@ -22,6 +24,27 @@ const error = z.strictObject({ error: z.string().describe("what's wrong") });
 
 // what every endpoint that needs a token answers without one
 export const NOT_LOGGED_IN = { status: 401, schema: error, example: { error: "not logged in" } };
+
+// What requests are checked against: the messages are what a refused one is told.
+export const TACK_PATH = z.object({
+    id: z.string().regex(/^[0-9a-f]{24}$/i, "a tack's id is 24 letters and digits"),
+});
+export const TACK_INPUT = z.object({
+    inputString: z
+        .string("send a url, then its tags, as text")
+        .regex(/^\S/, "start with a url")
+        .describe("url tag tag …"),
+});
+export const TAGS_INPUT = z.object({
+    tagsString: z.string("send all its tags, as text").describe("all its tags: tag tag …"),
+});
+
+const badId = {
+    status: 400,
+    when: "the id can't be a tack's",
+    schema: error,
+    example: { error: "id: a tack's id is 24 letters and digits" },
+};
 
 const tack = z.strictObject({
     id: z.string(),
@@ -82,7 +105,7 @@ export const ENDPOINTS: Endpoint[] = [
             "The url, then its tags, separated by spaces. A url you already have keeps its tags and gets the new ones.",
         needsToken: true,
         body: {
-            schema: z.strictObject({ inputString: z.string().describe("url tag tag …") }),
+            schema: TACK_INPUT,
             example: { inputString: `${exampleTack.url} testing tdd` },
         },
         answer: {
@@ -94,6 +117,12 @@ export const ENDPOINTS: Endpoint[] = [
                     .describe("only for a url you already had"),
             }),
             example: { id: exampleTack.id },
+        },
+        refusal: {
+            status: 400,
+            when: "there's no url",
+            schema: error,
+            example: { error: "inputString: start with a url" },
         },
     },
     {
@@ -115,6 +144,7 @@ export const ENDPOINTS: Endpoint[] = [
         summary: "Get one of your tacks",
         needsToken: true,
         answer: { schema: tack, example: exampleTack },
+        refusal: badId,
     },
     {
         method: "PATCH",
@@ -123,10 +153,16 @@ export const ENDPOINTS: Endpoint[] = [
         details: "Answers whether anything changed.",
         needsToken: true,
         body: {
-            schema: z.strictObject({ tagsString: z.string().describe("all its tags: tag tag …") }),
+            schema: TAGS_INPUT,
             example: { tagsString: "testing tdd later" },
         },
         answer: { schema: z.boolean(), example: true },
+        refusal: {
+            status: 400,
+            when: "the tags are missing, or the id can't be a tack's",
+            schema: error,
+            example: { error: "tagsString: send all its tags, as text" },
+        },
     },
     {
         method: "DELETE",
@@ -135,6 +171,7 @@ export const ENDPOINTS: Endpoint[] = [
         details: "Answers whether it was there to delete.",
         needsToken: true,
         answer: { schema: z.boolean(), example: true },
+        refusal: badId,
     },
     {
         method: "GET",
@@ -148,6 +185,7 @@ export const ENDPOINTS: Endpoint[] = [
             }),
             example: { text: "Test-Driven Development (TDD) is a technique…" },
         },
+        refusal: badId,
     },
     {
         method: "GET",
