@@ -4,8 +4,8 @@ import api from "../lib/client/api";
 
 type Made = { url: string; qr: string; minutes: number };
 
-// "Log in on another device": makes a login link (and its QR code) when opened, for a phone or
-// another browser. The link works once and expires in 10 minutes.
+// "Log in on another device", on the settings page: makes a login link (and its QR code) when
+// opened, for a phone or another browser. The link works once and expires in 10 minutes.
 export default function LoginLinkButton() {
     const [isOpen, setOpen] = useState(false);
     const [made, setMade] = useState<Made | null>(null);
@@ -38,13 +38,12 @@ export default function LoginLinkButton() {
         <div className="relative">
             <button
                 type="button"
-                aria-label="Log in on another device"
-                title="Log in on another device"
                 aria-expanded={isOpen}
                 onClick={() => (isOpen ? setOpen(false) : open())}
-                className="grid h-9 w-8 place-items-center rounded text-zinc-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded border border-zinc-200 bg-white px-3 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             >
                 <FaMobileAlt aria-hidden="true" />
+                Make a link
             </button>
             {isOpen ? (
                 <div

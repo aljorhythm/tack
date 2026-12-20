@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import type { UserType } from "../lib/accounts/account";
 import NavbarInput from "./navbar-input";
-import LoginLinkButton from "./login-link-button";
 import useSessionUser from "../lib/client/useSessionUser";
 
 function NavbarRight({ isLoggedIn, user }: { isLoggedIn: boolean; user?: UserType | null }) {
@@ -10,21 +9,18 @@ function NavbarRight({ isLoggedIn, user }: { isLoggedIn: boolean; user?: UserTyp
     return (
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             {isLoggedIn ? (
-                <>
-                    {/* your name opens settings: log out and other account actions are there */}
-                    {user ? (
-                        <Link
-                            href="/settings"
-                            title={`${user.username}: settings`}
-                            className={`${item} min-w-0 max-w-[9rem] sm:max-w-[16rem]`}
-                        >
-                            <span className="truncate">{user.username}</span>
-                        </Link>
-                    ) : (
-                        <></>
-                    )}
-                    <LoginLinkButton />
-                </>
+                // your name opens settings: log out and other account actions are there
+                user ? (
+                    <Link
+                        href="/settings"
+                        title={`${user.username}: settings`}
+                        className={`${item} min-w-0 max-w-[9rem] sm:max-w-[16rem]`}
+                    >
+                        <span className="truncate">{user.username}</span>
+                    </Link>
+                ) : (
+                    <></>
+                )
             ) : (
                 <>
                     <Link href="/login" className={item}>
