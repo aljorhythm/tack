@@ -87,8 +87,8 @@ export class UserClass implements User {
     }
 
     async getTackText(tackId: string) {
-        let tack = await getTack({ _id: new ObjectId(tackId) });
-        return tack ? getText(tack?.url) : null;
+        const tack = await this.getTack(tackId);
+        return tack ? getText(tack.url) : null;
     }
 
     async getTack(tackId: string): Promise<Tack | null> {
