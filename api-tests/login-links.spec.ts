@@ -48,7 +48,9 @@ test.describe("login links", () => {
         for (let i = 0; i < 2; i++) {
             const page = await request.get(`/login/link?code=${code}`);
             expect(page.status()).toBe(200);
-            expect(page.headers()["referrer-policy"]).toBe("no-referrer");
+            // the code never goes to another site in a Referer; tack's own form still sends its
+            // Origin (no-referrer would make it "null", refused as from another site)
+            expect(page.headers()["referrer-policy"]).toBe("same-origin");
             expect(page.headers()["set-cookie"]).toBeUndefined();
             expect(await page.text()).toContain(`Log in as @<!-- -->${username}`);
         }
