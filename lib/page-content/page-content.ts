@@ -1,8 +1,9 @@
-import fetch from "node-fetch";
 import { parse } from "node-html-parser";
 import axios from "axios";
+import net from "node:net";
 import { log } from "../../log";
 import { errorMessage } from "../shared/error-message";
+import { isPublicAddress, lookupPublic } from "./public-address";
 
 // Many sites refuse or strip a bare HTTP client, so ask like a browser does.
 const BROWSER_HEADERS = {
@@ -21,31 +22,67 @@ export function pageTitle(html: string): string | null {
     return title || ogTitle || null;
 }
 
-// The title of the page at `url`, or null if it can't be fetched in time. Adding a tack waits
-// for this, so it gives up after a few seconds.
-export async function getTitle(
+type FetchOptions = {
+    // where tack itself is served (http://localhost:3100): its own pages may be fetched, though on
+    // this machine (the test sites)
+    ownOrigin?: string;
+    timeoutMs?: number;
+};
+
+const MAX_REDIRECTS = 5;
+
+// The html of the page at `url` (https:// when it has no scheme), or null if it can't be fetched
+// in time. Only from a public address, or from tack's own origin: a tack can't make the server read
+// its own network. Each redirect is checked the same way.
+async function fetchPage(
     url: string,
-    { timeoutMs = 5000 }: { timeoutMs?: number } = {},
+    { ownOrigin, timeoutMs = 5000 }: FetchOptions,
 ): Promise<string | null> {
-    url = url.indexOf("://") === -1 ? "https://" + url : url;
     try {
-        const response = await axios({
-            method: "get",
-            url: url,
-            timeout: timeoutMs,
-            headers: BROWSER_HEADERS,
-            responseType: "text",
-            transitional: {
-                clarifyTimeoutError: true,
-                forcedJSONParsing: true,
-                silentJSONParsing: true,
-            },
-        });
-        return pageTitle(String(response.data));
+        let next = new URL(url.indexOf("://") === -1 ? "https://" + url : url);
+        for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+            if (!["http:", "https:"].includes(next.protocol)) {
+                throw new Error(`${next.protocol} isn't fetched`);
+            }
+            const own = next.origin === ownOrigin;
+            const host = next.hostname.replace(/^\[|\]$/g, "");
+            if (!own && net.isIP(host) && !isPublicAddress(host)) {
+                throw new Error(`${host} is not a public address`);
+            }
+            const response = await axios({
+                method: "get",
+                url: next.href,
+                timeout: timeoutMs,
+                headers: BROWSER_HEADERS,
+                responseType: "text",
+                transitional: { clarifyTimeoutError: true },
+                maxRedirects: 0,
+                validateStatus: () => true,
+                proxy: false,
+                lookup: own ? undefined : lookupPublic,
+            });
+            const location: unknown = response.headers["location"];
+            if (response.status >= 300 && response.status < 400 && typeof location === "string") {
+                next = new URL(location, next);
+                continue;
+            }
+            if (response.status < 200 || response.status >= 300) {
+                throw new Error(`answered ${response.status}`);
+            }
+            return String(response.data);
+        }
+        throw new Error(`more than ${MAX_REDIRECTS} redirects`);
     } catch (e) {
-        log("getTitle", url, errorMessage(e));
+        log("fetchPage", url, errorMessage(e));
         return null;
     }
+}
+
+// The title of the page at `url`, or null if it can't be fetched in time. Adding a tack waits
+// for this, so it gives up after a few seconds.
+export async function getTitle(url: string, options: FetchOptions = {}): Promise<string | null> {
+    const html = await fetchPage(url, options);
+    return html === null ? null : pageTitle(html);
 }
 
 // A page's readable text: the body's text without scripts, styles and other non-text elements,
@@ -67,13 +104,7 @@ export function pageText(html: string): string | null {
     return text || null;
 }
 
-export async function getText(url: string): Promise<string | null> {
-    url = url.indexOf("://") === -1 ? "https://" + url : url;
-
-    try {
-        const response = await fetch(url, { timeout: 5000 });
-        return pageText(await response.text());
-    } catch {
-        return null;
-    }
+export async function getText(url: string, options: FetchOptions = {}): Promise<string | null> {
+    const html = await fetchPage(url, options);
+    return html === null ? null : pageText(html);
 }

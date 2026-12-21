@@ -15,10 +15,10 @@ export interface User {
     renameMyTag(request: unknown): Promise<TagRenameResponse>;
     getTagCountsByUserId(userId: string): Promise<PopularTag[]>;
     countTacksByUserId(userId: string): Promise<number>;
-    getTackText(arg0: string): Promise<string | null>;
+    getTackText(tackId: string, ownOrigin: string | undefined): Promise<string | null>;
     getTack(arg0: string): Promise<Tack | null>;
     editTags(tackId: string, tagsString: string): Promise<boolean>;
-    addTack(createFrom: CreateTackFrom): Promise<CreateResponse>;
+    addTack(createFrom: CreateTackFrom, ownOrigin: string | undefined): Promise<CreateResponse>;
     getMyTacks: (query?: string | null) => Promise<Tack[]>;
     exportMyTacks(): Promise<Archive>;
     importTacks(archive: unknown): Promise<ImportResponse>;

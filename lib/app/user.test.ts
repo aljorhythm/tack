@@ -34,6 +34,7 @@ const pages = jest.mocked(pageContent);
 
 const userId = new ObjectId().toHexString();
 const tackId = new ObjectId().toHexString();
+const ownOrigin = "https://tack.example";
 const account = { id: userId, email: "me@example.com", username: "me" };
 const me = () => new UserClass(account);
 const tack = (fields: Partial<Tack> = {}): Tack => ({
@@ -70,13 +71,16 @@ describe("adding a tack", () => {
         pages.getTitle.mockResolvedValue("  The\n title ");
         repo.createTack.mockResolvedValue("new-id");
 
-        expect(await me().addTack({ inputString: "https://example.com/b #One two" })).toEqual({
+        expect(
+            await me().addTack({ inputString: "https://example.com/b #One two" }, ownOrigin),
+        ).toEqual({
             id: "new-id",
         });
         expect(repo.getTack).toHaveBeenCalledWith({
             userId: new ObjectId(userId),
             url: "https://example.com/b",
         });
+        expect(pages.getTitle).toHaveBeenCalledWith("https://example.com/b", { ownOrigin });
         expect(repo.createTack).toHaveBeenCalledTimes(1);
         const [{ created_at, ...created }] = repo.createTack.mock.calls[0];
         expect(created).toEqual({
@@ -91,10 +95,12 @@ describe("adding a tack", () => {
     test("a url I already have gets only its new tags, in the same tack", async () => {
         repo.getTack.mockResolvedValue(tack({ tags: ["a", "b"] }));
 
-        expect(await me().addTack({ inputString: "https://example.com/a b c" })).toEqual({
-            id: tackId,
-            alreadySaved: { addedTags: ["c"] },
-        });
+        expect(await me().addTack({ inputString: "https://example.com/a b c" }, ownOrigin)).toEqual(
+            {
+                id: tackId,
+                alreadySaved: { addedTags: ["c"] },
+            },
+        );
         expect(repo.updateTack).toHaveBeenCalledWith(
             { userId: new ObjectId(userId), _id: new ObjectId(tackId) },
             { $set: { tags: ["a", "b", "c"] } },
@@ -105,7 +111,7 @@ describe("adding a tack", () => {
     test("a url I already have, with no new tags, changes nothing", async () => {
         repo.getTack.mockResolvedValue(tack({ tags: ["a"] }));
 
-        expect(await me().addTack({ inputString: "https://example.com/a a" })).toEqual({
+        expect(await me().addTack({ inputString: "https://example.com/a a" }, ownOrigin)).toEqual({
             id: tackId,
             alreadySaved: { addedTags: [] },
         });
@@ -117,9 +123,9 @@ describe("adding a tack", () => {
         pages.getTitle.mockResolvedValue(null);
         repo.createTack.mockResolvedValue(null);
 
-        await expect(me().addTack({ inputString: "https://example.com/c" })).rejects.toThrow(
-            "failed to create tack",
-        );
+        await expect(
+            me().addTack({ inputString: "https://example.com/c" }, ownOrigin),
+        ).rejects.toThrow("failed to create tack");
     });
 });
 
@@ -222,13 +228,13 @@ describe("another user's tacks", () => {
         repo.getTack.mockResolvedValueOnce(tack()).mockResolvedValueOnce(null);
         pages.getText.mockResolvedValue("the text");
 
-        expect(await me().getTackText(tackId)).toBe("the text");
+        expect(await me().getTackText(tackId, ownOrigin)).toBe("the text");
         expect(repo.getTack).toHaveBeenCalledWith({
             userId: new ObjectId(userId),
             _id: new ObjectId(tackId),
         });
-        expect(pages.getText).toHaveBeenCalledWith("https://example.com/a");
-        expect(await me().getTackText(tackId)).toBeNull();
+        expect(pages.getText).toHaveBeenCalledWith("https://example.com/a", { ownOrigin });
+        expect(await me().getTackText(tackId, ownOrigin)).toBeNull();
     });
 
     test("a user by username, or null", async () => {

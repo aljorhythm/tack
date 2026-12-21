@@ -185,6 +185,26 @@ test.describe.serial("tacks api", async () => {
         expect(await (await text(other.token)).json()).toEqual({ text: null });
     });
 
+    test("a page on the server's own network isn't fetched: the tack has no title and no text", async ({
+        request,
+    }) => {
+        // the app's own test page, by another name: 127.0.0.1 is this machine, not tack's own origin
+        const internal = new URL(testSites[0].url);
+        internal.hostname = "127.0.0.1";
+        const { id } = await jsonOf(
+            await createTack(request, { inputString: `${internal.href} #internal` }, token),
+            CREATE_RESPONSE,
+        );
+
+        const tack = await jsonOf(
+            await request.get(`/api/user/tack/${id}`, { headers: { token } }),
+            TACK_JSON,
+        );
+        expect(tack.title).not.toEqual(testSites[0].title);
+        const text = await request.get(`/api/tack/${id}/text`, { headers: { token } });
+        expect(await text.json()).toEqual({ text: null });
+    });
+
     test("a tack is saved without tracking parameters", async ({ request }) => {
         const url = invalidUrl();
 
