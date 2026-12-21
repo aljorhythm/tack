@@ -7,6 +7,13 @@ on:
 
     workflow_dispatch:
 
+# One run at a time: two at once doubled the tests' traffic to Vercel, whose Security Checkpoint then
+# answered every request with a 403 challenge page, failing both (2026-12-21). A newer push waits;
+# GitHub keeps only the newest waiting run, which deploys everything merged before it.
+concurrency:
+    group: main-ci
+    cancel-in-progress: false
+
 jobs:
     build_and_deploy:
         # install, unit tests, two builds, a preview deploy and both e2e suites: about 8-10 minutes
