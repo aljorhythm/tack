@@ -22,7 +22,11 @@ function NavbarRight({ isLoggedIn, user }: { isLoggedIn: boolean; user?: UserTyp
                     <></>
                 )
             ) : (
+                // logged out: the docs too, for people and agents finding out what tack is
                 <>
+                    <Link href="/docs" className={item}>
+                        Docs
+                    </Link>
                     <Link href="/login" className={item}>
                         Login
                     </Link>

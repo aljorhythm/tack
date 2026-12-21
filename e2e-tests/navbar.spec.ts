@@ -43,6 +43,13 @@ test.describe("navbar", async () => {
         await expect(page.locator("nav .nav-input-box")).not.toBeVisible();
     });
 
+    test("logged out, the header links to the docs", async ({ browser }) => {
+        const page = await (await browser.newContext()).newPage();
+        await page.goto("/");
+        await page.locator("nav").getByRole("link", { name: "Docs" }).click();
+        await page.waitForURL("/docs");
+    });
+
     test("should show input when logged in", async () => {
         const page = await context.newPage();
         await page.goto("/");
