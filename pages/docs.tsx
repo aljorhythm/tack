@@ -39,6 +39,11 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
     <div className="docs mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-10 gap-y-6 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
         <Head>
             <title>tack docs</title>
+            <meta
+                name="description"
+                content="How to use tack: tacking a link, searching by tags, your data, and the API reference with curl examples."
+                key="description"
+            />
         </Head>
         <nav aria-label="Docs" className="text-sm md:sticky md:top-4 md:self-start">
             <a href="#tacking" className={link}>
