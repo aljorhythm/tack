@@ -22,6 +22,10 @@ What tack is and the product decisions behind it: [product.md](product.md).
 
 # Contribution
 
+**Collaborating with aljorhythm's playbook?** Read its
+[Contributing](https://github.com/aljorhythm/aljorhythm-playbook#contributing) section first: your
+own accounts, setup, and how work flows from a work item to a merged PR.
+
 Read [development.md](development.md) first (agents: [CLAUDE.md](CLAUDE.md)): practices, testing,
 vocabulary, layout and agent skills.
 

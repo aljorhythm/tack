@@ -6,6 +6,10 @@ and layout. Work items live in [todo/](todo/README.md), one file each (`tack-tod
 product decisions (e.g. tags have no spaces) in [product.md](product.md): check it before reopening
 one. Technical decisions are recorded in [docs/adr/](docs/adr/README.md).
 
+**Collaborating with aljorhythm's playbook?** Read its
+[Contributing](https://github.com/aljorhythm/aljorhythm-playbook#contributing) section first: your
+own accounts, setup, and how work flows from a work item to a merged PR.
+
 ## Commands
 
 Everyday commands are `tack-*` shell functions. In a tool shell, source them first:
