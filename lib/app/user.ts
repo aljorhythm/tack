@@ -86,9 +86,10 @@ export class UserClass implements User {
         return await countTacksByUserId(userId);
     }
 
-    async getTackText(tackId: string) {
+    // `ownOrigin`: where tack is served, whose own pages may be fetched (lib/page-content)
+    async getTackText(tackId: string, ownOrigin: string | undefined) {
         const tack = await this.getTack(tackId);
-        return tack ? getText(tack.url) : null;
+        return tack ? getText(tack.url, { ownOrigin }) : null;
     }
 
     async getTack(tackId: string): Promise<Tack | null> {
@@ -103,7 +104,10 @@ export class UserClass implements User {
         return result > 0;
     }
 
-    async addTack(createFrom: CreateTackFrom): Promise<CreateResponse> {
+    async addTack(
+        createFrom: CreateTackFrom,
+        ownOrigin: string | undefined,
+    ): Promise<CreateResponse> {
         const { url, tags } = parseTackInput(createFrom);
         const userId = new ObjectId(this.id);
         const existing = await getTack({ userId, url });
@@ -120,7 +124,7 @@ export class UserClass implements User {
         const id = await createTack({
             url,
             tags,
-            title: titleFrom(await getTitle(url)),
+            title: titleFrom(await getTitle(url, { ownOrigin })),
             created_at: new Date(),
             userId,
         });
