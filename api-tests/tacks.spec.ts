@@ -25,6 +25,7 @@ import {
     springboot,
 } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
+import testSites from "../test-helpers/test-sites";
 
 test.describe.serial("tacks api", async () => {
     let token: string = "";
@@ -166,6 +167,22 @@ test.describe.serial("tacks api", async () => {
             CREATE_RESPONSE,
         );
         expect(response.alreadySaved).toBeUndefined();
+    });
+
+    test("a tack's text is its owner's: another user is answered as if there were no such tack", async ({
+        request,
+    }) => {
+        const site = testSites[0];
+        const { id } = await jsonOf(
+            await createTack(request, { inputString: `${site.url} #mine` }, token),
+            CREATE_RESPONSE,
+        );
+        const other = await signUp(request);
+
+        const text = (userToken: string) =>
+            request.get(`/api/tack/${id}/text`, { headers: { token: userToken } });
+        expect(await (await text(token)).json()).toEqual({ text: site.text });
+        expect(await (await text(other.token)).json()).toEqual({ text: null });
     });
 
     test("a tack is saved without tracking parameters", async ({ request }) => {

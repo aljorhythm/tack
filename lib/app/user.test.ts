@@ -218,12 +218,15 @@ describe("another user's tacks", () => {
         expect(repo.getTacksByUserId).not.toHaveBeenCalled();
     });
 
-    test("a tack's text is read from its url, or null for no such tack", async () => {
+    test("a tack's text is read from its url, or null for no such tack of mine", async () => {
         repo.getTack.mockResolvedValueOnce(tack()).mockResolvedValueOnce(null);
         pages.getText.mockResolvedValue("the text");
 
         expect(await me().getTackText(tackId)).toBe("the text");
-        expect(repo.getTack).toHaveBeenCalledWith({ _id: new ObjectId(tackId) });
+        expect(repo.getTack).toHaveBeenCalledWith({
+            userId: new ObjectId(userId),
+            _id: new ObjectId(tackId),
+        });
         expect(pages.getText).toHaveBeenCalledWith("https://example.com/a");
         expect(await me().getTackText(tackId)).toBeNull();
     });
