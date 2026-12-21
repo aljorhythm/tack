@@ -75,3 +75,8 @@ export async function consumeLoginCode(
     ).findOneAndDelete({ code_hash: hashLoginCode(code) });
     return userIdIfUsable(record, now);
 }
+
+// Ends every login link a user has made: none of them signs anyone in any more.
+export async function endLoginCodes(userId: string): Promise<void> {
+    await (await loginLinksCollection()).deleteMany({ userId });
+}

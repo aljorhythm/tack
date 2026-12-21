@@ -69,13 +69,19 @@ tack's hand-written auth (bcrypt passwords, a JWT in a cookie, login links) move
 sessions with existing accounts and passwords kept, then add Google sign-in. With Google:
 
 -   **The same email as an existing account** signs in to that account (Google has verified the
-    email). Confirmed 2026-12-20, knowing the risk: tack never checked that whoever signed up with
-    an email owns it, so someone who signed up with another person's email keeps their password to
-    the account that person's Google later opens. Rejected: asking for the password once before
-    connecting Google (Better Auth's default is to refuse).
+    email). **The first time, Google takes it over** (2026-12-21): signing up checks no email, so
+    whoever made the account may not own its email. Its password goes, and every session and login
+    link ends; the account is then verified, and later Google sign-ins end nothing. An honest
+    account that adds Google loses its password too, so it can't log in to the API with one until
+    [named API tokens](todo/api-tokens.md). Replaces the 2026-12-20 decision, which kept the
+    password (the risk: someone who signed up with another person's email kept a password to the
+    account that person's Google later opened). Rejected: asking for the password once before
+    connecting Google (Better Auth's default is to refuse); turning off sign-up with a password (it
+    doesn't fix accounts that exist, previews have no Google, and the tests sign up with passwords;
+    for later, if spam sign-ups come).
 -   **A new user** picks a username on a short page after Google, since usernames are in profile
     urls. Until then the account has a random one, and every page leads to that page.
--   **Passwords stay** alongside Google.
+-   **Passwords stay** on accounts without Google, and on those Google opened before 2026-12-21.
 -   **Google works on prod and localhost only:** Google needs exact redirect urls, and preview urls
     change with every deploy.
 
