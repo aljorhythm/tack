@@ -20,11 +20,10 @@ Found 2026-12-21:
 **Decided (2026-12-21): a hybrid.** People find the docs on pages; agents in what machines read. One
 PR each:
 
-1. **For agents and crawlers:** `robots.txt` and `sitemap.xml`, a `<meta name="description">` per
-   page, and `<link>`s to `/llms.txt` and `/api/openapi`.
-2. **API answers:** an error (400, 401, 404) says where the docs are.
+1. **API answers:** an error (400, 401, 404) says where the docs are.
 
 Done: "Docs" in the header when logged out (signed in, the header stays the logo, the field and your
-name), a settings row for using tack from scripts and agents (API tokens join it later), and a
-logged-out home that says what tack is. The footer link stays. The API docs are what agents learn
-tack from; a skill for using tack is later (`tack-skill.md`).
+name), a settings row for using tack from scripts and agents (API tokens join it later), a
+logged-out home that says what tack is, and for agents and crawlers `robots.txt`, `sitemap.xml`, a
+page description and `<link>`s to `/api/openapi`, `/docs` and `/llms.txt`. The footer link stays.
+The API docs are what agents learn tack from; a skill for using tack is later (`tack-skill.md`).

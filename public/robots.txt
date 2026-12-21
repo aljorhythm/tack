@@ -1,0 +1,12 @@
+# Crawlers and agents: tack's pages and its API description, not people's tacks.
+# The API is described at /api/openapi; the guide and reference are at /docs; agents: /llms.txt.
+User-agent: *
+Allow: /api/openapi
+Disallow: /api/
+Disallow: /profile/
+Disallow: /settings
+Disallow: /explore
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://tack.vercel.app/sitemap.xml
