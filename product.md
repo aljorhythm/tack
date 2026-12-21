@@ -23,8 +23,8 @@ your name. Logged out, home asks you to log in.
     Google sign-in). Copying the tacks you're looking at stays on the profile.
 -   **Rejected:** showing your tacks at `/` itself (two addresses for one page; the profile url is
     the one to share); a menu under your name (a link is simpler).
--   **Shipped in slices:** home first, then the settings page, then each action moves into it
-    (`todo/settings-page.md`).
+-   **Shipped in slices** (2026-12-20 to 21): home first, then the settings page, then each action
+    moved into it, one PR each.
 
 ### Docs for people, scripts and agents, at /docs (2026-12-20)
 
