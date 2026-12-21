@@ -8,7 +8,7 @@ import validator from "validator";
 import * as z from "zod";
 import { database } from "../shared/mongodb";
 import { googleClient, withUsername } from "./google";
-import { consumeLoginCode } from "./login-link-repository";
+import { consumeLoginCode, endLoginCodes } from "./login-link-repository";
 import log, { logError } from "../../log";
 
 // Sign-in and sessions, by Better Auth (product.md, 2026-12-13). Sessions are stored in MongoDB
@@ -38,6 +38,26 @@ const loginLinks = () => ({
     },
 });
 
+type InternalAdapter = Awaited<ReturnType<typeof makeAuth>["$context"]>["internalAdapter"];
+
+// The first Google sign-in to an account whose email Google hasn't proved takes the account over:
+// signing up checks no email, so whoever made it may not own the email (product.md, 2026-12-21).
+// Its password goes, and every session and login link ends. Better Auth then marks the email
+// verified, so a later Google sign-in ends nothing.
+async function googleTakesOver(adapter: InternalAdapter, userId: string): Promise<void> {
+    const user = await adapter.findUserById(userId);
+    if (!user || user.emailVerified) {
+        return;
+    }
+    for (const account of await adapter.findAccounts(userId)) {
+        if (account.providerId === "credential") {
+            await adapter.deleteAccount(account.id);
+        }
+    }
+    await adapter.deleteUserSessions(userId);
+    await endLoginCodes(userId);
+}
+
 function makeAuth() {
     const google = googleClient();
     return betterAuth({
@@ -65,11 +85,25 @@ function makeAuth() {
         },
         databaseHooks: {
             user: { create: { before: async (user) => ({ data: withUsername(user) }) } },
+            // linking Google to an account: before Better Auth marks its email verified
+            account: {
+                create: {
+                    before: async (account, ctx) => {
+                        if (account.providerId !== "google") {
+                            return;
+                        }
+                        if (!ctx) {
+                            throw new Error("linking Google outside a sign-in");
+                        }
+                        await googleTakesOver(ctx.context.internalAdapter, account.userId);
+                    },
+                },
+            },
         },
         socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
         account: {
-            // Google signs in to the account that has its (verified) email, though tack never checked
-            // that whoever signed up with that email owns it: accepted (product.md, 2026-12-20)
+            // Google signs in to the account that has its (verified) email, and takes it over when
+            // the email wasn't verified yet (googleTakesOver; product.md, 2026-12-21)
             accountLinking: { requireLocalEmailVerified: false },
         },
         onAPIError: { errorURL: "/login" },

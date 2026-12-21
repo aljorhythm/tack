@@ -4,6 +4,7 @@ import { faker } from "@faker-js/faker";
 import * as z from "zod";
 import { USER } from "../lib/accounts/account";
 import { ERROR } from "../lib/shared/error-message";
+import { LOGIN_LINK } from "../lib/web/login-link";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import type { GooglePerson } from "../test-helpers/google";
@@ -67,16 +68,39 @@ test("a username that's taken or isn't one is refused", async ({ request, playwr
     }
 });
 
-test("the email of an account with a password signs in to that account, which keeps its password", async ({
+// Signing up checks no email, so whoever made an account with yours may not be you. Google proves
+// the email: the first Google sign-in to an account it hasn't proved yet takes it over (product.md).
+test("Google opens the account with its email and takes it over: the password stops working, and every other session and login link ends", async ({
     request,
     playwright,
 }) => {
-    const browser = await playwright.request.newContext({ baseURL: origin() });
-    const { email, password, username } = await signUp(browser);
-    await browser.dispose();
+    const before = await playwright.request.newContext({ baseURL: origin() });
+    const { email, password, username, token } = await signUp(before);
+    const link = await before.post("/api/login-links", { headers: { token } });
+    const code = new URL((await jsonOf(link, LOGIN_LINK)).url).searchParams.get("code")!;
+
     expect(await signInWithGoogle(request, googlePerson(email))).toBe("/");
     expect((await me(request)).username).toBe(username);
-    expect((await request.post("/api/token", { data: { email, password } })).status()).toBe(200);
+
+    expect((await request.post("/api/token", { data: { email, password } })).status()).toBe(400);
+    expect((await before.get("/api/user", { headers: { token } })).status()).toBe(401);
+    const used = await before.post("/api/login-links/use", { form: { code }, maxRedirects: 0 });
+    expect(used.headers().location).toBe(`/login/link?code=${code}`);
+    await before.dispose();
+});
+
+test("signing in with Google again ends nothing: the account is already Google's", async ({
+    request,
+    playwright,
+}) => {
+    const person = googlePerson();
+    await signInWithGoogle(request, person);
+    await choose(request, faker.string.alphanumeric(14));
+
+    const phone = await playwright.request.newContext({ baseURL: origin() });
+    expect(await signInWithGoogle(phone, person)).toBe("/");
+    expect((await request.get("/api/user")).status()).toBe(200);
+    await phone.dispose();
 });
 
 test("an email Google hasn't verified doesn't open that account", async ({
