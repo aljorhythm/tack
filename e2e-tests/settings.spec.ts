@@ -18,6 +18,15 @@ test.describe("settings", () => {
         await expect(page.locator("nav").getByRole("link", { name: username })).toHaveCount(0);
     });
 
+    test("settings links to your tags, where you rename them", async ({ browser }) => {
+        const { context } = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const page = await context.newPage();
+        await page.goto("/settings");
+        await page.getByRole("link", { name: "Your tags" }).click();
+        await page.waitForURL("/explore");
+        await expect(page.getByRole("heading", { name: "Your tags" })).toBeVisible();
+    });
+
     test("logged out, settings asks you to log in", async ({ browser }) => {
         const page = await (await browser.newContext()).newPage();
         await page.goto("/settings");

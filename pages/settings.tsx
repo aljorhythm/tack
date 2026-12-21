@@ -1,6 +1,7 @@
 import type { GetServerSidePropsResult } from "next";
 import type { ChangeEvent, ReactNode } from "react";
-import { FaDownload, FaUpload } from "react-icons/fa";
+import Link from "next/link";
+import { FaDownload, FaTags, FaUpload } from "react-icons/fa";
 import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
@@ -44,6 +45,12 @@ export default function Settings({ username }: Props) {
                 <h1 className="text-lg font-semibold text-zinc-900">Settings</h1>
                 <p className="truncate text-xs text-zinc-500">@{username}</p>
             </header>
+            <Row title="Your tags" about="All of them with their counts; rename or merge them">
+                <Link href="/explore" className={button}>
+                    <FaTags aria-hidden="true" />
+                    Your tags
+                </Link>
+            </Row>
             <Row title="Download your tacks" about="All of them, as one file you can import again">
                 <a className={`export-tacks ${button}`} href="/api/user/export" download>
                     <FaDownload aria-hidden="true" />
