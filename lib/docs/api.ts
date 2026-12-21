@@ -81,7 +81,7 @@ export const ENDPOINTS: Endpoint[] = [
         path: "/api/token",
         summary: "Log in",
         details:
-            "Answers a token: send it in a `token` header. It ends after 7 days unused, or when you log out.",
+            "Answers a token: send it in a `token` header. It ends after 7 days unused, or when you log out. A login sent from a page on another site (an `Origin` that isn't tack's) is refused with 403; scripts send none.",
         needsToken: false,
         body: {
             schema: z.strictObject({ email: z.string(), password: z.string() }),

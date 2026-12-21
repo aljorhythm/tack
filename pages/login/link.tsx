@@ -45,7 +45,8 @@ export default function LoginLink({ code, username }: Props) {
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ res, query }) => {
-    res.setHeader("Referrer-Policy", "no-referrer");
+    // the code stays off other sites' Referer; the form's own POST still carries tack's Origin
+    res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("Cache-Control", "no-store");
     const code = getFirstParamValue(query, "code") ?? "";
     return { props: { code, username: await loginLinkUsername(code) } };
