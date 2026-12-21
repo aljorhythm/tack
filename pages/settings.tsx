@@ -1,7 +1,7 @@
 import type { GetServerSidePropsResult } from "next";
 import type { ChangeEvent, ReactNode } from "react";
 import Link from "next/link";
-import { FaDownload, FaTags, FaUpload } from "react-icons/fa";
+import { FaBook, FaDownload, FaTags, FaUpload } from "react-icons/fa";
 import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
@@ -71,6 +71,15 @@ export default function Settings({ username }: Props) {
                         onChange={importFile}
                     />
                 </label>
+            </Row>
+            <Row
+                title="Use tack from scripts and agents"
+                about="The API and how to call it, with examples"
+            >
+                <Link href="/docs" className={button}>
+                    <FaBook aria-hidden="true" />
+                    Docs
+                </Link>
             </Row>
             <Row
                 title="Log in on another device"

@@ -27,6 +27,17 @@ test.describe("settings", () => {
         await expect(page.getByRole("heading", { name: "Your tags" })).toBeVisible();
     });
 
+    test("settings links to the docs, for using tack from scripts and agents", async ({
+        browser,
+    }) => {
+        const { context } = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const page = await context.newPage();
+        await page.goto("/settings");
+        // in the page: the footer has a "docs" too, and the header one while the session loads
+        await page.locator("main").getByRole("link", { name: "Docs" }).click();
+        await page.waitForURL("/docs");
+    });
+
     test("logged out, settings asks you to log in", async ({ browser }) => {
         const page = await (await browser.newContext()).newPage();
         await page.goto("/settings");
