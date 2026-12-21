@@ -8,12 +8,22 @@ const password = generatePassword();
 const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
 
 test.describe("auth with no signup", async () => {
-    test("should show not logged in message", async ({ browser }) => {
-        const context = await browser.newContext();
-        const page = await context.newPage();
-
+    test("logged out, home says what tack is, and links to signing up, logging in and the docs", async ({
+        browser,
+    }) => {
+        const page = await (await browser.newContext()).newPage();
         await page.goto("/");
-        await page.waitForSelector(`text=Log in to view your tacks`);
+        const main = page.locator("main");
+        await expect(
+            main.getByRole("heading", { name: "tack saves links with tags" }),
+        ).toBeVisible();
+        await expect(main.getByRole("link", { name: "Sign up" })).toHaveAttribute(
+            "href",
+            "/signup",
+        );
+        await expect(main.getByRole("link", { name: "log in" })).toHaveAttribute("href", "/login");
+        await main.getByRole("link", { name: "docs" }).click();
+        await page.waitForURL("/docs");
     });
 
     test("should show error message on sign up failure", async ({ browser }) => {
