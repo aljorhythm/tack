@@ -1,7 +1,8 @@
 name: deploy to prod
 
 # Runs after every push to main, once the preview passes its tests (called from main.yml), and by hand
-# ("Run workflow") to redeploy. Then checks that prod reports the commit it just deployed.
+# ("Run workflow") to redeploy. Then checks that prod reports the commit it just deployed. Never
+# deploys a commit older than prod's.
 
 env:
     PROD_URL: https://tack.vercel.app
@@ -15,7 +16,38 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+    # Merges close together deploy one after another, in the order their tests finish, not their
+    # commits'. A deploy of a commit older than prod's would put an older version back: skip it.
+    # (The concurrency group above runs one of these at a time, so prod can't change meanwhile.)
+    newer:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        outputs:
+            deploy: ${{ steps.check.outputs.deploy }}
+        steps:
+            - id: check
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  prod=$(curl -s -m 10 --retry 3 "$PROD_URL/api/health" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("version") or {}).get("sha") or "")' 2>/dev/null || true)
+                  echo "prod runs ${prod:-an unknown commit}"
+                  # "behind": this commit is an ancestor of prod's, which already has all of it
+                  status=""
+                  if [ -n "$prod" ] && [ "$prod" != "$GITHUB_SHA" ]; then
+                      status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$prod...$GITHUB_SHA" --jq .status || true)
+                  fi
+                  if [ "$status" = behind ]; then
+                      echo "::notice::not deploying $GITHUB_SHA: prod already runs a newer commit, $prod"
+                      echo "deploy=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "deploy=true" >> "$GITHUB_OUTPUT"
+                  fi
+
     deploy:
+        needs: newer
+        if: needs.newer.outputs.deploy == 'true'
         timeout-minutes: 15
         runs-on: ubuntu-latest
         # Limited to main, even when run by hand; holds DOPPLER_TOKEN (Doppler tack/prd).
