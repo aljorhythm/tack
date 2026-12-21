@@ -5,12 +5,12 @@ Google has no API or CLI for this kind of client, so it's done in the
 [console](https://console.cloud.google.com/auth/overview?project=aljorhythm-tack), in the project
 `aljorhythm-tack` (named "tack").
 
-| Where       | What                                                                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Branding    | App name tack, home page `https://tack.vercel.app`, authorised domain `tack.vercel.app`. Privacy policy: `/privacy`, not linked yet                          |
-| Audience    | External, in **Testing**: only the listed test users can sign in ([to publish](../todo/publish-google-app.md))                                               |
-| Data access | `openid`, `userinfo.email`, `userinfo.profile`                                                                                                               |
-| Clients     | Web application "tack", redirect urls `https://tack.vercel.app/api/auth/callback/google` and `http://localhost:3100/api/auth/callback/google`, exactly these |
+| Where       | What                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Branding    | App name tack, home page `https://tack.vercel.app`, authorised domain `tack.vercel.app`. privacy policy `https://tack.vercel.app/privacy`. No logo: one would need Google to verify the app |
+| Audience    | External, **In production** since 2026-12-21: anyone with a Google account can sign in. No review was needed (only the basic scopes)                                                        |
+| Data access | `openid`, `userinfo.email`, `userinfo.profile`                                                                                                                                              |
+| Clients     | Web application "tack", redirect urls `https://tack.vercel.app/api/auth/callback/google` and `http://localhost:3100/api/auth/callback/google`, exactly these                                |
 
 ## The client's id and secret
 
