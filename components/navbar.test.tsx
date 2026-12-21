@@ -19,11 +19,12 @@ const signedIn = (user: UserType | null) =>
 describe("Navbar", () => {
     beforeEach(() => jest.clearAllMocks());
 
-    test("logged out: log in and sign up, no tack input", () => {
+    test("logged out: the docs, log in and sign up, no tack input", () => {
         session.mockReturnValue([null, false, jest.fn(), null, jest.fn()]);
         const rendered = render(<Navbar />);
         expect(rendered.getByRole("link", { name: "Login" })).toHaveAttribute("href", "/login");
         expect(rendered.getByRole("link", { name: "Sign Up" })).toHaveAttribute("href", "/signup");
+        expect(rendered.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
         expect(rendered.queryByText(/input for/)).toBeNull();
     });
 
@@ -32,8 +33,9 @@ describe("Navbar", () => {
         const rendered = render(<Navbar />);
         expect(rendered.getByText("input for demo")).toBeVisible();
         expect(rendered.getByRole("link", { name: "demo" })).toHaveAttribute("href", "/settings");
-        // log out and log in on another device are in settings
+        // log out and log in on another device are in settings; the docs too, and the footer
         expect(rendered.queryAllByRole("button")).toEqual([]);
+        expect(rendered.queryByRole("link", { name: "Docs" })).toBeNull();
     });
 
     test("logged in before your account has loaded: no name yet", () => {
