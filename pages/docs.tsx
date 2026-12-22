@@ -110,7 +110,8 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
                 <p>
                     Everything here works from a script, a command line or an agent. Requests and
                     answers are JSON. Log in for a token, and send it in a <Tag>token</Tag> header;
-                    without one, an endpoint that needs it answers 401.
+                    without one, an endpoint that needs it answers 401. Logging in takes a password,
+                    so an account made with Google can&apos;t get a token yet: API keys are coming.
                 </p>
                 <Code>
                     {

@@ -10,6 +10,22 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### On prod, accounts are made with Google only (2026-12-22)
+
+Signing up with an email and a password is off on prod: the sign-up page offers only Google, and
+`POST /api/user` answers 403. Accounts that have a password keep logging in with it. Previews and
+local servers keep password sign-up (`passwordSignUpOpen`), where the tests make their accounts and
+there is no Google (previews).
+
+-   **Why:** signing up checked no email, so anyone could make an account with someone else's. With
+    Google every new account comes with an email Google verified, and there are no sign-ups to
+    rate-limit.
+-   **The cost, accepted:** an account made with Google has no password, so it can't log in to the
+    API (`POST /api/token`) until [API keys](todo/api-tokens.md).
+-   **Rejected:** a rate limit on sign-ups (not needed once only Google makes accounts); turning
+    password sign-up off wherever Google is on (local tests run with a fake Google, and sign up with
+    passwords).
+
 ### Too many wrong passwords pause logging in (2026-12-21)
 
 After 10 wrong passwords for an account from one address (100 from that address over all accounts),

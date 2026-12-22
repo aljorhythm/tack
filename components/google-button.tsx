@@ -2,8 +2,8 @@ import { useState } from "react";
 import api from "../lib/client/api";
 
 // "Sign in with Google", drawn as Google's branding rules ask: its colours and wording. It also
-// signs up: a new Google account gets a tack account.
-export default function GoogleButton() {
+// signs up: a new Google account gets a tack account. `alone`: no other way follows it, so no "or".
+export default function GoogleButton({ alone = false }: { alone?: boolean }) {
     const [failed, setFailed] = useState(false);
 
     async function signIn() {
@@ -47,7 +47,7 @@ export default function GoogleButton() {
                     Couldn&apos;t reach Google sign-in. Try again.
                 </p>
             )}
-            <p className="mt-6 text-center text-xs text-zinc-500">or</p>
+            {!alone && <p className="mt-6 text-center text-xs text-zinc-500">or</p>}
         </div>
     );
 }

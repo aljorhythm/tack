@@ -7,7 +7,13 @@ import {
     findAccountsByUsernameOrEmail,
     setChosenUsername,
 } from "./account-repository";
-import { SIGN_UP_INPUT, chooseUsername, createUser, signUpErrors } from "./sign-up";
+import {
+    SIGN_UP_INPUT,
+    chooseUsername,
+    createUser,
+    passwordSignUpOpen,
+    signUpErrors,
+} from "./sign-up";
 
 jest.mock("./account-repository", () => ({
     createAccount: jest.fn(),
@@ -161,5 +167,17 @@ describe("chooseUsername()", () => {
         await expect(chooseUsername("account-1", "alice")).rejects.toThrow(
             "username already chosen",
         );
+    });
+});
+
+describe("passwordSignUpOpen()", () => {
+    test("on prod, accounts are made with Google only: they come with an email Google verified", () => {
+        expect(passwordSignUpOpen({ VERCEL_ENV: "production" })).toBe(false);
+    });
+
+    test("on previews and local servers, where the tests make their accounts, with a password too", () => {
+        expect(passwordSignUpOpen({ VERCEL_ENV: "preview" })).toBe(true);
+        expect(passwordSignUpOpen({})).toBe(true);
+        expect(passwordSignUpOpen()).toBe(true); // this process: a test, not prod
     });
 });
