@@ -6,7 +6,7 @@ import { tackNextConnect, withUser } from "../../../lib/web/request";
 
 // "Log in on another device": a link that signs another browser in as you, once, within 10 minutes.
 const handler = tackNextConnect(findUserById, UserClass).post(
-    withUser(async (req, res, user) => {
+    withUser("session", async (req, res, user) => {
         const { code, expiresAt } = await createLoginCode(user.toObject().id);
         const body: LoginLinkResponse = {
             url: loginLinkUrl(requestOrigin(req.headers), code),

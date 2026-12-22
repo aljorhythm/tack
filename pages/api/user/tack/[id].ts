@@ -5,20 +5,20 @@ import { tackNextConnect, withUser } from "../../../../lib/web/request";
 
 const handler = tackNextConnect(findUserById, UserClass)
     .get(
-        withUser(async (req, res, user) => {
+        withUser("tacks:read", async (req, res, user) => {
             const { id } = TACK_PATH.parse(req.query);
             res.send(await user.getTack(id));
         }),
     )
     .patch(
-        withUser(async (req, res, user) => {
+        withUser("tacks:write", async (req, res, user) => {
             const { id } = TACK_PATH.parse(req.query);
             const { tagsString } = TAGS_INPUT.parse(req.body);
             res.send(await user.editTags(id, tagsString));
         }),
     )
     .delete(
-        withUser(async (req, res, user) => {
+        withUser("tacks:delete", async (req, res, user) => {
             const { id } = TACK_PATH.parse(req.query);
             res.send(await user.deleteMyTack(id));
         }),

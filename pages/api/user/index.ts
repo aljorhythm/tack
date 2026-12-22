@@ -29,7 +29,7 @@ const handler = tackNextConnect(findUserById, UserClass)
         }
     })
     .get(
-        withUser(async (req, res, user) => {
+        withUser("tacks:read", async (req, res, user) => {
             res.status(200).json(user);
         }),
     );

@@ -3,7 +3,7 @@ import { findUserById } from "../../../lib/app/user";
 import { tackNextConnect, withUser } from "../../../lib/web/request";
 
 const handler = tackNextConnect(findUserById, UserClass).get(
-    withUser(async (req, res, user) => {
+    withUser("tacks:read", async (req, res, user) => {
         const archive = await user.exportMyTacks();
         const date = archive.exported_at.slice(0, 10);
         res.setHeader(

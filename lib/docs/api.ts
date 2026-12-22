@@ -258,5 +258,7 @@ export const NOT_DOCUMENTED = [
     "/api/login-links", // "log in on another device"
     "/api/login-links/use",
     "/api/openapi", // this, as OpenAPI
+    "/api/user/keys", // API keys are made and revoked logged in, on tack's own pages
+    "/api/user/keys/{id}",
     "/api/user/username", // after a first sign-in with Google
 ];

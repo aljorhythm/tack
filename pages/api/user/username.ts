@@ -4,7 +4,7 @@ import { BODY_FIELDS, tackNextConnect, withUser } from "../../../lib/web/request
 
 // Chooses the username of an account made with Google, once.
 const handler = tackNextConnect(findUserById, UserClass).post(
-    withUser(async (req, res, user) => {
+    withUser("session", async (req, res, user) => {
         try {
             res.status(200).json({
                 username: await user.chooseUsername(BODY_FIELDS.parse(req.body).username),

@@ -10,6 +10,26 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### API keys, each with the scopes it needs, for scripts and agents (2026-12-22)
+
+A script or an agent gets its own key instead of a token from logging in with a password, which an
+account made with Google doesn't have. A key is named, has scopes, is shown once when it's made
+(only its hash is kept), and works until it's revoked: a key that ended by itself would stop a
+script with no one watching. Up to 20 per account.
+
+-   **Scopes:** `tacks:read` (list, search, export, tags, a tack's text, who the key belongs to),
+    `tacks:write` (add, change, import, rename tags) and `tacks:delete`; `keys:read` (list keys),
+    `keys:write` (make one) and `keys:delete` (revoke one). A key can be read-only.
+-   **A key makes keys only with scopes it has,** so a key never makes a stronger one. Logged in,
+    any scopes can be given.
+-   **A key can never** make a login link or pick a username: those take being logged in.
+-   **Sent** like the token from logging in: in the `token` header or as `Authorization: Bearer`. It
+    starts `tack_`, so tack tells the two apart; a wrong key is refused, never read as a session.
+-   **When Google takes an account over,** its keys are revoked with its sessions.
+-   **Rejected:** keys that end after a time (scripts break unseen; revoking covers a leak); one
+    scope for everything (an agent that only reads shouldn't be able to delete); keys that can never
+    manage keys (an agent couldn't hand a narrower key to a tool it runs).
+
 ### On prod, accounts are made with Google only (2026-12-22)
 
 Signing up with an email and a password is off on prod: the sign-up page offers only Google, and
@@ -21,7 +41,7 @@ there is no Google (previews).
     Google every new account comes with an email Google verified, and there are no sign-ups to
     rate-limit.
 -   **The cost, accepted:** an account made with Google has no password, so it can't log in to the
-    API (`POST /api/token`) until [API keys](todo/api-tokens.md).
+    API (`POST /api/token`); it makes an API key instead.
 -   **Rejected:** a rate limit on sign-ups (not needed once only Google makes accounts); turning
     password sign-up off wherever Google is on (local tests run with a fake Google, and sign up with
     passwords).
@@ -97,15 +117,15 @@ sessions with existing accounts and passwords kept, then add Google sign-in. Wit
 
 -   **The same email as an existing account** signs in to that account (Google has verified the
     email). **The first time, Google takes it over** (2026-12-21): signing up checks no email, so
-    whoever made the account may not own its email. Its password goes, and every session and login
-    link ends; the account is then verified, and later Google sign-ins end nothing. An honest
-    account that adds Google loses its password too, so it can't log in to the API with one until
-    [named API tokens](todo/api-tokens.md). Replaces the 2026-12-20 decision, which kept the
-    password (the risk: someone who signed up with another person's email kept a password to the
-    account that person's Google later opened). Rejected: asking for the password once before
-    connecting Google (Better Auth's default is to refuse); turning off sign-up with a password (it
-    doesn't fix accounts that exist, previews have no Google, and the tests sign up with passwords;
-    for later, if spam sign-ups come).
+    whoever made the account may not own its email. Its password goes, and every session, login link
+    and API key ends; the account is then verified, and later Google sign-ins end nothing. An honest
+    account that adds Google loses its password too, so it can't log in to the API with one: it
+    makes an API key instead. Replaces the 2026-12-20 decision, which kept the password (the risk:
+    someone who signed up with another person's email kept a password to the account that person's
+    Google later opened). Rejected: asking for the password once before connecting Google (Better
+    Auth's default is to refuse); turning off sign-up with a password (it doesn't fix accounts that
+    exist, previews have no Google, and the tests sign up with passwords; for later, if spam
+    sign-ups come).
 -   **A new user** picks a username on a short page after Google, since usernames are in profile
     urls. Until then the account has a random one, and every page leads to that page.
 -   **Passwords stay** on accounts without Google, and on those Google opened before 2026-12-21.
