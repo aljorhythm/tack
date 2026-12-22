@@ -7,7 +7,7 @@ import { InvalidArchiveError } from "../../../lib/tacks/archive";
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 
 const handler = tackNextConnect(findUserById, UserClass).post(
-    withUser(async (req, res, user) => {
+    withUser("tacks:write", async (req, res, user) => {
         try {
             res.status(200).json(await user.importTacks(req.body));
         } catch (e) {

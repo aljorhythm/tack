@@ -6,6 +6,9 @@ import type {
 } from "next";
 import type { Middleware, NextHandler } from "next-connect";
 import { sessionUserId } from "../identity/auth";
+import type { Access, Need } from "../identity/api-key";
+import { allows, isApiKey } from "../identity/api-key";
+import { lookUpApiKey } from "../identity/api-key-repository";
 import type { UserType } from "../accounts/account";
 import type { User } from "../app/types";
 import nc from "next-connect";
@@ -17,6 +20,8 @@ type UserConstructor = new (createFrom: UserType) => User;
 
 export type TackApiRequest = NextApiRequest & {
     user?: User | null;
+    // what the request may do: everything for a session, its scopes for an API key
+    access?: Access;
 };
 
 type FindUserById = (id: string) => Promise<User | null>;
@@ -51,6 +56,26 @@ export async function getSessionUser(
     return id ? await findUserById(id) : null;
 }
 
+// Who an API request acts for, and what it may do. An API key (tack_…, in the token header or as a
+// bearer) acts for its owner with its scopes; anything else is a session, which can do everything.
+// An unknown or revoked key is nobody, not a session.
+export async function getRequestUser(
+    req: { headers: TackApiRequest["headers"] },
+    findUserById: FindUserById,
+): Promise<{ user: User; access: Access } | null> {
+    const bearer =
+        sessionHeaders(req)
+            .get("authorization")
+            ?.replace(/^Bearer /, "") ?? "";
+    if (isApiKey(bearer)) {
+        const key = await lookUpApiKey(bearer);
+        const user = key ? await findUserById(key.userId) : null;
+        return user && key ? { user, access: key.scopes } : null;
+    }
+    const user = await getSessionUser(req, findUserById);
+    return user ? { user, access: "session" } : null;
+}
+
 const attachUserToRequest = function (
     findUserById: FindUserById,
     userConstructor: UserConstructor,
@@ -60,7 +85,9 @@ const attachUserToRequest = function (
         _: NextApiResponse,
         next: NextHandler,
     ) => {
-        req.user = await getSessionUser(req, findUserById);
+        const found = await getRequestUser(req, findUserById);
+        req.user = found?.user ?? null;
+        req.access = found?.access;
         next();
     };
     return fn;
@@ -130,13 +157,22 @@ function reason(err: z.ZodError): string {
 // A request body's fields, none of them trusted yet: a body that isn't an object has none.
 export const BODY_FIELDS = z.record(z.string(), z.unknown()).catch({});
 
-// Wraps a handler that needs a logged-in user: answers 401 when there is none.
+// Wraps a handler that needs a logged-in user and says what it needs: a scope (an API key with it
+// may call it) or "session" (never a key: login links, the username). 401 without a user; 403
+// when the request can't do what the handler needs.
 export function withUser(
+    need: Need,
     handler: (req: TackApiRequest, res: NextApiResponse, user: User) => Promise<void>,
 ) {
     return async (req: TackApiRequest, res: NextApiResponse) => {
         if (!req.user) {
             res.status(401).json({ error: "not logged in" });
+            return;
+        }
+        if (!allows(req.access ?? [], need)) {
+            const error =
+                need === "session" ? "an API key can't do this" : `this key can't ${need}`;
+            res.status(403).json({ error });
             return;
         }
         await handler(req, res, req.user);

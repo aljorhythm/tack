@@ -8,6 +8,7 @@ import type { TackApiRequest, TackServerSidePropsContext } from "./request";
 import attachUserToRequest, {
     BODY_FIELDS,
     getTackServerSideProps,
+    getRequestUser,
     getSessionUser,
     passOnCookies,
     sessionHeaders,
@@ -16,13 +17,16 @@ import attachUserToRequest, {
 } from "./request";
 import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
+import { lookUpApiKey } from "../identity/api-key-repository";
 import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
 import { apiRequest, apiResponse, pageContext } from "../../test-helpers/next-api";
 
 jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
+jest.mock("../identity/api-key-repository", () => ({ lookUpApiKey: jest.fn() }));
 jest.mock("../../log", () => ({ logError: jest.fn() }));
 
 const session = jest.mocked(sessionUserId);
+const apiKey = jest.mocked(lookUpApiKey);
 const alice = new FakeUser();
 
 function request(headers: IncomingHttpHeaders = {}): TackApiRequest {
@@ -108,23 +112,98 @@ describe("withUser()", () => {
     test("logged out: 401 and the handler doesn't run", async () => {
         const handler = jest.fn();
         const res = response();
-        await withUser(handler)(request(), res);
+        await withUser("tacks:read", handler)(request(), res);
         expect(res.status).toHaveBeenCalledWith(401);
         expect(res.json).toHaveBeenCalledWith({ error: "not logged in" });
         expect(handler).not.toHaveBeenCalled();
     });
 
-    test("logged in: the handler gets the user", async () => {
+    test("a session: the handler gets the user, whatever it needs", async () => {
         const handler = jest.fn().mockResolvedValue(undefined);
-        const req = Object.assign(request(), { user: alice });
+        const req = Object.assign(request(), { user: alice, access: "session" as const });
         const res = response();
-        await withUser(handler)(req, res);
+        await withUser("session", handler)(req, res);
         expect(handler).toHaveBeenCalledWith(req, res, alice);
         expect(res.status).not.toHaveBeenCalled();
     });
+
+    test("a key: the handler runs only for a scope the key has", async () => {
+        const handler = jest.fn().mockResolvedValue(undefined);
+        const req = Object.assign(request(), { user: alice, access: ["tacks:read" as const] });
+
+        const allowed = response();
+        await withUser("tacks:read", handler)(req, allowed);
+        expect(handler).toHaveBeenCalledTimes(1);
+
+        const refused = response();
+        await withUser("tacks:write", handler)(req, refused);
+        expect(refused.status).toHaveBeenCalledWith(403);
+        expect(refused.json).toHaveBeenCalledWith({ error: "this key can't tacks:write" });
+
+        const account = response();
+        await withUser("session", handler)(req, account);
+        expect(account.status).toHaveBeenCalledWith(403);
+        expect(account.json).toHaveBeenCalledWith({ error: "an API key can't do this" });
+        expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    test("a user with no access recorded can do nothing", async () => {
+        const handler = jest.fn();
+        const res = response();
+        await withUser("tacks:read", handler)(Object.assign(request(), { user: alice }), res);
+        expect(res.status).toHaveBeenCalledWith(403);
+        expect(handler).not.toHaveBeenCalled();
+    });
 });
 
-test("attachUserToRequest() puts the session's user on the request, then goes on", async () => {
+describe("getRequestUser()", () => {
+    const key = "tack_" + "k".repeat(43);
+    beforeEach(() => {
+        session.mockReset();
+        apiKey.mockReset();
+    });
+
+    test("an API key, in the token header or as a bearer: its user and scopes, not a session", async () => {
+        apiKey.mockResolvedValue({ userId: "alice", scopes: ["tacks:read"] });
+        const findUserById = jest.fn().mockResolvedValue(alice);
+
+        for (const headers of [{ token: key }, { authorization: `Bearer ${key}` }]) {
+            expect(await getRequestUser(request(headers), findUserById)).toEqual({
+                user: alice,
+                access: ["tacks:read"],
+            });
+        }
+        expect(apiKey).toHaveBeenCalledWith(key);
+        expect(findUserById).toHaveBeenCalledWith("alice");
+        expect(session).not.toHaveBeenCalled();
+    });
+
+    test("an unknown or revoked key is nobody: no falling back to a session", async () => {
+        apiKey.mockResolvedValue(null);
+        expect(await getRequestUser(request({ token: key }), jest.fn())).toBeNull();
+        expect(session).not.toHaveBeenCalled();
+    });
+
+    test("a key whose account is gone is nobody", async () => {
+        apiKey.mockResolvedValue({ userId: "gone", scopes: ["tacks:read"] });
+        expect(
+            await getRequestUser(request({ token: key }), jest.fn().mockResolvedValue(null)),
+        ).toBeNull();
+    });
+
+    test("otherwise the session's user, who can do everything; no session, nobody", async () => {
+        session.mockResolvedValueOnce("alice").mockResolvedValueOnce(null);
+        const findUserById = jest.fn().mockResolvedValue(alice);
+        expect(await getRequestUser(request({ token: "t1" }), findUserById)).toEqual({
+            user: alice,
+            access: "session",
+        });
+        expect(await getRequestUser(request(), findUserById)).toBeNull();
+        expect(apiKey).not.toHaveBeenCalled();
+    });
+});
+
+test("attachUserToRequest() puts the session's user and access on the request, then goes on", async () => {
     session.mockReset();
     session.mockResolvedValue("alice");
     const req = request({ token: "t1" });
@@ -137,6 +216,7 @@ test("attachUserToRequest() puts the session's user on the request, then goes on
     );
 
     expect(req.user).toBe(alice);
+    expect(req.access).toBe("session");
     expect(next).toHaveBeenCalled();
 });
 

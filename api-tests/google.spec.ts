@@ -5,6 +5,7 @@ import * as z from "zod";
 import { USER } from "../lib/accounts/account";
 import { ERROR } from "../lib/shared/error-message";
 import { LOGIN_LINK } from "../lib/web/login-link";
+import { NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import type { GooglePerson } from "../test-helpers/google";
@@ -70,7 +71,7 @@ test("a username that's taken or isn't one is refused", async ({ request, playwr
 
 // Signing up checks no email, so whoever made an account with yours may not be you. Google proves
 // the email: the first Google sign-in to an account it hasn't proved yet takes it over (product.md).
-test("Google opens the account with its email and takes it over: the password stops working, and every other session and login link ends", async ({
+test("Google opens the account with its email and takes it over: the password stops working, and every other session, login link and API key ends", async ({
     request,
     playwright,
 }) => {
@@ -78,12 +79,18 @@ test("Google opens the account with its email and takes it over: the password st
     const { email, password, username, token } = await signUp(before);
     const link = await before.post("/api/login-links", { headers: { token } });
     const code = new URL((await jsonOf(link, LOGIN_LINK)).url).searchParams.get("code")!;
+    const made = await before.post("/api/user/keys", {
+        headers: { token },
+        data: { name: "theirs", scopes: ["tacks:read"] },
+    });
+    const { key } = await jsonOf(made, NEW_API_KEY);
 
     expect(await signInWithGoogle(request, googlePerson(email))).toBe("/");
     expect((await me(request)).username).toBe(username);
 
     expect((await request.post("/api/token", { data: { email, password } })).status()).toBe(400);
     expect((await before.get("/api/user", { headers: { token } })).status()).toBe(401);
+    expect((await before.get("/api/user", { headers: { token: key } })).status()).toBe(401);
     const used = await before.post("/api/login-links/use", { form: { code }, maxRedirects: 0 });
     expect(used.headers().location).toBe(`/login/link?code=${code}`);
     await before.dispose();

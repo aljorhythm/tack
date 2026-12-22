@@ -5,7 +5,7 @@ import { TACK_INPUT } from "../../../lib/docs/api";
 import { ownOrigin } from "../../../lib/web/own-origin";
 
 const handler = tackNextConnect(findUserById, UserClass).post(
-    withUser(async (req, res, user) => {
+    withUser("tacks:write", async (req, res, user) => {
         res.send(await user.addTack(TACK_INPUT.parse(req.body), ownOrigin(req.headers)));
     }),
 );
