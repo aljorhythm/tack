@@ -25,3 +25,9 @@ test("goes to the url tack gives, or says it failed", async () => {
     expect(window.location.hash).toBe("#google");
     expect(screen.queryByRole("alert")).toBeNull();
 });
+
+test("alone on the page (sign-up on prod), it doesn't say 'or'", () => {
+    render(<GoogleButton alone />);
+    expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+    expect(screen.queryByText("or")).toBeNull();
+});

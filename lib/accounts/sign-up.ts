@@ -56,6 +56,13 @@ export function signUpErrors(
     return errors;
 }
 
+// Signing up with a password: not on prod, where accounts are made with Google only, so each comes
+// with an email Google verified (product.md, 2026-12-22). Previews and local servers keep it: the
+// tests make their accounts that way, and previews have no Google sign-in.
+export function passwordSignUpOpen(env: Record<string, string | undefined> = process.env): boolean {
+    return env.VERCEL_ENV !== "production";
+}
+
 // `headers` are the sign-up request's: Better Auth reads the host from them.
 export async function createUser(
     userRequest: CreateUserRequest,

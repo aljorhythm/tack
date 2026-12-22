@@ -1,12 +1,18 @@
 import { findUserById } from "../../../lib/app/user";
 import { sessionHeaders, tackNextConnect, withUser } from "../../../lib/web/request";
-import { SIGN_UP_INPUT, createUser } from "../../../lib/accounts/sign-up";
+import { SIGN_UP_INPUT, createUser, passwordSignUpOpen } from "../../../lib/accounts/sign-up";
 import { UserClass } from "../../../lib/app/user";
 import type { SignUpResponse } from "../../../lib/accounts/account";
 import { SignUpRefusedError } from "../../../lib/accounts/account";
 
 const handler = tackNextConnect(findUserById, UserClass)
     .post(async (req, res) => {
+        // on prod, accounts are made with Google only
+        if (!passwordSignUpOpen()) {
+            const refused: SignUpResponse = { errors: { signUp: "sign up with Google" } };
+            res.status(403).json(refused);
+            return;
+        }
         const user = SIGN_UP_INPUT.parse(req.body);
         try {
             const result: SignUpResponse = {

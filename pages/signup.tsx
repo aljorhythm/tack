@@ -5,10 +5,11 @@ import GoogleButton from "../components/google-button";
 import { googleClient } from "../lib/identity/google";
 import api from "../lib/client/api";
 import { SignUpRefusedError } from "../lib/accounts/account";
+import { passwordSignUpOpen } from "../lib/accounts/sign-up";
 
-type Props = { google: boolean };
+type Props = { google: boolean; withPassword: boolean };
 
-const Signup: NextPage<Props> = ({ google }) => {
+const Signup: NextPage<Props> = ({ google, withPassword }) => {
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -29,6 +30,16 @@ const Signup: NextPage<Props> = ({ google }) => {
                     .join(" "),
             );
         }
+    }
+
+    // on prod, accounts are made with Google only (passwordSignUpOpen)
+    if (!withPassword) {
+        return (
+            <div className="place-self-center w-96">
+                <p className="mb-6 text-sm text-zinc-700">Sign up with your Google account.</p>
+                <GoogleButton alone />
+            </div>
+        );
     }
 
     return (
@@ -96,7 +107,7 @@ const Signup: NextPage<Props> = ({ google }) => {
 };
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => ({
-    props: { google: googleClient() !== null },
+    props: { google: googleClient() !== null, withPassword: passwordSignUpOpen() },
 });
 
 export default Signup;
