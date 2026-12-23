@@ -79,18 +79,11 @@ tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$
 tack-open()      ( cd "$TACK_ROOT" && _tack_node node scripts/open.mjs "$@" )                        # [url] [path] your browser, logged in as demo by a login link (not prod)
 
 # ── PR evidence (attached to the PR with gh pr edit --attach: private to the repo, gh 2.99+) ─────────────────
-tack-evidence() (                                                                  # seed + screenshots of the running local app → Markdown with local paths + the gh command to attach them
+tack-evidence() (                                                                  # seed + screenshots of the running local app → Markdown with local paths + the gh command to attach them (gather-evidence)
   cd "$TACK_ROOT" || exit 1
   tack-seed >&2 || exit 1
   files=$(tack-screenshot "$@") || exit 1
-  attach=()
-  while IFS= read -r png; do
-    [ -n "$png" ] || continue
-    png="./${png#./}"                                                              # relative to the repo root
-    printf '![tack %s (demo data)](%s)\n\n' "$(basename "$png" .png)" "$png"
-    attach+=(--attach "$png")
-  done <<< "$files"
-  echo "attach them, from the repo root: gh pr edit <n> --body-file <body.md> ${attach[*]}" >&2
+  node .claude/skills/gather-evidence/scripts/evidence-markdown.mts "tack {name} (demo data)" <<< "$files"
 )
 
 # ── secrets (Doppler project tack: configs dev, stg, prd; see the tack-secrets skill) ───────────────────────
