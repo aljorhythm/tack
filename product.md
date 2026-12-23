@@ -10,6 +10,25 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### An API key can be exchanged for a 15-minute token, checked with no lookup (2026-12-23)
+
+Both work: send the API key itself, which tack looks up on every request, or exchange it once
+(`POST /api/key-tokens`) for a token that works for 15 minutes with the key's scopes. tack checks a
+token by its signature alone: no lookup. Tokens start `tackt_`, keys `tack_`.
+
+-   **Sending the key directly** is the simple path (a one-line `curl`, an MCP client with a fixed
+    header) with fewer guarantees: it may get tighter limits later. A script that calls often should
+    exchange its key.
+-   **Revoking a key** stops new tokens at once; tokens it already got end within 15 minutes. The
+    same when Google takes an account over.
+-   **Signed** with a secret derived from `AUTH_TOKEN_SECRET` (HKDF): nothing new to set up, and
+    rotating it ends every session and every token.
+-   **Rejected:** signed keys with a list of revoked ones (two things to keep in step, a list that
+    only grows as keys never expire, and still a delay); signed keys with no such list (a leaked key
+    could never be stopped); tokens signed with the key itself (checking them still needs the key,
+    so a lookup, and the key stored so it can be read back instead of hashed). Short-lived tokens
+    are also how OAuth works, for MCP and claude.ai later.
+
 ### API keys, each with the scopes it needs, for scripts and agents (2026-12-22)
 
 A script or an agent gets its own key instead of a token from logging in with a password, which an

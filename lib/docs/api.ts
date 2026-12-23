@@ -255,6 +255,7 @@ export const NOT_DOCUMENTED = [
     "/api/auth/sign-out", // Better Auth's
     "/api/health",
     "/api/hello",
+    "/api/key-tokens", // documented with API keys and their scopes next (todo/api-tokens.md)
     "/api/login-links", // "log in on another device"
     "/api/login-links/use",
     "/api/openapi", // this, as OpenAPI

@@ -9,6 +9,7 @@ import { sessionUserId } from "../identity/auth";
 import type { Access, Need } from "../identity/api-key";
 import { allows, isApiKey } from "../identity/api-key";
 import { lookUpApiKey } from "../identity/api-key-repository";
+import { isKeyToken, tokenSecretFrom, verifyKeyToken } from "../identity/key-token";
 import type { UserType } from "../accounts/account";
 import type { User } from "../app/types";
 import nc from "next-connect";
@@ -56,17 +57,29 @@ export async function getSessionUser(
     return id ? await findUserById(id) : null;
 }
 
+// The token a request sends, in the token header or as a bearer; "" without one.
+export function bearerOf(req: { headers: TackApiRequest["headers"] }): string {
+    return (
+        sessionHeaders(req)
+            .get("authorization")
+            ?.replace(/^Bearer /, "") ?? ""
+    );
+}
+
 // Who an API request acts for, and what it may do. An API key (tack_…, in the token header or as a
-// bearer) acts for its owner with its scopes; anything else is a session, which can do everything.
-// An unknown or revoked key is nobody, not a session.
+// bearer) acts for its owner with its scopes, looked up; a token from one (tackt_…) the same,
+// checked by its signature alone. Anything else is a session, which can do everything. An unknown
+// key or a bad token is nobody, not a session.
 export async function getRequestUser(
     req: { headers: TackApiRequest["headers"] },
     findUserById: FindUserById,
 ): Promise<{ user: User; access: Access } | null> {
-    const bearer =
-        sessionHeaders(req)
-            .get("authorization")
-            ?.replace(/^Bearer /, "") ?? "";
+    const bearer = bearerOf(req);
+    if (isKeyToken(bearer)) {
+        const claims = verifyKeyToken(bearer, tokenSecretFrom(), new Date());
+        const user = claims ? await findUserById(claims.sub) : null;
+        return user && claims ? { user, access: claims.scp } : null;
+    }
     if (isApiKey(bearer)) {
         const key = await lookUpApiKey(bearer);
         const user = key ? await findUserById(key.userId) : null;
