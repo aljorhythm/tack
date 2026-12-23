@@ -50,8 +50,9 @@ Follow the `dev-loop` skill. For tack:
     user runs; it prints counts and ids, never emails, tokens or tack contents. A prod write is the
     user's call.
 -   **No internet in tests:** use `test-helpers/test-sites.ts` pages or `invalidUrl()`.
--   **Screenshots:** of the deployed app too, for debugging and observing it. Cloudinary links are
-    public, so only demo or test data goes there, never a real account.
+-   **Screenshots:** of the deployed app too, for debugging and observing it. PR screenshots are
+    visible to anyone who can see the repo (everyone: it's public), so only demo or test data goes
+    there, never a real account.
 -   **Port 3000 may belong to another project.** tack uses 3100 (`PORT` to change); don't kill what
     you didn't start.
 -   **Our own skills** are in `skills/`: after editing one, run `tack-skills-own` and commit
