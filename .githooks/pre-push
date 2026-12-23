@@ -1,7 +1,8 @@
 #!/bin/bash
-# Fast checks before a push (about 1-2 min): format, typecheck + lint + unit tests, build.
-# External tests (real websites) and the API + browser tests run in CI on every PR (pr.yml); run
-# them locally with tack-test-external and tack-e2e when a change needs it.
+# Fast checks before a push (under a minute): format, typecheck + lint + unit tests.
+# The build, external tests (real websites) and the API + browser tests run in CI on every PR (pr.yml): the
+# build once there, not on every push too (1 GB on a dev VM several sessions share). Run them locally with
+# tack-build, tack-test-external and tack-e2e when a change needs it.
 
 cd "$(git rev-parse --show-toplevel)" && . ./commands.sh
 
@@ -15,6 +16,5 @@ fi
 
 tack-format-check || { echo 'format check failed: run tack-format'; exit 1; }
 tack-check || { echo 'tack-check failed (typecheck, lint or unit tests)'; exit 1; }
-tack-build || { echo 'build failed'; exit 1; }
 
 exit 0
