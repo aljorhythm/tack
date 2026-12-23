@@ -3,7 +3,15 @@
 # External tests (real websites) and the API + browser tests run in CI on every PR (pr.yml); run
 # them locally with tack-test-external and tack-e2e when a change needs it.
 
-. "$(git rev-parse --show-toplevel)/commands.sh"
+cd "$(git rev-parse --show-toplevel)" && . ./commands.sh
+
+# A documentation-only push (every file *.md, todo/ or docs/) gets the documentation checks, not the app's.
+input=$(cat)
+if docs=$(node scripts/docs-only.mts --pre-push <<<"$input"); then
+  echo "Only documentation changed: documentation checks, not tack-check."
+  [ -z "$docs" ] || { mapfile -t f <<<"$docs"; node scripts/doc-check.mts "${f[@]}" || exit 1; }
+  exit 0
+fi
 
 tack-format-check || { echo 'format check failed: run tack-format'; exit 1; }
 tack-check || { echo 'tack-check failed (typecheck, lint or unit tests)'; exit 1; }
