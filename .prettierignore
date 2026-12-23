@@ -19,3 +19,4 @@ AGENTS.md
 scripts/doppler.mts
 scripts/post-merge.mts
 scripts/doc-check.mts
+scripts/docs-only.mts

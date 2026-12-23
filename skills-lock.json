@@ -21,6 +21,13 @@
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
+    "exploratory-farm": {
+      "commit": "01816678582c5b99c858798bb039a42624371b7a",
+      "computedHash": "a1bc9f0403372e92fe7e3010950eeb07e416e7900449b333e917e1d732d86784",
+      "skillPath": "skills/exploratory-farm/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
     "gather-evidence": {
       "commit": "01816678582c5b99c858798bb039a42624371b7a",
       "computedHash": "725bad38638054126e3bd98966bc63fc7516d06c3f2d8cba6651b72470cd4a22",

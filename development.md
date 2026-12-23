@@ -196,18 +196,19 @@ npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skil
 
 ### Installed (project level, in `skills-lock.json`)
 
-| Skill               | Source                     | Why we use it                                                                                 |
-| ------------------- | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `tack-preview`      | `./skills` (ours)          | Run the app with demo data, take desktop + phone screenshots, put them in the PR.             |
-| `tack-tdd`          | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                    |
-| `tack-secrets`      | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.    |
-| `ship-changes`      | `aljorhythm/devtools`      | Commit, push and open the PR to repo conventions (GitHub via `gh`).                           |
-| `gather-evidence`   | `aljorhythm/devtools`      | Screenshot the page and attach it to the PR as inline evidence.                               |
-| `dev-loop`          | `aljorhythm/devtools`      | The engineering loop: pick, branch, test first, check, look, ship, keep mergeable.            |
-| `check-prs`         | `aljorhythm/devtools`      | Where open PRs stand: checks, behind, conflicts, what's next.                                 |
-| `parallelize`       | `aljorhythm/devtools`      | Run independent parts (repos, files, lookups) at the same time.                               |
-| `capture-learnings` | `aljorhythm/devtools`      | Turn a session's lessons into PRs to the skills, docs and memory they belong in.              |
-| `playwright-cli`    | `microsoft/playwright-cli` | Drive a real browser to look at the app interactively. Automated checks live in `e2e-tests/`. |
+| Skill               | Source                     | Why we use it                                                                                                                   |
+| ------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `tack-preview`      | `./skills` (ours)          | Run the app with demo data, take desktop + phone screenshots, put them in the PR.                                               |
+| `tack-tdd`          | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                                                      |
+| `tack-secrets`      | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.                                      |
+| `ship-changes`      | `aljorhythm/devtools`      | Commit, push and open the PR to repo conventions (GitHub via `gh`).                                                             |
+| `gather-evidence`   | `aljorhythm/devtools`      | Screenshot the page and attach it to the PR as inline evidence.                                                                 |
+| `exploratory-farm`  | `aljorhythm/devtools`      | One agent plays several users in a deployed app to find race bugs. Run it when a change touches what users share, not every PR. |
+| `dev-loop`          | `aljorhythm/devtools`      | The engineering loop: pick, branch, test first, check, look, ship, keep mergeable.                                              |
+| `check-prs`         | `aljorhythm/devtools`      | Where open PRs stand: checks, behind, conflicts, what's next.                                                                   |
+| `parallelize`       | `aljorhythm/devtools`      | Run independent parts (repos, files, lookups) at the same time.                                                                 |
+| `capture-learnings` | `aljorhythm/devtools`      | Turn a session's lessons into PRs to the skills, docs and memory they belong in.                                                |
+| `playwright-cli`    | `microsoft/playwright-cli` | Drive a real browser to look at the app interactively. Automated checks live in `e2e-tests/`.                                   |
 
 Our own skills are **copied** on install, so after editing `skills/<name>/SKILL.md` run
 `tack-skills-own` and commit `skills-lock.json` (its hash changes). Third-party skills run with full
