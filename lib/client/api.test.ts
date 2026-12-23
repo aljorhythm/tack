@@ -39,6 +39,15 @@ function answer(status: number, body: unknown) {
 
 const json = { "Content-Type": "application/json" };
 
+const listedKey = {
+    id: "6762a1f0c2a4b9d1e8f70123",
+    name: "my script",
+    scopes: ["tacks:read"],
+    start: "tack_AbCd",
+    createdAt: "2026-12-22T00:00:00.000Z",
+    lastUsedAt: null,
+};
+
 describe("api calls", () => {
     test("getTackText reads a tack's text", async () => {
         const fetchMock = answer(200, { text: "the text" });
@@ -57,6 +66,33 @@ describe("api calls", () => {
 
         answer(401, { error: "not logged in" });
         expect(await api.createLoginLink()).toBeNull();
+    });
+
+    test("createApiKey makes a key and gives it this once, or throws the server's reason", async () => {
+        const made = { ...listedKey, key: "tack_secret" };
+        const fetchMock = answer(201, made);
+        expect(await api.createApiKey("my script", ["tacks:read"])).toEqual(made);
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/keys", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ name: "my script", scopes: ["tacks:read"] }),
+        });
+
+        answer(400, { error: "at most 20 keys: revoke one first" });
+        await expect(api.createApiKey("x", ["tacks:read"])).rejects.toThrow("at most 20 keys");
+        answer(500, {});
+        await expect(api.createApiKey("x", ["tacks:read"])).rejects.toThrow(
+            "could not make the key",
+        );
+    });
+
+    test("revokeApiKey revokes one of my keys, or throws when it can't", async () => {
+        const fetchMock = answer(204, undefined);
+        await api.revokeApiKey("k1");
+        expect(fetchMock).toHaveBeenCalledWith("/api/user/keys/k1", { method: "DELETE" });
+
+        answer(404, { error: "no such key" });
+        await expect(api.revokeApiKey("k1")).rejects.toThrow("no such key");
     });
 
     test("deleteMyTack deletes one of my tacks", async () => {

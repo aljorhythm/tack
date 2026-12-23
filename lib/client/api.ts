@@ -11,6 +11,8 @@ import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
 import type { CreateResponse, TagRenameResponse, UserEditTagResponse } from "../app/types";
 import { ERROR } from "../shared/error-message";
 import { LOGIN_LINK } from "../web/login-link";
+import { NEW_API_KEY } from "../identity/api-key";
+import type { NewApiKey, Scope } from "../identity/api-key";
 import type { LoginLinkResponse } from "../web/login-link";
 
 // A refused request as an error: the server's reason, or `fallback` when it gave none.
@@ -39,6 +41,25 @@ const api = {
             return null;
         }
         return LOGIN_LINK.parse(await response.json());
+    },
+    // makes a key with these scopes: the answer carries the key, this once
+    async createApiKey(name: string, scopes: Scope[]): Promise<NewApiKey> {
+        const response = await fetch("/api/user/keys", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, scopes }),
+        });
+        if (!response.ok) {
+            throw await refusal(response, "could not make the key");
+        }
+        return NEW_API_KEY.parse(await response.json());
+    },
+    // it stops working at once
+    async revokeApiKey(id: string): Promise<void> {
+        const response = await fetch(`/api/user/keys/${id}`, { method: "DELETE" });
+        if (!response.ok) {
+            throw await refusal(response, "could not revoke the key");
+        }
     },
     async getMe(): Promise<UserType | null> {
         const response = await fetch("/api/user");

@@ -109,13 +109,14 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             <Section id="api" title="API">
                 <p>
                     Everything here works from a script, a command line or an agent. Requests and
-                    answers are JSON. Log in for a token, and send it in a <Tag>token</Tag> header;
-                    without one, an endpoint that needs it answers 401. Logging in takes a password,
-                    so an account made with Google can&apos;t get a token yet: API keys are coming.
+                    answers are JSON. Make an API key in settings, with only the scopes it needs,
+                    and send it in a <Tag>token</Tag> header; without one, an endpoint that needs it
+                    answers 401, and one the key&apos;s scopes don&apos;t allow answers 403. A token
+                    from logging in (below) works too.
                 </p>
                 <Code>
                     {
-                        'export TACK_TOKEN="…"   # from "Log in" below\ncurl "https://tack.vercel.app/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"'
+                        'export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "https://tack.vercel.app/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"'
                     }
                 </Code>
                 <p>
@@ -128,7 +129,8 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
                     <a href="/llms.txt" className="text-orange-800 underline">
                         llms.txt
                     </a>
-                    . A token can do anything you can, so give it only to a tool you trust.
+                    . A token from logging in can do anything you can; give a tool a key instead,
+                    and revoke it in settings when the tool is done with it.
                 </p>
                 <ApiReference endpoints={endpoints} />
             </Section>

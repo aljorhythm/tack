@@ -6,16 +6,19 @@ import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
 import LoginLinkButton from "../components/login-link-button";
+import ApiKeys from "../components/api-keys";
+import type { ApiKey } from "../lib/identity/api-key";
+import { listApiKeys } from "../lib/identity/api-key-repository";
 import { useToast } from "../components/toast";
 import api from "../lib/client/api";
 import { errorMessage } from "../lib/shared/error-message";
 import type { TackServerSidePropsContext } from "../lib/web/request";
 import { getTackServerSideProps } from "../lib/web/request";
 
-type Props = { username: string };
+type Props = { username: string; keys: ApiKey[] };
 
 // Your name in the header opens this: what you do now and then with your account.
-export default function Settings({ username }: Props) {
+export default function Settings({ username, keys }: Props) {
     const [, , , , logout] = useSessionUser();
     const [toast] = useToast();
 
@@ -81,6 +84,7 @@ export default function Settings({ username }: Props) {
                     Docs
                 </Link>
             </Row>
+            <ApiKeys keys={keys} />
             <Row
                 title="Log in on another device"
                 about="A link and QR code for a phone or another browser, that work once"
@@ -114,11 +118,11 @@ function Row({ title, about, children }: { title: string; about: string; childre
 
 export const getServerSideProps = getTackServerSideProps(
     async (context: TackServerSidePropsContext): Promise<GetServerSidePropsResult<Props>> => {
-        const username = context.user?.toObject().username;
-        if (!username) {
+        const user = context.user?.toObject();
+        if (!user?.username) {
             return { redirect: { destination: "/login", permanent: false } };
         }
-        return { props: { username } };
+        return { props: { username: user.username, keys: await listApiKeys(user.id) } };
     },
     findUserById,
     NotLoggedInUserClass,

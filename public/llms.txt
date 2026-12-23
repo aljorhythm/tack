@@ -5,4 +5,4 @@
 - [API, as OpenAPI 3.1](https://tack.vercel.app/api/openapi): every endpoint, with what it takes and answers
 - [Guide and API reference](https://tack.vercel.app/docs): tacking, the search syntax, and examples with curl
 
-To act for a person you need their token, in a `token` header. Ask them for one (POST /api/token makes it); don't ask for their password.
+To act for a person you need an API key, in a `token` header. Ask them to make one in their settings (https://tack.vercel.app/settings) with the scopes you need: tacks:read to read, tacks:write to add or change, tacks:delete to delete. Don't ask for their password.
