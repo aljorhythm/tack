@@ -67,7 +67,8 @@ Follow the `dev-loop` skill. For tack:
 -   **The pre-commit hook** (`.githooks/pre-commit`) takes seconds: leftover debug statements and
     `tack-format-check`. **The pre-push hook** (`.githooks/pre-push`) runs `tack-format-check`,
     `tack-check` (the unit tests, once) and a build, which work offline; external and browser tests
-    are left to CI.
+    are left to CI. A push that only changes documentation (`*.md`, `todo/`, `docs/`, as CI decides
+    with `scripts/docs-only.mts`) runs only `scripts/doc-check.mts` on the changed docs.
 -   **The post-merge hook** (`.githooks/post-merge`) runs `tack-skills-install` after a pull that
     changed `skills-lock.json`, in the main checkout only (not a linked worktree). Its logic is
     `scripts/post-merge.mts`, copied from devtools' `shared/`: never edit the copy.
