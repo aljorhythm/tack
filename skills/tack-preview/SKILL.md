@@ -2,8 +2,8 @@
 name: tack-preview
 description:
     Run tack locally with demo data and take desktop and phone screenshots to see what a change
-    looks like, then upload them as PR evidence. Use when asked to run, serve, preview, open or
-    screenshot the app, to check what a UI change looks like, or to add screenshots to a PR.
+    looks like, then attach them to the PR as evidence. Use when asked to run, serve, preview, open
+    or screenshot the app, to check what a UI change looks like, or to add screenshots to a PR.
 ---
 
 # tack preview — run the app, look at it, show it
@@ -68,23 +68,17 @@ or component, and put the screenshots in the PR.
 description.**
 
 1. With the app running, run `tack-evidence [path ...]` (default `/profile/demo` and `/explore`). It
-   seeds, takes the screenshots, uploads them to Cloudinary in signed mode (keys from Doppler
-   `tack/dev`, which references `shared`, through `doppler run`), and prints Markdown image tags.
-2. Put them in the PR body under a `## Screenshots` heading, each tag on its own line (not in a
-   table or list, where they don't render):
+   seeds, takes the screenshots, and prints a Markdown image tag per file with its local path, then,
+   on stderr, the `gh pr edit … --attach` command for them. No keys, no Doppler.
+2. Put the tags under the PR template's **Screenshots** heading and attach the files as the
+   [`gather-evidence`](https://github.com/aljorhythm/devtools/blob/master/skills/gather-evidence/SKILL.md)
+   skill says.
 
-    ```bash
-    gh pr view <n> --json body -q .body > body.md     # add the section, then:
-    gh pr edit <n> --body-file body.md
-    ```
-
-3. Open the PR and check that the images render.
-
-**Demo data only on Cloudinary.** Its images are public to anyone with the link, so never upload a
+**Demo data only.** tack is public, so anyone can see its PRs' attachments: never attach a
 screenshot of a real account or the deployed app; the scripts refuse any host but `localhost`.
 Screenshots of the deployed app for debugging or observing it are fine; they stay private (local, or
-CI's test-results artifact). If `tack-secrets-check` reports missing keys (or Doppler isn't logged
-in), say so in the PR and ask for them; don't leave the section out silently.
+CI's test-results artifact). If they can't be attached, say so in the PR; don't leave the section
+out silently.
 
 ## Pages
 

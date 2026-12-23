@@ -78,17 +78,19 @@ tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@"
 tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
 tack-open()      ( cd "$TACK_ROOT" && _tack_node node scripts/open.mjs "$@" )                        # [url] [path] your browser, logged in as demo by a login link (not prod)
 
-# ── PR evidence (Cloudinary keys via Doppler tack/dev → shared) ──────────────────────────────────────────────
-tack-evidence() (                                                                  # seed + screenshots of the running local app → Cloudinary → Markdown
+# ── PR evidence (attached to the PR with gh pr edit --attach: private to the repo, gh 2.99+) ─────────────────
+tack-evidence() (                                                                  # seed + screenshots of the running local app → Markdown with local paths + the gh command to attach them
   cd "$TACK_ROOT" || exit 1
   tack-seed >&2 || exit 1
   files=$(tack-screenshot "$@") || exit 1
-  # Secrets exist only inside this doppler run; always signed mode (API key), never an unsigned preset.
-  tack-doppler dev run -- bash -c '
-    unset CLOUDINARY_UPLOAD_PRESET; export EVIDENCE_FOLDER="${EVIDENCE_FOLDER:-tack}"
-    while IFS= read -r png; do
-      [ -n "$png" ] && .claude/skills/gather-evidence/scripts/upload-evidence.sh "$png" "tack $(basename "$png" .png) (demo data)"
-    done <<< "$1"' _ "$files"
+  attach=()
+  while IFS= read -r png; do
+    [ -n "$png" ] || continue
+    png="./${png#./}"                                                              # relative to the repo root
+    printf '![tack %s (demo data)](%s)\n\n' "$(basename "$png" .png)" "$png"
+    attach+=(--attach "$png")
+  done <<< "$files"
+  echo "attach them, from the repo root: gh pr edit <n> --body-file <body.md> ${attach[*]}" >&2
 )
 
 # ── secrets (Doppler project tack: configs dev, stg, prd; see the tack-secrets skill) ───────────────────────
@@ -139,10 +141,10 @@ tack commands (source commands.sh to get them):
             tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/
                                   (default: /profile/demo and /explore)
 
-  PRs       tack-evidence [path ...]   seed + screenshots → Cloudinary (keys via Doppler) → Markdown for the PR
+  PRs       tack-evidence [path ...]   seed + screenshots → Markdown for the PR + the gh pr edit --attach command
 
   secrets   Doppler project tack, configs dev | stg | prd; one-time per machine: doppler login. Never prints a value.
-            tack-secrets-check    the Cloudinary keys present in tack/dev?
+            tack-secrets-check    the Cloudinary keys (gather-evidence's fallback) present in tack/dev?
             tack-doppler <config> <args> [-- cmd]   any other doppler call, always tack/<config>, never the machine's
                                   defaults          e.g. tack-doppler dev secrets --only-names
 

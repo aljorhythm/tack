@@ -4,8 +4,8 @@ description:
     Where tack's secrets live (Doppler project `tack`) and how to use them without ever printing or
     storing a value — link a checkout, check which keys are present, run a command with secrets
     injected, add or rotate a key. Prod secrets are for CI only. Use when a command or skill needs a
-    secret (Cloudinary for gather-evidence), when a task seems to need prod access, when one is
-    reported missing, or when asked to set up, add, rotate or check secrets.
+    secret (Cloudinary for gather-evidence's fallback), when a task seems to need prod access, when
+    one is reported missing, or when asked to set up, add, rotate or check secrets.
 ---
 
 # tack secrets — Doppler
@@ -18,7 +18,7 @@ profiles or chat. A command gets them only while it runs, through
 
 | Config | Holds                                                                                                                                                                                                    | Used by                                                                                                                                                                                  |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`)                                                                                                          | `gather-evidence` (PR screenshots)                                                                                                                                                       |
+| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`)                                                                                                          | `gather-evidence`'s Cloudinary fallback for PR screenshots; `tack-evidence` needs none                                                                                                   |
 | `prd`  | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (`prod-deploy.yml` passes them to prod); prod's `MONGODB_URI` and `AUTH_TOKEN_SECRET` are in Vercel env | **CI only**: CI reads this config with `DOPPLER_TOKEN`, in the GitHub environments Preview and Production, both limited to `main`; the deployed app reads its own copies from Vercel env |
 
 Local development needs **no secrets**: `tack-dev` and `tack-e2e` use a local MongoDB and a dev-only
