@@ -2,6 +2,18 @@
 
 <!-- What changes and why. One concern per PR: a bug found along the way gets its own PR. -->
 
+## Problem, and if we don't do this
+
+<!-- The problem this solves, and what happens if we don't merge it: who notices, and what goes wrong. -->
+
+## Sequence
+
+<!-- The flow this changes, as text a reviewer can read in the diff: who calls whom, in order. -->
+
+```mermaid
+sequenceDiagram
+```
+
 ## Evidence
 
 **Steps taken:**
