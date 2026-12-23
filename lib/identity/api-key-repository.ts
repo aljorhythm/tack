@@ -89,11 +89,13 @@ export async function revokeApiKeys(userId: string): Promise<void> {
 export async function lookUpApiKey(
     key: string,
     now: Date = new Date(),
-): Promise<{ userId: string; scopes: Scope[] } | null> {
+): Promise<{ id: string; userId: string; scopes: Scope[] } | null> {
     const keys = await apiKeysCollection();
     const found = await keys.findOneAndUpdate(
         { key_hash: hashApiKey(key) },
         { $set: { last_used_at: now } },
     );
-    return found ? { userId: found.userId, scopes: found.scopes } : null;
+    return found
+        ? { id: found._id.toHexString(), userId: found.userId, scopes: found.scopes }
+        : null;
 }

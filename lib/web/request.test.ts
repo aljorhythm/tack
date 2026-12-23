@@ -8,6 +8,7 @@ import type { TackApiRequest, TackServerSidePropsContext } from "./request";
 import attachUserToRequest, {
     BODY_FIELDS,
     getTackServerSideProps,
+    bearerOf,
     getRequestUser,
     getSessionUser,
     passOnCookies,
@@ -18,6 +19,7 @@ import attachUserToRequest, {
 import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
 import { lookUpApiKey } from "../identity/api-key-repository";
+import { keyTokenClaims, signKeyToken, tokenSecretFrom } from "../identity/key-token";
 import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
 import { apiRequest, apiResponse, pageContext } from "../../test-helpers/next-api";
 
@@ -156,6 +158,12 @@ describe("withUser()", () => {
     });
 });
 
+test("bearerOf(): the token header or a bearer, or nothing", () => {
+    expect(bearerOf(request({ token: "t1" }))).toBe("t1");
+    expect(bearerOf(request({ authorization: "Bearer t2" }))).toBe("t2");
+    expect(bearerOf(request({}))).toBe("");
+});
+
 describe("getRequestUser()", () => {
     const key = "tack_" + "k".repeat(43);
     beforeEach(() => {
@@ -164,7 +172,7 @@ describe("getRequestUser()", () => {
     });
 
     test("an API key, in the token header or as a bearer: its user and scopes, not a session", async () => {
-        apiKey.mockResolvedValue({ userId: "alice", scopes: ["tacks:read"] });
+        apiKey.mockResolvedValue({ id: "k1", userId: "alice", scopes: ["tacks:read"] });
         const findUserById = jest.fn().mockResolvedValue(alice);
 
         for (const headers of [{ token: key }, { authorization: `Bearer ${key}` }]) {
@@ -185,10 +193,39 @@ describe("getRequestUser()", () => {
     });
 
     test("a key whose account is gone is nobody", async () => {
-        apiKey.mockResolvedValue({ userId: "gone", scopes: ["tacks:read"] });
+        apiKey.mockResolvedValue({ id: "k1", userId: "gone", scopes: ["tacks:read"] });
         expect(
             await getRequestUser(request({ token: key }), jest.fn().mockResolvedValue(null)),
         ).toBeNull();
+    });
+
+    test("a token from a key: its user and scopes from its signature, with no lookup", async () => {
+        process.env.AUTH_TOKEN_SECRET = "a test auth secret";
+        const claims = keyTokenClaims(
+            { id: "k1", userId: "alice", scopes: ["tacks:write"] },
+            new Date(),
+        );
+        const token = signKeyToken(claims, tokenSecretFrom());
+        const findUserById = jest.fn().mockResolvedValue(alice);
+
+        expect(await getRequestUser(request({ token }), findUserById)).toEqual({
+            user: alice,
+            access: ["tacks:write"],
+        });
+        expect(findUserById).toHaveBeenCalledWith("alice");
+        expect(apiKey).not.toHaveBeenCalled();
+        expect(session).not.toHaveBeenCalled();
+    });
+
+    test("a token that fails its check, or whose account is gone, is nobody", async () => {
+        process.env.AUTH_TOKEN_SECRET = "a test auth secret";
+        const claims = keyTokenClaims({ id: "k1", userId: "alice", scopes: [] }, new Date());
+        const token = signKeyToken(claims, tokenSecretFrom());
+        expect(await getRequestUser(request({ token: token + "x" }), jest.fn())).toBeNull();
+        expect(
+            await getRequestUser(request({ token }), jest.fn().mockResolvedValue(null)),
+        ).toBeNull();
+        expect(session).not.toHaveBeenCalled();
     });
 
     test("otherwise the session's user, who can do everything; no session, nobody", async () => {
