@@ -1,9 +1,12 @@
 import type { APIResponse } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import * as z from "zod";
-import { ENDPOINTS, NOT_LOGGED_IN } from "../lib/docs/api";
+import { ENDPOINTS, needsToken, unauthorized } from "../lib/docs/api";
+import { SCOPES } from "../lib/identity/api-key";
+import type { Scope } from "../lib/identity/api-key";
 import { CHANGED, CREATE_RESPONSE } from "../lib/app/types";
 import { jsonOf } from "../test-helpers/json";
+import { NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { invalidUrl } from "../test-helpers/tacks";
 
@@ -17,18 +20,26 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
     async function call(
         method: string,
         path: string,
-        { id = "", data, query }: { id?: string; data?: unknown; query?: string } = {},
+        {
+            id = "",
+            data,
+            query,
+            as = token,
+        }: { id?: string; data?: unknown; query?: string; as?: string } = {},
     ): Promise<{ response: APIResponse; body: unknown }> {
-        const { needsToken, body, answer, refusal } = endpointFor(method, path);
+        const endpoint = endpointFor(method, path);
+        const { body, answer, refusal } = endpoint;
         const response = await request.fetch(path.replace("{id}", id), {
             method,
-            headers: needsToken ? { token } : {},
+            headers: needsToken(endpoint) ? { token: as } : {},
             data,
             params: query === undefined ? undefined : { query },
         });
         const refused = response.status() === refusal?.status;
-        expect(refused ? 200 : response.status(), `${method} ${path}`).toEqual(200);
-        const answered = (refused ? refusal! : answer).schema.parse(await response.json());
+        const status = answer.status ?? 200;
+        expect(response.status(), `${method} ${path}`).toEqual(refused ? refusal!.status : status);
+        const json: unknown = status === 204 && !refused ? null : await response.json();
+        const answered = (refused ? refusal! : answer).schema.parse(json);
         if (!refused) {
             body?.schema.parse(data);
             called.add(`${method} ${path}`);
@@ -62,7 +73,19 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
         skipped: 0,
     });
 
+    const made = NEW_API_KEY.parse(
+        (await call("POST", "/api/user/keys", { data: { name: "docs", scopes: ["tacks:read"] } }))
+            .body,
+    );
+    expect((await call("GET", "/api/user/keys")).body).toHaveLength(1);
+    await call("POST", "/api/key-tokens", { as: made.key });
+    await call("DELETE", "/api/user/keys/{id}", { id: made.id });
+
     // refused
+    const noName = { name: " ", scopes: ["tacks:read"] };
+    expect((await call("POST", "/api/user/keys", { data: noName })).response.status()).toEqual(400);
+    const gone = await call("DELETE", "/api/user/keys/{id}", { id: made.id });
+    expect(gone.response.status()).toEqual(404);
     const wrong = { email, password: `${password}wrong` };
     expect((await call("POST", "/api/token", { data: wrong })).response.status()).toEqual(400);
     const twoWords = { from: "testing", to: "two words" };
@@ -77,12 +100,54 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
 });
 
 test("without a token, the endpoints that need one say so", async ({ request }) => {
-    for (const { method, path, needsToken } of ENDPOINTS) {
-        if (needsToken) {
+    for (const endpoint of ENDPOINTS) {
+        const refusal = unauthorized(endpoint);
+        if (refusal) {
+            const { method, path } = endpoint;
             const url = path.replace("{id}", "000000000000000000000000");
             const response = await request.fetch(url, { method, data: {} });
-            expect(response.status(), `${method} ${path}`).toEqual(NOT_LOGGED_IN.status);
-            NOT_LOGGED_IN.schema.parse(await response.json());
+            expect(response.status(), `${method} ${path}`).toEqual(refusal.status);
+            expect(await response.json(), `${method} ${path}`).toEqual(refusal.example);
+        }
+    }
+});
+
+test("each endpoint needs the scope its docs say: a key without it gets 403, with it no 403", async ({
+    request,
+}) => {
+    const { token } = await signUp(request);
+    async function keyWith(scopes: Scope[]) {
+        const response = await request.post("/api/user/keys", {
+            headers: { token },
+            data: { name: "scopes", scopes },
+        });
+        return NEW_API_KEY.parse(await response.json());
+    }
+    for (const { method, path, needs } of ENDPOINTS) {
+        if (needs === null || needs === "key") {
+            continue;
+        }
+        const url = path.replace("{id}", "000000000000000000000000");
+        const without = await keyWith(SCOPES.filter((scope) => scope !== needs));
+        const refused = await request.fetch(url, {
+            method,
+            headers: { token: without.key },
+            data: {},
+        });
+        expect.soft(refused.status(), `${method} ${path} without ${needs}`).toEqual(403);
+        expect.soft(await refused.json()).toEqual({ error: `this key can't ${needs}` });
+
+        const withIt = await keyWith([needs]);
+        const allowed = await request.fetch(url, {
+            method,
+            headers: { token: withIt.key },
+            data: {},
+        });
+        expect.soft(allowed.status(), `${method} ${path} with ${needs}`).not.toEqual(403);
+        expect.soft(allowed.status(), `${method} ${path} with ${needs}`).not.toEqual(401);
+        // an account has at most 20 keys
+        for (const { id } of [without, withIt]) {
+            await request.delete(`/api/user/keys/${id}`, { headers: { token } });
         }
     }
 });

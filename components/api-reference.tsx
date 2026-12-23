@@ -21,6 +21,14 @@ function Fields({ title, fields }: { title: string; fields: Field[] }) {
     );
 }
 
+// What a call needs, as the reference says it.
+function needsText(needs: EndpointDoc["needs"]): string | null {
+    if (needs === "key") {
+        return "Send an API key itself, not a token.";
+    }
+    return needs ? `Scope: ${needs}; a key without it gets 403.` : null;
+}
+
 // The endpoints, made from lib/docs/api.ts.
 export default function ApiReference({ endpoints }: { endpoints: EndpointDoc[] }) {
     return (
@@ -38,12 +46,25 @@ export default function ApiReference({ endpoints }: { endpoints: EndpointDoc[] }
                         {endpoint.path}
                     </p>
                     <p className="text-sm text-zinc-700">
-                        {endpoint.details} {endpoint.needsToken ? "Needs a token." : null}
+                        {endpoint.details} {needsText(endpoint.needs)}
                     </p>
                     <Fields title="Takes" fields={endpoint.request} />
                     <Code>{endpoint.curl}</Code>
-                    <Fields title="Answers" fields={endpoint.answer.fields} />
-                    <Code>{endpoint.answer.example}</Code>
+                    {endpoint.answer.status === 204 ? (
+                        <p className="text-sm text-zinc-700">Answers 204, with nothing.</p>
+                    ) : (
+                        <>
+                            <Fields
+                                title={
+                                    endpoint.answer.status === 200
+                                        ? "Answers"
+                                        : `Answers ${endpoint.answer.status}`
+                                }
+                                fields={endpoint.answer.fields}
+                            />
+                            <Code>{endpoint.answer.example}</Code>
+                        </>
+                    )}
                     {endpoint.refusal ? (
                         <p className="text-sm text-zinc-700">
                             Answers <b className="font-semibold">{endpoint.refusal.status}</b> when{" "}

@@ -2,12 +2,12 @@
 status: now
 ---
 
-# API keys in the docs
+# An API keys guide in the docs
 
-Keys work through the API (`/api/user/keys`) and are made in settings (product.md 2026-12-22); the
-docs and llms.txt say to make one there. Still to do: each endpoint in the reference names the scope
-it needs (`/api/openapi` too, as security scopes), with a unit test that every endpoint needing a
-token has one, and the keys endpoints are documented (they're in `NOT_DOCUMENTED` for now).
+Keys are made in settings, exchanged for 15-minute tokens (`POST /api/key-tokens`), and the API
+reference names each endpoint's scope (product.md 2026-12-22 and 2026-12-23). Still to do: a short
+"API keys" section on /docs (make one in settings, pick scopes, send it, revoke it; exchange it for
+a token when a script calls often), and the same for agents in llms.txt.
 
 A CLI or an MCP server comes after this, when someone needs one; both could be made from
 `/api/openapi`.
