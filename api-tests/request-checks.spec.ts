@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { ENDPOINTS } from "../lib/docs/api";
+import { ENDPOINTS, needsToken } from "../lib/docs/api";
 import { signUp } from "../test-helpers/api-user";
 
 // A malformed request is a 400 that says what's wrong, on every documented endpoint.
-const loggedIn = ENDPOINTS.filter(({ needsToken }) => needsToken);
+const loggedIn = ENDPOINTS.filter(needsToken);
 const someId = "000000000000000000000000";
 
 test("a body that isn't what the endpoint takes is refused", async ({ request }) => {
@@ -24,7 +24,8 @@ test("a body that isn't what the endpoint takes is refused", async ({ request })
 
 test("an id that can't be a tack's is refused", async ({ request }) => {
     const { token } = await signUp(request);
-    for (const { method, path, body } of loggedIn.filter(({ path }) => path.includes("{id}"))) {
+    const tackIds = loggedIn.filter(({ path }) => path.includes("tack/{id}"));
+    for (const { method, path, body } of tackIds) {
         const response = await request.fetch(path.replace("{id}", "not-an-id"), {
             method,
             headers: { token },

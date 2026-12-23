@@ -68,6 +68,18 @@ describe("endpointDoc()", () => {
         ]);
     });
 
+    test("what it needs: a scope, an API key itself, or nothing; and an answer with no body", () => {
+        expect(endpointDoc(find("DELETE", "/api/user/tack/{id}")).needs).toBe("tacks:delete");
+        expect(endpointDoc(find("POST", "/api/key-tokens")).needs).toBe("key");
+        expect(endpointDoc(find("POST", "/api/token")).needs).toBeNull();
+        expect(endpointDoc(find("POST", "/api/user/keys")).answer.status).toBe(201);
+        expect(endpointDoc(find("DELETE", "/api/user/keys/{id}")).answer).toEqual({
+            status: 204,
+            fields: [],
+            example: "",
+        });
+    });
+
     test("each has its own id, to link to", () => {
         const ids = ENDPOINTS.map((endpoint) => endpointDoc(endpoint).id);
         expect(new Set(ids).size).toBe(ids.length);
@@ -88,11 +100,27 @@ describe("openApi()", () => {
         expect(info.version).toBe("abc1234");
     });
 
-    test("says what takes a token, parameters, and each answer", () => {
+    test("says the scope each takes, parameters, and each answer", () => {
         const edit = operation("/api/user/tack/{id}", "patch");
-        expect(edit.security).toEqual([{ token: [] }]);
+        expect(edit.security).toEqual([{ token: ["tacks:write"] }, { bearer: ["tacks:write"] }]);
         expect(edit.parameters).toMatchObject([{ name: "id", in: "path", required: true }]);
-        expect(Object.keys(edit.responses)).toEqual(["200", "400", "401"]);
+        expect(Object.keys(edit.responses)).toEqual(["200", "400", "401", "403"]);
+        expect(edit.responses["403"]).toMatchObject({
+            content: { "application/json": { example: { error: "this key can't tacks:write" } } },
+        });
+
+        const exchange = operation("/api/key-tokens", "post");
+        expect(exchange.security).toEqual([{ token: [] }, { bearer: [] }]);
+        expect(Object.keys(exchange.responses)).toEqual(["200", "401"]);
+        expect(exchange.responses["401"]).toMatchObject({
+            content: { "application/json": { example: { error: "send an API key" } } },
+        });
+
+        const made = operation("/api/user/keys", "post");
+        expect(Object.keys(made.responses)).toEqual(["201", "400", "401", "403"]);
+        const revoked = operation("/api/user/keys/{id}", "delete");
+        expect(Object.keys(revoked.responses)).toEqual(["204", "401", "403", "404"]);
+        expect(revoked.responses["204"]).not.toHaveProperty("content");
 
         const login = operation("/api/token", "post");
         expect(login.security).toEqual([]);
@@ -101,6 +129,16 @@ describe("openApi()", () => {
         const search = operation("/api/tack/tacks", "get");
         expect(search.parameters).toMatchObject([{ name: "query", in: "query", required: false }]);
         expect(search.requestBody).toBeUndefined();
+    });
+
+    test("a key, a token from one, or a token from logging in: in the token header or as a bearer", () => {
+        const { securitySchemes } = openApi(ENDPOINTS, "abc1234").components;
+        expect(securitySchemes.token).toMatchObject({
+            type: "apiKey",
+            in: "header",
+            name: "token",
+        });
+        expect(securitySchemes.bearer).toMatchObject({ type: "http", scheme: "bearer" });
     });
 
     test("doesn't promise there will never be another field", () => {

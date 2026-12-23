@@ -2,7 +2,17 @@
  * @jest-environment node
  */
 import { readdirSync } from "fs";
-import { ENDPOINTS, NOT_DOCUMENTED, NOT_LOGGED_IN, TACK_INPUT, TACK_PATH, TAGS_INPUT } from "./api";
+import {
+    ENDPOINTS,
+    NOT_DOCUMENTED,
+    NOT_LOGGED_IN,
+    TACK_INPUT,
+    TACK_PATH,
+    TAGS_INPUT,
+    forbidden,
+    needsToken,
+    unauthorized,
+} from "./api";
 
 // pages/api/user/tack/[id].ts answers /api/user/tack/{id}
 const served = readdirSync("pages/api", { recursive: true, encoding: "utf8" })
@@ -18,12 +28,48 @@ describe("the documented API", () => {
 
     test.each(ENDPOINTS.map((endpoint) => [`${endpoint.method} ${endpoint.path}`, endpoint]))(
         "%s: its examples are what it says it takes and answers",
-        (_, { body, answer, refusal }) => {
-            for (const part of [body, answer, refusal, NOT_LOGGED_IN]) {
+        (_, endpoint) => {
+            const { body, answer, refusal } = endpoint;
+            for (const part of [
+                body,
+                answer,
+                refusal,
+                unauthorized(endpoint),
+                forbidden(endpoint),
+            ]) {
                 part && expect(part.schema.parse(part.example)).toEqual(part.example);
             }
         },
     );
+});
+
+describe("what each endpoint needs", () => {
+    const find = (method: string, path: string) =>
+        ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
+
+    test("a scope: without a token 401, and a key without the scope 403", () => {
+        const search = find("GET", "/api/tack/tacks");
+        expect(needsToken(search)).toBe(true);
+        expect(unauthorized(search)).toBe(NOT_LOGGED_IN);
+        expect(forbidden(search)).toMatchObject({
+            status: 403,
+            example: { error: "this key can't tacks:read" },
+        });
+    });
+
+    test("the exchange takes an API key itself: 401 otherwise, and never 403", () => {
+        const exchange = find("POST", "/api/key-tokens");
+        expect(needsToken(exchange)).toBe(true);
+        expect(unauthorized(exchange)?.example).toEqual({ error: "send an API key" });
+        expect(forbidden(exchange)).toBeNull();
+    });
+
+    test("logging in needs nothing", () => {
+        const login = find("POST", "/api/token");
+        expect(needsToken(login)).toBe(false);
+        expect(unauthorized(login)).toBeNull();
+        expect(forbidden(login)).toBeNull();
+    });
 });
 
 describe("what requests are parsed with", () => {

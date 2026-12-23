@@ -1,6 +1,6 @@
 import * as z from "zod";
 import type { Endpoint } from "./api";
-import { API_URL, NOT_LOGGED_IN } from "./api";
+import { API_URL, forbidden, needsToken, unauthorized } from "./api";
 
 // What /docs and /api/openapi show of the endpoints in api.ts.
 
@@ -60,13 +60,14 @@ export function fields(schema: z.ZodType): Field[] {
     }));
 }
 
-export function curl({ method, path, needsToken, query, body }: Endpoint): string {
+export function curl(endpoint: Endpoint): string {
+    const { method, path, query, body } = endpoint;
     const url = `${API_URL}${path}${
         query ? `?${new URLSearchParams({ [query.name]: query.example })}` : ""
     }`;
     return [
         `curl${method === "GET" ? "" : ` -X ${method}`} "${url}"`,
-        ...(needsToken ? ['-H "token: $TACK_TOKEN"'] : []),
+        ...(needsToken(endpoint) ? ['-H "token: $TACK_TOKEN"'] : []),
         ...(body
             ? ['-H "content-type: application/json"', `-d '${JSON.stringify(body.example)}'`]
             : []),
@@ -80,17 +81,18 @@ export type EndpointDoc = {
     path: string;
     summary: string;
     details: string;
-    needsToken: boolean;
+    needs: Endpoint["needs"];
     request: Field[];
     curl: string;
-    answer: { fields: Field[]; example: string };
+    answer: { status: number; fields: Field[]; example: string };
     refusal: { status: number; when: string; example: string } | null;
 };
 
 const pretty = (example: unknown) => JSON.stringify(example, null, 2);
 
 export function endpointDoc(endpoint: Endpoint): EndpointDoc {
-    const { method, path, summary, details = "", needsToken, query, body, answer } = endpoint;
+    const { method, path, summary, details = "", needs, query, body, answer } = endpoint;
+    const status = answer.status ?? 200;
     const { refusal } = endpoint;
     return {
         id: `${method}${path}`
@@ -101,7 +103,7 @@ export function endpointDoc(endpoint: Endpoint): EndpointDoc {
         path,
         summary,
         details,
-        needsToken,
+        needs,
         request: [
             ...(query
                 ? [
@@ -116,7 +118,10 @@ export function endpointDoc(endpoint: Endpoint): EndpointDoc {
             ...(body ? fields(body.schema) : []),
         ],
         curl: curl(endpoint),
-        answer: { fields: fields(answer.schema), example: pretty(answer.example) },
+        answer:
+            status === 204
+                ? { status, fields: [], example: "" }
+                : { status, fields: fields(answer.schema), example: pretty(answer.example) },
         refusal: refusal
             ? {
                   status: refusal.status,
@@ -131,14 +136,42 @@ const content = ({ schema, example }: { schema: z.ZodType; example: unknown }) =
     "application/json": { schema: jsonSchema(schema), example },
 });
 
+// A scope, as OpenAPI says it: what the token, sent either way, must allow.
+function security({ needs }: Endpoint) {
+    if (needs === null) {
+        return [];
+    }
+    const scopes = needs === "key" ? [] : [needs];
+    return [{ token: scopes }, { bearer: scopes }];
+}
+
+type Response = { description: string; content?: ReturnType<typeof content> };
+
+const response = (
+    description: string,
+    refusal: { schema: z.ZodType; example: unknown },
+): Response => ({ description, content: content(refusal) });
+
 function operation(endpoint: Endpoint) {
-    const { path, summary, details, needsToken, query, body, answer, refusal } = endpoint;
+    const { path, summary, details, query, body, answer, refusal } = endpoint;
+    const status = String(answer.status ?? 200);
+    const notAllowed = unauthorized(endpoint);
+    const noScope = forbidden(endpoint);
+    const responses: Record<string, Response> = {
+        [status]:
+            status === "204"
+                ? { description: summary }
+                : { description: summary, content: content(answer) },
+        ...(notAllowed ? { "401": response("Not logged in", notAllowed) } : {}),
+        ...(noScope ? { "403": response(`A key without ${endpoint.needs}`, noScope) } : {}),
+        ...(refusal ? { [refusal.status]: response(refusal.when, refusal) } : {}),
+    };
     const pathParts = [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => name);
     return {
         operationId: endpointDoc(endpoint).id,
         summary,
         description: details,
-        security: needsToken ? [{ token: [] }] : [],
+        security: security(endpoint),
         parameters: [
             ...pathParts.map((name) => ({
                 name,
@@ -160,15 +193,7 @@ function operation(endpoint: Endpoint) {
                 : []),
         ],
         requestBody: body && { required: true, content: content(body) },
-        responses: {
-            "200": { description: summary, content: content(answer) },
-            ...(needsToken
-                ? { "401": { description: "Not logged in", content: content(NOT_LOGGED_IN) } }
-                : {}),
-            ...(refusal
-                ? { [refusal.status]: { description: refusal.when, content: content(refusal) } }
-                : {}),
-        },
+        responses,
     };
 }
 
@@ -195,7 +220,13 @@ export function openApi(endpoints: Endpoint[], version: string) {
                     type: "apiKey",
                     in: "header",
                     name: "token",
-                    description: "From POST /api/token",
+                    description:
+                        "An API key (tack_…, made in settings), a 15-minute token from one (tackt_…, POST /api/key-tokens), or a token from logging in (POST /api/token). A key or a token from one may do only what its scopes allow.",
+                },
+                bearer: {
+                    type: "http",
+                    scheme: "bearer",
+                    description: "The same, as Authorization: Bearer",
                 },
             },
         },
