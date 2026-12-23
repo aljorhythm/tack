@@ -20,3 +20,4 @@ scripts/doppler.mts
 scripts/post-merge.mts
 scripts/doc-check.mts
 scripts/docs-only.mts
+scripts/heavy.mts

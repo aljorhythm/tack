@@ -30,9 +30,14 @@ tack-test-external()  ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --ci --
 tack-watch-external() ( cd "$TACK_ROOT" && _tack_node npx jest --verbose --watch --config=jest.external.config.js "$@" )
 tack-typecheck() ( cd "$TACK_ROOT" && _tack_node npx tsc --noEmit -p . )
 tack-lint()      ( cd "$TACK_ROOT" && _tack_node npx eslint . "$@" )             # ESLint (Next's rules, React hooks)
-tack-check()     ( cd "$TACK_ROOT" && tack-typecheck && tack-lint && tack-coverage --verbose )   # typecheck + lint + unit tests at 100% coverage — before committing
+# Heavy commands (the check, the browser tests) run through scripts/heavy.mts, copied from devtools' shared/: on a
+# machine several sessions share, they take turns for a few slots instead of running it out of memory.
+# (Source: one app's tests peaked at 6 GB and restarted the 8 GB dev VM, 2026-12-23.)
+tack-check() { node "$TACK_ROOT/scripts/heavy.mts" bash -c '. "$0" && _tack_check "$@"' "$TACK_ROOT/commands.sh" "$@"; }  # check, once it holds a heavy-command slot (scripts/heavy.mts)
+_tack_check()     ( cd "$TACK_ROOT" && tack-typecheck && tack-lint && tack-coverage --verbose )   # typecheck + lint + unit tests at 100% coverage — before committing
 tack-build()     ( cd "$TACK_ROOT" && _tack_node npm run build )
-tack-e2e()       ( cd "$TACK_ROOT" && _tack_node sh test-e2e.sh "$@" )             # build, start on PORT (3100), API + browser tests, stop; [spec ...] only those
+tack-e2e() { node "$TACK_ROOT/scripts/heavy.mts" bash -c '. "$0" && _tack_e2e "$@"' "$TACK_ROOT/commands.sh" "$@"; }  # e2e, once it holds a heavy-command slot (scripts/heavy.mts)
+_tack_e2e()       ( cd "$TACK_ROOT" && _tack_node sh test-e2e.sh "$@" )             # build, start on PORT (3100), API + browser tests, stop; [spec ...] only those
 tack-format()       ( cd "$TACK_ROOT" && _tack_node npx prettier --write . )
 tack-format-check() ( cd "$TACK_ROOT" && _tack_node npx prettier --check . )
 
