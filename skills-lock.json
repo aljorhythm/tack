@@ -14,6 +14,13 @@
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
+    "clean-up": {
+      "commit": "e0459771bc5652645d11a392ed600c2d26183f05",
+      "computedHash": "c6aab6250a139acfbe7ee5696e5f144c494b21711a7221882fff6d451c8abf4a",
+      "skillPath": "skills/clean-up/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
     "dev-loop": {
       "commit": "e0459771bc5652645d11a392ed600c2d26183f05",
       "computedHash": "d37d9657bb1a0261a3f9112620e90c3a01d8da7329e77e6ab695a4678f7ef735",
