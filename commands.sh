@@ -81,6 +81,21 @@ tack-todo() (                                                                   
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
 tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
+
+# The app in the background, under pm2 (ecosystem.config.cjs: tack-app). Looked, or collected the evidence?
+# tack-pause. Back to it? tack-resume.
+_tack_pm2() ( cd "$TACK_ROOT" && _tack_node npx -y pm2@7.1.2 "$@" )                  # a pinned pm2 on the .nvmrc Node: nothing to install
+_tack_healthy() (                                                                   # waits until /api/health answers, then prints the URL
+  url="http://localhost:${PORT:-3100}"
+  for _ in $(seq 90); do curl -sf --max-time 2 "$url/api/health" >/dev/null && { echo "→ $url"; exit 0; }; sleep 1; done
+  echo "tack isn't healthy after 90 seconds: tack-logs" >&2; exit 1
+)
+tack-up()        { tack-build >/dev/null && _tack_pm2 start ecosystem.config.cjs >/dev/null && _tack_healthy; }  # build, then start it in the background, healthy before it returns (PORT to change it)
+tack-pause()     { _tack_pm2 stop tack-app >/dev/null && echo "paused: kept in pm2, port free"; }                # stopped but kept: no port, no CPU
+tack-resume()    { _tack_pm2 start tack-app >/dev/null && _tack_healthy; }                                       # start the paused server again, without rebuilding
+tack-status()    { _tack_pm2 ls; }                                                  # what pm2 runs (every app's, not only tack's)
+tack-logs()      { _tack_pm2 logs tack-app --lines "${LINES:-40}" --nostream; }     # its last 40 lines (LINES to change)
+tack-down()      { _tack_pm2 delete tack-app >/dev/null && echo "removed from pm2"; }  # remove it from pm2 entirely
 tack-open()      ( cd "$TACK_ROOT" && _tack_node node scripts/open.mjs "$@" )                        # [url] [path] your browser, logged in as demo by a login link (not prod)
 
 # ── PR evidence (attached to the PR with gh pr edit --attach: private to the repo, gh 2.99+) ─────────────────
@@ -131,6 +146,10 @@ tack commands (source commands.sh to get them):
   run       tack-dev              dev server + local MongoDB → http://localhost:3100 (PORT to change)
             tack-start            production build + local MongoDB
             tack-explore          build, start with the local db, seed demo data, open signed in as demo
+            tack-up               production build + local MongoDB in the background under pm2, healthy before it returns
+            tack-pause            pause it after looking (kept in pm2, port free)   tack-resume   start it again
+            tack-status           what pm2 is running       tack-logs       its last 40 lines (LINES to change)
+            tack-down             remove it from pm2 entirely
             tack-db-reset         empty the local database (.dev-db/); stop the server first
             tack-todo [done]      work items in todo/ by status (done: finished ones, from git history)
             tack-seed             demo user (demo@example.com / DemoPass123) + tacks in the running local app
