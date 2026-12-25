@@ -82,8 +82,10 @@ Follow the `dev-loop` skill. For tack:
 -   **Every PR** runs `.github/workflows/pr.yml` ("PR checks"): install, format check, `tack-check`,
     then `tack-e2e` on a clean machine. A docs-only PR (only `*.md`, `todo/`, `docs/`) runs
     documentation checks (`scripts/doc-check.mts`, prettier) instead of the code checks. That's the
-    result that counts; local runs on a loaded machine can time out. After pushing, wait for it
-    (`gh run watch <id> --exit-status`) and fix failures before handing over.
+    result that counts; local runs on a loaded machine can time out. After pushing, don't watch it:
+    listen for the PR's events in the background, as dev-loop says
+    (`node .claude/skills/dev-loop/scripts/pr-listen.mts <pr-url>`), and fix failures before handing
+    over.
 -   **Pushes to `main` deploy to prod.** `main.yml` runs unit tests, a build, a Vercel **preview**
     deploy and the API and browser tests against it (the preview url is in the "Extract deployment
     URL" step), then removes the preview, whether they passed or not. If they pass, it calls
