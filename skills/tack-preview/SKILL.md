@@ -13,20 +13,22 @@ or component, and put the screenshots in the PR.
 
 ## Steps
 
-1. **Start the app in the background** with a local database (the `tack-*` commands come from
-   sourcing `commands.sh`; in a tool shell: `source commands.sh && tack-start`):
+1. **Start the app in the background** with a local database, under pm2 (the `tack-*` commands come
+   from sourcing `commands.sh`; in a tool shell: `source commands.sh && tack-up`):
 
     ```bash
-    tack-start            # production build + local MongoDB → http://localhost:3100 (what users get)
-    tack-dev              # dev server; faster to restart, but each page compiles on first visit
-    PORT=3200 tack-start  # if 3100 is taken
+    tack-up               # production build + local MongoDB → http://localhost:3100 (what users get)
+    PORT=3200 tack-up     # if 3100 is taken
+    tack-status           # what pm2 is running    tack-logs    its last 40 lines
     ```
 
-2. **Wait until it's healthy:**
+    `tack-dev` is the dev server, in the foreground: faster to restart, but each page compiles on
+    first visit.
+
+2. **It's healthy when `tack-up` returns:** it waits for `/api/health` and prints the URL.
 
     ```bash
-    for i in $(seq 1 90); do curl -sf localhost:3100/api/health | grep -q OK && break; sleep 2; done
-    curl -s localhost:3100/api/health    # {"mongodb":"OK"}
+    curl -s localhost:3100/api/health    # {"mongodb":"OK", ...}
     ```
 
 3. **Seed the demo user:** `tack-seed`. It signs up `demo` (email `demo@example.com`, password
@@ -58,9 +60,11 @@ or component, and put the screenshots in the PR.
     - Whatever the change was meant to do.
 7. **Report** what you saw, including anything odd, even if it's unrelated to the change: it may be
    a bug (that's how imported tacks showing oldest first was found).
-8. **Stop the server** when done, unless the user wants it: stop only the one you started, by its
-   port (`pkill -TERM -f 'with-dev-db.mjs next start -p 3100'`), never every tack server: other
-   agents and worktrees run their own.
+8. **Pause the server** when you've looked or collected the evidence, unless the user wants it
+   running: `tack-pause`. It stays in pm2's list, stopped, so its port, memory and CPU are free on a
+   machine several sessions share, and `tack-resume` starts it again without a rebuild. `tack-down`
+   removes it. Never leave a server running that `tack-status` doesn't show. _(Source: the owner,
+   2026-12-24: "using pm2 to start and pause (eg. after collecting evidence) is a great pattern".)_
 
 ## Screenshots belong in the PR
 

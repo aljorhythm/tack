@@ -22,6 +22,9 @@ tack-e2e              # build, start on port 3100 with a local db, API + browser
                       # HEAVY_SLOTS, default 2), so several sessions' checks take turns instead of running it out of memory
 tack-dev              # app + local MongoDB → http://localhost:3100
 tack-explore          # try it yourself: build, start, seed, open logged in as demo (Ctrl-C stops)
+tack-up               # the production build in the background under pm2, healthy before it returns
+tack-pause            # stop it but keep it in pm2 (port, memory and CPU free); tack-resume starts it again
+tack-status           # what pm2 is running; tack-logs: its last lines; tack-down: remove it
 tack-seed             # demo user (demo@example.com / DemoPass123) + tacks in the running app
 tack-open             # your browser, logged in as demo by a login link (local or a preview)
 tack-screenshot       # desktop + phone screenshots as demo → screenshots/

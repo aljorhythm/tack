@@ -42,6 +42,9 @@ Follow the `dev-loop` skill. For tack:
 -   **Never push to `main`, never merge a PR, never start a prod deploy** (`prod-deploy.yml`).
     Merging to `main` deploys to prod, so merging is the user's call. Give the user the command
     instead.
+-   **Never leave a server running that `tack-status` doesn't show.** A background server goes
+    through pm2 (`tack-up`), and is paused (`tack-pause`) once you've looked or collected the
+    evidence.
 -   **Secrets** live in Doppler (`tack-secrets` skill). Never print, log, commit or store a value;
     check presence by name (`tack-secrets-check`). CI reads its secrets from Doppler `tack/prd`;
     GitHub holds only `DOPPLER_TOKEN`. Add or rotate a CI secret in Doppler, never in GitHub.
