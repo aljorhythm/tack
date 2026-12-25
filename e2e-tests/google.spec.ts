@@ -42,6 +42,32 @@ test("sign in with Google, choose a username, and land on your profile", async (
     await expect(page.locator("nav").getByText(username)).toBeVisible();
 });
 
+test("the header's search field, showing up late, doesn't take what you type as your username", async ({
+    page,
+}) => {
+    await agreeAs(page, googlePerson());
+    // the header asks who you are before it shows the search field: answer once you're typing
+    let answer = () => {};
+    const typing = new Promise<void>((resolve) => (answer = resolve));
+    await page.route("**/api/user", async (route) => {
+        await typing;
+        await route.continue();
+    });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Sign in with Google" }).click();
+    await page.waitForURL("/login/username");
+
+    const field = page.getByRole("textbox", { name: "Username" });
+    await field.click();
+    await page.keyboard.type("ann");
+    answer();
+    const search = page.locator("nav").getByPlaceholder("Search tags or paste a url");
+    await expect(search).toBeVisible();
+    await page.keyboard.type("abel");
+    await expect(field).toHaveValue("annabel");
+    await expect(search).toHaveValue("");
+});
+
 test("the sign-up page offers it too, and a sign-in that fails says so", async ({ page }) => {
     await page.goto("/signup");
     await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
