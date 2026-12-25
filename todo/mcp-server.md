@@ -19,6 +19,26 @@ Proposed, not yet decided:
     `list_tags()`. Delete maybe later, being hard to undo.
 -   **Docs in the same PR:** /docs and llms.txt say how to connect.
 
+Patterns to start from: another of the owner's apps has since built its MCP server and its sign-in
+from Claude, and what it learned is in the playbook under
+[Ready for agents](https://github.com/aljorhythm/aljorhythm-playbook#ready-for-agents) ("MCP and
+connector patterns"). Read it before deciding the points below. In short:
+
+-   **The server:** the official MCP SDK's web-standard Streamable HTTP transport, stateless (a new
+    server for each request, answered as JSON), so it fits a route handler with nothing kept between
+    calls.
+-   **Tools:** a few, each a plain function calling the same code as its endpoint. Read tools are
+    marked read-only; writing tools are offered only to a caller that may write, and go through the
+    same code as the page, so its rules apply.
+-   **Arguments say their format** in the schema's descriptions, since a model fills them in; a
+    writing tool takes an id the caller makes up, so a retry isn't saved twice.
+-   **Answers in words to pass on,** and a refusal says why and what would work.
+-   **For claude.ai:** no token gets a 401 that says where sign-in is described; the app is its own
+    OAuth server (clients register themselves, PKCE, a consent page), and a token from that sign-in
+    works only on the MCP endpoint.
+-   **Built in slices,** one PR each: tokens, read-only tools, sign-in from Claude, writing tools, a
+    list of connected apps to disconnect.
+
 To decide when picked up:
 
 1.  Where it runs: tack's `/api/mcp`, or a separate package that calls `/api/openapi`.
