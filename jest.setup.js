@@ -1,11 +1,13 @@
 import "@testing-library/jest-dom";
-import jestFetchMock from "jest-fetch-mock";
 
 const { TextEncoder, TextDecoder } = require("util");
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;
 
-jestFetchMock.enableMocks();
+// jsdom has no fetch; a test in the node environment keeps Node's own fetch, Request and Response
+if (typeof window !== "undefined") {
+    require("jest-fetch-mock").enableMocks();
+}
 
 Object.assign(navigator, {
     clipboard: {

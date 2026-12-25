@@ -355,6 +355,7 @@ export const NOT_DOCUMENTED = [
     "/api/hello",
     "/api/login-links", // "log in on another device"
     "/api/login-links/use",
+    "/api/mcp", // MCP, which describes its own tools: /docs says how to connect
     "/api/openapi", // this, as OpenAPI
     "/api/user/username", // after a first sign-in with Google
 ];

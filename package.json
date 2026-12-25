@@ -18,6 +18,7 @@
     },
     "dependencies": {
         "@ark-ui/react": "^5.40.1",
+        "@modelcontextprotocol/server": "^2.6.0",
         "@vercel/functions": "^4.0.0",
         "axios": "^1.21.1",
         "bcryptjs": "^2.4.3",
@@ -39,6 +40,7 @@
     },
     "devDependencies": {
         "@faker-js/faker": "^10.6.0",
+        "@modelcontextprotocol/client": "^2.6.0",
         "@playwright/test": "^1.26.0",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/jest-dom": "^5.16.4",

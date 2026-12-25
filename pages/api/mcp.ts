@@ -1,0 +1,26 @@
+import { buildVersion } from "../../components/app-version";
+import { mcpHandler } from "../../lib/app/mcp";
+import { UserClass, findUserById } from "../../lib/app/user";
+import { ownOrigin } from "../../lib/web/own-origin";
+import { sessionHeaders, tackNextConnect, withUser } from "../../lib/web/request";
+
+// tack as an MCP server: an agent sends an API key and gets tack's tools (lib/app/mcp.ts). All of
+// them read, so a key needs tacks:read.
+const handler = tackNextConnect(findUserById, UserClass).all(
+    withUser("tacks:read", async (req, res, user) => {
+        const origin = ownOrigin(req.headers);
+        const answer = await mcpHandler(user, origin, buildVersion.sha ?? "dev").fetch(
+            new Request(new URL("/api/mcp", origin ?? "http://localhost"), {
+                method: req.method,
+                headers: sessionHeaders(req),
+            }),
+            { parsedBody: req.body },
+        );
+        res.status(answer.status);
+        answer.headers.forEach((value, name) => res.setHeader(name, value));
+        res.setHeader("Cache-Control", "no-store");
+        res.send(await answer.text());
+    }),
+);
+
+export default handler;
