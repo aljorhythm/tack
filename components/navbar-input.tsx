@@ -86,9 +86,17 @@ export default function NavbarInput({ username }: { username: string }) {
     }, []);
     const [loadingText, setLoadingText] = useState<string | null>(null);
 
+    // the field is focused when the page loads, unless something else is: the header shows it once
+    // it knows who you are, and by then you may be typing in a field on the page
+    useEffect(() => {
+        if (document.activeElement === document.body) {
+            focusAtEnd(searchRef.current);
+        }
+    }, []);
+
     // switching between searching and tacking swaps the fields: focus the new one once it's
-    // rendered (the field is focused when the page loads, too)
-    const focusNext = useRef<RefObject<HTMLInputElement | null> | null>(searchRef);
+    // rendered
+    const focusNext = useRef<RefObject<HTMLInputElement | null> | null>(null);
     useEffect(() => {
         if (focusNext.current) {
             focusAtEnd(focusNext.current.current);

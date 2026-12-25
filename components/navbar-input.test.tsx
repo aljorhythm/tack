@@ -60,6 +60,23 @@ describe("the navbar field: search by tags, or tack a url", () => {
         expect(rendered.queryByText(HINT)).toBeNull();
     });
 
+    test("showing up late, it leaves the focus in a field you're already typing in", async () => {
+        // the header shows it once /api/user answers, which can be after you start typing
+        const page = (header: boolean) => (
+            <>
+                {header && <NavbarInput username="" />}
+                <input aria-label="Username" />
+            </>
+        );
+        const rendered = render(page(false));
+        const username = rendered.getByRole("textbox", { name: "Username" });
+        await userEvent.type(username, "ann");
+        rendered.rerender(page(true));
+        await act(async () => {});
+        expect(field(rendered)).toBeVisible();
+        expect(username).toHaveFocus();
+    });
+
     test("typing https:// turns the field into a tack: url field, tags, a tack button and a hint", async () => {
         const user = userEvent.setup();
         const rendered = await renderField();
