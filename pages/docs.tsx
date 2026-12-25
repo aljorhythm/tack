@@ -41,7 +41,7 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             <title>tack docs</title>
             <meta
                 name="description"
-                content="How to use tack: tacking a link, searching by tags, your data, and the API reference with curl examples."
+                content="How to use tack: tacking a link, searching by tags, your data, connecting an agent (MCP), and the API reference with curl examples."
                 key="description"
             />
         </Head>
@@ -54,6 +54,9 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             </a>
             <a href="#your-data" className={link}>
                 Your data
+            </a>
+            <a href="#agents" className={link}>
+                Agents (MCP)
             </a>
             <a href="#api" className={link}>
                 API
@@ -104,6 +107,25 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
                 <p>
                     On your own profile, download all your tacks as one file, or import one into any
                     account. Tacks you already have are skipped.
+                </p>
+            </Section>
+            <Section id="agents" title="Agents (MCP)">
+                <p>
+                    Claude Code, an editor or any other agent that speaks MCP can use tack as tools:
+                    search your tacks, read a tack&apos;s page and list your tags. They only read.
+                    Make an API key with <Tag>tacks:read</Tag> in settings, and give the agent
+                    tack&apos;s address and the key:
+                </p>
+                <Code>
+                    {
+                        'claude mcp add --transport http tack https://tack.vercel.app/api/mcp \\\n  --header "Authorization: Bearer tack_…"'
+                    }
+                </Code>
+                <p>
+                    In another agent, add a remote (Streamable HTTP) server with the same address
+                    and header. An app that signs in by itself instead of taking a header, like
+                    claude.ai, can&apos;t connect yet. Revoke the key in settings to cut an agent
+                    off.
                 </p>
             </Section>
             <Section id="api" title="API">

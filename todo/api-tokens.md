@@ -9,5 +9,4 @@ reference names each endpoint's scope (product.md 2026-12-22 and 2026-12-23). St
 "API keys" section on /docs (make one in settings, pick scopes, send it, revoke it; exchange it for
 a token when a script calls often), and the same for agents in llms.txt.
 
-A CLI or an MCP server comes after this, when someone needs one; both could be made from
-`/api/openapi`.
+A CLI could come after this, when someone needs one, made from `/api/openapi`.

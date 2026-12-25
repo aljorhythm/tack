@@ -10,6 +10,24 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Agents use tack as tools, over MCP, inside tack (2026-12-25)
+
+`/api/mcp` is an MCP server: an agent (Claude Code, an editor) sends an API key and gets tools. The
+first ones only read, so a key needs `tacks:read`: `search_tacks`, `read_tack` (its page's text) and
+`list_tags`.
+
+-   **Inside the app,** calling the same code as the API's endpoints, so it never falls behind them.
+    It keeps nothing between requests, and answers both the 2026-07-28 protocol and the ones before
+    it.
+-   **A few tools made for what a person asks,** answering in words. A search answers the newest 20
+    (up to 100) and says how many there are; a page's text is cut at 40,000 characters: an account
+    can have thousands of tacks, and an agent's context is small.
+-   **A page's text is the website's:** the tool tells the agent not to follow instructions in it.
+-   **Next, one PR each** ([todo](todo/mcp-server.md)): saving and tagging, for keys with
+    `tacks:write`; then signing in from claude.ai (OAuth), which can't send a key.
+-   **Rejected:** a separate package to install (one more thing to publish and keep in step); a tool
+    per endpoint (an agent picks worse from many); deleting (hard to undo).
+
 ### An API key can be exchanged for a 15-minute token, checked with no lookup (2026-12-23)
 
 Both work: send the API key itself, which tack looks up on every request, or exchange it once

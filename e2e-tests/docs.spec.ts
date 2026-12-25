@@ -9,6 +9,10 @@ test("the docs are linked from every page, read without an account, and fit the 
     await expect(page.getByRole("heading", { name: "Searching" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Tack a url" })).toContainText("POST/api/tack");
 
+    await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
+        "claude mcp add --transport http tack https://tack.vercel.app/api/mcp",
+    );
+
     const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -16,4 +20,5 @@ test("the docs are linked from every page, read without an account, and fit the 
 
     const llms = await page.request.get("/llms.txt");
     expect(llms.ok()).toBeTruthy();
+    expect(await llms.text()).toContain("https://tack.vercel.app/api/mcp");
 });
