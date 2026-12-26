@@ -149,6 +149,24 @@ describe("withUser()", () => {
         expect(handler).toHaveBeenCalledTimes(1);
     });
 
+    test("a list of scopes: a key with any of them gets in", async () => {
+        const handler = jest.fn().mockResolvedValue(undefined);
+        const either = withUser(["tacks:read", "tacks:write"], handler);
+
+        const writer = Object.assign(request(), { user: alice, access: ["tacks:write" as const] });
+        await either(writer, response());
+        expect(handler).toHaveBeenCalledTimes(1);
+
+        const refused = response();
+        const other = Object.assign(request(), { user: alice, access: ["keys:read" as const] });
+        await either(other, refused);
+        expect(refused.status).toHaveBeenCalledWith(403);
+        expect(refused.json).toHaveBeenCalledWith({
+            error: "this key can't tacks:read or tacks:write",
+        });
+        expect(handler).toHaveBeenCalledTimes(1);
+    });
+
     test("a user with no access recorded can do nothing", async () => {
         const handler = jest.fn();
         const res = response();

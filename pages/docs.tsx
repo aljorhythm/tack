@@ -112,9 +112,10 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             <Section id="agents" title="Agents (MCP)">
                 <p>
                     Claude Code, an editor or any other agent that speaks MCP can use tack as tools:
-                    search your tacks, read a tack&apos;s page and list your tags. They only read.
-                    Make an API key with <Tag>tacks:read</Tag> in settings, and give the agent
-                    tack&apos;s address and the key:
+                    search your tacks, read a tack&apos;s page, list your tags, save a link and
+                    change a tack&apos;s tags. Make an API key in settings with{" "}
+                    <Tag>tacks:read</Tag>, and <Tag>tacks:write</Tag> if it may save and tag, and
+                    give the agent tack&apos;s address and the key:
                 </p>
                 <Code>
                     {

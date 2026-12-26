@@ -6,7 +6,7 @@ import type {
 } from "next";
 import type { Middleware, NextHandler } from "next-connect";
 import { sessionUserId } from "../identity/auth";
-import type { Access, Need } from "../identity/api-key";
+import type { Access, Need, Scope } from "../identity/api-key";
 import { allows, isApiKey } from "../identity/api-key";
 import { lookUpApiKey } from "../identity/api-key-repository";
 import { isKeyToken, tokenSecretFrom, verifyKeyToken } from "../identity/key-token";
@@ -171,10 +171,10 @@ function reason(err: z.ZodError): string {
 export const BODY_FIELDS = z.record(z.string(), z.unknown()).catch({});
 
 // Wraps a handler that needs a logged-in user and says what it needs: a scope (an API key with it
-// may call it) or "session" (never a key: login links, the username). 401 without a user; 403
-// when the request can't do what the handler needs.
+// may call it), a list of scopes (a key with any of them may) or "session" (never a key: login
+// links, the username). 401 without a user; 403 when the request can't do what the handler needs.
 export function withUser(
-    need: Need,
+    need: Need | Scope[],
     handler: (req: TackApiRequest, res: NextApiResponse, user: User) => Promise<void>,
 ) {
     return async (req: TackApiRequest, res: NextApiResponse) => {
@@ -182,9 +182,13 @@ export function withUser(
             res.status(401).json({ error: "not logged in" });
             return;
         }
-        if (!allows(req.access ?? [], need)) {
+        const access = req.access ?? [];
+        const needs = Array.isArray(need) ? need : [need];
+        if (!needs.some((one) => allows(access, one))) {
             const error =
-                need === "session" ? "an API key can't do this" : `this key can't ${need}`;
+                need === "session"
+                    ? "an API key can't do this"
+                    : `this key can't ${needs.join(" or ")}`;
             res.status(403).json({ error });
             return;
         }
