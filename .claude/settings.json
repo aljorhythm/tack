@@ -14,6 +14,38 @@
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/capture-learnings/scripts/installed-copy-hook.mts\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/capture-learnings/scripts/installed-copy-hook.mts\"; [ -f \"$f\" ] && node \"$f\" || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/dev-loop/scripts/formatter-hook.mts\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/dev-loop/scripts/formatter-hook.mts\"; [ -f \"$f\" ] && node \"$f\" || true"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/ship-changes/scripts/push-guard-hook.mts\"; [ -f \"$f\" ] || f=\"$(dirname \"$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.claude/skills/ship-changes/scripts/push-guard-hook.mts\"; [ -f \"$f\" ] && node \"$f\" || true"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Bash",
