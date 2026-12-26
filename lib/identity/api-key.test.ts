@@ -103,6 +103,7 @@ test("a listed key shows its start, never the key; a new one carries the key, th
         scopes: ["tacks:read"],
         start: "tack_AbCd",
         createdAt: "2026-12-22T00:00:00.000Z",
+        app: false,
         lastUsedAt: null,
     };
     expect(API_KEY.parse(listed)).toEqual(listed);

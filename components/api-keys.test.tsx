@@ -11,6 +11,7 @@ const script: ApiKey = {
     start: "tack_AbCd",
     createdAt: "2026-12-20T10:00:00.000Z",
     lastUsedAt: "2026-12-22T08:00:00.000Z",
+    app: false,
 };
 const agent: ApiKey = {
     ...script,
@@ -32,6 +33,20 @@ describe("ApiKeys", () => {
         expect(first).toHaveTextContent("tacks:read tacks:write");
         expect(first).toHaveTextContent("made 2026-12-20, last used 2026-12-22");
         expect(second).toHaveTextContent("made 2026-12-20, never used");
+    });
+
+    test("a connected app is listed as one, and disconnected", async () => {
+        const app = { ...agent, name: "Claude", start: "tacka_XyZ", app: true };
+        const revoke = jest.spyOn(api, "revokeApiKey").mockResolvedValue();
+        const confirm = jest.spyOn(window, "confirm").mockReturnValue(true);
+        const rendered = render(<ApiKeys keys={[app]} />);
+        expect(rendered.getByRole("listitem")).toHaveTextContent("Claude connected app");
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "Disconnect Claude" }));
+        });
+        expect(confirm).toHaveBeenCalledWith("Disconnect Claude? It stops working at once.");
+        expect(revoke).toHaveBeenCalledWith(app.id);
+        expect(rendered.queryByRole("listitem")).toBeNull();
     });
 
     test("with no keys, says so", () => {

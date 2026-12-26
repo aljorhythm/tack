@@ -1,15 +1,17 @@
+import { useRouter } from "next/router";
 import { useState } from "react";
 import api from "../lib/client/api";
 
 // "Sign in with Google", drawn as Google's branding rules ask: its colours and wording. It also
 // signs up: a new Google account gets a tack account. `alone`: no other way follows it, so no "or".
 export default function GoogleButton({ alone = false }: { alone?: boolean }) {
+    const { query } = useRouter();
     const [failed, setFailed] = useState(false);
 
     async function signIn() {
         try {
             setFailed(false);
-            window.location.assign(await api.googleSignInUrl());
+            window.location.assign(await api.googleSignInUrl(query.next));
         } catch {
             setFailed(true);
         }

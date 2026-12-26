@@ -10,6 +10,7 @@ import { database } from "../shared/mongodb";
 import { googleClient, withUsername } from "./google";
 import { consumeLoginCode, endLoginCodes } from "./login-link-repository";
 import { revokeApiKeys } from "./api-key-repository";
+import { endAuthorizationCodes } from "./authorization-code-repository";
 import log, { logError } from "../../log";
 
 // Sign-in and sessions, by Better Auth (product.md, 2026-12-13). Sessions are stored in MongoDB
@@ -43,7 +44,7 @@ type InternalAdapter = Awaited<ReturnType<typeof makeAuth>["$context"]>["interna
 
 // The first Google sign-in to an account whose email Google hasn't proved takes the account over:
 // signing up checks no email, so whoever made it may not own the email (product.md, 2026-12-21).
-// Its password goes, and every session, login link and API key ends. Better Auth then marks the email
+// Its password goes, and every session, login link, API key and connected app ends. Better Auth then marks the email
 // verified, so a later Google sign-in ends nothing.
 async function googleTakesOver(adapter: InternalAdapter, userId: string): Promise<void> {
     const user = await adapter.findUserById(userId);
@@ -57,6 +58,7 @@ async function googleTakesOver(adapter: InternalAdapter, userId: string): Promis
     }
     await adapter.deleteUserSessions(userId);
     await endLoginCodes(userId);
+    await endAuthorizationCodes(userId);
     await revokeApiKeys(userId);
 }
 

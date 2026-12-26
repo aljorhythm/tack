@@ -49,10 +49,21 @@ export function beyond(access: Access, scopes: Scope[]): Scope[] {
 export const MAX_API_KEYS = 20;
 
 const PREFIX = "tack_";
+const APP_PREFIX = "tacka_";
 
 // tack_ and 32 random bytes, url-safe: too long to guess, so a fast hash is enough to store it.
 export function newApiKey(): string {
     return PREFIX + randomBytes(32).toString("base64url");
+}
+
+// A connected app's token (lib/identity/connected-app.ts): kept and revoked like a key, but it works
+// only at /api/mcp.
+export function newAppToken(): string {
+    return APP_PREFIX + randomBytes(32).toString("base64url");
+}
+
+export function isAppToken(token: string): boolean {
+    return token.startsWith(APP_PREFIX);
 }
 
 export function isApiKey(token: string): boolean {
@@ -80,6 +91,7 @@ export const API_KEY = z.strictObject({
     start: z.string(),
     createdAt: z.string(),
     lastUsedAt: z.string().nullable(),
+    app: z.boolean().describe("a connected app, which signed in by itself: works only over MCP"),
 });
 export type ApiKey = z.infer<typeof API_KEY>;
 

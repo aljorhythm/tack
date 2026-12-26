@@ -10,6 +10,23 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Claude signs in to tack by itself, and only for the MCP tools (2026-12-26)
+
+claude.ai can't send an API key, so it connects by signing in: a person adds `/api/mcp` as a
+connector, logs in to tack, sees what it may do and says yes. The app gets a token that works only
+at `/api/mcp`, until it's disconnected in settings. How it's built:
+[ADR 0004](docs/adr/0004-tack-is-its-own-oauth-server.md).
+
+-   **Less than an API key can do:** read and change tacks, never delete them, touch keys or use the
+    rest of the API. The page says what it will be able to do, and the token does no more.
+-   **Only Claude, or an app on the person's own computer,** can be sent the code that signs it in.
+    An app names itself, so the page also says where you go back to, which tack checks.
+-   **Listed with the API keys in settings,** as a connected app, and counted with them (at most
+    20). Google taking an account over ends them too.
+-   **Rejected:** a list of its own for connected apps, for now (the same row, with the same button,
+    does it); a token that ends and is renewed (more to store and to go wrong, while disconnecting
+    ends it at once).
+
 ### Agents use tack as tools, over MCP, inside tack (2026-12-25)
 
 `/api/mcp` is an MCP server: an agent (Claude Code, an editor) sends an API key and gets the tools
@@ -26,8 +43,6 @@ With `tacks:write`: `save_link` and `edit_tags`.
 -   **Saving twice is safe:** a link you already have gets the new tags, so an agent can retry.
     `edit_tags` replaces all of a tack's tags, as the endpoint does. A key that only writes isn't
     told what they were.
--   **Next** ([todo](todo/mcp-server.md)): signing in from claude.ai (OAuth), which can't send a
-    key.
 -   **Rejected:** a separate package to install (one more thing to publish and keep in step); a tool
     per endpoint (an agent picks worse from many); deleting (hard to undo).
 

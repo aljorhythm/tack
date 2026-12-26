@@ -126,11 +126,27 @@ const api = {
         const { token } = TOKEN_RESPONSE.parse(await response.json());
         return token;
     },
-    // where to send the browser to sign in with Google
-    async googleSignInUrl(): Promise<string> {
-        const response = await fetch("/api/auth/google", { method: "POST" });
+    // where to send the browser to sign in with Google; `next`: the page it leads to after
+    async googleSignInUrl(next?: unknown): Promise<string> {
+        const response = await fetch("/api/auth/google", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ next }),
+        });
         if (!response.ok) {
             throw new Error("could not start Google sign-in");
+        }
+        return z.object({ url: z.string() }).parse(await response.json()).url;
+    },
+    // whether an app may use tack as me: where to go back to
+    async answerApp(request: Record<string, string>, allow: boolean): Promise<string> {
+        const response = await fetch("/api/oauth/authorize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...request, allow }),
+        });
+        if (!response.ok) {
+            throw await refusal(response, "could not connect the app");
         }
         return z.object({ url: z.string() }).parse(await response.json()).url;
     },

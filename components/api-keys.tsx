@@ -41,7 +41,10 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
     }
 
     async function revoke(key: ApiKey) {
-        if (!window.confirm(`Revoke ${key.name}? Anything using it stops working at once.`)) {
+        const question = key.app
+            ? `Disconnect ${key.name}? It stops working at once.`
+            : `Revoke ${key.name}? Anything using it stops working at once.`;
+        if (!window.confirm(question)) {
             return;
         }
         setRefused(null);
@@ -63,7 +66,7 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
             <h2 className="text-sm font-medium text-zinc-900">API keys</h2>
             <p className="text-xs text-zinc-500">
                 For a script or an agent: send one as the token. Give each only the scopes it needs;
-                it works until you revoke it.
+                it works until you revoke it. Apps you connected by signing in are here too.
             </p>
 
             {keys.length ? (
@@ -74,7 +77,7 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                                 <p className="truncate text-sm text-zinc-900">
                                     {key.name}{" "}
                                     <span className="font-mono text-xs text-zinc-500">
-                                        {key.start}…
+                                        {key.app ? "connected app" : `${key.start}…`}
                                     </span>
                                 </p>
                                 <p className="font-mono text-[11px] text-zinc-600">
@@ -89,11 +92,11 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                             </div>
                             <button
                                 type="button"
-                                aria-label={`Revoke ${key.name}`}
+                                aria-label={`${key.app ? "Disconnect" : "Revoke"} ${key.name}`}
                                 onClick={() => revoke(key)}
                                 className="h-8 shrink-0 rounded border border-zinc-200 px-3 text-xs text-zinc-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                             >
-                                Revoke
+                                {key.app ? "Disconnect" : "Revoke"}
                             </button>
                         </li>
                     ))}
