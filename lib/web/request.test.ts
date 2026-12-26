@@ -15,6 +15,7 @@ import attachUserToRequest, {
     sessionHeaders,
     tackNextConnect,
     withUser,
+    noSuchEndpoint,
 } from "./request";
 import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
@@ -22,6 +23,7 @@ import { lookUpApiKey } from "../identity/api-key-repository";
 import { keyTokenClaims, signKeyToken, tokenSecretFrom } from "../identity/key-token";
 import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
 import { apiRequest, apiResponse, pageContext } from "../../test-helpers/next-api";
+import { refusal } from "../shared/error-message";
 
 jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
 jest.mock("../identity/api-key-repository", () => ({ lookUpApiKey: jest.fn() }));
@@ -108,6 +110,18 @@ describe("passOnCookies()", () => {
     });
 });
 
+test("noSuchEndpoint() names the call, without its query, which may hold what someone searched", () => {
+    for (const [url, call] of [
+        ["/api/v1/tacks?query=mine", "GET /api/v1/tacks"],
+        [undefined, "GET "],
+    ]) {
+        const res = apiResponse();
+        noSuchEndpoint(Object.assign(request(), { url }), res);
+        expect(res.status).toHaveBeenCalledWith(404);
+        expect(res.json).toHaveBeenCalledWith(refusal(`no such endpoint: ${call}`));
+    }
+});
+
 describe("withUser()", () => {
     const response = apiResponse;
 
@@ -116,7 +130,7 @@ describe("withUser()", () => {
         const res = response();
         await withUser("tacks:read", handler)(request(), res);
         expect(res.status).toHaveBeenCalledWith(401);
-        expect(res.json).toHaveBeenCalledWith({ error: "not logged in" });
+        expect(res.json).toHaveBeenCalledWith(refusal("not logged in"));
         expect(handler).not.toHaveBeenCalled();
     });
 
@@ -140,12 +154,12 @@ describe("withUser()", () => {
         const refused = response();
         await withUser("tacks:write", handler)(req, refused);
         expect(refused.status).toHaveBeenCalledWith(403);
-        expect(refused.json).toHaveBeenCalledWith({ error: "this key can't tacks:write" });
+        expect(refused.json).toHaveBeenCalledWith(refusal("this key can't tacks:write"));
 
         const account = response();
         await withUser("session", handler)(req, account);
         expect(account.status).toHaveBeenCalledWith(403);
-        expect(account.json).toHaveBeenCalledWith({ error: "an API key can't do this" });
+        expect(account.json).toHaveBeenCalledWith(refusal("an API key can't do this"));
         expect(handler).toHaveBeenCalledTimes(1);
     });
 
@@ -161,9 +175,9 @@ describe("withUser()", () => {
         const other = Object.assign(request(), { user: alice, access: ["keys:read" as const] });
         await either(other, refused);
         expect(refused.status).toHaveBeenCalledWith(403);
-        expect(refused.json).toHaveBeenCalledWith({
-            error: "this key can't tacks:read or tacks:write",
-        });
+        expect(refused.json).toHaveBeenCalledWith(
+            refusal("this key can't tacks:read or tacks:write"),
+        );
         expect(handler).toHaveBeenCalledTimes(1);
     });
 
@@ -276,10 +290,11 @@ test("attachUserToRequest() puts the session's user and access on the request, t
 });
 
 describe("the user on API requests (tackNextConnect)", () => {
-    // next-connect waits for the response to finish, which ending it does
+    // next-connect waits for the response to finish, which ending it or answering JSON does
     function endingResponse() {
         const res = apiResponse();
         res.end.mockImplementation(() => res.emit("finish"));
+        res.json.mockImplementation(() => res.emit("finish"));
         return res;
     }
     const request = (method: string, headers: IncomingHttpHeaders = {}) =>
@@ -321,9 +336,12 @@ describe("the user on API requests (tackNextConnect)", () => {
         expect(failed.status).toHaveBeenCalledWith(500);
         expect(failed.end).toHaveBeenCalledWith("Something broke!");
 
-        const unmatched = await call(handler, request("POST"));
+        const unmatched = await call(
+            handler,
+            Object.assign(request("POST"), { url: "/api/tack?query=mine" }),
+        );
         expect(unmatched.status).toHaveBeenCalledWith(404);
-        expect(unmatched.end).toHaveBeenCalledWith("Page is not found");
+        expect(unmatched.json).toHaveBeenCalledWith(refusal("no such endpoint: POST /api/tack"));
     });
 
     describe("a request a handler can't parse is a 400 that says what's wrong", () => {
@@ -347,7 +365,7 @@ describe("the user on API requests (tackNextConnect)", () => {
             await handler(req, res);
 
             expect(res.status).toHaveBeenCalledWith(400);
-            expect(res.json).toHaveBeenCalledWith({ error });
+            expect(res.json).toHaveBeenCalledWith(refusal(error));
         });
 
         test("what it parses has no fields the schema doesn't know", () => {

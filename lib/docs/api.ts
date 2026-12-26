@@ -1,7 +1,7 @@
 import * as z from "zod";
 import { TOKEN_RESPONSE, USER } from "../accounts/account";
 import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
-import { ERROR } from "../shared/error-message";
+import { ERROR, refusal } from "../shared/error-message";
 import { ARCHIVE, ARCHIVED_TACK, IMPORT_RESPONSE } from "../tacks/archive";
 import { POPULAR_TAG, TACK_JSON, TACK_TEXT } from "../tacks/tack";
 import { API_KEY, API_KEY_INPUT, NEW_API_KEY, SCOPE } from "../identity/api-key";
@@ -38,7 +38,7 @@ type Refusal = { status: number; schema: z.ZodType; example: unknown };
 const error = z.strictObject(ERROR.shape);
 
 // what every endpoint that needs a token answers without one
-export const NOT_LOGGED_IN = { status: 401, schema: error, example: { error: "not logged in" } };
+export const NOT_LOGGED_IN = { status: 401, schema: error, example: refusal("not logged in") };
 
 export function needsToken({ needs }: Endpoint): boolean {
     return needs !== null;
@@ -47,7 +47,7 @@ export function needsToken({ needs }: Endpoint): boolean {
 // What an endpoint answers without what it needs: 401.
 export function unauthorized({ needs }: Endpoint): Refusal | null {
     if (needs === "key") {
-        return { status: 401, schema: error, example: { error: "send an API key" } };
+        return { status: 401, schema: error, example: refusal("send an API key") };
     }
     return needs ? NOT_LOGGED_IN : null;
 }
@@ -55,7 +55,7 @@ export function unauthorized({ needs }: Endpoint): Refusal | null {
 // What a key without the endpoint's scope is answered: 403.
 export function forbidden({ needs }: Endpoint): Refusal | null {
     return needs && needs !== "key"
-        ? { status: 403, schema: error, example: { error: `this key can't ${needs}` } }
+        ? { status: 403, schema: error, example: refusal(`this key can't ${needs}`) }
         : null;
 }
 
@@ -77,7 +77,7 @@ const badId = {
     status: 400,
     when: "the id can't be a tack's",
     schema: error,
-    example: { error: "id: a tack's id is 24 letters and digits" },
+    example: refusal("id: a tack's id is 24 letters and digits"),
 };
 
 const tack = z.strictObject(TACK_JSON.shape);
@@ -127,8 +127,8 @@ export const ENDPOINTS: Endpoint[] = [
         refusal: {
             status: 400,
             when: "the email or password is wrong",
-            schema: z.null(),
-            example: null,
+            schema: error,
+            example: refusal("Login unsuccessful"),
         },
     },
     {
@@ -150,7 +150,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 400,
             when: "there's no url",
             schema: error,
-            example: { error: "inputString: start with a url" },
+            example: refusal("inputString: start with a url"),
         },
     },
     {
@@ -189,7 +189,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 400,
             when: "the tags are missing, or the id can't be a tack's",
             schema: error,
-            example: { error: "tagsString: send all its tags, as text" },
+            example: refusal("tagsString: send all its tags, as text"),
         },
     },
     {
@@ -242,7 +242,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 400,
             when: "the new name isn't one word, or is the same",
             schema: error,
-            example: { error: "a tag is one word, without spaces" },
+            example: refusal("a tag is one word, without spaces"),
         },
     },
     {
@@ -268,7 +268,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 400,
             when: "the file isn't a tack download",
             schema: error,
-            example: { error: "tacks must be a list" },
+            example: refusal("tacks must be a list"),
         },
     },
     {
@@ -314,7 +314,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 400,
             when: "it has no name or no scope",
             schema: error,
-            example: { error: "name: name it" },
+            example: refusal("name: name it"),
         },
     },
     {
@@ -329,7 +329,7 @@ export const ENDPOINTS: Endpoint[] = [
             status: 404,
             when: "you have no such key",
             schema: error,
-            example: { error: "no such key" },
+            example: refusal("no such key"),
         },
     },
     {
@@ -348,6 +348,7 @@ export const ENDPOINTS: Endpoint[] = [
 
 // Endpoints left out of the docs on purpose: for tack's own pages or for running it.
 export const NOT_DOCUMENTED = [
+    "/api/{...path}", // any other address: a 404 that says where the docs are
     "/api/auth/callback/google", // Better Auth's
     "/api/auth/google", // "Sign in with Google"
     "/api/auth/sign-out", // Better Auth's

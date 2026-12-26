@@ -13,6 +13,7 @@ import {
     needsToken,
     unauthorized,
 } from "./api";
+import { refusal } from "../shared/error-message";
 
 // pages/api/user/tack/[id].ts answers /api/user/tack/{id}
 const served = readdirSync("pages/api", { recursive: true, encoding: "utf8" })
@@ -53,14 +54,14 @@ describe("what each endpoint needs", () => {
         expect(unauthorized(search)).toBe(NOT_LOGGED_IN);
         expect(forbidden(search)).toMatchObject({
             status: 403,
-            example: { error: "this key can't tacks:read" },
+            example: refusal("this key can't tacks:read"),
         });
     });
 
     test("the exchange takes an API key itself: 401 otherwise, and never 403", () => {
         const exchange = find("POST", "/api/key-tokens");
         expect(needsToken(exchange)).toBe(true);
-        expect(unauthorized(exchange)?.example).toEqual({ error: "send an API key" });
+        expect(unauthorized(exchange)?.example).toEqual(refusal("send an API key"));
         expect(forbidden(exchange)).toBeNull();
     });
 

@@ -183,6 +183,8 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     </a>
                     ; without one, an endpoint that needs it answers 401, and one the key&apos;s
                     scopes don&apos;t allow answers 403. A token from logging in (below) works too.
+                    A refusal says what&apos;s wrong in <Tag>error</Tag>, and links here in{" "}
+                    <Tag>docs</Tag>.
                 </p>
                 <p>
                     For tools and agents: {/* a file, not a page: Link has nothing to load ahead */}

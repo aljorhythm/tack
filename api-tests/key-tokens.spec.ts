@@ -5,6 +5,7 @@ import { KEY_TOKEN } from "../lib/identity/key-token";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { refusal } from "../lib/shared/error-message";
 
 // Short-lived tokens from an API key: a script that calls often exchanges its key for a token that
 // works for 15 minutes, checked by its signature alone. Sending the key itself works too.
@@ -50,7 +51,7 @@ test("a key is exchanged for a token that works for 15 minutes, with the key's s
     }
     const write = await createTack(request, { inputString: invalidUrl() }, made.token);
     expect(write.status()).toBe(403);
-    expect(await write.json()).toEqual({ error: "this key can't tacks:write" });
+    expect(await write.json()).toEqual(refusal("this key can't tacks:write"));
 });
 
 test("a revoked key gets no more tokens; a token it got ends when it expires", async ({
@@ -64,7 +65,7 @@ test("a revoked key gets no more tokens; a token it got ends when it expires", a
     expect(revoked.status()).toBe(204);
     const again = await exchange(request, made.key);
     expect(again.status()).toBe(401);
-    expect(await again.json()).toEqual({ error: "send an API key" });
+    expect(await again.json()).toEqual(refusal("send an API key"));
     // checked by its signature alone: it works until it expires
     expect((await request.get("/api/tack/tacks", { headers: { token: short } })).status()).toBe(
         200,
@@ -81,7 +82,7 @@ test("only an API key is exchanged: not a token from logging in, a token, or not
     for (const sent of [token, short, ""]) {
         const response = await exchange(request, sent);
         expect(response.status()).toBe(401);
-        expect(await response.json()).toEqual({ error: "send an API key" });
+        expect(await response.json()).toEqual(refusal("send an API key"));
     }
 });
 
@@ -101,5 +102,5 @@ test("a token whose scopes were changed is refused: its signature no longer fits
         headers: { token: `tackt_${signature}.${stronger}` },
     });
     expect(forged.status()).toBe(401);
-    expect(await forged.json()).toEqual({ error: "not logged in" });
+    expect(await forged.json()).toEqual(refusal("not logged in"));
 });

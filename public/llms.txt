@@ -8,4 +8,4 @@
 
 To act for a person you need an API key, in a `token` header. Ask them to make one in their settings (https://tack.vercel.app/settings) with the scopes you need: tacks:read to read, tacks:write to add or change, tacks:delete to delete. Don't ask for their password.
 
-If you call often, exchange the key for a token that works for 15 minutes with the same scopes, and send that instead: `POST https://tack.vercel.app/api/key-tokens` with the key in the `token` header. A 401 means the key was revoked or the token expired; a 403 names the scope that's missing.
+If you call often, exchange the key for a token that works for 15 minutes with the same scopes, and send that instead: `POST https://tack.vercel.app/api/key-tokens` with the key in the `token` header. A 401 means the key was revoked or the token expired; a 403 names the scope that's missing. Every refusal is JSON: `error` says what's wrong, `docs` links to the guide.
