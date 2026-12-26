@@ -14,6 +14,9 @@ status: next
 
 Delete stays out: it's hard to undo.
 
+Small, any time: the SDK logs a `responseMode: 'json' drops mid-call notifications` warning on every
+request. tack sends none, so it's only noise in the logs.
+
 Patterns to start from: another of the owner's apps has built all of this, and what it learned is in
 the playbook under
 [Ready for agents](https://github.com/aljorhythm/aljorhythm-playbook#ready-for-agents) ("MCP and

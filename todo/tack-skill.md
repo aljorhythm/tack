@@ -11,3 +11,4 @@ text, with the person's token. Written from `/api/openapi`, which stays the sour
     Maybe a submodule here, so it changes beside the API.
 -   `/docs` and `/llms.txt` link to it once it exists.
 -   Not the focus now (2026-12-21): the API docs come first (`docs-first-class.md`).
+-   A CLI is the other thing to make from `/api/openapi`, when someone needs one.
