@@ -11,8 +11,7 @@ pages (product.md, 2026-12-20), so they need to find the docs without knowing th
 Found 2026-12-21:
 
 -   **Pages:** nothing but the footer links to `/docs`. A logged-out home says only "Log in to view
-    your tacks"; settings has no "Use tack from scripts" row (where API tokens will go too,
-    `api-tokens.md`).
+    your tacks"; settings has no "Use tack from scripts" row.
 -   **Agents and crawlers:** prod has no `robots.txt` or `sitemap.xml` (both 404); no page has a
     `<meta name="description">`; no `<link rel>` points to `/llms.txt` or `/api/openapi`.
 -   **The API itself:** an error answer (401, 400, 404) doesn't say where the docs are.
@@ -23,7 +22,7 @@ PR each:
 1. **API answers:** an error (400, 401, 404) says where the docs are.
 
 Done: "Docs" in the header when logged out (signed in, the header stays the logo, the field and your
-name), a settings row for using tack from scripts and agents (API tokens join it later), a
-logged-out home that says what tack is, and for agents and crawlers `robots.txt`, `sitemap.xml`, a
-page description and `<link>`s to `/api/openapi`, `/docs` and `/llms.txt`. The footer link stays.
-The API docs are what agents learn tack from; a skill for using tack is later (`tack-skill.md`).
+name), a settings row for using tack from scripts and agents, a logged-out home that says what tack
+is, and for agents and crawlers `robots.txt`, `sitemap.xml`, a page description and `<link>`s to
+`/api/openapi`, `/docs` and `/llms.txt`. The footer link stays. The API docs are what agents learn
+tack from; a skill for using tack is later (`tack-skill.md`).

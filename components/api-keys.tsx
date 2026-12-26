@@ -3,18 +3,8 @@ import type { FormEvent } from "react";
 import { FaKey } from "react-icons/fa";
 import api from "../lib/client/api";
 import type { ApiKey, Scope } from "../lib/identity/api-key";
-import { SCOPES } from "../lib/identity/api-key";
+import { SCOPES, SCOPE_LABELS } from "../lib/identity/api-key";
 import { errorMessage } from "../lib/shared/error-message";
-
-// What each scope lets a key do, as the checkboxes say it.
-const SCOPE_LABELS: Record<Scope, string> = {
-    "tacks:read": "Read tacks and tags",
-    "tacks:write": "Add and change tacks",
-    "tacks:delete": "Delete tacks",
-    "keys:read": "List keys",
-    "keys:write": "Make keys, with its own scopes at most",
-    "keys:delete": "Revoke keys",
-};
 
 const day = (iso: string) => iso.slice(0, 10);
 

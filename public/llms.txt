@@ -7,3 +7,5 @@
 - MCP server, at https://tack.vercel.app/api/mcp (Streamable HTTP): tools to search tacks, read a tack's page and list tags (tacks:read), and to save a link and edit a tack's tags (tacks:write). Send an API key with those scopes as `Authorization: Bearer tack_…`
 
 To act for a person you need an API key, in a `token` header. Ask them to make one in their settings (https://tack.vercel.app/settings) with the scopes you need: tacks:read to read, tacks:write to add or change, tacks:delete to delete. Don't ask for their password.
+
+If you call often, exchange the key for a token that works for 15 minutes with the same scopes, and send that instead: `POST https://tack.vercel.app/api/key-tokens` with the key in the `token` header. A 401 means the key was revoked or the token expired; a 403 names the scope that's missing.

@@ -1,13 +1,15 @@
 import type { GetStaticProps, NextPage } from "next";
 import Head from "next/head";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import ApiReference from "../components/api-reference";
 import Code from "../components/code";
 import { ENDPOINTS } from "../lib/docs/api";
 import type { EndpointDoc } from "../lib/docs/reference";
 import { endpointDoc } from "../lib/docs/reference";
+import { SCOPES, SCOPE_LABELS } from "../lib/identity/api-key";
 
-type Props = { endpoints: EndpointDoc[] };
+type Props = { endpoints: EndpointDoc[]; scopes: [string, string][] };
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
     return (
@@ -35,13 +37,13 @@ const SEARCHES = [
 const link = "block rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100";
 
 // Built once, as a static page. The API part is made from lib/docs/api.ts.
-const Docs: NextPage<Props> = ({ endpoints }) => (
+const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
     <div className="docs mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-10 gap-y-6 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
         <Head>
             <title>tack docs</title>
             <meta
                 name="description"
-                content="How to use tack: tacking a link, searching by tags, your data, connecting an agent (MCP), and the API reference with curl examples."
+                content="How to use tack: tacking a link, searching by tags, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."
                 key="description"
             />
         </Head>
@@ -54,6 +56,9 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             </a>
             <a href="#your-data" className={link}>
                 Your data
+            </a>
+            <a href="#api-keys" className={link}>
+                API keys
             </a>
             <a href="#agents" className={link}>
                 Agents (MCP)
@@ -109,6 +114,46 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
                     account. Tacks you already have are skipped.
                 </p>
             </Section>
+            <Section id="api-keys" title="API keys">
+                <p>
+                    A script or an agent uses tack with an API key instead of your password. Make
+                    one in{" "}
+                    <Link href="/settings" className="text-orange-800 underline">
+                        settings
+                    </Link>
+                    , one for each thing that needs it, with only the scopes it needs. Copy it then:
+                    it&apos;s shown once.
+                </p>
+                <dl className="divide-y divide-zinc-100">
+                    {scopes.map(([scope, lets]) => (
+                        <div key={scope} className="flex flex-wrap items-baseline gap-x-3 py-1.5">
+                            <dt>
+                                <Tag>{scope}</Tag>
+                            </dt>
+                            <dd>{lets}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <p>
+                    Send it in a <Tag>token</Tag> header, or as <Tag>Authorization: Bearer</Tag>:
+                </p>
+                <Code>
+                    {
+                        'export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "https://tack.vercel.app/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"'
+                    }
+                </Code>
+                <p>
+                    A key works until you revoke it in settings, which stops it at once. For a
+                    script that calls often, exchange the key for a token that lasts 15 minutes and
+                    send that instead; it&apos;s faster. A token made before you revoke its key
+                    still works until it expires.
+                </p>
+                <Code>
+                    {
+                        'curl -X POST "https://tack.vercel.app/api/key-tokens" -H "token: $TACK_TOKEN"\n# {"token":"tackt_…","expiresAt":"…"}'
+                    }
+                </Code>
+            </Section>
             <Section id="agents" title="Agents (MCP)">
                 <p>
                     Claude Code, an editor or any other agent that speaks MCP can use tack as tools:
@@ -132,16 +177,13 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
             <Section id="api" title="API">
                 <p>
                     Everything here works from a script, a command line or an agent. Requests and
-                    answers are JSON. Make an API key in settings, with only the scopes it needs,
-                    and send it in a <Tag>token</Tag> header; without one, an endpoint that needs it
-                    answers 401, and one the key&apos;s scopes don&apos;t allow answers 403. A token
-                    from logging in (below) works too.
+                    answers are JSON. Send an{" "}
+                    <a href="#api-keys" className="text-orange-800 underline">
+                        API key
+                    </a>
+                    ; without one, an endpoint that needs it answers 401, and one the key&apos;s
+                    scopes don&apos;t allow answers 403. A token from logging in (below) works too.
                 </p>
-                <Code>
-                    {
-                        'export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "https://tack.vercel.app/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"'
-                    }
-                </Code>
                 <p>
                     For tools and agents: {/* a file, not a page: Link has nothing to load ahead */}
                     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -162,7 +204,10 @@ const Docs: NextPage<Props> = ({ endpoints }) => (
 );
 
 export const getStaticProps: GetStaticProps<Props> = async () => ({
-    props: { endpoints: ENDPOINTS.map(endpointDoc) },
+    props: {
+        endpoints: ENDPOINTS.map(endpointDoc),
+        scopes: SCOPES.map((scope) => [scope, SCOPE_LABELS[scope]]),
+    },
 });
 
 export default Docs;

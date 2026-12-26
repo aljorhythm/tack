@@ -15,6 +15,16 @@ export const SCOPES = [
 export const SCOPE = z.enum(SCOPES);
 export type Scope = z.infer<typeof SCOPE>;
 
+// What each scope lets a key do, as settings and the docs say it.
+export const SCOPE_LABELS: Record<Scope, string> = {
+    "tacks:read": "Read tacks and tags",
+    "tacks:write": "Add and change tacks",
+    "tacks:delete": "Delete tacks",
+    "keys:read": "List keys",
+    "keys:write": "Make keys, with its own scopes at most",
+    "keys:delete": "Revoke keys",
+};
+
 // What a request can do: a session (a browser, or a token from logging in) can do everything; a key
 // what its scopes name.
 export type Access = "session" | Scope[];

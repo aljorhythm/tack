@@ -17,6 +17,11 @@ test("the docs are linked from every page, read without an account, and fit the 
         "tacks:write if it may save and tag",
     );
 
+    const keys = page.getByRole("region", { name: "API keys", exact: true });
+    await expect(keys).toContainText("tacks:delete");
+    await expect(keys).toContainText("https://tack.vercel.app/api/key-tokens");
+    await expect(keys.getByRole("link", { name: "settings" })).toHaveAttribute("href", "/settings");
+
     const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -24,5 +29,7 @@ test("the docs are linked from every page, read without an account, and fit the 
 
     const llms = await page.request.get("/llms.txt");
     expect(llms.ok()).toBeTruthy();
-    expect(await llms.text()).toContain("https://tack.vercel.app/api/mcp");
+    const guide = await llms.text();
+    expect(guide).toContain("https://tack.vercel.app/api/mcp");
+    expect(guide).toContain("https://tack.vercel.app/api/key-tokens");
 });
