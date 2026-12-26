@@ -2,7 +2,7 @@ import type { Collection } from "mongodb";
 import { ObjectId } from "mongodb";
 import { connectToDatabase } from "../shared/mongodb";
 import type { ApiKey, NewApiKey, Scope } from "./api-key";
-import { MAX_API_KEYS, hashApiKey, newApiKey } from "./api-key";
+import { MAX_API_KEYS, hashApiKey, newApiKey, newAppToken } from "./api-key";
 
 // An API key as stored in MongoDB: its hash, never the key.
 type DbApiKey = {
@@ -14,6 +14,7 @@ type DbApiKey = {
     start: string;
     created_at: Date;
     last_used_at: Date | null;
+    app?: true; // a connected app's token, not a key
 };
 
 let collection: Collection<DbApiKey> | null = null;
@@ -38,20 +39,26 @@ function listed(key: DbApiKey): ApiKey {
         start: key.start,
         createdAt: key.created_at.toISOString(),
         lastUsedAt: key.last_used_at?.toISOString() ?? null,
+        app: key.app ?? false,
     };
 }
 
-// Makes a key for a user, or null when they already have the most a user can.
+// Whether a user can have one more: keys and connected apps count together.
+export async function hasRoomForKey(userId: string): Promise<boolean> {
+    return (await (await apiKeysCollection()).countDocuments({ userId })) < MAX_API_KEYS;
+}
+
+// Makes a key for a user, or a connected app's token; null when they have the most a user can.
 export async function createApiKey(
     userId: string,
-    { name, scopes }: { name: string; scopes: Scope[] },
+    { name, scopes, app = false }: { name: string; scopes: Scope[]; app?: boolean },
     now: Date = new Date(),
 ): Promise<NewApiKey | null> {
     const keys = await apiKeysCollection();
-    if ((await keys.countDocuments({ userId })) >= MAX_API_KEYS) {
+    if (!(await hasRoomForKey(userId))) {
         return null;
     }
-    const key = newApiKey();
+    const key = app ? newAppToken() : newApiKey();
     const stored: DbApiKey = {
         _id: new ObjectId(),
         userId,
@@ -61,6 +68,7 @@ export async function createApiKey(
         start: key.slice(0, 9),
         created_at: now,
         last_used_at: null,
+        ...(app ? { app } : {}),
     };
     await keys.insertOne(stored);
     return { ...listed(stored), key };
@@ -80,7 +88,7 @@ export async function revokeApiKey(userId: string, id: string): Promise<boolean>
     return (await keys.deleteOne({ _id: new ObjectId(id), userId })).deletedCount > 0;
 }
 
-// Revokes every key a user has (Google taking over the account).
+// Revokes every key and connected app a user has (Google taking over the account).
 export async function revokeApiKeys(userId: string): Promise<void> {
     await (await apiKeysCollection()).deleteMany({ userId });
 }

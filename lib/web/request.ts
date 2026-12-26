@@ -7,7 +7,7 @@ import type {
 import type { Middleware, NextHandler } from "next-connect";
 import { sessionUserId } from "../identity/auth";
 import type { Access, Need, Scope } from "../identity/api-key";
-import { allows, isApiKey } from "../identity/api-key";
+import { allows, isApiKey, isAppToken } from "../identity/api-key";
 import { lookUpApiKey } from "../identity/api-key-repository";
 import { isKeyToken, tokenSecretFrom, verifyKeyToken } from "../identity/key-token";
 import type { UserType } from "../accounts/account";
@@ -70,10 +70,12 @@ export function bearerOf(req: { headers: TackApiRequest["headers"] }): string {
 // Who an API request acts for, and what it may do. An API key (tack_…, in the token header or as a
 // bearer) acts for its owner with its scopes, looked up; a token from one (tackt_…) the same,
 // checked by its signature alone. Anything else is a session, which can do everything. An unknown
-// key or a bad token is nobody, not a session.
+// key or a bad token is nobody, not a session. So is a connected app's token (tacka_…), except where
+// apps are let in: /api/mcp.
 export async function getRequestUser(
     req: { headers: TackApiRequest["headers"] },
     findUserById: FindUserById,
+    { apps = false }: { apps?: boolean } = {},
 ): Promise<{ user: User; access: Access } | null> {
     const bearer = bearerOf(req);
     if (isKeyToken(bearer)) {
@@ -81,7 +83,10 @@ export async function getRequestUser(
         const user = claims ? await findUserById(claims.sub) : null;
         return user && claims ? { user, access: claims.scp } : null;
     }
-    if (isApiKey(bearer)) {
+    if (isAppToken(bearer) && !apps) {
+        return null;
+    }
+    if (isApiKey(bearer) || isAppToken(bearer)) {
         const key = await lookUpApiKey(bearer);
         const user = key ? await findUserById(key.userId) : null;
         return user && key ? { user, access: key.scopes } : null;
@@ -93,13 +98,14 @@ export async function getRequestUser(
 const attachUserToRequest = function (
     findUserById: FindUserById,
     userConstructor: UserConstructor,
+    options?: { apps: boolean },
 ): Middleware<TackApiRequest, NextApiResponse> {
     const fn: Middleware<TackApiRequest, NextApiResponse> = async (
         req: TackApiRequest,
         _: NextApiResponse,
         next: NextHandler,
     ) => {
-        const found = await getRequestUser(req, findUserById);
+        const found = await getRequestUser(req, findUserById, options);
         req.user = found?.user ?? null;
         req.access = found?.access;
         next();
@@ -145,7 +151,12 @@ function toJsonProps(result: PropsResult): PropsResult {
     return result;
 }
 
-export function tackNextConnect(findUserById: FindUserById, userConstructor: UserConstructor) {
+// `apps`: connected apps are let in too, not only sessions and API keys.
+export function tackNextConnect(
+    findUserById: FindUserById,
+    userConstructor: UserConstructor,
+    options?: { apps: boolean },
+) {
     return nc<TackApiRequest, NextApiResponse>({
         // Handlers parse their requests with the schemas that document them (lib/docs/api.ts):
         // one that isn't what its schema says is a 400 that says what's wrong.
@@ -158,7 +169,7 @@ export function tackNextConnect(findUserById: FindUserById, userConstructor: Use
             res.status(500).end("Something broke!");
         },
         onNoMatch: noSuchEndpoint,
-    }).use(attachUserToRequest(findUserById, userConstructor));
+    }).use(attachUserToRequest(findUserById, userConstructor, options));
 }
 
 // An address or a method the API doesn't have. The query stays out of the answer.

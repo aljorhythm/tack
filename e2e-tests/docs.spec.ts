@@ -17,6 +17,10 @@ test("the docs are linked from every page, read without an account, and fit the 
         "tacks:write if it may save and tag",
     );
 
+    await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
+        "add a custom connector with this address",
+    );
+
     const keys = page.getByRole("region", { name: "API keys", exact: true });
     await expect(keys).toContainText("tacks:delete");
     await expect(keys).toContainText("https://tack.vercel.app/api/key-tokens");

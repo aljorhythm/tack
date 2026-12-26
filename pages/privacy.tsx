@@ -22,7 +22,7 @@ const Privacy: NextPage = () => (
         </Head>
         <header className="space-y-1">
             <h1 className="text-xl font-semibold text-zinc-900">Privacy policy</h1>
-            <p>What tack keeps about you, and who can see it. Last changed 20 December 2026.</p>
+            <p>What tack keeps about you, and who can see it. Last changed 26 December 2026.</p>
         </header>
         <Section title="What anyone can see">
             <p>
@@ -44,6 +44,11 @@ const Privacy: NextPage = () => (
                     For each login: a cookie in your browser, and your IP address and browser type.
                     Logging out removes them.
                 </li>
+                <li>
+                    For each API key you make and app you connect: its name, what it may do, and
+                    when it was made and last used. The key itself only as a hash. Revoking or
+                    disconnecting it removes them.
+                </li>
             </ul>
         </Section>
         <Section title="Who else handles it">
@@ -51,6 +56,10 @@ const Privacy: NextPage = () => (
                 tack runs on Vercel and keeps its data in MongoDB Atlas. They handle it to run tack,
                 and may keep logs of their own. tack has no ads or analytics, and doesn&apos;t sell
                 your data or share it with anyone else.
+            </p>
+            <p>
+                An app you connect, like Claude, gets your tacks when it asks for them, until you
+                disconnect it in settings. What it does with them is up to its own policy.
             </p>
             <p>
                 When you tack a link, tack&apos;s server opens that page to read its title. The site

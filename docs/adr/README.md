@@ -15,3 +15,5 @@ is built and deployed.
     from inferred types. Accepted.
 -   [0003](0003-previews-use-their-own-database.md): Previews start on a new database,
     `tack-preview`. Accepted.
+-   [0004](0004-tack-is-its-own-oauth-server.md): tack is its own OAuth server, for `/api/mcp` only.
+    Accepted.

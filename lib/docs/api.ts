@@ -97,6 +97,7 @@ const exampleKey = {
     start: "tack_AbCd",
     createdAt: "2026-12-22T09:00:00.000Z",
     lastUsedAt: "2026-12-23T08:30:00.000Z",
+    app: false,
 };
 
 const archive = z.strictObject({
@@ -286,7 +287,8 @@ export const ENDPOINTS: Endpoint[] = [
         method: "GET",
         path: "/api/user/keys",
         summary: "List your API keys",
-        details: "Never the keys themselves: each shows how it starts.",
+        details:
+            "Never the keys themselves: each shows how it starts. Apps connected by signing in (`app`) are listed too, and revoked the same way.",
         needs: "keys:read",
         answer: { schema: z.array(API_KEY), example: [exampleKey] },
     },
@@ -357,6 +359,11 @@ export const NOT_DOCUMENTED = [
     "/api/login-links", // "log in on another device"
     "/api/login-links/use",
     "/api/mcp", // MCP, which describes its own tools: /docs says how to connect
+    "/api/oauth/authorize", // the Connect button on /oauth/authorize
+    "/api/oauth/protected-resource", // how an app like claude.ai signs in: standard addresses, which
+    "/api/oauth/register", // it finds by itself from /api/mcp
+    "/api/oauth/server",
+    "/api/oauth/token",
     "/api/openapi", // this, as OpenAPI
     "/api/user/username", // after a first sign-in with Google
 ];

@@ -3,7 +3,8 @@ import api from "./api";
 import useSessionUser from "./useSessionUser";
 
 // the router the hook sees: a test changes asPath to navigate
-const mockRouter = { push: jest.fn(), reload: jest.fn(), asPath: "/" };
+const mockRouter: { push: jest.Mock; reload: jest.Mock; asPath: string; query: { next?: string } } =
+    { push: jest.fn(), reload: jest.fn(), asPath: "/", query: {} };
 jest.mock("next/router", () => ({ useRouter: () => mockRouter }));
 
 const user = { id: "1", email: "me@example.com", username: "me" };
@@ -12,6 +13,7 @@ beforeEach(() => {
     jest.resetAllMocks();
     localStorage.clear();
     mockRouter.asPath = "/";
+    mockRouter.query = {};
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -89,6 +91,17 @@ test("logging in goes home (the server sets the session cookie)", async () => {
     expect(api.login).toHaveBeenCalledWith("me@example.com", "pw");
     expect(mockRouter.push).toHaveBeenCalledWith("/");
     expect(result.current[3]).toBeNull();
+});
+
+test("logging in on the way to connecting an app goes back to that", async () => {
+    mockRouter.query = { next: "/oauth/authorize?client_id=a" };
+    jest.spyOn(api, "getMe").mockResolvedValue(null);
+    jest.spyOn(api, "login").mockResolvedValue("session-token");
+
+    const { result } = renderHook(() => useSessionUser());
+    await act(async () => result.current[2]("me@example.com", "pw"));
+
+    expect(mockRouter.push).toHaveBeenCalledWith("/oauth/authorize?client_id=a");
 });
 
 test("a refused login says so and stays", async () => {

@@ -158,9 +158,26 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                 <p>
                     Claude Code, an editor or any other agent that speaks MCP can use tack as tools:
                     search your tacks, read a tack&apos;s page, list your tags, save a link and
-                    change a tack&apos;s tags. Make an API key in settings with{" "}
-                    <Tag>tacks:read</Tag>, and <Tag>tacks:write</Tag> if it may save and tag, and
-                    give the agent tack&apos;s address and the key:
+                    change a tack&apos;s tags.
+                </p>
+                <p>
+                    <b className="font-semibold text-zinc-900">
+                        Claude, or another app that signs in:
+                    </b>{" "}
+                    in claude.ai&apos;s settings, under connectors, add a custom connector with this
+                    address. You log in to tack, see what it may do, and connect it.
+                </p>
+                <Code>{"https://tack.vercel.app/api/mcp"}</Code>
+                <p>
+                    In Claude Code, add it and sign in with <Tag>/mcp</Tag>:
+                </p>
+                <Code>
+                    {"claude mcp add --transport http tack https://tack.vercel.app/api/mcp"}
+                </Code>
+                <p>
+                    <b className="font-semibold text-zinc-900">With an API key,</b> where nobody is
+                    there to sign in: make one in settings with <Tag>tacks:read</Tag>, and{" "}
+                    <Tag>tacks:write</Tag> if it may save and tag.
                 </p>
                 <Code>
                     {
@@ -169,9 +186,9 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                 </Code>
                 <p>
                     In another agent, add a remote (Streamable HTTP) server with the same address
-                    and header. An app that signs in by itself instead of taking a header, like
-                    claude.ai, can&apos;t connect yet. Revoke the key in settings to cut an agent
-                    off.
+                    and header. Only Claude and apps on your own computer can sign in; others need a
+                    key. Settings lists your keys and connected apps: revoke or disconnect one to
+                    cut it off.
                 </p>
             </Section>
             <Section id="api" title="API">

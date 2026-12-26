@@ -45,6 +45,7 @@ const listedKey = {
     scopes: ["tacks:read"],
     start: "tack_AbCd",
     createdAt: "2026-12-22T00:00:00.000Z",
+    app: false,
     lastUsedAt: null,
 };
 
@@ -221,11 +222,28 @@ describe("api calls", () => {
 
     test("googleSignInUrl gives where to go, or throws", async () => {
         const fetchMock = answer(200, { url: "https://accounts.google.com/x" });
-        expect(await api.googleSignInUrl()).toBe("https://accounts.google.com/x");
-        expect(fetchMock).toHaveBeenCalledWith("/api/auth/google", { method: "POST" });
+        expect(await api.googleSignInUrl("/next")).toBe("https://accounts.google.com/x");
+        expect(fetchMock).toHaveBeenCalledWith("/api/auth/google", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ next: "/next" }),
+        });
 
         answer(404, {});
         await expect(api.googleSignInUrl()).rejects.toThrow("could not start Google sign-in");
+    });
+
+    test("answerApp gives where to go back to, or throws the server's reason", async () => {
+        const fetchMock = answer(200, { url: "https://claude.ai/x" });
+        expect(await api.answerApp({ state: "s" }, true)).toBe("https://claude.ai/x");
+        expect(fetchMock).toHaveBeenCalledWith("/api/oauth/authorize", {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ state: "s", allow: true }),
+        });
+
+        answer(400, { error: "at most 20" });
+        await expect(api.answerApp({}, true)).rejects.toThrow("at most 20");
     });
 
     test("chooseUsername sets it, and throws the server's reason when refused", async () => {

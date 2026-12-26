@@ -7,6 +7,23 @@ const nextConfig = {
     // Test-only: faker 10 is ESM-only, and next/jest leaves node_modules untransformed except
     // for these packages, so this lets Jest load it. The app never imports faker.
     transpilePackages: ["@faker-js/faker"],
+    // Where an app that signs in by itself looks first (RFC 9728 and 8414; lib/identity/connected-app)
+    async rewrites() {
+        return [
+            {
+                source: "/.well-known/oauth-protected-resource",
+                destination: "/api/oauth/protected-resource",
+            },
+            {
+                source: "/.well-known/oauth-protected-resource/api/mcp",
+                destination: "/api/oauth/protected-resource",
+            },
+            {
+                source: "/.well-known/oauth-authorization-server",
+                destination: "/api/oauth/server",
+            },
+        ];
+    },
     // On every page and API answer (api-tests/security-headers.spec.ts): no other site may show tack
     // in a frame, where it could trick a click; forms only post to tack; no <base> or plugins; no
     // guessing a file's type; other sites get only tack's origin as the referrer. Scripts aren't

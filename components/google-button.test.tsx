@@ -7,9 +7,13 @@ jest.mock("../lib/client/api", () => ({
     default: { googleSignInUrl: jest.fn() },
 }));
 
+const mockRouter: { query: Record<string, string> } = { query: {} };
+jest.mock("next/router", () => ({ useRouter: () => mockRouter }));
+
 const signInUrl = jest.mocked(api.googleSignInUrl);
 
-test("goes to the url tack gives, or says it failed", async () => {
+test("goes to the url tack gives, keeping where it leads, or says it failed", async () => {
+    mockRouter.query = { next: "/oauth/authorize?a=b" };
     render(<GoogleButton />);
     const button = screen.getByRole("button", { name: "Sign in with Google" });
 
@@ -23,6 +27,7 @@ test("goes to the url tack gives, or says it failed", async () => {
     await screen.findByText("or");
     await new Promise((done) => setTimeout(done));
     expect(window.location.hash).toBe("#google");
+    expect(signInUrl).toHaveBeenLastCalledWith("/oauth/authorize?a=b");
     expect(screen.queryByRole("alert")).toBeNull();
 });
 

@@ -6,6 +6,7 @@ import { findUserById } from "../../lib/app/user";
 import api from "../../lib/client/api";
 import { getSessionUser } from "../../lib/web/request";
 import { errorMessage } from "../../lib/shared/error-message";
+import { returnPath } from "../../lib/web/return-path";
 
 // The last step of a first sign-in with Google. Every other page leads here until it's done.
 export default function ChooseUsername() {
@@ -16,7 +17,10 @@ export default function ChooseUsername() {
     async function choose(e: FormEvent) {
         e.preventDefault();
         try {
-            router.push(`/profile/${await api.chooseUsername(username)}`);
+            const chosen = await api.chooseUsername(username);
+            // back to the app they were connecting, if that's how they came
+            const next = returnPath(router.query.next);
+            router.push(next === "/" ? `/profile/${chosen}` : next);
         } catch (refused) {
             setError(errorMessage(refused));
         }

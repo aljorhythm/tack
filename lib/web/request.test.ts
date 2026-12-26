@@ -19,6 +19,7 @@ import attachUserToRequest, {
 } from "./request";
 import * as z from "zod";
 import { sessionUserId } from "../identity/auth";
+import { newAppToken } from "../identity/api-key";
 import { lookUpApiKey } from "../identity/api-key-repository";
 import { keyTokenClaims, signKeyToken, tokenSecretFrom } from "../identity/key-token";
 import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
@@ -216,6 +217,20 @@ describe("getRequestUser()", () => {
         expect(apiKey).toHaveBeenCalledWith(key);
         expect(findUserById).toHaveBeenCalledWith("alice");
         expect(session).not.toHaveBeenCalled();
+    });
+
+    test("a connected app's token is somebody only where apps are let in", async () => {
+        apiKey.mockResolvedValue({ id: "a1", userId: "alice", scopes: ["tacks:read"] });
+        const findUserById = jest.fn().mockResolvedValue(alice);
+        const req = request({ authorization: `Bearer ${newAppToken()}` });
+
+        expect(await getRequestUser(req, findUserById)).toBeNull();
+        expect(apiKey).not.toHaveBeenCalled();
+        expect(session).not.toHaveBeenCalled();
+        expect(await getRequestUser(req, findUserById, { apps: true })).toEqual({
+            user: alice,
+            access: ["tacks:read"],
+        });
     });
 
     test("an unknown or revoked key is nobody: no falling back to a session", async () => {

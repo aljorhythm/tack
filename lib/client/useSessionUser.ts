@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import api from "./api";
 import { USER } from "../accounts/account";
 import type { UserType } from "../accounts/account";
+import { returnPath } from "../web/return-path";
 
 const STORED_USER = "sessionUser";
 
@@ -17,7 +18,7 @@ function storedUser(): UserType | null {
 }
 
 // Who is signed in. The session cookie is HttpOnly, so the page asks the server (/api/user), again
-// after each navigation (logging in moves to / without reloading); the answer is kept in
+// after each navigation (logging in moves on without reloading); the answer is kept in
 // localStorage so the next page shows the user before the server answers.
 export default function useSessionUser(): [
     user: UserType | null,
@@ -54,7 +55,7 @@ export default function useSessionUser(): [
         try {
             await api.login(email, password);
             setLoginErrorMessage(null);
-            router.push("/");
+            router.push(returnPath(router.query.next));
         } catch (refused) {
             // the server's reason (too many tries), or that the email or password is wrong
             setLoginErrorMessage(refused instanceof Error ? refused.message : "Login unsuccessful");
