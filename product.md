@@ -12,9 +12,9 @@ Newest first. Each says what was decided, when, and why, so it isn't reopened by
 
 ### Agents use tack as tools, over MCP, inside tack (2026-12-25)
 
-`/api/mcp` is an MCP server: an agent (Claude Code, an editor) sends an API key and gets tools. The
-first ones only read, so a key needs `tacks:read`: `search_tacks`, `read_tack` (its page's text) and
-`list_tags`.
+`/api/mcp` is an MCP server: an agent (Claude Code, an editor) sends an API key and gets the tools
+its scopes allow. With `tacks:read`: `search_tacks`, `read_tack` (its page's text) and `list_tags`.
+With `tacks:write`: `save_link` and `edit_tags`.
 
 -   **Inside the app,** calling the same code as the API's endpoints, so it never falls behind them.
     It keeps nothing between requests, and answers both the 2026-07-28 protocol and the ones before
@@ -23,8 +23,11 @@ first ones only read, so a key needs `tacks:read`: `search_tacks`, `read_tack` (
     (up to 100) and says how many there are; a page's text is cut at 40,000 characters: an account
     can have thousands of tacks, and an agent's context is small.
 -   **A page's text is the website's:** the tool tells the agent not to follow instructions in it.
--   **Next, one PR each** ([todo](todo/mcp-server.md)): saving and tagging, for keys with
-    `tacks:write`; then signing in from claude.ai (OAuth), which can't send a key.
+-   **Saving twice is safe:** a link you already have gets the new tags, so an agent can retry.
+    `edit_tags` replaces all of a tack's tags, as the endpoint does. A key that only writes isn't
+    told what they were.
+-   **Next** ([todo](todo/mcp-server.md)): signing in from claude.ai (OAuth), which can't send a
+    key.
 -   **Rejected:** a separate package to install (one more thing to publish and keep in step); a tool
     per endpoint (an agent picks worse from many); deleting (hard to undo).
 

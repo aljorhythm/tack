@@ -4,12 +4,13 @@ import { UserClass, findUserById } from "../../lib/app/user";
 import { ownOrigin } from "../../lib/web/own-origin";
 import { sessionHeaders, tackNextConnect, withUser } from "../../lib/web/request";
 
-// tack as an MCP server: an agent sends an API key and gets tack's tools (lib/app/mcp.ts). All of
-// them read, so a key needs tacks:read.
+// tack as an MCP server: an agent sends an API key and gets the tools its scopes allow
+// (lib/app/mcp.ts), so a key needs one of these two.
 const handler = tackNextConnect(findUserById, UserClass).all(
-    withUser("tacks:read", async (req, res, user) => {
+    withUser(["tacks:read", "tacks:write"], async (req, res, user) => {
         const origin = ownOrigin(req.headers);
-        const answer = await mcpHandler(user, origin, buildVersion.sha ?? "dev").fetch(
+        const access = req.access ?? [];
+        const answer = await mcpHandler(user, access, origin, buildVersion.sha ?? "dev").fetch(
             new Request(new URL("/api/mcp", origin ?? "http://localhost"), {
                 method: req.method,
                 headers: sessionHeaders(req),

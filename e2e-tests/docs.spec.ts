@@ -13,6 +13,10 @@ test("the docs are linked from every page, read without an account, and fit the 
         "claude mcp add --transport http tack https://tack.vercel.app/api/mcp",
     );
 
+    await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
+        "tacks:write if it may save and tag",
+    );
+
     const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
