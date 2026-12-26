@@ -77,11 +77,13 @@ test.describe.serial("auth with sign up", async () => {
         }
 
         await page.goto("/");
-        expect(await page.locator(`nav >> text=Sign Up`).count()).toBe(0);
-        expect(await page.locator(`nav >> text=Login`).count()).toBe(0);
+        // every page arrives with the logged-out header, and shows your name once its scripts ran
+        await expect(page.locator(`nav >> text=${username}`)).toHaveCount(1);
+        await expect(page.locator(`nav >> text=Sign Up`)).toHaveCount(0);
+        await expect(page.locator(`nav >> text=Login`)).toHaveCount(0);
         await pom.logout();
-        expect(await page.locator(`nav >> text=${username}`).count()).toBe(0);
-        expect(await page.locator(`nav >> text=Sign Up`).count()).toBe(1);
+        await expect(page.locator(`nav >> text=${username}`)).toHaveCount(0);
+        await expect(page.locator(`nav >> text=Sign Up`)).toHaveCount(1);
     });
 
     test("should fail login with incorrect credentials", async ({ browser }) => {
