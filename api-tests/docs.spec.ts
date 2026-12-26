@@ -9,6 +9,7 @@ import { jsonOf } from "../test-helpers/json";
 import { NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { invalidUrl } from "../test-helpers/tacks";
+import { refusal } from "../lib/shared/error-message";
 
 const endpointFor = (method: string, path: string) =>
     ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
@@ -135,7 +136,7 @@ test("each endpoint needs the scope its docs say: a key without it gets 403, wit
             data: {},
         });
         expect.soft(refused.status(), `${method} ${path} without ${needs}`).toEqual(403);
-        expect.soft(await refused.json()).toEqual({ error: `this key can't ${needs}` });
+        expect.soft(await refused.json()).toEqual(refusal(`this key can't ${needs}`));
 
         const withIt = await keyWith([needs]);
         const allowed = await request.fetch(url, {

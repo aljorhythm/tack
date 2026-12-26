@@ -5,6 +5,7 @@ import { SIGN_UP_RESPONSE, TOKEN_RESPONSE } from "../lib/accounts/account";
 import { generatePassword } from "../test-helpers/user";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
+import { refusal } from "../lib/shared/error-message";
 
 let email = `${Date.now().toString()}${faker.internet.email()}`;
 let password = generatePassword();
@@ -236,7 +237,7 @@ test.describe("endpoints that need a user answer 401 when logged out", async () 
             test(`${method.toUpperCase()} ${path} ${why}`, async ({ request }) => {
                 const response = await request[method](path, { headers, data: {}, timeout: 5000 });
                 expect(response.status()).toEqual(401);
-                expect(await response.json()).toEqual({ error: "not logged in" });
+                expect(await response.json()).toEqual(refusal("not logged in"));
             });
         }
     }

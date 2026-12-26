@@ -5,6 +5,7 @@ import { API_KEY, NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { refusal } from "../lib/shared/error-message";
 
 // API keys, for scripts and agents: made by a signed-in person, each with the scopes it was given,
 // working until it's revoked. A key manages keys only with the keys scopes, and never the account.
@@ -50,7 +51,7 @@ test("a key can do only what its scopes allow", async ({ request }) => {
 
     const refused = await createTack(request, { inputString: `${invalidUrl()} #a` }, readOnly.key);
     expect(refused.status()).toBe(403);
-    expect(await refused.json()).toEqual({ error: "this key can't tacks:write" });
+    expect(await refused.json()).toEqual(refusal("this key can't tacks:write"));
 
     const added = await createTack(request, { inputString: `${invalidUrl()} #a` }, writer.key);
     expect(added.status()).toBe(200);
@@ -60,7 +61,7 @@ test("a key can do only what its scopes allow", async ({ request }) => {
     const remove = await request.delete(`/api/user/tack/${id}`, {
         headers: { token: writer.key },
     });
-    expect(await remove.json()).toEqual({ error: "this key can't tacks:delete" });
+    expect(await remove.json()).toEqual(refusal("this key can't tacks:delete"));
 });
 
 test("a key manages keys only with the keys scopes, and never the account", async ({ request }) => {
@@ -80,13 +81,13 @@ test("a key manages keys only with the keys scopes, and never the account", asyn
         ],
     ] as const) {
         expect(response.status()).toBe(403);
-        expect(await response.json()).toEqual({ error: `this key can't ${error}` });
+        expect(await response.json()).toEqual(refusal(`this key can't ${error}`));
     }
 
     const manager = await newKey(request, token, ["keys:read", "keys:write", "keys:delete"]);
     const login = await request.post("/api/login-links", { headers: { token: manager.key } });
     expect(login.status()).toBe(403);
-    expect(await login.json()).toEqual({ error: "an API key can't do this" });
+    expect(await login.json()).toEqual(refusal("an API key can't do this"));
 
     const listed = await request.get("/api/user/keys", { headers: { token: manager.key } });
     expect((await jsonOf(listed, KEYS)).map(({ id }) => id)).toEqual([tacksOnly.id, manager.id]);
@@ -107,9 +108,9 @@ test("a key makes keys only with scopes it has itself, so it never makes a stron
         scopes: ["tacks:read", "tacks:delete", "keys:read"],
     });
     expect(stronger.status()).toBe(403);
-    expect(await stronger.json()).toEqual({
-        error: "a key can only give the scopes it has: not tacks:delete, keys:read",
-    });
+    expect(await stronger.json()).toEqual(
+        refusal("a key can only give the scopes it has: not tacks:delete, keys:read"),
+    );
 
     const reader = await makeKey(request, maker.key, { name: "reader", scopes: ["tacks:read"] });
     expect(reader.status()).toBe(201);

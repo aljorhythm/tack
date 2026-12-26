@@ -118,8 +118,9 @@ your name. Logged out, home asks you to log in.
 `/docs` is a short guide and the API reference. The reference and an OpenAPI document
 (`/api/openapi`) are made from one description of the API, `lib/docs/api.ts`; `/llms.txt` points
 agents to both. It documents the endpoints as they are, and they refuse a malformed request with a
-400 that says what's wrong. Why it's made this way, and the tools considered:
-[ADR 0002](docs/adr/0002-api-reference-from-zod-schemas.md).
+400 that says what's wrong. Every refusal, an address that doesn't exist included, is JSON with
+`error` and `docs`, the guide's address (2026-12-26). Why it's made this way, and the tools
+considered: [ADR 0002](docs/adr/0002-api-reference-from-zod-schemas.md).
 
 -   **Why:** people are expected to use tack through scripts and agents, not only its pages. The API
     tests check real answers against the description, and an endpoint missing from it fails the unit

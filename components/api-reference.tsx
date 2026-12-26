@@ -69,7 +69,7 @@ export default function ApiReference({ endpoints }: { endpoints: EndpointDoc[] }
                         <p className="text-sm text-zinc-700">
                             Answers <b className="font-semibold">{endpoint.refusal.status}</b> when{" "}
                             {endpoint.refusal.when}:{" "}
-                            <code className="font-mono text-[13px]">
+                            <code className="font-mono text-[13px] [overflow-wrap:anywhere]">
                                 {endpoint.refusal.example}
                             </code>
                         </p>

@@ -16,6 +16,7 @@ import nc from "next-connect";
 import * as z from "zod";
 import { logError } from "../../log";
 import type { NotLoggedInUser } from "../app/types";
+import { refusal } from "../shared/error-message";
 
 type UserConstructor = new (createFrom: UserType) => User;
 
@@ -150,16 +151,20 @@ export function tackNextConnect(findUserById: FindUserById, userConstructor: Use
         // one that isn't what its schema says is a 400 that says what's wrong.
         onError: (err: unknown, req, res, next) => {
             if (err instanceof z.ZodError) {
-                res.status(400).json({ error: reason(err) });
+                res.status(400).json(refusal(reason(err)));
                 return;
             }
             logError(err); // its stack, for an Error
             res.status(500).end("Something broke!");
         },
-        onNoMatch: (req, res) => {
-            res.status(404).end("Page is not found");
-        },
+        onNoMatch: noSuchEndpoint,
     }).use(attachUserToRequest(findUserById, userConstructor));
+}
+
+// An address or a method the API doesn't have. The query stays out of the answer.
+export function noSuchEndpoint(req: NextApiRequest, res: NextApiResponse): void {
+    const [path] = (req.url ?? "").split("?");
+    res.status(404).json(refusal(`no such endpoint: ${req.method} ${path}`));
 }
 
 function reason(err: z.ZodError): string {
@@ -179,7 +184,7 @@ export function withUser(
 ) {
     return async (req: TackApiRequest, res: NextApiResponse) => {
         if (!req.user) {
-            res.status(401).json({ error: "not logged in" });
+            res.status(401).json(refusal("not logged in"));
             return;
         }
         const access = req.access ?? [];
@@ -189,7 +194,7 @@ export function withUser(
                 need === "session"
                     ? "an API key can't do this"
                     : `this key can't ${needs.join(" or ")}`;
-            res.status(403).json({ error });
+            res.status(403).json(refusal(error));
             return;
         }
         await handler(req, res, req.user);

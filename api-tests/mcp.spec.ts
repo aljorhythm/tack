@@ -8,6 +8,7 @@ import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { testSites } from "../test-helpers/test-sites";
+import { refusal } from "../lib/shared/error-message";
 
 // tack as tools for an agent: the official MCP client, with an API key, against /api/mcp.
 
@@ -157,5 +158,5 @@ test("no key gets 401, and a key that can't read or write tacks 403", async ({ r
     const keysOnly = await newKey(request, token, ["keys:read"]);
     const refused = await request.post("/api/mcp", { data, headers: { token: keysOnly } });
     expect(refused.status()).toBe(403);
-    expect(await refused.json()).toEqual({ error: "this key can't tacks:read or tacks:write" });
+    expect(await refused.json()).toEqual(refusal("this key can't tacks:read or tacks:write"));
 });

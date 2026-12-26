@@ -7,22 +7,23 @@ import { clientAddress, loginLimits, tooManyTriesMessage } from "../../../lib/id
 import { countLogin, loginSucceeded } from "../../../lib/identity/login-limit-repository";
 import { BODY_FIELDS, passOnCookies, sessionHeaders } from "../../../lib/web/request";
 import { fromAnotherSite } from "../../../lib/web/another-site";
+import { refusal } from "../../../lib/shared/error-message";
 
 // Logging in with email and password: sets the session cookie (HttpOnly) for the browser, and
 // answers the session token for API clients, which send it in a `token` header. Too many wrong
 // passwords are refused for a while (login-limit).
 export default async function handler(
     req: NextApiRequest,
-    res: NextApiResponse<TokenResponse | { error: string } | null>,
+    res: NextApiResponse<TokenResponse | ReturnType<typeof refusal>>,
 ) {
     // a page on another site can't log you in to an account of its choosing
     if (fromAnotherSite(req.headers)) {
-        res.status(403).json({ error: "not from tack" });
+        res.status(403).json(refusal("not from tack"));
         return;
     }
     const { email, password } = BODY_FIELDS.parse(req.body);
     if (typeof email !== "string" || typeof password !== "string") {
-        res.status(400).json(null);
+        res.status(400).json(refusal("Login unsuccessful"));
         return;
     }
     const headers = sessionHeaders(req);
@@ -30,7 +31,7 @@ export default async function handler(
     const retryAfter = await countLogin(limits);
     if (retryAfter !== null) {
         res.setHeader("Retry-After", retryAfter);
-        res.status(429).json({ error: tooManyTriesMessage(retryAfter) });
+        res.status(429).json(refusal(tooManyTriesMessage(retryAfter)));
         return;
     }
     const signedIn = await auth()
@@ -46,7 +47,7 @@ export default async function handler(
             throw e;
         });
     if (!signedIn?.ok) {
-        res.status(400).json(null);
+        res.status(400).json(refusal("Login unsuccessful"));
         return;
     }
     await loginSucceeded(limits);

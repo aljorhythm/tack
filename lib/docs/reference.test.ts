@@ -5,6 +5,7 @@ import * as z from "zod";
 import type { Endpoint } from "./api";
 import { ENDPOINTS } from "./api";
 import { curl, endpointDoc, fields, openApi } from "./reference";
+import { refusal } from "../shared/error-message";
 
 const find = (method: string, path: string) =>
     ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
@@ -106,14 +107,14 @@ describe("openApi()", () => {
         expect(edit.parameters).toMatchObject([{ name: "id", in: "path", required: true }]);
         expect(Object.keys(edit.responses)).toEqual(["200", "400", "401", "403"]);
         expect(edit.responses["403"]).toMatchObject({
-            content: { "application/json": { example: { error: "this key can't tacks:write" } } },
+            content: { "application/json": { example: refusal("this key can't tacks:write") } },
         });
 
         const exchange = operation("/api/key-tokens", "post");
         expect(exchange.security).toEqual([{ token: [] }, { bearer: [] }]);
         expect(Object.keys(exchange.responses)).toEqual(["200", "401"]);
         expect(exchange.responses["401"]).toMatchObject({
-            content: { "application/json": { example: { error: "send an API key" } } },
+            content: { "application/json": { example: refusal("send an API key") } },
         });
 
         const made = operation("/api/user/keys", "post");

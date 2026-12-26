@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { LOGIN_LINK } from "../lib/web/login-link";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
+import { refusal } from "../lib/shared/error-message";
 
 // Another site can't log you in to an account of its choosing (a form on its page that posts to
 // tack): a login or a login link's button posted from another site is refused and sets no session.
@@ -17,7 +18,7 @@ test("a login posted from another site is refused, and sets no session", async (
         headers: ANOTHER_SITE,
     });
     expect(response.status()).toBe(403);
-    expect(await response.json()).toEqual({ error: "not from tack" });
+    expect(await response.json()).toEqual(refusal("not from tack"));
     expect(response.headers()["set-cookie"]).toBeUndefined();
 });
 
