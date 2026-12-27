@@ -1,5 +1,6 @@
 ---
 status: later
+owner: Decide the paid plan's price and period, and sign up with the payment provider
 ---
 
 # Billing: plans with limits, the mechanism first
