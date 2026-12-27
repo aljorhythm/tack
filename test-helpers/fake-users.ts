@@ -3,7 +3,7 @@ import type { NotLoggedInUser, User } from "../lib/app/types";
 // A signed-in user for unit tests: every method a jest.fn() to stub as a test needs. Its
 // constructor fits where a user class is expected (tackNextConnect).
 export class FakeUser implements User {
-    usernamePending?: boolean;
+    usernamePending?: boolean | undefined;
     chooseUsername = jest.fn();
     deleteMyTack = jest.fn();
     getTacksByUserId = jest.fn();
@@ -21,7 +21,7 @@ export class FakeUser implements User {
     importTacks = jest.fn();
     toObject = jest.fn();
 
-    constructor({ usernamePending }: { usernamePending?: boolean } = {}) {
+    constructor({ usernamePending }: { usernamePending?: boolean | undefined } = {}) {
         this.usernamePending = usernamePending;
     }
 }

@@ -39,7 +39,7 @@ const SEARCHES = [
     ["saved:2026-10..2026-11-15", "saved between two dates; leave one out for before or after"],
     ["is:untagged", "with no tags"],
     ['word:"domain driven"', "with those words side by side"],
-];
+] as const;
 
 const link = "block rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100";
 

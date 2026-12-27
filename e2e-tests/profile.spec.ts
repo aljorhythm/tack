@@ -6,9 +6,10 @@ import { createTack, createTacks, invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
 import log from "../log";
 import { screenshot } from "../test-helpers/screenshot";
+import { present } from "../test-helpers/present";
 const site = sites[0];
 
-test.describe("profile", async () => {
+test.describe("profile", () => {
     let username: string;
     let context: BrowserContext;
 
@@ -124,7 +125,11 @@ test.describe("profile", async () => {
         // in the page: Playwright's own clicks wait for it to settle in between
         await editTags.evaluate(async (field) => {
             for (const tag of ["first", "second"]) {
-                field.querySelector<HTMLElement>(`[aria-label="Remove tag ${tag}"]`)!.click();
+                const remove = field.querySelector<HTMLElement>(`[aria-label="Remove tag ${tag}"]`);
+                if (!remove) {
+                    throw new Error(`nothing removes ${tag}`);
+                }
+                remove.click();
                 await new Promise((resolve) => setTimeout(resolve));
             }
         });

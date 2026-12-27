@@ -56,7 +56,7 @@ export default function TagTile({ tag, count, username, otherTags, onRenamed }: 
                     className="rounded border border-orange-300 bg-white p-1.5"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        save();
+                        void save();
                     }}
                     onKeyDown={(event) => event.key === "Escape" && cancel()}
                 >

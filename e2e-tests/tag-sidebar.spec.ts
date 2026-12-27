@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { present } from "../test-helpers/present";
 
 // Tag counts for these tacks: testing 3, reading 2, then one each of later and many more tags,
 // enough to overflow a phone's width.
@@ -101,14 +102,14 @@ test.describe("tag sidebar on a profile", () => {
         await page.goto(`/profile/${username}`);
 
         const nav = tagsNav(page);
-        const navBox = (await nav.boundingBox())!;
-        const tackBox = (await page.locator(".tack").first().boundingBox())!;
-        const phone = page.viewportSize()!.width < 768;
+        const navBox = present(await nav.boundingBox());
+        const tackBox = present(await page.locator(".tack").first().boundingBox());
+        const phone = present(page.viewportSize()).width < 768;
         if (phone) {
             expect(navBox.y + navBox.height).toBeLessThanOrEqual(tackBox.y);
             const tagLinks = nav.getByRole("link");
-            const first = (await tagLinks.nth(0).boundingBox())!;
-            const second = (await tagLinks.nth(1).boundingBox())!;
+            const first = present(await tagLinks.nth(0).boundingBox());
+            const second = present(await tagLinks.nth(1).boundingBox());
             expect(second.y).toBe(first.y);
         } else {
             expect(navBox.x + navBox.width).toBeLessThanOrEqual(tackBox.x);
@@ -123,12 +124,12 @@ test.describe("tag sidebar on a profile", () => {
     test("with a filter leaving few tacks, the list starts right under the profile header", async () => {
         const page = await context.newPage();
         // on a phone the tag chips sit between the header and the list, by design
-        test.skip(page.viewportSize()!.width < 768, "desktop layout only");
+        test.skip(present(page.viewportSize()).width < 768, "desktop layout only");
         // "later" matches 1 tack with 3 tags, so the sidebar is taller than the list
         await page.goto(`/profile/${username}?query=later`);
         await expect(page.locator(".tack")).toHaveCount(1);
-        const header = (await page.locator(".profile header").boundingBox())!;
-        const firstTack = (await page.locator(".tack").first().boundingBox())!;
+        const header = present(await page.locator(".profile header").boundingBox());
+        const firstTack = present(await page.locator(".tack").first().boundingBox());
         const gap = firstTack.y - (header.y + header.height);
         expect(gap).toBeGreaterThanOrEqual(0);
         expect(gap).toBeLessThan(40);

@@ -6,6 +6,7 @@ import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 // API keys, for scripts and agents: made by a signed-in person, each with the scopes it was given,
 // working until it's revoked. A key manages keys only with the keys scopes, and never the account.
@@ -40,7 +41,7 @@ test("a key is shown once when it's made, works in the token header, and is list
     const listed = await jsonOf(await request.get("/api/user/keys", { headers: { token } }), KEYS);
     expect(listed).toHaveLength(1);
     expect(listed[0]).toMatchObject({ id: made.id, name: "a script", start: made.key.slice(0, 9) });
-    expect(listed[0].lastUsedAt).not.toBeNull();
+    expect(present(listed[0]).lastUsedAt).not.toBeNull();
     expect(JSON.stringify(listed)).not.toContain(made.key);
 });
 

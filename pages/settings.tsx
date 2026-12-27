@@ -71,7 +71,7 @@ export default function Settings({ username, keys }: Props) {
                         type="file"
                         accept="application/json,.json"
                         className="hidden"
-                        onChange={importFile}
+                        onChange={(event) => void importFile(event)}
                     />
                 </label>
             </Row>
@@ -92,7 +92,7 @@ export default function Settings({ username, keys }: Props) {
                 <LoginLinkButton />
             </Row>
             <Row title="Log out" about="Of tack, in this browser">
-                <button type="button" onClick={() => logout()} className={button}>
+                <button type="button" onClick={() => void logout()} className={button}>
                     Log out
                 </button>
             </Row>

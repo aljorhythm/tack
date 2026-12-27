@@ -13,6 +13,7 @@ import {
     searchSummary,
     splitBox,
 } from "./tag-boxes";
+import { present } from "../../test-helpers/present";
 
 const search = (boxes: string[][], without: string[] = []): TagSearch => ({ boxes, without });
 
@@ -70,7 +71,7 @@ describe("searchFromQuery()", () => {
     test.each(roundTrips)("%s comes back exactly", (query) => {
         const found = searchFromQuery(query);
         expect(found).not.toBeNull();
-        expect(searchQuery(found!)).toBe(query);
+        expect(searchQuery(present(found))).toBe(query);
     });
 
     test("keeps the boxes", () => {
@@ -230,7 +231,7 @@ describe("words in a search", () => {
     test.each(["word:practical", 'testing (word:"a b" | react) -word:later'])(
         "%s fills the boxes and comes back exactly",
         (query) => {
-            expect(searchQuery(searchFromQuery(query)!)).toBe(query);
+            expect(searchQuery(present(searchFromQuery(query)))).toBe(query);
         },
     );
 

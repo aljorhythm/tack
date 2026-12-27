@@ -5,6 +5,7 @@ describe("getFirstParamValue()", () => {
         expect(getFirstParamValue({ q: "a" }, "q")).toBe("a");
         expect(getFirstParamValue({ q: ["a", "b"] }, "q")).toBe("a");
         expect(getFirstParamValue({}, "q")).toBeNull();
+        expect(getFirstParamValue({ q: [] }, "q")).toBeNull();
         expect(getFirstParamValue(undefined, "q")).toBeNull();
     });
 });

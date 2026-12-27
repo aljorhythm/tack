@@ -18,6 +18,7 @@ import {
     returnUrl,
     serverMetadata,
 } from "./connected-app";
+import { present } from "../../test-helpers/present";
 
 const origin = "https://tack.example";
 const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
@@ -146,7 +147,7 @@ describe("parseAuthorizationRequest()", () => {
         ["invalid_target", { resource: "https://elsewhere.example/api/mcp" }],
         ["invalid_scope", { scope: "tacks:delete" }],
     ])("%s goes back to the app: %j", (code, change) => {
-        const back = new URL(refusalOf(() => parse(change)).backTo!);
+        const back = new URL(present(refusalOf(() => parse(change)).backTo));
         expect(back.origin + back.pathname).toBe(CLAUDE);
         expect(back.searchParams.get("error")).toBe(code);
         expect(back.searchParams.get("state")).toBe("s 1");

@@ -12,7 +12,7 @@ export async function signUp(request: APIRequestContext): Promise<{
 }> {
     const email = faker.internet.email();
     const password = generatePassword();
-    const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
+    const username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
 
     const userData = {
         email,

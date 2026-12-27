@@ -6,6 +6,7 @@ import { faker } from "@faker-js/faker";
 import { signUp } from "../test-helpers/api-user";
 import { screenshot } from "../test-helpers/screenshot";
 import { googleAnswer, googlePerson, hasFakeGoogle } from "../test-helpers/google";
+import { present } from "../test-helpers/present";
 
 // Connecting an app that signs in by itself, as claude.ai does, with the official MCP client's own
 // sign-in. The app's callback is on "this computer"; the test answers for it.
@@ -53,7 +54,7 @@ test(
         expect(await auth(app.provider, { serverUrl })).toBe("REDIRECT");
 
         await answerFor(page);
-        await page.goto(app.asked[0].href);
+        await page.goto(present(app.asked[0]).href);
         await page.waitForURL(/\/login\?next=/);
         await page.getByRole("textbox", { name: "Email" }).fill(email);
         await page.getByLabel("Password").fill(password);
@@ -76,8 +77,8 @@ test(
         expect(back.get("state")).toBe("state-1");
         const result = await auth(app.provider, {
             serverUrl,
-            authorizationCode: back.get("code")!,
-            iss: back.get("iss")!,
+            authorizationCode: present(back.get("code")),
+            iss: present(back.get("iss")),
         });
         expect(result).toBe("AUTHORIZED");
 
@@ -122,7 +123,7 @@ test(
         await auth(app.provider, { serverUrl: new URL("/api/mcp", baseURL), scope: "tacks:read" });
 
         await answerFor(page);
-        await page.goto(app.asked[0].href);
+        await page.goto(present(app.asked[0]).href);
         await expect(page.locator("main")).toContainText("Read tacks and tags");
         await expect(page.locator("main")).not.toContainText("Add and change tacks");
         await page.getByRole("button", { name: "Cancel" }).click();
@@ -149,7 +150,7 @@ test("someone new signs in with Google on the way, and still gets to say yes", a
     );
     const app = anApp();
     await auth(app.provider, { serverUrl: new URL("/api/mcp", baseURL) });
-    await page.goto(app.asked[0].href);
+    await page.goto(present(app.asked[0]).href);
     await page.getByRole("button", { name: "Sign in with Google" }).click();
     await page.waitForURL(/\/login\/username/);
     await page.getByRole("textbox", { name: "Username" }).fill(faker.string.alphanumeric(12));

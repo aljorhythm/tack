@@ -6,12 +6,13 @@ import { generatePassword } from "../test-helpers/user";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 let email = `${Date.now().toString()}${faker.internet.email()}`;
 let password = generatePassword();
-let username = email.split("@")[0].replaceAll(/[\W_]/g, "");
+let username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
 
-test.describe.serial("sign up, login and token issuance", async () => {
+test.describe.serial("sign up, login and token issuance", () => {
     test("should fail to create user with invalid fields", async ({ request }) => {
         const response = await request.post(`/api/user`, {
             data: {},
@@ -128,16 +129,16 @@ test.describe.serial("sign up, login and token issuance", async () => {
     });
 });
 
-test.describe("sessions", async () => {
+test.describe("sessions", () => {
     test("logging in sets a session cookie page scripts can't read; logging out ends the session", async ({
         playwright,
         baseURL,
     }) => {
-        const request = await playwright.request.newContext({ baseURL });
+        const request = await playwright.request.newContext({ baseURL: present(baseURL) });
         const { email, password } = await signUp(request);
         await request.dispose();
 
-        const browser = await playwright.request.newContext({ baseURL });
+        const browser = await playwright.request.newContext({ baseURL: present(baseURL) });
         const login = await browser.post(`/api/token`, { data: { email, password } });
         expect(login.ok()).toBeTruthy();
         const { token } = await jsonOf(login, TOKEN_RESPONSE);
@@ -148,7 +149,7 @@ test.describe("sessions", async () => {
         // a browser sends its Origin; Better Auth refuses a cookie-carrying POST without one
         const signOut = await browser.post(`/api/auth/sign-out`, {
             data: {},
-            headers: { origin: baseURL! },
+            headers: { origin: present(baseURL) },
         });
         expect(signOut.ok()).toBeTruthy();
         expect((await browser.get(`/api/user`)).status()).toEqual(401);
@@ -162,7 +163,7 @@ test.describe("sessions", async () => {
     });
 });
 
-test.describe("guessing a password", async () => {
+test.describe("guessing a password", () => {
     test("after 10 wrong passwords even the right one is refused for a while; other accounts still log in", async ({
         request,
     }) => {
@@ -206,14 +207,14 @@ test.describe("guessing a password", async () => {
         test(`Better Auth's own /api/auth/${path} is off`, async ({ request, baseURL }) => {
             const response = await request.post(`/api/auth/${path}`, {
                 data: {},
-                headers: { origin: baseURL! },
+                headers: { origin: present(baseURL) },
             });
             expect(response.status()).toEqual(404);
         });
     }
 });
 
-test.describe("endpoints that need a user answer 401 when logged out", async () => {
+test.describe("endpoints that need a user answer 401 when logged out", () => {
     const tackId = "000000000000000000000000";
     const endpoints: Array<{ method: "get" | "post" | "patch" | "delete"; path: string }> = [
         { method: "get", path: `/api/user` },
@@ -243,7 +244,7 @@ test.describe("endpoints that need a user answer 401 when logged out", async () 
     }
 });
 
-test.describe("sign-ups at the same time can't share an email or a username", async () => {
+test.describe("sign-ups at the same time can't share an email or a username", () => {
     const attempts = 3;
 
     async function signUpAtOnce(

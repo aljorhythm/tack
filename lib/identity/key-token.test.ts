@@ -13,6 +13,7 @@ import {
     tokenSigningSecret,
     verifyKeyToken,
 } from "./key-token";
+import { present } from "../../test-helpers/present";
 
 const secret = tokenSigningSecret("a test auth secret");
 const now = new Date("2026-12-23T10:00:00Z");
@@ -46,7 +47,7 @@ describe("signKeyToken() and verifyKeyToken()", () => {
             `tackt_${signature}.${stronger}`,
             signKeyToken(claims, tokenSigningSecret("another secret")),
             `tackt_${signature}`,
-            `tackt_${signature.slice(1)}.${payload}`,
+            `tackt_${present(signature).slice(1)}.${payload}`,
             "tackt_",
             "tack_abc.def",
         ]) {

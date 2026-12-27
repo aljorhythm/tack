@@ -61,9 +61,10 @@ export function signKeyToken(claims: KeyTokenClaims, secret: Buffer): string {
 
 // A token's claims if tack signed it and it hasn't ended, or null.
 export function verifyKeyToken(token: string, secret: Buffer, now: Date): KeyTokenClaims | null {
-    const [signed, payload = ""] = token.slice(PREFIX.length).split(".");
+    const signed = token.slice(PREFIX.length);
+    const [, payload = ""] = signed.split(".");
     const expected = Buffer.from(signature(payload, secret));
-    const given = Buffer.from(signed);
+    const given = Buffer.from(signed.replace(/\..*$/s, ""));
     if (
         !isKeyToken(token) ||
         given.length !== expected.length ||

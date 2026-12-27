@@ -39,7 +39,7 @@ export default function LoginLinkButton() {
             <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => (isOpen ? setOpen(false) : open())}
+                onClick={() => (isOpen ? setOpen(false) : void open())}
                 className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded border border-zinc-200 bg-white px-3 text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
             >
                 <FaMobileAlt aria-hidden="true" />
@@ -92,7 +92,7 @@ export default function LoginLinkButton() {
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => copy(made.url)}
+                                    onClick={() => void copy(made.url)}
                                     className="h-8 shrink-0 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
                                 >
                                     {copied ? "Copied" : "Copy link"}

@@ -1,8 +1,8 @@
-import type { Queries, RenderResult } from "@testing-library/react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import Profile from "../pages/profile/[username]";
 import Layout from "./layout";
 import api from "../lib/client/api";
+import { present } from "../test-helpers/present";
 
 // Next 13+ throws if useRouter() runs with no router mounted (Next 12 returned null).
 jest.mock("next/router", () => ({
@@ -22,34 +22,32 @@ describe("copy to clipboard", () => {
     test("should show toast", async () => {
         // the navbar asks who is signed in: nobody
         jest.spyOn(api, "getMe").mockResolvedValue(null);
-        let rendered: RenderResult<Queries, HTMLElement, HTMLElement>;
-        await act(() => {
-            rendered = render(
-                <Profile
-                    key={null}
-                    isOwner={false}
-                    isSignedIn={false}
-                    user={{
-                        id: "",
-                        username: "",
-                    }}
-                    tacks={[]}
-                    query={null}
-                    tags={[]}
-                    total={0}
-                />,
-                {
-                    wrapper: Layout,
-                },
-            );
-        });
+        const rendered = render(
+            <Profile
+                key={null}
+                isOwner={false}
+                isSignedIn={false}
+                user={{
+                    id: "",
+                    username: "",
+                }}
+                tacks={[]}
+                query={null}
+                tags={[]}
+                total={0}
+            />,
+            {
+                wrapper: Layout,
+            },
+        );
+        await act(async () => {}); // the navbar's answer
         for (const _ in Array.from({ length: 3 })) {
             await act(async () => {
-                fireEvent.click(rendered!.container.querySelector(".copy-to-clipboard")!);
+                fireEvent.click(present(rendered.container.querySelector(".copy-to-clipboard")));
             });
-            expect(await rendered!.findByText("copied to clipboard")).toBeVisible();
+            expect(await rendered.findByText("copied to clipboard")).toBeVisible();
             await waitFor(async () => {
-                expect(rendered!.queryByText("copied to clipboard")).toBeNull();
+                expect(rendered.queryByText("copied to clipboard")).toBeNull();
             });
         }
     });

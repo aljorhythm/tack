@@ -11,6 +11,6 @@ const sites = [
         text: "",
         tags: ["two"],
     },
-];
+] as const;
 
 export default sites;

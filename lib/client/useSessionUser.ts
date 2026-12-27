@@ -32,7 +32,7 @@ export default function useSessionUser(): [
     const router = useRouter();
 
     useEffect(() => {
-        (async () => {
+        void (async () => {
             // after hydration: the server render has no localStorage
             setUser(storedUser());
             const me = await api.getMe();
@@ -55,7 +55,7 @@ export default function useSessionUser(): [
         try {
             await api.login(email, password);
             setLoginErrorMessage(null);
-            router.push(returnPath(router.query.next));
+            void router.push(returnPath(router.query.next));
         } catch (refused) {
             // the server's reason (too many tries), or that the email or password is wrong
             setLoginErrorMessage(refused instanceof Error ? refused.message : "Login unsuccessful");

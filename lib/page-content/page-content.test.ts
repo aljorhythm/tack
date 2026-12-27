@@ -1,4 +1,5 @@
 import { pageText } from "./page-content";
+import { present } from "../../test-helpers/present";
 
 describe("pageText()", () => {
     test("is the body's text, without scripts, styles or other non-text elements", () => {
@@ -10,7 +11,7 @@ describe("pageText()", () => {
             <h1>Thinking in React</h1>
             <p>Start with the mockup.</p>
         </body></html>`;
-        const text = pageText(html)!;
+        const text = present(pageText(html));
         expect(text).toContain("Thinking in React");
         expect(text).toContain("Start with the mockup.");
         for (const leftover of ["localStorage", "color: red", "enable JavaScript", "hidden"]) {

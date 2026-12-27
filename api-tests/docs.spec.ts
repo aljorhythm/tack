@@ -10,9 +10,10 @@ import { NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { invalidUrl } from "../test-helpers/tacks";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 const endpointFor = (method: string, path: string) =>
-    ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
+    present(ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path));
 
 test("every documented endpoint takes and answers what its docs say", async ({ request }) => {
     const { email, password, token } = await signUp(request);
@@ -34,13 +35,15 @@ test("every documented endpoint takes and answers what its docs say", async ({ r
             method,
             headers: needsToken(endpoint) ? { token: as } : {},
             data,
-            params: query === undefined ? undefined : { query },
+            ...(query === undefined ? {} : { params: { query } }),
         });
         const refused = response.status() === refusal?.status;
         const status = answer.status ?? 200;
-        expect(response.status(), `${method} ${path}`).toEqual(refused ? refusal!.status : status);
+        expect(response.status(), `${method} ${path}`).toEqual(
+            refused ? present(refusal).status : status,
+        );
         const json: unknown = status === 204 && !refused ? null : await response.json();
-        const answered = (refused ? refusal! : answer).schema.parse(json);
+        const answered = (refused ? present(refusal) : answer).schema.parse(json);
         if (!refused) {
             body?.schema.parse(data);
             called.add(`${method} ${path}`);

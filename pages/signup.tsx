@@ -19,7 +19,7 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
     async function signUp() {
         try {
             await api.signUp(email, password, username);
-            router.push("/login");
+            void router.push("/login");
         } catch (refused) {
             if (!(refused instanceof SignUpRefusedError)) {
                 throw refused;
@@ -96,7 +96,7 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
 
             <button
                 className="px-4 py-1 text-sm text-slate-600 font-semibold rounded-full border border-slate-200 hover:text-white hover:bg-slate-600 hover:border-transparent focus:outline-none focus:ring-2 focus:ring-slate-600 focus:ring-offset-2"
-                onClick={signUp}
+                onClick={() => void signUp()}
             >
                 Sign Up
             </button>

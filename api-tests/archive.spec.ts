@@ -6,8 +6,9 @@ import { ERROR } from "../lib/shared/error-message";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
+import { present } from "../test-helpers/present";
 
-test.describe("export and import my tacks", async () => {
+test.describe("export and import my tacks", () => {
     test("exported file can be imported into another account, and is idempotent", async ({
         request,
     }) => {
@@ -29,7 +30,7 @@ test.describe("export and import my tacks", async () => {
         expect(archive.version).toBe(1);
         expect(archive.username).toBe(source.username);
         expect(archive.tacks.map((t) => t.url).sort()).toEqual([...urls].sort());
-        expect(archive.tacks.find((t) => t.url === urls[0])!.tags).toEqual(["one", "two"]);
+        expect(present(archive.tacks.find((t) => t.url === urls[0])).tags).toEqual(["one", "two"]);
 
         const target = await signUp(request);
         const importResponse = await request.post(`/api/user/import`, {
@@ -46,7 +47,7 @@ test.describe("export and import my tacks", async () => {
         );
         expect(targetTacks.length).toBe(2);
         for (const exported of archive.tacks) {
-            const got = targetTacks.find((t) => t.url === exported.url)!;
+            const got = present(targetTacks.find((t) => t.url === exported.url));
             expect(got.tags).toEqual(exported.tags);
             expect(got.title).toEqual(exported.title);
             expect(new Date(got.created_at).toISOString()).toBe(exported.created_at);

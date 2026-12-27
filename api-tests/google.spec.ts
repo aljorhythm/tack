@@ -10,6 +10,7 @@ import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import type { GooglePerson } from "../test-helpers/google";
 import { googleAnswer, googlePerson, hasFakeGoogle } from "../test-helpers/google";
+import { present } from "../test-helpers/present";
 
 test.skip(!hasFakeGoogle, "the fake Google is in local test servers only");
 
@@ -20,7 +21,7 @@ async function signInWithGoogle(request: APIRequestContext, person: GooglePerson
     expect(url).toMatch(/^https:\/\/accounts\.google\.com\//);
     const answer = await request.get(googleAnswer(url, person), { maxRedirects: 0 });
     expect(answer.status()).toBe(302);
-    return new URL(answer.headers().location, "http://tack").pathname;
+    return new URL(present(answer.headers().location), "http://tack").pathname;
 }
 
 const GOOGLE_URL = z.object({ url: z.string() });
@@ -55,7 +56,7 @@ test("someone new gets an account, and chooses its username once", async ({ requ
     expect((await me(request)).id).toBe(id);
 });
 
-const origin = () => new URL(process.env.TEST_HOST!).origin;
+const origin = () => new URL(present(process.env.TEST_HOST)).origin;
 
 test("a username that's taken or isn't one is refused", async ({ request, playwright }) => {
     const other = await playwright.request.newContext({ baseURL: origin() });
@@ -78,7 +79,7 @@ test("Google opens the account with its email and takes it over: the password st
     const before = await playwright.request.newContext({ baseURL: origin() });
     const { email, password, username, token } = await signUp(before);
     const link = await before.post("/api/login-links", { headers: { token } });
-    const code = new URL((await jsonOf(link, LOGIN_LINK)).url).searchParams.get("code")!;
+    const code = present(new URL((await jsonOf(link, LOGIN_LINK)).url).searchParams.get("code"));
     const made = await before.post("/api/user/keys", {
         headers: { token },
         data: { name: "theirs", scopes: ["tacks:read"] },
@@ -126,7 +127,7 @@ test("an answer tack didn't ask for is refused", async ({ request, playwright })
     const { url } = await jsonOf(await request.post("/api/auth/google"), GOOGLE_URL);
     const otherBrowser = await playwright.request.newContext({ baseURL: origin() });
     const answer = await otherBrowser.get(googleAnswer(url, googlePerson()), { maxRedirects: 0 });
-    expect(new URL(answer.headers().location, "http://tack").pathname).toBe("/login");
+    expect(new URL(present(answer.headers().location), "http://tack").pathname).toBe("/login");
     expect((await otherBrowser.get("/api/user")).status()).toBe(401);
     await otherBrowser.dispose();
 });

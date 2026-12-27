@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { firstIssue } from "../shared/error-message";
 import { tagsFrom } from "./tags";
 import { TACK_JSON, titleFrom } from "./tack";
 import type { Tack } from "./tack";
@@ -70,7 +71,7 @@ function importedArchive(raw: unknown): z.infer<typeof IMPORTED_ARCHIVE> {
     try {
         return IMPORTED_ARCHIVE.parse(raw);
     } catch (e) {
-        const [{ path, message }] = z.instanceof(z.ZodError).parse(e).issues;
+        const { path, message } = firstIssue(z.instanceof(z.ZodError).parse(e));
         const [field, index] = path;
         throw new InvalidArchiveError(
             field === "tacks" && typeof index === "number"

@@ -4,6 +4,7 @@ import { USER } from "../lib/accounts/account";
 import { LOGIN_LINK } from "../lib/web/login-link";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
+import { present } from "../test-helpers/present";
 
 // "Log in on another device": a signed-in user makes a link; opening it shows a button; the button
 // signs that browser in as them, once.
@@ -12,7 +13,7 @@ async function makeLink(request: APIRequestContext, token: string) {
     const response = await request.post("/api/login-links", { headers: { token } });
     expect(response.status()).toBe(200);
     const body = await jsonOf(response, LOGIN_LINK);
-    return { ...body, code: new URL(body.url).searchParams.get("code")! };
+    return { ...body, code: present(new URL(body.url).searchParams.get("code")) };
 }
 
 function useCode(request: APIRequestContext, code: string) {
@@ -56,7 +57,7 @@ test.describe("login links", () => {
         }
 
         // the other device: its own cookies, signed in only by the link
-        const device = await playwright.request.newContext({ baseURL });
+        const device = await playwright.request.newContext({ baseURL: present(baseURL) });
         const used = await useCode(device, code);
         expect(used.status()).toBe(303);
         expect(used.headers()["location"]).toBe(`/profile/${username}`);
@@ -92,7 +93,7 @@ test.describe("login links", () => {
         const bob = await signUp(request); // the request's cookie is now bob's session
         const { code } = await makeLink(request, alice.token);
 
-        const device = await playwright.request.newContext({ baseURL });
+        const device = await playwright.request.newContext({ baseURL: present(baseURL) });
         await useCode(device, code);
         const me = await device.get("/api/user");
         expect((await jsonOf(me, USER)).username).toBe(alice.username);

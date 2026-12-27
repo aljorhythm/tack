@@ -40,6 +40,11 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   **Type-only imports use `import type`** (`verbatimModuleSyntax` is on): Turbopack loads every
     import at runtime, and a type-only module has nothing to load. Types live in `.ts` files, not
     `.d.ts`; global declarations go in `types/`.
+-   **The compiler and the linter are strict,** so a constraint is a type that's checked: a list
+    item may be missing (`noUncheckedIndexedAccess`), a `switch` lists every case instead of a
+    `default`, and a promise is awaited or marked `void`. Fix what they find by narrowing or
+    parsing, never with a cast, a `!` or a disable comment. In a test, `present(value)`
+    (`test-helpers/present.ts`) fails it when the value is missing.
 -   **Only routes in `pages/`:** Next builds every file there as a page or API route, so domain
     code, persistence, helpers, hooks and their tests go in `lib/` (`api-tests/routes.spec.ts`
     checks they aren't served).

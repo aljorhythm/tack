@@ -46,11 +46,12 @@ export function tagQueryFilter(query: TagQuery | null, now = new Date()): TagFil
             // the plain tags in one $all, as a search for several tags always was
             const tags = tagsOf(query.of);
             const others = query.of.filter((part) => part.kind !== "tag").map(filterOf);
-            const allTags: TagFilter[] =
-                tags.length === 0
-                    ? []
-                    : [tags.length === 1 ? { tags: tags[0] } : { tags: { $all: tags } }];
-            return others.length === 0 ? allTags[0] : { $and: [...allTags, ...others] };
+            const allTags: TagFilter = { tags: { $all: tags } };
+            if (others.length === 0) {
+                return allTags;
+            }
+            const plain = tags.length > 1 ? [allTags] : tags.map((tag) => ({ tags: tag }));
+            return { $and: [...plain, ...others] };
         }
         case "or": {
             const tags = tagsOf(query.of);

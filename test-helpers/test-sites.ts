@@ -4,7 +4,7 @@ const host = (process.env.TEST_HOST || "").replace(/\/$/, "");
 
 export type TestSite = { url: string; title: string; text: string; tags: string[] };
 
-export const testSites: TestSite[] = [
+export const testSites: [one: TestSite, two: TestSite, three: TestSite] = [
     {
         url: `${host}/test-sites/one.html`,
         title: "One",

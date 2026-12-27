@@ -4,6 +4,7 @@ import type { TagSearch } from "../lib/tacks/tag-boxes";
 import { emptySearch } from "../lib/tacks/tag-boxes";
 import TagSearchInput, { resolveTyped, suggestTags } from "./tag-search-input";
 import { elementOf } from "../test-helpers/testing-library";
+import { present } from "../test-helpers/present";
 
 const tags = [
     { tag: "testing", count: 3 },
@@ -16,7 +17,7 @@ function Harness({
     start = emptySearch(),
     onSubmit = jest.fn(),
 }: {
-    start?: TagSearch;
+    start?: TagSearch | undefined;
     onSubmit?: (search: TagSearch) => void;
 }) {
     const [value, setValue] = useState<TagSearch>(start);
@@ -33,7 +34,7 @@ const setup = (start?: TagSearch, onSubmit = jest.fn()) => {
     const rendered = render(<Harness start={start} onSubmit={onSubmit} />);
     const field = rendered.getByRole("textbox", { name: "Search tags or paste a url" });
     const search = (): unknown =>
-        JSON.parse(rendered.container.querySelector("output")!.textContent!);
+        JSON.parse(present(present(rendered.container.querySelector("output")).textContent));
     const suggested = () =>
         Array.from(rendered.container.querySelectorAll(".suggestion-tag")).map(
             (el) => el.textContent,
@@ -278,7 +279,7 @@ describe("TagSearchInput", () => {
 
     test("a search of only without tags reads 'not', not 'and not'", () => {
         const { rendered } = setup({ boxes: [], without: ["later"] });
-        const box = rendered.container.querySelector(".nav-input-box")!;
+        const box = present(rendered.container.querySelector(".nav-input-box"));
         expect(box).toHaveTextContent(/not\s*later/);
         expect(box).not.toHaveTextContent(/and not/);
     });
@@ -319,7 +320,7 @@ describe("TagSearchInput", () => {
 
     test("clicking the box around the pills focuses the field", () => {
         const { rendered, field } = setup({ boxes: [["testing"]], without: [] });
-        fireEvent.click(rendered.container.querySelector(".nav-input-box")!);
+        fireEvent.click(present(rendered.container.querySelector(".nav-input-box")));
         expect(field).toHaveFocus();
         elementOf(HTMLElement, document.activeElement).blur();
         fireEvent.click(rendered.getByRole("button", { name: "Remove tag testing" }));

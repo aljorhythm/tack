@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("tack's icon", async () => {
+test.describe("tack's icon", () => {
     test(
         "pages link the tab icon (svg, with an ico fallback) and the home-screen icon",
         { tag: "@deployed" },
@@ -25,7 +25,7 @@ test.describe("tack's icon", async () => {
             ["/favicon.svg", "image/svg+xml"],
             ["/favicon.ico", "image/"],
             ["/apple-touch-icon.png", "image/png"],
-        ]) {
+        ] as const) {
             const response = await request.get(path);
             expect(response.status(), path).toBe(200);
             expect(response.headers()["content-type"], path).toContain(type);

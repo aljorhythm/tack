@@ -240,13 +240,10 @@ export default function TagSearchInput({
             setActive(-1);
             return;
         }
-        const chosen = allTags(value);
-        if (key === "Backspace" && typed === "" && chosen.length > 0) {
+        // the last pill on screen: the last without tag, else the last tag of the last box
+        const last = allTags(value).at(-1);
+        if (key === "Backspace" && typed === "" && last !== undefined) {
             event.preventDefault();
-            // the last pill on screen: the last without tag, else the last tag of the last box
-            const last = value.without.length
-                ? value.without[value.without.length - 1]
-                : chosen[chosen.length - 1];
             if (highlighted === last) {
                 onChange(removeTag(value, last));
                 setHighlighted(null);
@@ -343,13 +340,13 @@ export default function TagSearchInput({
                 onClick={(event) => event.target === event.currentTarget && input.current?.focus()}
             >
                 <FaSearch className="mr-1 shrink-0 text-zinc-400" />
-                {value.boxes.map((box, at) => [
-                    at > 0 ? (
+                {value.boxes.map((box, at, boxes) => [
+                    boxes.slice(at - 1, at).map((previous) => (
                         <button
                             key={`and-${at}`}
                             type="button"
                             className={connector}
-                            aria-label={`Change and to or between ${value.boxes[at - 1].join(
+                            aria-label={`Change and to or between ${previous.join(
                                 " or ",
                             )} and ${box.join(" or ")}`}
                             title="Click for or: either side"
@@ -357,9 +354,9 @@ export default function TagSearchInput({
                         >
                             and
                         </button>
-                    ) : null,
+                    )),
                     box.length === 1 ? (
-                        pill(box[0], false)
+                        box.map((tag) => pill(tag, false))
                     ) : (
                         <span
                             key={`box-${box.join("|")}`}

@@ -27,7 +27,8 @@ function wantedTags(query: TagQuery, negated = false): string[] {
             return [];
         case "not":
             return wantedTags(query.of, !negated);
-        default:
+        case "and":
+        case "or":
             return query.of.flatMap((part) => wantedTags(part, negated));
     }
 }

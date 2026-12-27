@@ -3,6 +3,7 @@ import type { VersionDisplay } from "./app-version";
 import { describeVersion } from "./app-version";
 import { COMMAND_DETAIL, Command } from "./command";
 import Layout from "./layout";
+import { present } from "../test-helpers/present";
 
 jest.mock("./app-version", () => ({
     buildVersion: { sha: null, builtAt: null },
@@ -20,7 +21,7 @@ jest.mock(
 describe("Layout", () => {
     const footer = (version: VersionDisplay) => {
         jest.mocked(describeVersion).mockReturnValue(version);
-        return render(<Layout>page</Layout>).container.querySelector(".app-version")!;
+        return present(render(<Layout>page</Layout>).container.querySelector(".app-version"));
     };
 
     test("shows the page between the navbar and the footer", () => {

@@ -98,7 +98,7 @@ export default function SearchSummary({
                     ]);
                 }
                 if (part.tags.length === 1) {
-                    return chip(part.tags[0], false);
+                    return part.tags.map((tag) => chip(tag, false));
                 }
                 return (
                     <span key={`box-${index}`} className="inline-flex flex-wrap items-center gap-1">

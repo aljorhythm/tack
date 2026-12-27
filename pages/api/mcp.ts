@@ -12,7 +12,7 @@ const answerMcp = withUser(["tacks:read", "tacks:write"], async (req, res, user)
     const access = req.access ?? [];
     const answer = await mcpHandler(user, access, origin, buildVersion.sha ?? "dev").fetch(
         new Request(new URL(MCP_PATH, origin ?? "http://localhost"), {
-            method: req.method,
+            method: req.method ?? "GET",
             headers: sessionHeaders(req),
         }),
         { parsedBody: req.body },

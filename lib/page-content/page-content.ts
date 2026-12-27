@@ -25,7 +25,7 @@ export function pageTitle(html: string): string | null {
 type FetchOptions = {
     // where tack itself is served (http://localhost:3100): its own pages may be fetched, though on
     // this machine (the test sites)
-    ownOrigin?: string;
+    ownOrigin?: string | undefined;
     timeoutMs?: number;
 };
 
@@ -59,7 +59,7 @@ async function fetchPage(
                 maxRedirects: 0,
                 validateStatus: () => true,
                 proxy: false,
-                lookup: own ? undefined : lookupPublic,
+                ...(own ? {} : { lookup: lookupPublic }),
             });
             const location: unknown = response.headers["location"];
             if (response.status >= 300 && response.status < 400 && typeof location === "string") {

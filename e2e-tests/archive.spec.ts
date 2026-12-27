@@ -3,8 +3,9 @@ import { readFile } from "fs/promises";
 import { ARCHIVE } from "../lib/tacks/archive";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { present } from "../test-helpers/present";
 
-test.describe("export and import tacks", async () => {
+test.describe("export and import tacks", () => {
     test(
         "download my tacks from settings and import them into another account",
         { tag: "@deployed" },
@@ -21,7 +22,7 @@ test.describe("export and import tacks", async () => {
                 sourcePage.locator(".export-tacks").click(),
             ]);
             expect(download.suggestedFilename()).toMatch(/^tack-export-.+\.json$/);
-            const path = (await download.path())!;
+            const path = present(await download.path());
             const archive = ARCHIVE.parse(JSON.parse(await readFile(path, "utf8")));
             expect(archive.tacks.length).toBe(2);
 

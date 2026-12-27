@@ -20,14 +20,17 @@ export default function ChooseUsername() {
             const chosen = await api.chooseUsername(username);
             // back to the app they were connecting, if that's how they came
             const next = returnPath(router.query.next);
-            router.push(next === "/" ? `/profile/${chosen}` : next);
+            void router.push(next === "/" ? `/profile/${chosen}` : next);
         } catch (refused) {
             setError(errorMessage(refused));
         }
     }
 
     return (
-        <form onSubmit={choose} className="mx-auto w-full max-w-sm px-4 py-10">
+        <form
+            onSubmit={(event) => void choose(event)}
+            className="mx-auto w-full max-w-sm px-4 py-10"
+        >
             <h1 className="text-lg font-semibold text-zinc-900">Choose your username</h1>
             <p className="mt-2 text-sm text-zinc-500">
                 Letters and numbers. It&apos;s in your profile&apos;s address, which anyone can

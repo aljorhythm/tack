@@ -23,12 +23,15 @@ export async function moveLegacyAccounts(db: Db, now: Date = new Date()): Promis
         password: { $exists: true },
         name: { $exists: false },
     })) {
+        if (legacy.password === undefined) {
+            continue; // the filter finds none of these
+        }
         const { account, user } = movedLegacyAccount(
             {
                 id: legacy._id.toString(),
                 email: legacy.email,
                 username: legacy.username,
-                password: legacy.password!,
+                password: legacy.password,
                 signedUp: legacy._id.getTimestamp(),
             },
             now,

@@ -5,8 +5,9 @@ import { test, expect } from "@playwright/test";
 import type { PopularTag } from "../lib/tacks/tack";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import { screenshot } from "../test-helpers/screenshot";
+import { present } from "../test-helpers/present";
 
-test.describe.serial("explore tacks", async () => {
+test.describe.serial("explore tacks", () => {
     let testTacks: { [key: string]: TestTack };
     let tagsAggregate: { [key: string]: { count: number } } = {};
     let expectedPopularTags: PopularTag[] = [];
@@ -79,8 +80,8 @@ test.describe.serial("explore tacks", async () => {
         const tiles = page.locator(".popular-tags .popular-tag");
         await expect(tiles.first()).toBeVisible();
         for (let i = 0; i < (await tiles.count()); i++) {
-            const name = (await tiles.nth(i).locator(".tag").boundingBox())!;
-            const count = (await tiles.nth(i).locator(".count").boundingBox())!;
+            const name = present(await tiles.nth(i).locator(".tag").boundingBox());
+            const count = present(await tiles.nth(i).locator(".count").boundingBox());
             expect(
                 count.x - (name.x + name.width),
                 await tiles.nth(i).innerText(),

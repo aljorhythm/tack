@@ -160,7 +160,9 @@ describe("sidebarTags", () => {
     });
 
     test("clicking the only active tag clears the query", () => {
-        expect(sidebarTags([{ tag: "testing", count: 3 }], "testing")[0].query).toBeNull();
+        expect(sidebarTags([{ tag: "testing", count: 3 }], "testing")).toMatchObject([
+            { query: null },
+        ]);
     });
 
     test("does not change the tags it is given", () => {
