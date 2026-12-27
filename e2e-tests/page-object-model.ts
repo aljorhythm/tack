@@ -43,7 +43,7 @@ export default class PageObjectModel {
             .locator("nav")
             .getByRole("link", { name: "Sign Up" })
             .waitFor({ state: "detached" });
-        expect(await page.locator(`nav >> text=Sign Up`).count()).toBe(0);
-        expect(await page.locator(`nav >> text=Login`).count()).toBe(0);
+        await expect(page.locator(`nav >> text=Sign Up`)).toHaveCount(0);
+        await expect(page.locator(`nav >> text=Login`)).toHaveCount(0);
     }
 }

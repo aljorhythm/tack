@@ -1,5 +1,6 @@
 import { TagsInput } from "@ark-ui/react/tags-input";
 import type { KeyboardEvent, RefObject } from "react";
+import { flushSync } from "react-dom";
 import { termsToPills } from "./tag-pills";
 
 // Tags typed as pills, built on Ark UI's TagsInput (keyboard, paste, editing and a11y), with
@@ -52,7 +53,14 @@ export default function PillTagsInput({
     return (
         <TagsInput.Root
             value={value}
-            onValueChange={(details) => onValueChange(termsToPills(details.value.join(" ")))}
+            // drawn before the next click or key: Ark works out a change from the tags as last drawn,
+            // so a second one before that would undo the first (a removed tag came back). Once Ark
+            // is done with this one, not halfway: it moves the highlight after changing the tags
+            onValueChange={(details) =>
+                queueMicrotask(() =>
+                    flushSync(() => onValueChange(termsToPills(details.value.join(" ")))),
+                )
+            }
             // a tag never has a space: space and comma commit, like Enter
             delimiter={/[\s,]+/}
             // reject what would clean up to nothing or to a tag already there

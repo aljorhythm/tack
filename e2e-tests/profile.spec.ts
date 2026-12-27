@@ -83,14 +83,13 @@ test.describe("profile", async () => {
         const { url } = site;
         const tack = await page.locator(`.tack:has-text("${url}")`);
 
-        let tagsContainer = await tack.locator(".tags");
-        expect(await tagsContainer.count()).toBe(1);
+        const tagsContainer = tack.locator(".tags");
+        await expect(tagsContainer).toHaveCount(1);
 
-        let editButton = tack.getByRole("button", { name: "Edit tags" });
+        const editButton = tack.getByRole("button", { name: "Edit tags" });
         await editButton.click();
 
-        tagsContainer = await tack.locator(".tags");
-        expect(await tagsContainer.count()).toBe(0);
+        await expect(tagsContainer).toHaveCount(0);
 
         // the tags are pills: remove both, type new ones
         const editTags = tack.locator(".edit-tags");
@@ -103,14 +102,33 @@ test.describe("profile", async () => {
 
         await expect(editButton).toHaveCount(0);
 
-        let saveButton = await tack.locator('button:text-is("save")');
+        const saveButton = tack.locator('button:text-is("save")');
         await saveButton.click();
 
         await expect(editButton).toHaveCount(1);
-        saveButton = await tack.locator('button:text-is("save")');
-        expect(await saveButton.count()).toBe(0);
+        await expect(saveButton).toHaveCount(0);
 
         await expect(page.locator(`.tack:has-text("${url}") .tag`)).toHaveText(["another", "two"]);
+    });
+
+    test("tags removed faster than the page redraws all stay removed", async () => {
+        const url = invalidUrl();
+        await createTack(context.request, { inputString: `${url} #first #second #third` });
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}`);
+        const tack = page.locator(".tack").filter({ has: page.locator(`[href="${url}" i]`) });
+        await tack.getByRole("button", { name: "Edit tags" }).click();
+        const editTags = tack.locator(".edit-tags");
+        await expect(editTags.locator(".tag-pill")).toHaveText(["first", "second", "third"]);
+
+        // in the page: Playwright's own clicks wait for it to settle in between
+        await editTags.evaluate(async (field) => {
+            for (const tag of ["first", "second"]) {
+                field.querySelector<HTMLElement>(`[aria-label="Remove tag ${tag}"]`)!.click();
+                await new Promise((resolve) => setTimeout(resolve));
+            }
+        });
+        await expect(editTags.locator(".tag-pill")).toHaveText(["third"]);
     });
 
     test("should be able to see iframe of target website after clicking preview", async () => {
