@@ -56,24 +56,28 @@ test.describe("navbar", async () => {
         await expect(page.locator("nav .nav-input-box")).toBeVisible();
     });
 
-    test("a url filled in with tags is tacked, with its title, and you go to your profile", async () => {
-        const page = await context.newPage();
-        await page.goto("/");
+    test(
+        "a url filled in with tags is tacked, with its title, and you go to your profile",
+        { tag: "@deployed" },
+        async () => {
+            const page = await context.newPage();
+            await page.goto("/");
 
-        const { url, title } = site;
-        await field(page).fill(`${url} #hello #there`);
-        await button(page, "tack").click();
+            const { url, title } = site;
+            await field(page).fill(`${url} #hello #there`);
+            await button(page, "tack").click();
 
-        await page.waitForURL(`/profile/${username}`);
+            await page.waitForURL(`/profile/${username}`);
 
-        const tack = page.locator(`.tack:has-text("${url}")`);
-        await expect(tack).toBeVisible();
-        await expect(tack.locator(".tag")).toHaveCount(2);
-        await expect(tack.locator(".title")).toHaveText(title);
-        await expect(tack.locator(".created-at")).toHaveText(
-            /^[0-3]?[0-9] (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4}$/,
-        );
-    });
+            const tack = page.locator(`.tack:has-text("${url}")`);
+            await expect(tack).toBeVisible();
+            await expect(tack.locator(".tag")).toHaveCount(2);
+            await expect(tack.locator(".title")).toHaveText(title);
+            await expect(tack.locator(".created-at")).toHaveText(
+                /^[0-3]?[0-9] (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4}$/,
+            );
+        },
+    );
 
     test("typing a url turns the field into a tack; tags typed after it become pills", async () => {
         const page = await context.newPage();

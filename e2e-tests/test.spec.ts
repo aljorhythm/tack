@@ -9,6 +9,6 @@ test.beforeAll(async ({ browserName }, workerInfo) => {
     log(`Running ${testId}`);
 });
 
-test("index", async ({ page }) => {
+test("index", { tag: "@deployed" }, async ({ page }) => {
     await page.goto(`/`);
 });

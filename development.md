@@ -75,6 +75,18 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   **Run API and browser tests against a production build** (`tack-e2e` does this). Against
     `tack-dev` each page compiles on first hit and tests time out: 31 failures in 42 min, against 78
     passes in 1.4 min on a build.
+-   **What runs against the deployed preview is a part, not the whole.** Every request a test makes
+    counts against Vercel's allowance: a cold page load is about 34 requests, and the full browser
+    suite on three devices is over 200 tests, on every push to `main`. The full suites run on every
+    PR against a local build, which is the same code in the browser. So CI's run on `main`
+    (`SUITE=deployed`) runs every API test and only the browser tests tagged `@deployed`, in desktop
+    Chromium, plus signing in on the iPhone (`@deployed-safari`).
+    -   Tag a browser test `{ tag: "@deployed" }` when the deployment itself can break it: cookies
+        over HTTPS, the app's own address in a redirect or link, a file a function reads, a static
+        file, a value set at deploy time, the database. Layout and what a click does are the same
+        bundle wherever it's served: leave those untagged.
+    -   For the full suites against the preview, put `[full-preview]` in the commit message, or
+        start the workflow by hand: `gh workflow run main.yml -f suite=full`.
 -   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
     `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
 -   **No internet in tests.** Pages a test tacks for their title or text are served by the app
