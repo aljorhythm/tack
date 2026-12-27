@@ -3,11 +3,11 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError, createAuthEndpoint } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { bearer, username } from "better-auth/plugins";
-import bcrypt from "bcryptjs";
 import validator from "validator";
 import * as z from "zod";
 import { database } from "../shared/mongodb";
 import { googleClient, withUsername } from "./google";
+import { hashPassword, isPasswordOf } from "./password-hash";
 import { consumeLoginCode, endLoginCodes } from "./login-link-repository";
 import { revokeApiKeys } from "./api-key-repository";
 import { endAuthorizationCodes } from "./authorization-code-repository";
@@ -116,8 +116,8 @@ function makeAuth() {
             autoSignIn: false,
             // accounts made before Better Auth have bcrypt hashes; new ones get the same
             password: {
-                hash: (password) => bcrypt.hash(password, 10),
-                verify: ({ hash, password }) => bcrypt.compare(password, hash),
+                hash: hashPassword,
+                verify: ({ hash, password }) => isPasswordOf(hash, password),
             },
         },
         // tack limits logins itself (login-limit): Better Auth's limiter only sees requests to
