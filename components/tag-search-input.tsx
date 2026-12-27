@@ -14,7 +14,7 @@ import {
     removeTag,
     splitBox,
 } from "../lib/tacks/tag-boxes";
-import { isMarkedTerm, UNTAGGED, wordTerm } from "../lib/tacks/tag-query";
+import { isMarkedTerm, siteOf, siteTerm, UNTAGGED, wordTerm } from "../lib/tacks/tag-query";
 import { sanitizeTag } from "../lib/tacks/tags";
 import SearchSummary from "./search-summary";
 
@@ -65,6 +65,17 @@ function typedWord(search: TagSearch, typed: string): string | null {
         return null;
     }
     const term = wordTerm(word);
+    return allTags(search).includes(term) ? null : term;
+}
+
+// What's typed, as a site to search; null when it isn't a domain (or an address on one), or is in the
+// search. The mark `site:` may be there already.
+function typedSite(search: TagSearch, typed: string): string | null {
+    const site = siteOf(typed.trim());
+    if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(site)) {
+        return null;
+    }
+    const term = siteTerm(site);
     return allTags(search).includes(term) ? null : term;
 }
 
@@ -132,12 +143,14 @@ export default function TagSearchInput({
     const root = useRef<HTMLDivElement | null>(null);
     const menuItems = useRef<Array<HTMLButtonElement | null>>([]);
 
+    const site = typedSite(value, typed);
     const word = typedWord(value, typed);
     const suggestions: Array<{ tag: string; note: number | string }> = [
         ...suggestTags(tags, value, typed).map(({ tag, count }) => ({ tag, note: count })),
         ...(offersUntagged(tags, value, typed)
             ? [{ tag: UNTAGGED, note: "tacks with no tags" }]
             : []),
+        ...(site ? [{ tag: site, note: "tacks from this site" }] : []),
         ...(word ? [{ tag: word, note: "in titles, urls and tags" }] : []),
     ];
 

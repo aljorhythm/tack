@@ -33,6 +33,7 @@ const SEARCHES = [
     ["testing -later", "tagged testing, but not later"],
     ["(testing | react) -later", "grouped"],
     ["word:practical", "with it anywhere in the title, url or tags"],
+    ["site:martinfowler.com", "from that site, or a subdomain of it"],
     ["is:untagged", "with no tags"],
     ['word:"domain driven"', "with those words side by side"],
 ];

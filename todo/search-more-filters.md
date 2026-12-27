@@ -2,13 +2,12 @@
 status: next
 ---
 
-# More filters in the search bar: when, from site
+# One more filter in the search bar: when
 
-Filters beside the tag pills, in the same bar and with the same look (a pill you can remove):
+A filter beside the tag pills, in the same bar and with the same look (a pill you can remove):
 
 -   **saved when:** this week, this month, a date range
--   **from site:** everything from one domain (e.g. martinfowler.com)
 
-Words (`word:practical`) and untagged (`is:untagged`) are done (product.md 2026-12-27). Do the
-others the same way: a marked term (`site:martinfowler.com`) that the query parser, the boxes and
-the field treat like a tag.
+Words (`word:practical`), sites (`site:martinfowler.com`) and untagged (`is:untagged`) are done
+(product.md 2026-12-27). Do this one the same way: a marked term that the query parser, the boxes
+and the field treat like a tag.

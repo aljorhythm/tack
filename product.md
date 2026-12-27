@@ -10,6 +10,22 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### `site:` finds the tacks from a site (2026-12-27)
+
+`site:martinfowler.com` finds tacks whose url is on that site or a subdomain of it, whatever the
+port. It combines like a tag: and, or, not, groups. An address does too: `www.` and everything after
+the site are dropped. In the field, typing a domain offers its site, above the same text as a word.
+
+-   **Why:** you remember where you read something. A word (`word:martinfowler.com`) also finds
+    links that only mention the site in their address or title.
+-   **Subdomains are included,** so `site:python.org` finds docs.python.org; `site:docs.python.org`
+    finds only that one.
+-   **Enter on a domain still searches the word,** as for anything typed that isn't your tag: it
+    finds the site's tacks too, and it's one rule to remember.
+-   **Quotes:** a tag that itself starts with `site:` is searched for in quotes (`"site:x"`).
+-   **Not yet:** a site from part of its name (`martinfowler`). The field knows your tags, not the
+    sites you've saved from; a word finds it meanwhile.
+
 ### `is:untagged` finds the tacks with no tags (2026-12-27)
 
 It works like a word or a tag: a pill in the field, combined with and, or, not (`-is:untagged` is

@@ -187,6 +187,25 @@ test.describe("search with and/or pills", () => {
         await expect(page.locator(".profile-summary")).toContainText("showing 0 of 2");
     });
 
+    test("find the tacks from a site by typing its domain", async ({ browser }) => {
+        const own = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const [wanted, other] = [invalidUrl(), invalidUrl()];
+        await createTack(own.context.request, { inputString: wanted });
+        await createTack(own.context.request, { inputString: other });
+        const site = new URL(wanted).host;
+        const page = await own.context.newPage();
+        await page.goto(`/profile/${own.username}`);
+        await expect(shownUrls(page)).toHaveCount(2);
+
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").fill(site);
+        await page.locator("nav .suggestion-tag", { hasText: `site:${site}` }).click();
+        await expect.poll(() => shownPills(page)).toEqual([`site:${site}`]);
+        await page.locator("nav").getByRole("button", { name: "search", exact: true }).click();
+        await expect(page).toHaveURL(/\?query=site(:|%3A)/);
+        await expect(shownUrls(page)).toHaveCount(1);
+        expect(await shownHrefs(page)).toEqual(lower(wanted));
+    });
+
     test("a pill's menu excludes it", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}?query=testing react`);

@@ -8,6 +8,11 @@ function tagsOf(parts: TagQuery[]): string[] {
     return parts.flatMap((part) => (part.kind === "tag" ? [part.tag] : []));
 }
 
+// Text to find as it is: its characters mean nothing to the pattern.
+function literally(text: string): string {
+    return text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+}
+
 // The MongoDB filter for the tacks a tag query finds. No query (empty, or only operators) finds
 // nothing, as an empty search always has.
 export function tagQueryFilter(query: TagQuery | null): TagFilter {
@@ -20,10 +25,14 @@ export function tagQueryFilter(query: TagQuery | null): TagFilter {
         case "untagged":
             return { tags: { $size: 0 } };
         case "word": {
-            // taken literally: its characters mean nothing to the pattern
-            const $regex = query.word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
-            const anywhere = { $regex, $options: "i" };
+            const anywhere = { $regex: literally(query.word), $options: "i" };
             return { $or: [{ title: anywhere }, { url: anywhere }, { tags: anywhere }] };
+        }
+        case "site": {
+            // the url's host: this one, or one that ends in a dot and this one (a subdomain)
+            const before = "^[a-z][a-z0-9+.-]*://([^/?#]*[.@])?";
+            const after = "\\.?(:[0-9]*)?([/?#]|$)";
+            return { url: { $regex: before + literally(query.host) + after, $options: "i" } };
         }
         case "not":
             return { $nor: [tagQueryFilter(query.of)] };

@@ -224,3 +224,52 @@ describe("tacks with no tags: is:untagged", () => {
         },
     );
 });
+
+describe("tacks from a site: site:martinfowler.com", () => {
+    const site = (host: string) => ({ kind: "site", host });
+
+    test.each([
+        "site:martinfowler.com",
+        "SITE:MartinFowler.com",
+        "site:www.martinfowler.com",
+        "site:https://martinfowler.com/bliki/?a=b#c",
+        "site:martinfowler.com:8080/bliki",
+        "site:martinfowler.com.",
+    ])("%s is the site alone", (query) => {
+        expect(parseTagQuery(query)).toEqual(site("martinfowler.com"));
+    });
+
+    test("a subdomain stays, and so does a www that is the name itself", () => {
+        expect(parseTagQuery("site:docs.python.org")).toEqual(site("docs.python.org"));
+        expect(parseTagQuery("site:www.com")).toEqual(site("www.com"));
+    });
+
+    test("combines with tags like a tag does", () => {
+        expect(parseTagQuery("later (site:a.com | site:b.com) -site:c.com")).toEqual({
+            kind: "and",
+            of: [
+                { kind: "tag", tag: "later" },
+                { kind: "or", of: [site("a.com"), site("b.com")] },
+                { kind: "not", of: site("c.com") },
+            ],
+        });
+    });
+
+    test.each(["site:", "site:https://", "site:a%b", "site:a'b"])(
+        "%s is no site, so it asks for nothing",
+        (query) => {
+            expect(parseTagQuery(query)).toBeNull();
+        },
+    );
+
+    test("quoted, it's a tag with that name", () => {
+        expect(parseTagQuery('"site:a.com"')).toEqual({ kind: "tag", tag: "site:a.com" });
+    });
+
+    test.each(["site:a.com", "-site:a.com", '"site:a.com"', "later | site:a.com"])(
+        "%s comes back as it was",
+        (query) => {
+            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+        },
+    );
+});

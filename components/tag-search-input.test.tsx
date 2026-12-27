@@ -122,6 +122,29 @@ describe("TagSearchInput", () => {
         expect(suggested()).toEqual(["testing", "react", "later", "playwright"]);
     });
 
+    test("a domain can be searched as a site, above the word, and once", () => {
+        const { rendered, field, search, suggested } = setup();
+        fireEvent.change(field, { target: { value: "www.MartinFowler.com/bliki" } });
+        expect(suggested()).toEqual(["site:martinfowler.com", "word:www.martinfowler.com/bliki"]);
+        fireEvent.change(field, { target: { value: "site:martinfowler.com" } });
+        expect(suggested()).toEqual(["site:martinfowler.com"]);
+        fireEvent.click(
+            rendered.getByRole("button", { name: "Add site:martinfowler.com with or" }),
+        );
+        expect(search()).toEqual({ boxes: [["site:martinfowler.com"]], without: [] });
+        fireEvent.change(field, { target: { value: "martinfowler.com" } });
+        expect(suggested()).toEqual(["word:martinfowler.com"]);
+    });
+
+    test.each(["zzz", "1.5", "zzz.", "#a.com", "a.com b.com", "word:a.com"])(
+        "%s isn't offered as a site",
+        (typed) => {
+            const { field, suggested } = setup();
+            fireEvent.change(field, { target: { value: typed } });
+            expect(suggested().filter((term) => term?.startsWith("site:"))).toEqual([]);
+        },
+    );
+
     test("the arrow keys reach the word, and it isn't offered twice", () => {
         const { field, search, suggested } = setup();
         fireEvent.change(field, { target: { value: "zzz" } });
