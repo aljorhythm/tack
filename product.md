@@ -10,6 +10,19 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### `is:untagged` finds the tacks with no tags (2026-12-27)
+
+It works like a word or a tag: a pill in the field, combined with and, or, not (`-is:untagged` is
+every tack that has a tag). The field offers it under your tags when you click it, and when you type
+the start of "untagged"; a tag of yours that matches what's typed still comes first.
+
+-   **Why:** a tack without tags is hard to find again, and there was no way to list them to tidy
+    up.
+-   **`is:`** can hold other states of a tack later. Anything else after it is still a tag, and a
+    tag named `is:untagged` is searched for in quotes.
+-   **Rejected:** a row for it in the tag sidebar (it isn't a tag, and it needs a count of its own
+    on every profile; later, if the field isn't enough).
+
 ### Search finds words too, in titles, urls and tags (2026-12-27)
 
 `word:practical` finds tacks with "practical" anywhere in their title, url or tags: any case, and

@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { useEffect, useRef } from "react";
 import type { PopularTag } from "../lib/tacks/tack";
 import type { TagQuery } from "../lib/tacks/tag-query";
-import { isWordTerm, parseTagQuery } from "../lib/tacks/tag-query";
+import { isMarkedTerm, parseTagQuery } from "../lib/tacks/tag-query";
 import { allTags, removeTag, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
 
 export type SidebarTag = PopularTag & {
@@ -21,6 +21,7 @@ function wantedTags(query: TagQuery, negated = false): string[] {
         case "tag":
             return negated ? [] : [query.tag];
         case "word":
+        case "untagged":
             return [];
         case "not":
             return wantedTags(query.of, !negated);
@@ -43,7 +44,7 @@ export function sidebarTags(counted: PopularTag[], query: string | null): Sideba
     const parsed = parseTagQuery(query ?? "");
     const wanted = search === null && parsed !== null ? wantedTags(parsed) : [];
     const inQuery = new Set(
-        search === null ? wanted : allTags(search).filter((term) => !isWordTerm(term)),
+        search === null ? wanted : allTags(search).filter((term) => !isMarkedTerm(term)),
     );
     const missing = [...inQuery].filter((tag) => !counted.some((t) => t.tag === tag));
     return [...counted, ...missing.map((tag) => ({ tag, count: 0 }))]

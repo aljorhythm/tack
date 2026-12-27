@@ -256,3 +256,18 @@ describe("words in a search", () => {
         expect(searchFromQuery('-"word:x"')).toBeNull();
     });
 });
+
+describe("untagged in a search", () => {
+    test("it's in a box like a tag, and comes back exactly", () => {
+        expect(searchFromQuery("is:untagged word:a")).toEqual(
+            search([["is:untagged"], ["word:a"]]),
+        );
+        expect(searchQuery(search([["is:untagged"]], ["word:a"]))).toBe("is:untagged -word:a");
+        expect(searchQuery(search([], ["is:untagged"]))).toBe("-is:untagged");
+    });
+
+    test("typed, it's added like a tag; a tag with that name is shown as text", () => {
+        expect(addTag(emptySearch(), "IS:untagged", "and")).toEqual(search([["is:untagged"]]));
+        expect(searchFromQuery('"is:untagged"')).toBeNull();
+    });
+});

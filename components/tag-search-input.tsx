@@ -14,7 +14,7 @@ import {
     removeTag,
     splitBox,
 } from "../lib/tacks/tag-boxes";
-import { isWordTerm, wordTerm } from "../lib/tacks/tag-query";
+import { isMarkedTerm, UNTAGGED, wordTerm } from "../lib/tacks/tag-query";
 import { sanitizeTag } from "../lib/tacks/tags";
 import SearchSummary from "./search-summary";
 
@@ -45,11 +45,23 @@ export function suggestTags(tags: PopularTag[], search: TagSearch, typed: string
     return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
 }
 
+// Whether to offer tacks with no tags: under your tags when nothing's typed, else when it's the start
+// of "untagged" (three letters or more: fewer could be anything).
+function offersUntagged(tags: PopularTag[], search: TagSearch, typed: string): boolean {
+    const start = typed.trim().toLowerCase();
+    if (allTags(search).includes(UNTAGGED)) {
+        return false;
+    }
+    return start === ""
+        ? tags.length > 0
+        : start.length > 2 && ["untagged", UNTAGGED].some((name) => name.startsWith(start));
+}
+
 // What's typed, to search for anywhere in titles, urls and tags; null when it's already marked as a
 // word or a tag (#), has several words, or is in the search.
 function typedWord(search: TagSearch, typed: string): string | null {
     const word = typed.trim().toLowerCase();
-    if (!word || /^#|["\s]/.test(word) || isWordTerm(word)) {
+    if (!word || /^#|["\s]/.test(word) || isMarkedTerm(word)) {
         return null;
     }
     const term = wordTerm(word);
@@ -58,7 +70,7 @@ function typedWord(search: TagSearch, typed: string): string | null {
 
 // What a typed word means: the tag with exactly that name, or else the first suggestion (so `arch` +
 // Enter finds architecture, not a tag named arch). None of your tags match, or they haven't loaded?
-// Then it's a word to find in titles, urls and tags.
+// Then it's the start of "untagged", or a word to find in titles, urls and tags.
 export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: string): string {
     const term = sanitizeTag(typed.trim());
     if (!term || term.includes(" ")) {
@@ -67,7 +79,11 @@ export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: strin
     if (tags.some(({ tag }) => tag === term)) {
         return term;
     }
-    return suggestTags(tags, search, term)[0]?.tag ?? typedWord(search, typed) ?? typed;
+    const [suggested] = suggestTags(tags, search, term);
+    if (suggested) {
+        return suggested.tag;
+    }
+    return offersUntagged(tags, search, typed) ? UNTAGGED : typedWord(search, typed) ?? typed;
 }
 
 function CloseIcon() {
@@ -119,6 +135,9 @@ export default function TagSearchInput({
     const word = typedWord(value, typed);
     const suggestions: Array<{ tag: string; note: number | string }> = [
         ...suggestTags(tags, value, typed).map(({ tag, count }) => ({ tag, note: count })),
+        ...(offersUntagged(tags, value, typed)
+            ? [{ tag: UNTAGGED, note: "tacks with no tags" }]
+            : []),
         ...(word ? [{ tag: word, note: "in titles, urls and tags" }] : []),
     ];
 
@@ -399,7 +418,8 @@ export default function TagSearchInput({
                     ) : suggestions.length > 0 ? (
                         <ul
                             aria-label="Suggested tags"
-                            className="suggestions max-h-72 overflow-y-auto p-1"
+                            // nine rows: eight tags and is:untagged, in sight without scrolling
+                            className="suggestions max-h-[21rem] overflow-y-auto p-1"
                         >
                             {suggestions.map(({ tag, note }, index) => (
                                 <li
@@ -423,7 +443,7 @@ export default function TagSearchInput({
                                             className={classNames(
                                                 "shrink-0 font-mono text-xs tabular-nums text-zinc-500",
                                                 // a phone has room for the word or for this
-                                                { "hidden md:inline": tag === word },
+                                                { "hidden md:inline": isMarkedTerm(tag) },
                                             )}
                                         >
                                             {note}

@@ -196,3 +196,31 @@ describe("words: word:practical", () => {
         },
     );
 });
+
+describe("tacks with no tags: is:untagged", () => {
+    const untagged = { kind: "untagged" };
+
+    test("in any case, and combined like a tag", () => {
+        expect(parseTagQuery("is:untagged")).toEqual(untagged);
+        expect(parseTagQuery("IS:Untagged")).toEqual(untagged);
+        expect(parseTagQuery("later | is:untagged word:a")).toEqual({
+            kind: "or",
+            of: [
+                { kind: "tag", tag: "later" },
+                { kind: "and", of: [untagged, { kind: "word", word: "a" }] },
+            ],
+        });
+    });
+
+    test("quoted, or anything else after is:, it's a tag", () => {
+        expect(parseTagQuery('"is:untagged"')).toEqual({ kind: "tag", tag: "is:untagged" });
+        expect(parseTagQuery("is:unread")).toEqual({ kind: "tag", tag: "is:unread" });
+    });
+
+    test.each(["is:untagged", "-is:untagged", '"is:untagged"', "later | is:untagged"])(
+        "%s comes back as it was",
+        (query) => {
+            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+        },
+    );
+});

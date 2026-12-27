@@ -64,6 +64,18 @@ describe("suggestTags() and resolveTyped()", () => {
         expect(resolveTyped([], emptySearch(), "zzz")).toBe("word:zzz");
     });
 
+    test("typing the start of untagged finds tacks with no tags, unless one of your tags matches", () => {
+        expect(resolveTyped(tags, emptySearch(), "Unt")).toBe("is:untagged");
+        expect(resolveTyped(tags, emptySearch(), "is:u")).toBe("is:untagged");
+        expect(resolveTyped([{ tag: "until", count: 1 }], emptySearch(), "unt")).toBe("until");
+        // too short to mean it
+        expect(resolveTyped(tags, emptySearch(), "un")).toBe("word:un");
+        // in the search already
+        const search = { boxes: [["is:untagged"]], without: [] };
+        expect(resolveTyped(tags, search, "untagged")).toBe("word:untagged");
+        expect(resolveTyped(tags, search, "is:untagged")).toBe("is:untagged");
+    });
+
     test("with a # first it stays a tag", () => {
         expect(resolveTyped(tags, emptySearch(), "#zzz")).toBe("#zzz");
         expect(resolveTyped([], emptySearch(), "#zzz")).toBe("#zzz");
@@ -74,7 +86,7 @@ describe("TagSearchInput", () => {
     test("arrow keys move through the suggestions, and Enter adds the one picked", () => {
         const { field, search, suggested } = setup();
         fireEvent.click(field);
-        expect(suggested()).toEqual(["testing", "react", "later", "playwright"]);
+        expect(suggested()).toEqual(["testing", "react", "later", "playwright", "is:untagged"]);
         fireEvent.keyDown(field, { key: "ArrowDown" });
         fireEvent.keyDown(field, { key: "ArrowDown" });
         fireEvent.keyDown(field, { key: "ArrowUp" });
@@ -98,6 +110,16 @@ describe("TagSearchInput", () => {
         expect(suggested()).toEqual(["testing", "word:test"]);
         fireEvent.click(rendered.getByRole("button", { name: "Add word:test with not" }));
         expect(search()).toEqual({ boxes: [], without: ["word:test"] });
+    });
+
+    test("tacks with no tags are offered under your tags, and once", () => {
+        const { rendered, field, search, suggested } = setup();
+        fireEvent.change(field, { target: { value: "unta" } });
+        expect(suggested()).toEqual(["is:untagged", "word:unta"]);
+        fireEvent.click(rendered.getByRole("button", { name: "Add is:untagged with or" }));
+        expect(search()).toEqual({ boxes: [["is:untagged"]], without: [] });
+        fireEvent.click(field);
+        expect(suggested()).toEqual(["testing", "react", "later", "playwright"]);
     });
 
     test("the arrow keys reach the word, and it isn't offered twice", () => {

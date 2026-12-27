@@ -17,6 +17,8 @@ export function tagQueryFilter(query: TagQuery | null): TagFilter {
     switch (query.kind) {
         case "tag":
             return { tags: query.tag };
+        case "untagged":
+            return { tags: { $size: 0 } };
         case "word": {
             // taken literally: its characters mean nothing to the pattern
             const $regex = query.word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
