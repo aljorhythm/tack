@@ -14,9 +14,10 @@ const customJestConfig = {
     moduleDirectories: ["node_modules", "<rootDir>/"],
     testEnvironment: "jest-environment-jsdom",
     // jsdom picks bson's browser build, an ES module Jest can't load; the mongodb driver (6+)
-    // needs its Node build
+    // needs its Node build. The same goes for bcrypt.
     moduleNameMapper: {
         "^bson$": require.resolve("bson"),
+        "^@node-rs/bcrypt$": require.resolve("@node-rs/bcrypt"),
         "^better-auth(/.*)?$": "<rootDir>/test-helpers/better-auth-stub.ts",
     },
     modulePathIgnorePatterns: ["e2e-tests", "api-tests", "<rootDir>/.claude/"],
