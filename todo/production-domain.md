@@ -1,5 +1,6 @@
 ---
 status: next # now | next | later
+owner: Choose the domain, and buy it
 ---
 
 # tack on its own domain: buy one, and set it in Vercel
@@ -33,8 +34,9 @@ ever changes, and directories, sign-in screens and docs show tack's name, not Ve
 5.  **The old address keeps working.** `tack.vercel.app` redirects to the new domain, so saved
     links, API clients and Claude connectors added with the old URL aren't cut off. Check what a
     redirect does to each: a connector's sign-in is tied to the URL it was added with
-    ([mcp-server](mcp-server.md)), and an API client may not follow a redirect on a `POST`. If
-    either breaks, the old address goes on serving the API and only pages redirect.
+    ([ADR 0004](../docs/adr/0004-tack-is-its-own-oauth-server.md)), and an API client may not follow
+    a redirect on a `POST`. If either breaks, the old address goes on serving the API and only pages
+    redirect.
 6.  **Check production there:** the deploy's health check (`PROD_URL`), sign-in with Google, an API
     call with a key, and the connector added fresh in Claude.
 

@@ -21,3 +21,4 @@ scripts/post-merge.mts
 scripts/doc-check.mts
 scripts/docs-only.mts
 scripts/heavy.mts
+scripts/todo.mts

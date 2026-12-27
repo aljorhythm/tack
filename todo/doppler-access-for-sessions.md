@@ -1,5 +1,6 @@
 ---
 status: next
+owner: In Doppler, limit the prod config to the CI service token
 ---
 
 # Limit what an agent session's Doppler login can read
