@@ -128,7 +128,7 @@ function addReadingTools(server: McpServer, user: McpUser, ownOrigin: string | u
                     .string()
                     .optional()
                     .describe(
-                        'Tags, not free text. "testing react" is both, "testing | react" either, "testing -later" the first without the second, and parentheses group. word:practical finds a word, or part of one, anywhere in a title, url or tag, and combines like a tag; site:martinfowler.com finds tacks from that site and its subdomains, and is:untagged tacks with no tags. Leave it out for the newest tacks.',
+                        'Tags, not free text. "testing react" is both, "testing | react" either, "testing -later" the first without the second, and parentheses group. word:practical finds a word, or part of one, anywhere in a title, url or tag, and combines like a tag; site:martinfowler.com finds tacks from that site and its subdomains, saved:week or saved:month tacks saved in the last 7 or 30 days, saved:2026-11 (or a year, a day, or a range such as saved:2026-10..2026-11-15, in UTC) tacks saved then, and is:untagged tacks with no tags. Leave it out for the newest tacks.',
                     ),
                 limit: z
                     .number()

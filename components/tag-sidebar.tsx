@@ -22,6 +22,7 @@ function wantedTags(query: TagQuery, negated = false): string[] {
             return negated ? [] : [query.tag];
         case "word":
         case "site":
+        case "saved":
         case "untagged":
             return [];
         case "not":

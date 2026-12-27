@@ -293,3 +293,15 @@ describe("a site in a search", () => {
         expect(searchFromQuery('"site:a.com"')).toBeNull();
     });
 });
+
+describe("when a tack was saved, in a search", () => {
+    test("it's in a box like a tag, and comes back exactly", () => {
+        expect(searchFromQuery("later -saved:week")).toEqual(search([["later"]], ["saved:week"]));
+        expect(searchQuery(search([["saved:2026-10..2026-11"]]))).toBe("saved:2026-10..2026-11");
+    });
+
+    test("typed, it's added like a tag; a tag with that name is shown as text", () => {
+        expect(addTag(emptySearch(), "Saved:Week", "and")).toEqual(search([["saved:week"]]));
+        expect(searchFromQuery('"saved:week"')).toBeNull();
+    });
+});

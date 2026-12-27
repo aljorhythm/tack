@@ -1,5 +1,6 @@
 import type { Filter } from "mongodb";
 import type { DbTack } from "./tack-repository";
+import { savedRange } from "./saved-when";
 import type { TagQuery } from "./tag-query";
 
 type TagFilter = Filter<DbTack>;
@@ -14,8 +15,9 @@ function literally(text: string): string {
 }
 
 // The MongoDB filter for the tacks a tag query finds. No query (empty, or only operators) finds
-// nothing, as an empty search always has.
-export function tagQueryFilter(query: TagQuery | null): TagFilter {
+// nothing, as an empty search always has. The last 7 days are counted back from `now`.
+export function tagQueryFilter(query: TagQuery | null, now = new Date()): TagFilter {
+    const filterOf = (part: TagQuery) => tagQueryFilter(part, now);
     if (query === null) {
         return { tags: { $all: [] } };
     }
@@ -34,12 +36,16 @@ export function tagQueryFilter(query: TagQuery | null): TagFilter {
             const after = "\\.?(:[0-9]*)?([/?#]|$)";
             return { url: { $regex: before + literally(query.host) + after, $options: "i" } };
         }
+        case "saved": {
+            const { from, to } = savedRange(query.when, now);
+            return { created_at: { ...(from && { $gte: from }), ...(to && { $lt: to }) } };
+        }
         case "not":
-            return { $nor: [tagQueryFilter(query.of)] };
+            return { $nor: [filterOf(query.of)] };
         case "and": {
             // the plain tags in one $all, as a search for several tags always was
             const tags = tagsOf(query.of);
-            const others = query.of.filter((part) => part.kind !== "tag").map(tagQueryFilter);
+            const others = query.of.filter((part) => part.kind !== "tag").map(filterOf);
             const allTags: TagFilter[] =
                 tags.length === 0
                     ? []
@@ -50,7 +56,7 @@ export function tagQueryFilter(query: TagQuery | null): TagFilter {
             const tags = tagsOf(query.of);
             return tags.length === query.of.length
                 ? { tags: { $in: tags } }
-                : { $or: query.of.map(tagQueryFilter) };
+                : { $or: query.of.map(filterOf) };
         }
     }
 }

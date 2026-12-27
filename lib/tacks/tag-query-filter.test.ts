@@ -61,6 +61,24 @@ describe("tagQueryFilter()", () => {
         });
     });
 
+    test("saved is a time, counted back from now, wherever it is in the query", () => {
+        const now = new Date("2026-12-27T10:00:00Z");
+        const at = (query: string) => tagQueryFilter(parseTagQuery(query), now);
+        const lastWeek = { created_at: { $gte: new Date("2026-12-20T10:00:00Z") } };
+        expect(at("saved:week")).toEqual(lastWeek);
+        expect(at("a -saved:week")).toEqual({ $and: [{ tags: "a" }, { $nor: [lastWeek] }] });
+        expect(at("a | saved:week")).toEqual({ $or: [{ tags: "a" }, lastWeek] });
+        expect(at("saved:2026-11")).toEqual({
+            created_at: {
+                $gte: new Date("2026-11-01T00:00:00Z"),
+                $lt: new Date("2026-12-01T00:00:00Z"),
+            },
+        });
+        expect(at("saved:..2025")).toEqual({
+            created_at: { $lt: new Date("2026-01-01T00:00:00Z") },
+        });
+    });
+
     describe("a site is the host in the url", () => {
         const from = (site: string, url: string) => {
             const { url: pattern } = z

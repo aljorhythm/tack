@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
-import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { createTack, importTackFrom, invalidUrl } from "../test-helpers/tacks";
 import { testSites } from "../test-helpers/test-sites";
 
 // Search without syntax: tags are pills joined by "and"; clicking an "and" makes it "or" (a box:
@@ -185,6 +185,28 @@ test.describe("search with and/or pills", () => {
         await expect(page.locator(".tack .tag")).toHaveText(["later"]);
         await page.reload();
         await expect(page.locator(".profile-summary")).toContainText("showing 0 of 2");
+    });
+
+    test("find the tacks saved in the last 7 days", async ({ browser }) => {
+        const own = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const [recent, old] = [invalidUrl(), invalidUrl()];
+        await createTack(own.context.request, { inputString: `${recent} #reading` });
+        await importTackFrom(own.context.request, {
+            url: old,
+            tags: ["reading"],
+            savedAt: new Date("2020-05-31T12:00:00Z"),
+        });
+        const page = await own.context.newPage();
+        await page.goto(`/profile/${own.username}`);
+        await expect(shownUrls(page)).toHaveCount(2);
+
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").click();
+        await page.locator("nav .suggestion-tag", { hasText: "saved:week" }).click();
+        await expect.poll(() => shownPills(page)).toEqual(["saved:week"]);
+        await page.locator("nav").getByRole("button", { name: "search", exact: true }).click();
+        await expect(page).toHaveURL(/\?query=saved(:|%3A)week$/);
+        await expect(shownUrls(page)).toHaveCount(1);
+        expect(await shownHrefs(page)).toEqual(lower(recent));
     });
 
     test("find the tacks from a site by typing its domain", async ({ browser }) => {

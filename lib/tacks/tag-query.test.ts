@@ -273,3 +273,33 @@ describe("tacks from a site: site:martinfowler.com", () => {
         },
     );
 });
+
+describe("tacks saved at a time: saved:week", () => {
+    const saved = (when: string) => ({ kind: "saved", when });
+
+    test("in any case, and combined like a tag", () => {
+        expect(parseTagQuery("SAVED:Week")).toEqual(saved("week"));
+        expect(parseTagQuery("later (saved:2026-10..2026-11 | -saved:month)")).toEqual({
+            kind: "and",
+            of: [
+                { kind: "tag", tag: "later" },
+                {
+                    kind: "or",
+                    of: [saved("2026-10..2026-11"), { kind: "not", of: saved("month") }],
+                },
+            ],
+        });
+    });
+
+    test("quoted, or not a time after saved:, it's a tag", () => {
+        expect(parseTagQuery('"saved:week"')).toEqual({ kind: "tag", tag: "saved:week" });
+        expect(parseTagQuery("saved:weak")).toEqual({ kind: "tag", tag: "saved:weak" });
+    });
+
+    test.each(["saved:week", "-saved:2026-11", '"saved:week"', "saved:weak", "a | saved:2026.."])(
+        "%s comes back as it was",
+        (query) => {
+            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+        },
+    );
+});

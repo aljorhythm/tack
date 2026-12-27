@@ -1,8 +1,10 @@
+import { savedWhen } from "./saved-when";
 import { sanitizeTag } from "./tags";
 
 // A search over tags and words: `(a | b) c -later` is tacks tagged c, and a or b, and not later;
 // `word:practical` is tacks with that anywhere in their title, url or tags, `site:martinfowler.com`
-// tacks from that site, and `is:untagged` tacks with no tags.
+// tacks from that site, `saved:week` tacks saved in the last 7 days (lib/tacks/saved-when.ts), and
+// `is:untagged` tacks with no tags.
 //
 // Whitespace (or &) means and, | means or, - before a term or group means not, parentheses group,
 // and a double-quoted term is a literal tag (`word:"a b"` is one word). Not binds tighter than and,
@@ -12,6 +14,7 @@ type Term =
     | { kind: "tag"; tag: string }
     | { kind: "word"; word: string }
     | { kind: "site"; host: string }
+    | { kind: "saved"; when: string }
     | { kind: "untagged" };
 
 export type TagQuery =
@@ -27,6 +30,7 @@ const OPERATORS = ["(", ")", "|", "&"] as const;
 const TERM_END = /[\s()|&"]/;
 const WORD_MARK = "word:";
 const SITE_MARK = "site:";
+const SAVED_MARK = "saved:";
 // tacks with no tags, as a term
 export const UNTAGGED = "is:untagged";
 
@@ -68,9 +72,30 @@ export function siteOf(address: string): string {
     return /^[a-z0-9._:[\]-]+$/.test(site) ? site : "";
 }
 
+// When a tack was saved, as a term: `saved:week`.
+export function savedTerm(when: string): string {
+    return `${SAVED_MARK}${when}`;
+}
+
+// The time in some text, with or without `saved:` before it; null when it isn't one.
+export function savedOf(text: string): string | null {
+    return savedWhen(isSavedMarked(text) ? text.slice(SAVED_MARK.length) : text);
+}
+
+function isSavedMarked(term: string): boolean {
+    return term.toLowerCase().startsWith(SAVED_MARK);
+}
+
+// Anything else after `saved:` leaves it a tag: a mistyped time finds nothing, not everything.
+function isSavedTerm(term: string): boolean {
+    return isSavedMarked(term) && savedOf(term) !== null;
+}
+
 // Whether a term asks for something other than a tag.
 export function isMarkedTerm(term: string): boolean {
-    return isWordTerm(term) || isSiteTerm(term) || term.toLowerCase() === UNTAGGED;
+    return (
+        isWordTerm(term) || isSiteTerm(term) || isSavedTerm(term) || term.toLowerCase() === UNTAGGED
+    );
 }
 
 // What a term asks for; null when that's nothing (a lone #, `word:` or `site:`).
@@ -85,6 +110,10 @@ export function readTerm(term: string): Term | null {
     if (isSiteTerm(term)) {
         const host = siteOf(term);
         return host ? { kind: "site", host } : null;
+    }
+    const when = isSavedMarked(term) ? savedOf(term) : null;
+    if (when) {
+        return { kind: "saved", when };
     }
     const tag = sanitizeTag(term);
     return tag ? { kind: "tag", tag } : null;
@@ -197,6 +226,7 @@ function parse(tokens: Token[]): TagQuery | null {
             case "tag":
             case "word":
             case "site":
+            case "saved":
             case "untagged":
                 return token;
             case "(": {
@@ -242,6 +272,8 @@ export function tagQueryText(query: TagQuery): string {
             return UNTAGGED;
         case "site":
             return siteTerm(query.host);
+        case "saved":
+            return savedTerm(query.when);
         case "word":
             return wordTerm(TERM_END.test(query.word) ? `"${query.word}"` : query.word);
         case "not": {
