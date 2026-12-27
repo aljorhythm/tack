@@ -334,6 +334,32 @@ test.describe.serial("tacks api", async () => {
         expect(await found(`| ( -`)).toEqual([]);
     });
 
+    test("search finds words anywhere in a title, a url or a tag, in any case", async ({
+        request,
+    }) => {
+        const own = await signUp(request);
+        const [one, two] = testSites;
+        await createTack(request, { inputString: `${one.url} #later` }, own.token);
+        await createTack(request, { inputString: `${two.url} #practical` }, own.token);
+        const found = async (query: string) => {
+            const response = await request.get(`/api/tack/tacks`, {
+                params: { query },
+                headers: { token: own.token },
+            });
+            return (await jsonOf(response, TACKS)).map((tack) => tack.title).sort();
+        };
+        expect(await found("word:ONE.htm")).toEqual(["One"]);
+        expect(await found("word:wo.htm")).toEqual(["Two"]);
+        expect(await found("word:pract")).toEqual(["Two"]);
+        expect(await found("word:test-sites")).toEqual(["One", "Two"]);
+        expect(await found("word:test-sites -later")).toEqual(["Two"]);
+        expect(await found("later | word:wo.htm")).toEqual(["One", "Two"]);
+        // literally: a dot is a dot, and nothing else is a pattern
+        expect(await found("word:one.")).toEqual(["One"]);
+        expect(await found("word:o.e")).toEqual([]);
+        expect(await found('word:"("')).toEqual([]);
+    });
+
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {

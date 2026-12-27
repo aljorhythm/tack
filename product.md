@@ -10,6 +10,24 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### Search finds words too, in titles, urls and tags (2026-12-27)
+
+`word:practical` finds tacks with "practical" anywhere in their title, url or tags: any case, and
+part of a word is enough (`word:test` finds testing). It combines like a tag: and, or, not, groups.
+Quotes hold several words side by side (`word:"domain driven"`). In the field it needs no syntax:
+what you type is offered as a word under the tags it matches, and Enter on a word none of your tags
+match searches for it. A `#` first keeps it a tag.
+
+-   **Why:** you remember a word of the title, not always the tag. A search for a tag you don't have
+    could only find nothing, so nothing is lost by looking for the word instead.
+-   **Tags are included,** so a word finds everything about a subject, and a tag added a moment ago
+    is found before the field knows it.
+-   **The mark is `word:`:** the next filters (site, untagged, when) can work the same way. A tag
+    that itself starts with `word:` is searched for in quotes (`"word:x"`).
+-   **Rejected:** a plain `practical` in a query meaning tag or word (existing links would find
+    other tacks than they did); `title:` (it looks in urls and tags as well); a text index in the
+    database (it finds whole words only, and one person's tacks are few enough to look through).
+
 ### Claude signs in to tack by itself, and only for the MCP tools (2026-12-26)
 
 claude.ai can't send an API key, so it connects by signing in: a person adds `/api/mcp` as a

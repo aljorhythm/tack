@@ -14,10 +14,11 @@ import {
     removeTag,
     splitBox,
 } from "../lib/tacks/tag-boxes";
+import { isWordTerm, wordTerm } from "../lib/tacks/tag-query";
 import { sanitizeTag } from "../lib/tacks/tags";
 import SearchSummary from "./search-summary";
 
-// Search by tags without any syntax: each tag is a pill, and pills are joined by a small "and".
+// Search by tags and words without any syntax: each tag is a pill, and pills are joined by a small "and".
 // Clicking an "and" makes it "or" and puts both sides in one box ("either of these"); clicking an
 // "or" splits the box again. A pill's menu excludes it (without) or removes it. A new tag is "and",
 // so a plain search works as it always has.
@@ -44,8 +45,20 @@ export function suggestTags(tags: PopularTag[], search: TagSearch, typed: string
     return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
 }
 
-// What a typed word means: the tag with exactly that name, or else the first suggestion, or else
-// the word as typed (so `arch` + Enter finds architecture, not a tag named arch).
+// What's typed, to search for anywhere in titles, urls and tags; null when it's already marked as a
+// word or a tag (#), has several words, or is in the search.
+function typedWord(search: TagSearch, typed: string): string | null {
+    const word = typed.trim().toLowerCase();
+    if (!word || /^#|["\s]/.test(word) || isWordTerm(word)) {
+        return null;
+    }
+    const term = wordTerm(word);
+    return allTags(search).includes(term) ? null : term;
+}
+
+// What a typed word means: the tag with exactly that name, or else the first suggestion (so `arch` +
+// Enter finds architecture, not a tag named arch). None of your tags match? Then it's a word to find
+// in titles, urls and tags, unless your tags haven't loaded.
 export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: string): string {
     const term = sanitizeTag(typed.trim());
     if (!term || term.includes(" ")) {
@@ -54,7 +67,8 @@ export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: strin
     if (tags.some(({ tag }) => tag === term)) {
         return term;
     }
-    return suggestTags(tags, search, term)[0]?.tag ?? typed;
+    const suggested = suggestTags(tags, search, term)[0]?.tag;
+    return suggested ?? ((tags.length > 0 && typedWord(search, typed)) || typed);
 }
 
 function CloseIcon() {
@@ -103,7 +117,11 @@ export default function TagSearchInput({
     const root = useRef<HTMLDivElement | null>(null);
     const menuItems = useRef<Array<HTMLButtonElement | null>>([]);
 
-    const suggestions = suggestTags(tags, value, typed);
+    const word = typedWord(value, typed);
+    const suggestions: Array<{ tag: string; note: number | string }> = [
+        ...suggestTags(tags, value, typed).map(({ tag, count }) => ({ tag, note: count })),
+        ...(word ? [{ tag: word, note: "in titles, urls and tags" }] : []),
+    ];
 
     function add(tag: string, as: AddAs) {
         onChange(addTag(value, tag, as));
@@ -384,7 +402,7 @@ export default function TagSearchInput({
                             aria-label="Suggested tags"
                             className="suggestions max-h-72 overflow-y-auto p-1"
                         >
-                            {suggestions.map(({ tag, count }, index) => (
+                            {suggestions.map(({ tag, note }, index) => (
                                 <li
                                     key={tag}
                                     data-active={index === active ? "" : undefined}
@@ -402,8 +420,14 @@ export default function TagSearchInput({
                                         <span className="suggestion-tag truncate font-mono text-[13px]">
                                             {tag}
                                         </span>
-                                        <span className="shrink-0 font-mono text-xs tabular-nums text-zinc-500">
-                                            {count}
+                                        <span
+                                            className={classNames(
+                                                "shrink-0 font-mono text-xs tabular-nums text-zinc-500",
+                                                // a phone has room for the word or for this
+                                                { "hidden md:inline": tag === word },
+                                            )}
+                                        >
+                                            {note}
                                         </span>
                                     </button>
                                     {ADD_AS.map(({ as, label }) => (

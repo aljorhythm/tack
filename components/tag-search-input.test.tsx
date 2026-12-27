@@ -52,8 +52,17 @@ describe("suggestTags() and resolveTyped()", () => {
     test("a typed word is the tag with its name, else the first suggestion, else as typed", () => {
         expect(resolveTyped(tags, emptySearch(), "#React")).toBe("react");
         expect(resolveTyped(tags, emptySearch(), "test")).toBe("testing");
-        expect(resolveTyped(tags, emptySearch(), "zzz")).toBe("zzz");
         expect(resolveTyped(tags, emptySearch(), "")).toBe("");
+    });
+
+    test("a word none of your tags match is searched for in titles, urls and tags", () => {
+        expect(resolveTyped(tags, emptySearch(), "Practical")).toBe("word:practical");
+        expect(resolveTyped(tags, emptySearch(), "word:test")).toBe("word:test");
+    });
+
+    test("with a # first it stays a tag, and so does any word before your tags have loaded", () => {
+        expect(resolveTyped(tags, emptySearch(), "#zzz")).toBe("#zzz");
+        expect(resolveTyped([], emptySearch(), "zzz")).toBe("zzz");
     });
 });
 
@@ -77,6 +86,25 @@ describe("TagSearchInput", () => {
         fireEvent.change(field, { target: { value: "reac" } });
         fireEvent.keyDown(field, { key: "Enter" });
         expect(onSubmit).toHaveBeenCalledWith({ boxes: [["testing"], ["react"]], without: [] });
+    });
+
+    test("what's typed can be searched as a word, after the tags it matches", () => {
+        const { rendered, field, search, suggested } = setup();
+        fireEvent.change(field, { target: { value: "Test" } });
+        expect(suggested()).toEqual(["testing", "word:test"]);
+        fireEvent.click(rendered.getByRole("button", { name: "Add word:test with not" }));
+        expect(search()).toEqual({ boxes: [], without: ["word:test"] });
+    });
+
+    test("the arrow keys reach the word, and it isn't offered twice", () => {
+        const { field, search, suggested } = setup();
+        fireEvent.change(field, { target: { value: "zzz" } });
+        expect(suggested()).toEqual(["word:zzz"]);
+        fireEvent.keyDown(field, { key: "ArrowDown" });
+        fireEvent.keyDown(field, { key: "Enter" });
+        expect(search()).toEqual({ boxes: [["word:zzz"]], without: [] });
+        fireEvent.change(field, { target: { value: "zzz" } });
+        expect(suggested()).toEqual([]);
     });
 
     test("space or comma after a word adds it as a pill; with nothing typed, nothing", () => {

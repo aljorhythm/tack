@@ -1,21 +1,41 @@
 import { sanitizeTag } from "./tags";
 
-// A search over tags: `(a | b) c -later` is tacks tagged c, and a or b, and not later.
+// A search over tags and words: `(a | b) c -later` is tacks tagged c, and a or b, and not later;
+// `word:practical` is tacks with that anywhere in their title, url or tags.
 //
 // Whitespace (or &) means and, | means or, - before a term or group means not, parentheses group,
-// and a double-quoted term is a literal tag. Not binds tighter than and, and and than or. Parsing
+// and a double-quoted term is a literal tag (`word:"a b"` is one word). Not binds tighter than and, and and than or. Parsing
 // never fails: an unclosed parenthesis or quote closes at the end and a stray operator is ignored.
 export type TagQuery =
     | { kind: "tag"; tag: string }
+    | { kind: "word"; word: string }
     | { kind: "and"; of: TagQuery[] }
     | { kind: "or"; of: TagQuery[] }
     | { kind: "not"; of: TagQuery };
 
-type Token = { kind: "tag"; tag: string } | { kind: "(" | ")" | "|" | "&" | "-" };
+type Token =
+    | { kind: "tag"; tag: string }
+    | { kind: "word"; word: string }
+    | { kind: "(" | ")" | "|" | "&" | "-" };
 
 const OPERATORS = ["(", ")", "|", "&"] as const;
 // where a bare (unquoted) term ends
 const TERM_END = /[\s()|&"]/;
+const WORD_MARK = "word:";
+
+export function isWordTerm(term: string): boolean {
+    return term.toLowerCase().startsWith(WORD_MARK);
+}
+
+// A word to search for, as a term: `word:practical`.
+export function wordTerm(word: string): string {
+    return `${WORD_MARK}${word}`;
+}
+
+// The word in `word:Practical`, as it's matched: lowercase, single spaces. "" when there's none.
+export function wordOf(term: string): string {
+    return term.slice(WORD_MARK.length).replace(/\s+/g, " ").trim().toLowerCase();
+}
 
 function tokenize(query: string): Token[] {
     const tokens: Token[] = [];
@@ -46,8 +66,20 @@ function tokenize(query: string): Token[] {
             while (end < query.length && !TERM_END.test(query[end])) {
                 end++;
             }
-            const tag = sanitizeTag(query.slice(i, end));
-            tag && tokens.push({ kind: "tag", tag });
+            let term = query.slice(i, end);
+            if (term.toLowerCase() === WORD_MARK && query[end] === '"') {
+                const close = query.indexOf('"', end + 1);
+                const quoteEnd = close === -1 ? query.length : close;
+                term += query.slice(end + 1, quoteEnd);
+                end = quoteEnd + 1;
+            }
+            if (isWordTerm(term)) {
+                const word = wordOf(term);
+                word && tokens.push({ kind: "word", word });
+            } else {
+                const tag = sanitizeTag(term);
+                tag && tokens.push({ kind: "tag", tag });
+            }
             i = end;
         }
     }
@@ -108,13 +140,13 @@ function parse(tokens: Token[]): TagQuery | null {
             const of = parseNot();
             return of && { kind: "not", of };
         }
-        return parseGroupOrTag();
+        return parseGroupOrTerm();
     }
 
-    function parseGroupOrTag(): TagQuery | null {
+    function parseGroupOrTerm(): TagQuery | null {
         const token = tokens[at++];
-        if (token?.kind === "tag") {
-            return { kind: "tag", tag: token.tag };
+        if (token?.kind === "tag" || token?.kind === "word") {
+            return token;
         }
         if (token?.kind === "(") {
             const group = parseOr();
@@ -144,7 +176,7 @@ export function parseTagQuery(query: string): TagQuery | null {
 }
 
 function tagText(tag: string): string {
-    return TERM_END.test(tag) || tag.startsWith("-") ? `"${tag}"` : tag;
+    return TERM_END.test(tag) || tag.startsWith("-") || isWordTerm(tag) ? `"${tag}"` : tag;
 }
 
 // The query as canonical text, with parentheses only where they're needed: parsing it gives the
@@ -153,9 +185,11 @@ export function tagQueryText(query: TagQuery): string {
     switch (query.kind) {
         case "tag":
             return tagText(query.tag);
+        case "word":
+            return wordTerm(TERM_END.test(query.word) ? `"${query.word}"` : query.word);
         case "not": {
             const of = tagQueryText(query.of);
-            return query.of.kind === "tag" || query.of.kind === "not" ? `-${of}` : `-(${of})`;
+            return query.of.kind === "and" || query.of.kind === "or" ? `-(${of})` : `-${of}`;
         }
         case "and":
             return query.of
