@@ -1,3 +1,4 @@
+import * as z from "zod";
 /**
  * @jest-environment node
  */
@@ -57,6 +58,45 @@ describe("tagQueryFilter()", () => {
         const cpp = { $regex: "c\\+\\+", $options: "i" };
         expect(filterOf("word:c++")).toEqual({
             $or: [{ title: cpp }, { url: cpp }, { tags: cpp }],
+        });
+    });
+
+    describe("a site is the host in the url", () => {
+        const from = (site: string, url: string) => {
+            const { url: pattern } = z
+                .object({ url: z.object({ $regex: z.string(), $options: z.string() }) })
+                .parse(filterOf(`site:${site}`));
+            return new RegExp(pattern.$regex, pattern.$options).test(url);
+        };
+
+        test.each([
+            "https://martinfowler.com",
+            "http://martinfowler.com/bliki/",
+            "https://MartinFowler.com?a=b",
+            "https://martinfowler.com#top",
+            "https://www.martinfowler.com/",
+            "https://old.blog.martinfowler.com/x",
+            "https://martinfowler.com:8080/x",
+            "https://me@martinfowler.com/x",
+        ])("%s is from martinfowler.com", (url) => {
+            expect(from("martinfowler.com", url)).toBe(true);
+        });
+
+        test.each([
+            "https://notmartinfowler.com/",
+            "https://martinfowler.com.example.org/",
+            "https://martinfowlerxcom/",
+            "https://example.org/martinfowler.com/",
+            "https://example.org/?from=https://martinfowler.com/",
+            "https://example.org/#.martinfowler.com/",
+            "https://martinfowler.com@example.org/",
+        ])("%s isn't", (url) => {
+            expect(from("martinfowler.com", url)).toBe(false);
+        });
+
+        test("a subdomain finds only itself", () => {
+            expect(from("docs.python.org", "https://docs.python.org/3/")).toBe(true);
+            expect(from("docs.python.org", "https://python.org/")).toBe(false);
         });
     });
 });

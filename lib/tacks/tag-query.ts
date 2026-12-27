@@ -1,14 +1,18 @@
 import { sanitizeTag } from "./tags";
 
 // A search over tags and words: `(a | b) c -later` is tacks tagged c, and a or b, and not later;
-// `word:practical` is tacks with that anywhere in their title, url or tags, and `is:untagged` tacks
-// with no tags.
+// `word:practical` is tacks with that anywhere in their title, url or tags, `site:martinfowler.com`
+// tacks from that site, and `is:untagged` tacks with no tags.
 //
 // Whitespace (or &) means and, | means or, - before a term or group means not, parentheses group,
 // and a double-quoted term is a literal tag (`word:"a b"` is one word). Not binds tighter than and,
 // and and than or. Parsing never fails: an unclosed parenthesis or quote closes at the end and a
 // stray operator is ignored.
-type Term = { kind: "tag"; tag: string } | { kind: "word"; word: string } | { kind: "untagged" };
+type Term =
+    | { kind: "tag"; tag: string }
+    | { kind: "word"; word: string }
+    | { kind: "site"; host: string }
+    | { kind: "untagged" };
 
 export type TagQuery =
     | Term
@@ -22,6 +26,7 @@ const OPERATORS = ["(", ")", "|", "&"] as const;
 // where a bare (unquoted) term ends
 const TERM_END = /[\s()|&"]/;
 const WORD_MARK = "word:";
+const SITE_MARK = "site:";
 // tacks with no tags, as a term
 export const UNTAGGED = "is:untagged";
 
@@ -39,12 +44,36 @@ export function wordOf(term: string): string {
     return term.slice(WORD_MARK.length).replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-// Whether a term asks for something other than a tag.
-export function isMarkedTerm(term: string): boolean {
-    return isWordTerm(term) || term.toLowerCase() === UNTAGGED;
+export function isSiteTerm(term: string): boolean {
+    return term.toLowerCase().startsWith(SITE_MARK);
 }
 
-// What a term asks for; null when that's nothing (a lone # or `word:`).
+// A site to search for, as a term: `site:martinfowler.com`.
+export function siteTerm(host: string): string {
+    return `${SITE_MARK}${host}`;
+}
+
+// The site in an address, with or without `site:` or a scheme before it: its host, lowercase, without
+// a www. or a port. "" when there's none.
+export function siteOf(address: string): string {
+    const text = isSiteTerm(address) ? address.slice(SITE_MARK.length) : address;
+    let host: string;
+    try {
+        host = new URL(`http://${text.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")}`).hostname;
+    } catch {
+        return "";
+    }
+    const site = host.replace(/\.$/, "").replace(/^www\.(?=.*\.)/, "");
+    // a url's host can hold more, such as a parenthesis, which would end the term in a query
+    return /^[a-z0-9._:[\]-]+$/.test(site) ? site : "";
+}
+
+// Whether a term asks for something other than a tag.
+export function isMarkedTerm(term: string): boolean {
+    return isWordTerm(term) || isSiteTerm(term) || term.toLowerCase() === UNTAGGED;
+}
+
+// What a term asks for; null when that's nothing (a lone #, `word:` or `site:`).
 export function readTerm(term: string): Term | null {
     if (term.toLowerCase() === UNTAGGED) {
         return { kind: "untagged" };
@@ -52,6 +81,10 @@ export function readTerm(term: string): Term | null {
     if (isWordTerm(term)) {
         const word = wordOf(term);
         return word ? { kind: "word", word } : null;
+    }
+    if (isSiteTerm(term)) {
+        const host = siteOf(term);
+        return host ? { kind: "site", host } : null;
     }
     const tag = sanitizeTag(term);
     return tag ? { kind: "tag", tag } : null;
@@ -160,17 +193,22 @@ function parse(tokens: Token[]): TagQuery | null {
 
     function parseGroupOrTerm(): TagQuery | null {
         const token = tokens[at++];
-        if (token?.kind === "tag" || token?.kind === "word" || token?.kind === "untagged") {
-            return token;
-        }
-        if (token?.kind === "(") {
-            const group = parseOr();
-            if (peek() === ")") {
-                at++;
+        switch (token?.kind) {
+            case "tag":
+            case "word":
+            case "site":
+            case "untagged":
+                return token;
+            case "(": {
+                const group = parseOr();
+                if (peek() === ")") {
+                    at++;
+                }
+                return group;
             }
-            return group;
+            default:
+                return null;
         }
-        return null;
     }
 
     // a stray ) ends a top-level or early: skip it and go on, and-ing the pieces
@@ -202,6 +240,8 @@ export function tagQueryText(query: TagQuery): string {
             return tagText(query.tag);
         case "untagged":
             return UNTAGGED;
+        case "site":
+            return siteTerm(query.host);
         case "word":
             return wordTerm(TERM_END.test(query.word) ? `"${query.word}"` : query.word);
         case "not": {

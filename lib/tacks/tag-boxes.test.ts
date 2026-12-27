@@ -271,3 +271,25 @@ describe("untagged in a search", () => {
         expect(searchFromQuery('"is:untagged"')).toBeNull();
     });
 });
+
+describe("a site in a search", () => {
+    test("it's in a box like a tag, and comes back exactly", () => {
+        expect(searchFromQuery("later site:a.com")).toEqual(search([["later"], ["site:a.com"]]));
+        expect(searchQuery(search([["site:a.com", "later"]], ["site:b.com"]))).toBe(
+            "(site:a.com | later) -site:b.com",
+        );
+    });
+
+    test("typed or pasted, it's added as the site alone; no site, nothing", () => {
+        expect(addTag(emptySearch(), "site:https://www.A.com/b later", "and")).toEqual(
+            search([["site:a.com"], ["later"]]),
+        );
+        expect(addTag(emptySearch(), "site:", "and")).toEqual(emptySearch());
+        // characters that would end the term in a query
+        expect(addTag(emptySearch(), 'site:a(b site:a"b', "and")).toEqual(emptySearch());
+    });
+
+    test("a tag with that name is shown as text", () => {
+        expect(searchFromQuery('"site:a.com"')).toBeNull();
+    });
+});

@@ -378,6 +378,32 @@ test.describe.serial("tacks api", async () => {
         expect(await found("is:untagged word:two.htm")).toEqual([]);
     });
 
+    test("search finds the tacks from a site and its subdomains", async ({ request }) => {
+        const own = await signUp(request);
+        const [site, other] = [new URL(invalidUrl()).host, new URL(invalidUrl()).host];
+        const saved = [
+            `https://${site}/a`,
+            `https://blog.${site}/b`,
+            `https://${other}/${site}/c`,
+            `https://not${site}/d`,
+        ];
+        for (const url of saved) {
+            await createTack(request, { inputString: `${url} #reading` }, own.token);
+        }
+        const found = async (query: string) => {
+            const response = await request.get(`/api/tack/tacks`, {
+                params: { query },
+                headers: { token: own.token },
+            });
+            return (await jsonOf(response, TACKS)).map((tack) => tack.url).sort();
+        };
+        const [a, b, c, d] = saved;
+        expect(await found(`site:${site}`)).toEqual([a, b].sort());
+        expect(await found(`site:https://www.${site}/any`)).toEqual([a, b].sort());
+        expect(await found(`reading -site:${site}`)).toEqual([c, d].sort());
+        expect(await found(`site:blog.${site} | site:${other}`)).toEqual([b, c].sort());
+    });
+
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {
