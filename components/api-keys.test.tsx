@@ -3,6 +3,7 @@ import api from "../lib/client/api";
 import type { ApiKey } from "../lib/identity/api-key";
 import { elementOf } from "../test-helpers/testing-library";
 import ApiKeys from "./api-keys";
+import { present } from "../test-helpers/present";
 
 const script: ApiKey = {
     id: "k1",
@@ -139,7 +140,7 @@ describe("ApiKeys", () => {
         jest.spyOn(api, "revokeApiKey").mockResolvedValue();
         const confirm = jest.spyOn(window, "confirm").mockReturnValue(false);
         const rendered = render(<ApiKeys keys={[script, agent]} />);
-        const revoke = within(rendered.getAllByRole("listitem")[0]).getByRole("button", {
+        const revoke = within(present(rendered.getAllByRole("listitem")[0])).getByRole("button", {
             name: "Revoke my script",
         });
 

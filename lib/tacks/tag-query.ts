@@ -123,7 +123,7 @@ function tokenize(query: string): Token[] {
     const tokens: Token[] = [];
     let i = 0;
     while (i < query.length) {
-        const char = query[i];
+        const char = query.charAt(i);
         const operator = OPERATORS.find((op) => op === char);
         if (/\s/.test(char)) {
             i++;
@@ -145,7 +145,7 @@ function tokenize(query: string): Token[] {
             i++;
         } else {
             let end = i;
-            while (end < query.length && !TERM_END.test(query[end])) {
+            while (end < query.length && !TERM_END.test(query.charAt(end))) {
                 end++;
             }
             let term = query.slice(i, end);
@@ -165,7 +165,7 @@ function tokenize(query: string): Token[] {
 
 // An and or or of some parts: nested ones of the same kind flattened, repeats dropped, and none
 // or one part collapsed.
-function combine(kind: "and" | "or", parts: TagQuery[]): TagQuery | null {
+export function combine(kind: "and" | "or", parts: TagQuery[]): TagQuery | null {
     const of: TagQuery[] = [];
     const seen = new Set<string>();
     for (const part of parts.flatMap((p) => (p.kind === kind ? p.of : [p]))) {
@@ -175,10 +175,11 @@ function combine(kind: "and" | "or", parts: TagQuery[]): TagQuery | null {
             of.push(part);
         }
     }
-    if (of.length === 0) {
+    const [only, ...more] = of;
+    if (!only) {
         return null;
     }
-    return of.length === 1 ? of[0] : { kind, of };
+    return more.length === 0 ? only : { kind, of };
 }
 
 function parse(tokens: Token[]): TagQuery | null {
@@ -205,39 +206,41 @@ function parse(tokens: Token[]): TagQuery | null {
                 at++;
                 continue;
             }
-            const part = parseNot();
+            const part = parsePart();
             part && parts.push(part);
         }
         return combine("and", parts);
     }
 
-    function parseNot(): TagQuery | null {
-        if (peek() === "-") {
-            at++;
-            const of = parseNot();
-            return of && { kind: "not", of };
-        }
-        return parseGroupOrTerm();
-    }
-
-    function parseGroupOrTerm(): TagQuery | null {
-        const token = tokens[at++];
+    // a term or a group, with any nots before it
+    function parsePart(): TagQuery | null {
+        const token = tokens[at];
         switch (token?.kind) {
             case "tag":
             case "word":
             case "site":
             case "saved":
             case "untagged":
+                at++;
                 return token;
+            case "-": {
+                at++;
+                const of = parsePart();
+                return of && { kind: "not", of };
+            }
             case "(": {
+                at++;
                 const group = parseOr();
                 if (peek() === ")") {
                     at++;
                 }
                 return group;
             }
-            default:
-                return null;
+            case ")":
+            case "|":
+            case "&":
+            case undefined:
+                return null; // nothing here: the operator is left for whoever called
         }
     }
 

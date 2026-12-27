@@ -21,7 +21,7 @@ export default function GoogleButton({ alone = false }: { alone?: boolean }) {
         <div className="mb-6">
             <button
                 type="button"
-                onClick={signIn}
+                onClick={() => void signIn()}
                 className="flex h-10 w-full items-center justify-center gap-3 rounded-md border border-[#747775] bg-white px-3 text-sm font-medium text-[#1f1f1f] hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
             >
                 <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">

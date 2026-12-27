@@ -6,9 +6,10 @@ import type { Endpoint } from "./api";
 import { ENDPOINTS } from "./api";
 import { curl, endpointDoc, fields, openApi } from "./reference";
 import { refusal } from "../shared/error-message";
+import { present } from "../../test-helpers/present";
 
 const find = (method: string, path: string) =>
-    ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
+    present(ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path));
 
 describe("fields()", () => {
     test("an object's fields, with their types", () => {
@@ -90,7 +91,7 @@ describe("endpointDoc()", () => {
 
 describe("openApi()", () => {
     const { paths, info } = openApi(ENDPOINTS, "abc1234");
-    const operation = (path: string, method: string) => paths[path][method];
+    const operation = (path: string, method: string) => present(paths[path]?.[method]);
 
     test("has every endpoint, under its path and method", () => {
         const listed = Object.entries(paths).flatMap(([path, methods]) =>

@@ -10,8 +10,7 @@ export function commitTag(state: PillInput): PillInput {
     if (words.length < 2 || /\s$/.test(state.text)) {
         return state;
     }
-    const word = words[words.length - 1];
-    const tag = sanitizeTag(word);
+    const tag = sanitizeTag(words.slice(-1).join(""));
     const text = words.slice(0, -1).join(" ") + " ";
     const pills = tag && !state.pills.includes(tag) ? [...state.pills, tag] : state.pills;
     return { text, pills };

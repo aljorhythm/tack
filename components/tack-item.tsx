@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Tack } from "../lib/tacks/tack";
 import api from "../lib/client/api";
 import PillTagsInput, { withPending } from "./pill-tags-input";
+import { typedIn } from "./typed-in";
 
 // "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.
 export function formatTackDate(
@@ -28,7 +29,7 @@ export function formatTackDate(
 function presentUrl(url: string): string {
     try {
         new URL(url);
-        return url.split("?")[0];
+        return url.replace(/\?.*$/s, "");
     } catch {
         return url;
     }
@@ -194,7 +195,7 @@ export default function TackItem({
     canReadText = false,
 }: {
     tack: Tack;
-    tagOnClick?: (tag: string) => void;
+    tagOnClick?: ((tag: string) => void) | undefined;
     // the viewer owns this tack: show edit tags and delete
     canEdit?: boolean;
     // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
@@ -219,7 +220,7 @@ export default function TackItem({
     const editInput = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
-        isEditing && editInput.current!.focus();
+        isEditing && editInput.current?.focus();
     }, [isEditing]);
 
     async function deleteTack() {
@@ -233,8 +234,8 @@ export default function TackItem({
     }
 
     async function save() {
-        // a tag still being typed counts too (save runs while editing, so the input is there)
-        const tags = withPending(editTags, editInput.current!.value);
+        // a tag still being typed counts too
+        const tags = withPending(editTags, typedIn(editInput));
         setEditing(false);
         await api.editMyTack(tack.id, tags.join(" "));
         const updatedTack = await api.getMyTack(tack.id);
@@ -294,14 +295,14 @@ export default function TackItem({
                                     inputRef={editInput}
                                     onInputKeyDown={(event) => {
                                         if (event.key === "Enter") {
-                                            save();
+                                            void save();
                                         }
                                     }}
                                 />
                             </div>
                             <button
                                 className="h-8 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
-                                onClick={save}
+                                onClick={() => void save()}
                             >
                                 save
                             </button>
@@ -352,7 +353,7 @@ export default function TackItem({
                             className={classNames(iconButton, {
                                 "bg-zinc-100 text-zinc-900": isViewingUrllToText,
                             })}
-                            onClick={toggleSetViewingUrlToText}
+                            onClick={() => void toggleSetViewingUrlToText()}
                         >
                             <ReadIcon />
                         </button>
@@ -379,7 +380,7 @@ export default function TackItem({
                                 aria-label="Delete"
                                 title="Delete"
                                 className={deleteButton}
-                                onClick={deleteTack}
+                                onClick={() => void deleteTack()}
                             >
                                 <DeleteIcon />
                             </button>

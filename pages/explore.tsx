@@ -47,7 +47,7 @@ const Explore = function ({ popularTags, username }: Props) {
                               username={username}
                               otherTags={new Set(tags.map((t) => t.tag).filter((t) => t !== tag))}
                               onRenamed={() =>
-                                  router.replace(router.asPath, undefined, { scroll: false })
+                                  void router.replace(router.asPath, undefined, { scroll: false })
                               }
                           />
                       ))}

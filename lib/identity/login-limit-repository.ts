@@ -41,7 +41,10 @@ export async function countLogin(limits: LoginLimit[], now = new Date()): Promis
                 ],
                 { upsert: true, returnDocument: "after" },
             );
-            return { count: counted!.count, expires_at: counted!.expires_at, max };
+            if (!counted) {
+                throw new Error("a login wasn't counted"); // an upsert always answers its document
+            }
+            return { count: counted.count, expires_at: counted.expires_at, max };
         }),
     );
     return retryAfterSeconds(counts, now);

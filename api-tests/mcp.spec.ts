@@ -9,6 +9,7 @@ import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { testSites } from "../test-helpers/test-sites";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 // tack as tools for an agent: the official MCP client, with an API key, against /api/mcp.
 
@@ -45,7 +46,7 @@ for (const mode of ["auto", "legacy"] as const) {
         request,
         baseURL,
     }) => {
-        const host = baseURL!;
+        const host = present(baseURL);
         const { token } = await signUp(request);
         const [site] = testSites;
         const { id } = await jsonOf(
@@ -83,7 +84,10 @@ test("an agent sees only its owner's tacks", async ({ request, baseURL }) => {
         CREATE_RESPONSE,
     );
     const other = await signUp(request);
-    const client = await connect(baseURL!, await newKey(request, other.token, ["tacks:read"]));
+    const client = await connect(
+        present(baseURL),
+        await newKey(request, other.token, ["tacks:read"]),
+    );
 
     expect((await call(client, "search_tacks")).text).not.toContain(id);
     const read = await call(client, "read_tack", { id });
@@ -98,7 +102,7 @@ test("an agent with a write key saves a link and changes its tags", async ({
 }) => {
     const { token } = await signUp(request);
     const key = await newKey(request, token, ["tacks:read", "tacks:write"]);
-    const client = await connect(baseURL!, key);
+    const client = await connect(present(baseURL), key);
     const { tools } = await client.listTools();
     expect(tools.map(({ name }) => name).sort()).toEqual([
         "edit_tags",
@@ -111,7 +115,7 @@ test("an agent with a write key saves a link and changes its tags", async ({
     const [site] = testSites;
     const saved = await call(client, "save_link", { url: site.url, tags: ["Reading", "#later"] });
     expect(saved.isError).toBe(false);
-    const id = saved.text.match(/id: ([0-9a-f]{24})/)![1];
+    const id = present(saved.text.match(/id: ([0-9a-f]{24})/))[1];
     const found = await call(client, "search_tacks", { query: "reading" });
     expect(found.text).toContain(id);
     expect(found.text).toContain("tags: reading later");
@@ -137,7 +141,10 @@ test("a key that only writes gets only the tools that write, for its owner's tac
         CREATE_RESPONSE,
     );
     const other = await signUp(request);
-    const client = await connect(baseURL!, await newKey(request, other.token, ["tacks:write"]));
+    const client = await connect(
+        present(baseURL),
+        await newKey(request, other.token, ["tacks:write"]),
+    );
 
     const { tools } = await client.listTools();
     expect(tools.map(({ name }) => name).sort()).toEqual(["edit_tags", "save_link"]);

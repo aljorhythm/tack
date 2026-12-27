@@ -3,6 +3,7 @@ import { LOGIN_LINK } from "../lib/web/login-link";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 // Another site can't log you in to an account of its choosing (a form on its page that posts to
 // tack): a login or a login link's button posted from another site is refused and sets no session.
@@ -30,7 +31,7 @@ test("a login from tack's own pages, or from a script (no Origin), works", async
 
     const fromTack = await request.post("/api/token", {
         data: { email, password },
-        headers: { origin: new URL(baseURL!).origin },
+        headers: { origin: new URL(present(baseURL)).origin },
     });
     expect(fromTack.status()).toBe(200);
     const fromScript = await request.post("/api/token", { data: { email, password } });
@@ -45,7 +46,7 @@ test("a login link's button posted from another site is refused, and the link st
         await request.post("/api/login-links", { headers: { token } }),
         LOGIN_LINK,
     );
-    const code = new URL(made.url).searchParams.get("code")!;
+    const code = present(new URL(made.url).searchParams.get("code"));
 
     const fromAnotherSite = await request.post("/api/login-links/use", {
         form: { code },

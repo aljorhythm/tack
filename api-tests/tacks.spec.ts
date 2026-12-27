@@ -27,8 +27,9 @@ import {
 } from "../test-helpers/tacks";
 import { signUp } from "../test-helpers/api-user";
 import testSites from "../test-helpers/test-sites";
+import { present } from "../test-helpers/present";
 
-test.describe.serial("tacks api", async () => {
+test.describe.serial("tacks api", () => {
     let token: string = "";
 
     test.beforeAll(async ({ request }) => {
@@ -153,7 +154,7 @@ test.describe.serial("tacks api", async () => {
         );
         const withUrl = tacks.filter((tack) => tack.url === url);
         expect(withUrl).toHaveLength(1);
-        expect(withUrl[0].tags).toEqual(["old", "both", "new"]);
+        expect(present(withUrl[0]).tags).toEqual(["old", "both", "new"]);
     });
 
     test("another user's tack with the same url doesn't count as already saved", async ({
@@ -438,14 +439,12 @@ test.describe.serial("tacks api", async () => {
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {
-        const testTacks = [
-            { url: "singapore", tags: ["country", "southeast-asia"] },
-            { url: "malaysia", tags: ["country", "southeast-asia"] },
-            { url: "unitedkingdom", tags: ["country", "europe"] },
-            { url: "kualalumpur", tags: ["city", "southeast-asia"] },
-            { url: "gordonramsey", tags: ["food", "chef"] },
-        ];
-        const [singapore, malaysia, unitedkingdom, kualalumpur, gordonramsey] = testTacks;
+        const singapore = { url: "singapore", tags: ["country", "southeast-asia"] };
+        const malaysia = { url: "malaysia", tags: ["country", "southeast-asia"] };
+        const unitedkingdom = { url: "unitedkingdom", tags: ["country", "europe"] };
+        const kualalumpur = { url: "kualalumpur", tags: ["city", "southeast-asia"] };
+        const gordonramsey = { url: "gordonramsey", tags: ["food", "chef"] };
+        const testTacks = [singapore, malaysia, unitedkingdom, kualalumpur, gordonramsey];
         await Promise.all(
             testTacks.map(async (testTack) => {
                 await createTack(

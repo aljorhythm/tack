@@ -58,7 +58,7 @@ function convertDbTackToDomainTack(dbTack: WithId<DbTack>): Tack {
 
 export function convertDomainTackToDbTack(tack: Tack): DbTack {
     return {
-        _id: tack.id ? new ObjectId(tack.id) : undefined,
+        ...(tack.id ? { _id: new ObjectId(tack.id) } : {}),
         created_at: tack.created_at,
         url: tack.url,
         userId: new ObjectId(tack.userId),

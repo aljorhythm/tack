@@ -6,6 +6,7 @@ import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 import { refusal } from "../lib/shared/error-message";
+import { present } from "../test-helpers/present";
 
 // Short-lived tokens from an API key: a script that calls often exchanges its key for a token that
 // works for 15 minutes, checked by its signature alone. Sending the key itself works too.
@@ -93,7 +94,7 @@ test("a token whose scopes were changed is refused: its signature no longer fits
     const { key } = await newKey(request, token, ["tacks:read"]);
     const { token: short } = await jsonOf(await exchange(request, key), KEY_TOKEN);
     const [signature, payload] = short.slice("tackt_".length).split(".");
-    const text = Buffer.from(payload, "base64url").toString();
+    const text = Buffer.from(present(payload), "base64url").toString();
     const stronger = Buffer.from(text.replace('"tacks:read"', '"tacks:delete"')).toString(
         "base64url",
     );

@@ -12,7 +12,7 @@ export function getFirstParamValue(params: ParsedUrlQuery | undefined, key: stri
         return null;
     }
     if (Array.isArray(values)) {
-        return values[0];
+        return values[0] ?? null;
     }
 
     return values;

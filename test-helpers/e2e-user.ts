@@ -14,7 +14,7 @@ async function newContextSignUpAndLogin(browser: Browser): Promise<ContextDetail
     // through the API, without loading a page first: the context's requests share its cookies, so
     // logging in sets the session cookie for its pages too
     const email = `${Date.now()}${faker.internet.email()}`;
-    const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
+    const username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
     const password = generatePassword();
 
     await (async function signUp() {

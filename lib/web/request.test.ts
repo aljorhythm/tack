@@ -25,6 +25,7 @@ import { keyTokenClaims, signKeyToken, tokenSecretFrom } from "../identity/key-t
 import { FakeUser, FakeVisitor } from "../../test-helpers/fake-users";
 import { apiRequest, apiResponse, pageContext } from "../../test-helpers/next-api";
 import { refusal } from "../shared/error-message";
+import { present } from "../../test-helpers/present";
 
 jest.mock("../identity/auth", () => ({ sessionUserId: jest.fn() }));
 jest.mock("../identity/api-key-repository", () => ({ lookUpApiKey: jest.fn() }));
@@ -77,7 +78,7 @@ describe("getSessionUser()", () => {
         session.mockResolvedValue("alice");
         const findUserById = jest.fn().mockResolvedValue(alice);
         expect(await getSessionUser(request({ token: "t1" }), findUserById)).toBe(alice);
-        expect(session.mock.calls[0][0].get("authorization")).toBe("Bearer t1");
+        expect(present(session.mock.calls[0])[0].get("authorization")).toBe("Bearer t1");
         expect(findUserById).toHaveBeenCalledWith("alice");
     });
 
@@ -337,7 +338,7 @@ describe("the user on API requests (tackNextConnect)", () => {
         await call(handler, request("GET", { token: ["first", "second"] }));
         await call(handler, request("GET"));
 
-        expect(session.mock.calls[0][0].get("authorization")).toBe("Bearer first");
+        expect(present(session.mock.calls[0])[0].get("authorization")).toBe("Bearer first");
         expect(findUserById).toHaveBeenCalledWith("alice");
         expect(seen).toEqual([alice, null]);
     });

@@ -44,7 +44,7 @@ export function withoutTracking(url: string): string {
 
     const stripSi = SI_HOSTS.test(hostOf(url));
     const isTracker = (param: string) => {
-        const name = param.split("=")[0].toLowerCase();
+        const name = param.replace(/=.*$/s, "").toLowerCase();
         return name.startsWith("utm_") || TRACKERS.has(name) || (stripSi && name === "si");
     };
 

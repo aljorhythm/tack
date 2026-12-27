@@ -3,7 +3,7 @@ import e2eTestHelper from "../test-helpers/e2e-user";
 
 // The old /tacks/search page is gone: navbar search and the profile's tag filter replace it.
 // Old links still work by redirecting.
-test.describe("old /tacks/search links", async () => {
+test.describe("old /tacks/search links", () => {
     test("signed in: redirect to your own profile, filtered by the query", async ({ browser }) => {
         const { context, username } = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const page = await context.newPage();

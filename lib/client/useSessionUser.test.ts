@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import api from "./api";
 import useSessionUser from "./useSessionUser";
+import { present } from "../../test-helpers/present";
 
 // the router the hook sees: a test changes asPath to navigate
 const mockRouter: { push: jest.Mock; reload: jest.Mock; asPath: string; query: { next?: string } } =
@@ -27,7 +28,7 @@ test("the server says who is signed in, and the answer is kept for the next page
 
     await waitFor(() => expect(result.current[0]).toEqual(user));
     expect(result.current[1]).toBe(true);
-    expect(JSON.parse(localStorage.getItem("sessionUser")!)).toEqual(user);
+    expect(JSON.parse(present(localStorage.getItem("sessionUser")))).toEqual(user);
 });
 
 test("the kept user shows at once, before the server answers", async () => {

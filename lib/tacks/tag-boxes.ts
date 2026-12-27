@@ -1,5 +1,6 @@
 import type { TagQuery } from "./tag-query";
 import {
+    combine,
     isMarkedTerm,
     isSiteTerm,
     isWordTerm,
@@ -34,8 +35,10 @@ export function isEmptySearch(search: TagSearch): boolean {
     return search.boxes.length === 0 && search.without.length === 0;
 }
 
-// what a box holds, as part of a query: a box never holds a term that asks for nothing
-const termNode = (term: string): TagQuery => readTerm(term)!;
+// what terms ask for, as parts of a query; one that asks for nothing isn't a part
+function parts(terms: string[]): TagQuery[] {
+    return terms.map(readTerm).filter((part) => part !== null);
+}
 
 // A part of a query as a box holds it; null when it can't: a group, or a tag that reads as something
 // else (one named `word:x`).
@@ -51,25 +54,19 @@ function termOf(part: TagQuery): string | null {
             return savedTerm(part.when);
         case "tag":
             return isMarkedTerm(part.tag) ? null : part.tag;
-        default:
+        case "and":
+        case "or":
+        case "not":
             return null;
     }
 }
 
-function boxNode(box: string[]): TagQuery {
-    return box.length === 1 ? termNode(box[0]) : { kind: "or", of: box.map(termNode) };
-}
-
 // The query text for a search: the boxes, then the without tags.
 export function searchQuery(search: TagSearch): string {
-    const parts: TagQuery[] = [
-        ...search.boxes.map(boxNode),
-        ...search.without.map((tag): TagQuery => ({ kind: "not", of: termNode(tag) })),
-    ];
-    if (parts.length === 0) {
-        return "";
-    }
-    return tagQueryText(parts.length === 1 ? parts[0] : { kind: "and", of: parts });
+    const boxes = search.boxes.map((box) => combine("or", parts(box)));
+    const without = parts(search.without).map((of): TagQuery => ({ kind: "not", of }));
+    const query = combine("and", [...boxes.filter((box) => box !== null), ...without]);
+    return query ? tagQueryText(query) : "";
 }
 
 // A query as a search: empty for no query, null when the boxes can't hold it (an either of an
@@ -146,11 +143,13 @@ export function addTag(search: TagSearch, raw: string, as: AddAs): TagSearch {
 
 // The "and" after box `at` clicked: it becomes "or", and the box joins the next one.
 export function joinBoxes(search: TagSearch, at: number): TagSearch {
-    if (at < 0 || at + 1 >= search.boxes.length) {
+    const box = search.boxes[at];
+    const next = search.boxes[at + 1];
+    if (!box || !next) {
         return search;
     }
     const boxes = [...search.boxes];
-    boxes.splice(at, 2, [...search.boxes[at], ...search.boxes[at + 1]]);
+    boxes.splice(at, 2, [...box, ...next]);
     return { ...search, boxes };
 }
 

@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react";
 import SearchSummary from "./search-summary";
+import { present } from "../test-helpers/present";
 
 describe("SearchSummary", () => {
     const search = { boxes: [["testing"], ["react", "playwright"]], without: ["later"] };
@@ -27,7 +28,7 @@ describe("SearchSummary", () => {
 
     test("in the dark navbar, tags and their × are styled for a dark background", () => {
         const rendered = render(<SearchSummary search={search} onRemove={jest.fn()} tone="dark" />);
-        const chip = rendered.container.querySelector(".summary-tag")!;
+        const chip = present(rendered.container.querySelector(".summary-tag"));
         expect(chip).toHaveClass("bg-zinc-800");
         expect(rendered.getAllByRole("button")[0]).toHaveClass("hover:text-white");
     });

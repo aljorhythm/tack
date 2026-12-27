@@ -4,6 +4,7 @@ import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
 import { invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
+import { present } from "../test-helpers/present";
 const site = sites[0];
 
 // One field: it searches by tags until it gets a url, which it tacks.
@@ -26,7 +27,7 @@ async function paste(page: Page, text: string) {
     }, text);
 }
 
-test.describe("navbar", async () => {
+test.describe("navbar", () => {
     let context: BrowserContext;
     let username: string;
 
@@ -165,7 +166,7 @@ test.describe("navbar", async () => {
         // the toast stays clear of the field, so you can type the next one
         const toastBox = await page.getByRole("status").boundingBox();
         const fieldBox = await page.locator("nav .nav-input-box").boundingBox();
-        expect(toastBox!.y).toBeGreaterThan(fieldBox!.y + fieldBox!.height);
+        expect(present(toastBox).y).toBeGreaterThan(present(fieldBox).y + present(fieldBox).height);
         const tack = page.locator(`.tack:has-text("${url}")`);
         await expect(tack).toHaveCount(1);
         await expect(tack.locator(".tag")).toHaveText(["first", "second"]);
@@ -203,11 +204,11 @@ test.describe("navbar", async () => {
         await page.goto(`/profile/${username}`);
         const bar = page.locator("nav .navbar-field");
         await expect(field(page)).toBeVisible();
-        const viewport = page.viewportSize()!;
+        const viewport = present(page.viewportSize());
         // the page's width, without any scrollbar
         const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
         const offCentre = async () => {
-            const box = (await bar.boundingBox())!;
+            const box = present(await bar.boundingBox());
             return Math.abs(box.x + box.width / 2 - pageWidth / 2);
         };
         expect(await offCentre()).toBeLessThanOrEqual(3);
@@ -222,7 +223,7 @@ test.describe("navbar", async () => {
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
         expect(overflow).toBeLessThanOrEqual(0);
-        const hintBox = (await hint.boundingBox())!;
+        const hintBox = present(await hint.boundingBox());
         expect(hintBox.x).toBeGreaterThanOrEqual(0);
         expect(hintBox.x + hintBox.width).toBeLessThanOrEqual(viewport.width);
         // big enough to tap
@@ -231,7 +232,7 @@ test.describe("navbar", async () => {
             button(page, "tack"),
             page.locator("nav").getByRole("button", { name: "Search instead" }),
         ]) {
-            const box = (await target.boundingBox())!;
+            const box = present(await target.boundingBox());
             expect(box.height).toBeGreaterThanOrEqual(40);
             expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
         }

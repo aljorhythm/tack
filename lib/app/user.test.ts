@@ -6,6 +6,7 @@ import * as pageContent from "../page-content/page-content";
 import type { Tack } from "../tacks/tack";
 import { InvalidTagRenameError } from "../tacks/tags";
 import { InvalidArchiveError } from "../tacks/archive";
+import { present } from "../../test-helpers/present";
 
 jest.mock("../tacks/tack-repository", () => ({
     getTacksByUserId: jest.fn(),
@@ -82,7 +83,7 @@ describe("adding a tack", () => {
         });
         expect(pages.getTitle).toHaveBeenCalledWith("https://example.com/b", { ownOrigin });
         expect(repo.createTack).toHaveBeenCalledTimes(1);
-        const [{ created_at, ...created }] = repo.createTack.mock.calls[0];
+        const [{ created_at, ...created }] = present(repo.createTack.mock.calls[0]);
         expect(created).toEqual({
             url: "https://example.com/b",
             tags: ["one", "two"],

@@ -14,6 +14,7 @@ import {
     unauthorized,
 } from "./api";
 import { refusal } from "../shared/error-message";
+import { present } from "../../test-helpers/present";
 
 // pages/api/user/tack/[id].ts answers /api/user/tack/{id}
 const served = readdirSync("pages/api", { recursive: true, encoding: "utf8" })
@@ -46,7 +47,7 @@ describe("the documented API", () => {
 
 describe("what each endpoint needs", () => {
     const find = (method: string, path: string) =>
-        ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path)!;
+        present(ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === path));
 
     test("a scope: without a token 401, and a key without the scope 403", () => {
         const search = find("GET", "/api/tack/tacks");

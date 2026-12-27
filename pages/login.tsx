@@ -12,7 +12,7 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
     const [_, isLoggedIn, hookLogin, loginErrorMessage] = useSessionUser();
 
     function login() {
-        hookLogin(email, password);
+        void hookLogin(email, password);
     }
 
     return (

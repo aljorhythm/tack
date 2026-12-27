@@ -5,6 +5,7 @@ import type { Tack } from "../tacks/tack";
 import type { Access } from "../identity/api-key";
 import { MAX_TEXT, editTags, listTags, mcpHandler, readTack, saveLink, searchTacks } from "./mcp";
 import { logError } from "../../log";
+import { present } from "../../test-helpers/present";
 
 jest.mock("../../log", () => ({ log: jest.fn(), logError: jest.fn() }));
 
@@ -28,7 +29,7 @@ const user = {
     editTags: jest.fn(),
 };
 const ownOrigin = "https://tack.example";
-const words = ({ content }: { content: { text: string }[] }) => content[0].text;
+const words = ({ content }: { content: { text: string }[] }) => present(content[0]).text;
 
 beforeEach(() => jest.resetAllMocks());
 

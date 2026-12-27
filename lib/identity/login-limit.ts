@@ -23,7 +23,7 @@ export function loginLimits(email: string, address: string): [LoginLimit, LoginL
 
 // Who is asking. Vercel sets x-forwarded-for itself, so a client can't make one up there.
 export function clientAddress(headers: Headers): string {
-    const address = (headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+    const address = (headers.get("x-forwarded-for") ?? "").replace(/,.*$/s, "").trim();
     const mapped = address.replace(/^::ffff:/i, "");
     if (isIPv4(mapped)) {
         return mapped;
@@ -33,9 +33,13 @@ export function clientAddress(headers: Headers): string {
 
 // The first 4 groups (/64): one customer has all the addresses in it.
 function ipv6Network(address: string): string {
-    const [start, end] = address.split("::").map((half) => (half ? half.split(":") : []));
-    const zeros = end ? Array<string>(8 - start.length - end.length).fill("0") : [];
-    return [...start, ...zeros, ...(end ?? [])].slice(0, 4).join(":");
+    const groupsIn = (half: string) => (half ? half.split(":") : []);
+    const [, afterZeros] = address.split("::");
+    const start = groupsIn(address.replace(/::.*$/, ""));
+    const end = groupsIn(afterZeros ?? "");
+    const zeros =
+        afterZeros === undefined ? [] : Array<string>(8 - start.length - end.length).fill("0");
+    return [...start, ...zeros, ...end].slice(0, 4).join(":");
 }
 
 // Seconds to wait when a count is past its limit, or null when the login can go ahead.

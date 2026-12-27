@@ -47,7 +47,7 @@ function describeTack({ id, url, title, tags, created_at }: Tack): string {
 
 export async function searchTacks(
     user: McpUser,
-    { query, limit }: { query?: string; limit: number },
+    { query, limit }: { query?: string | undefined; limit: number },
 ) {
     const search = query?.trim() || null;
     const tacks = await user.getMyTacks(search);

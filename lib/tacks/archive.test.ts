@@ -56,27 +56,30 @@ describe("parseArchive()", () => {
         ]);
     });
 
-    test("sanitizes tags and accepts a null title", () => {
+    // a valid archive's only tack, with `changes`, as it's imported
+    const parsed = (changes: object) => {
         const archive = valid();
-        archive.tacks[0].tags = ["#One", "TWO"];
-        archive.tacks[0].title = null;
-        const [parsed] = parseArchive(archive);
-        expect(parsed.tags).toEqual(["one", "two"]);
-        expect(parsed.title).toBeNull();
+        return parseArchive({
+            ...archive,
+            tacks: archive.tacks.map((tack) => ({ ...tack, ...changes })),
+        });
+    };
+
+    test("sanitizes tags and accepts a null title", () => {
+        expect(parsed({ tags: ["#One", "TWO"], title: null })).toMatchObject([
+            { tags: ["one", "two"], title: null },
+        ]);
     });
 
     test("trims a title, and a blank one becomes null", () => {
-        const archive = valid();
-        archive.tacks[0].title = "  Example \n page ";
-        expect(parseArchive(archive)[0].title).toBe("Example page");
-        archive.tacks[0].title = "   ";
-        expect(parseArchive(archive)[0].title).toBeNull();
+        expect(parsed({ title: "  Example \n page " })).toMatchObject([{ title: "Example page" }]);
+        expect(parsed({ title: "   " })).toMatchObject([{ title: null }]);
     });
 
     test("trims the url", () => {
-        const archive = valid();
-        archive.tacks[0].url = "  https://example.com \n";
-        expect(parseArchive(archive)[0].url).toBe("https://example.com");
+        expect(parsed({ url: "  https://example.com \n" })).toMatchObject([
+            { url: "https://example.com" },
+        ]);
     });
 
     const second = (tack: object) => ({ ...valid(), tacks: [valid().tacks[0], tack] });

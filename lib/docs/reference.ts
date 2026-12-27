@@ -7,13 +7,13 @@ import { API_URL, forbidden, needsToken, unauthorized } from "./api";
 export type Field = { name: string; type: string; optional: boolean; description: string };
 
 type JsonSchema = {
-    type?: string | string[]; // a list: any of them
+    type?: string | string[] | undefined; // a list: any of them
     const?: unknown;
-    description?: string;
-    properties?: Record<string, JsonSchema>;
-    required?: string[];
-    items?: JsonSchema;
-    additionalProperties?: boolean;
+    description?: string | undefined;
+    properties?: Record<string, JsonSchema> | undefined;
+    required?: string[] | undefined;
+    items?: JsonSchema | undefined;
+    additionalProperties?: boolean | undefined;
 };
 
 // What reference.ts reads of a JSON schema; other keywords (formats, patterns) are kept as they are.

@@ -6,6 +6,7 @@ import { Command } from "./command";
 import NavbarInput, { alreadySavedMessage, isUrlStart } from "./navbar-input";
 import { GlobalToast } from "./toast";
 import { elementOf } from "../test-helpers/testing-library";
+import { present } from "../test-helpers/present";
 
 const mockQuery = jest.fn<Record<string, string>, []>();
 const mockPush = jest.fn();
@@ -216,12 +217,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
 
     test("Enter tacks it, saying so meanwhile, then the field is back to searching", async () => {
         jest.useFakeTimers();
-        jest.spyOn(api, "addTack").mockReturnValue(
-            new Promise(async (resolve) => {
-                await sleep(1000);
-                resolve({ id: "" });
-            }),
-        );
+        jest.spyOn(api, "addTack").mockReturnValue(sleep(1000).then(() => ({ id: "" })));
         const rendered = await renderField();
         await act(async () => {
             fireEvent.change(field(rendered), { target: { value: "https://example.com" } });
@@ -350,7 +346,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         const rendered = await renderField();
         await user.type(field(rendered), "https://x");
         elementOf(HTMLElement, document.activeElement).blur();
-        fireEvent.click(rendered.container.querySelector(".tack-box")!);
+        fireEvent.click(present(rendered.container.querySelector(".tack-box")));
         expect(urlField(rendered)).toHaveFocus();
     });
 

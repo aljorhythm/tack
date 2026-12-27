@@ -14,6 +14,14 @@ export function refusal(error: string): z.infer<typeof ERROR> {
     return { error, docs: DOCS_URL };
 }
 
+// The first thing wrong with what was parsed, and where in it.
+export function firstIssue({ issues, message }: z.ZodError): {
+    path: PropertyKey[];
+    message: string;
+} {
+    return issues[0] ?? { path: [], message };
+}
+
 // What went wrong, as text: an error's message, or what was thrown if it isn't an error.
 export function errorMessage(e: unknown): string {
     return e instanceof Error ? e.message : String(e);

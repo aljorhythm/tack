@@ -5,6 +5,7 @@ import * as z from "zod";
 import { API_KEY, NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
+import { present } from "../test-helpers/present";
 
 // Signing in from an app (claude.ai) instead of sending an API key: tack is its own OAuth server
 // (product.md, 2026-12-26). The whole of it in a browser, with the official MCP client, is in
@@ -66,7 +67,8 @@ test("no token at /api/mcp: a 401 that leads to where sign-in is described", asy
     const refused = await request.post("/api/mcp", { data: {} });
     expect(refused.status()).toBe(401);
     const challenge = refused.headers()["www-authenticate"];
-    const described = new URL(challenge.match(/^Bearer resource_metadata="(.+)"$/)![1]);
+    const [, address] = present(challenge?.match(/^Bearer resource_metadata="(.+)"$/));
+    const described = new URL(present(address));
     expect(described.pathname).toBe(WELL_KNOWN);
 
     const resource = await jsonOf(
@@ -139,7 +141,7 @@ test("a code becomes a token once, for the app that asked, with its proof", asyn
         ["another app", { client_id: other }],
         ["another address", { redirect_uri: "https://claude.com/api/mcp/auth_callback" }],
     ] as const) {
-        const code = (await allow(request, token, asked)).searchParams.get("code")!;
+        const code = present((await allow(request, token, asked)).searchParams.get("code"));
         const right = { client_id, redirect_uri, code_verifier: mine, code };
         const refused = await exchange(request, { ...right, ...wrong });
         expect.soft(refused.status(), why).toBe(400);
@@ -155,7 +157,7 @@ test("a code becomes a token once, for the app that asked, with its proof", asyn
         client_id,
         redirect_uri,
         code_verifier: mine,
-        code: back.searchParams.get("code")!,
+        code: present(back.searchParams.get("code")),
     };
     const got = await exchange(request, form);
     expect(got.headers()["cache-control"]).toContain("no-store");
@@ -172,7 +174,7 @@ test("the token works only at /api/mcp, and stops when its owner revokes it", as
     const code_verifier = verifier();
     const asked = await asking(request, code_verifier);
     const { client_id, redirect_uri } = asked;
-    const code = (await allow(request, token, asked)).searchParams.get("code")!;
+    const code = present((await allow(request, token, asked)).searchParams.get("code"));
     const { access_token } = await jsonOf(
         await exchange(request, { client_id, redirect_uri, code_verifier, code }),
         TOKEN,
@@ -186,7 +188,7 @@ test("the token works only at /api/mcp, and stops when its owner revokes it", as
         ["POST", "/api/user/keys"],
         ["POST", "/api/key-tokens"],
         ["POST", "/api/oauth/authorize"],
-    ]) {
+    ] as const) {
         const refused = await request.fetch(path, { method, headers, data: {} });
         expect.soft(refused.status(), `${method} ${path}`).toBe(401);
     }
@@ -194,7 +196,7 @@ test("the token works only at /api/mcp, and stops when its owner revokes it", as
     const keys = await request.get("/api/user/keys", { headers: { token } });
     const [app] = await jsonOf(keys, z.array(API_KEY));
     expect(app).toMatchObject({ name: "Claude", scopes: ["tacks:read"], app: true });
-    await request.delete(`/api/user/keys/${app.id}`, { headers: { token } });
+    await request.delete(`/api/user/keys/${present(app).id}`, { headers: { token } });
     expect((await mcp(request, access_token)).status()).toBe(401);
 });
 
@@ -232,7 +234,7 @@ test("a request tack can't grant goes back to the app with why", async ({ reques
             `/oauth/authorize?${new URLSearchParams({ ...asked, ...change })}`,
             { headers: { token }, maxRedirects: 0 },
         );
-        const back = new URL(page.headers().location);
+        const back = new URL(present(page.headers().location));
         expect.soft(back.origin + back.pathname, error).toBe(CLAUDE);
         expect.soft(back.searchParams.get("error")).toBe(error);
         expect.soft(back.searchParams.get("state")).toBe("s1");

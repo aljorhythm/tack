@@ -58,7 +58,7 @@ const Profile: NextPage<Props> = ({
         "inline-flex h-9 w-9 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:cursor-pointer hover:bg-zinc-100 hover:text-zinc-900";
 
     function tagOnClick(tag: string) {
-        router.push({
+        void router.push({
             pathname: `/profile/${user.username}`,
             query: {
                 query: tag,
@@ -71,7 +71,7 @@ const Profile: NextPage<Props> = ({
     const parsedQuery = parseTagQuery(query ?? "");
     function removeFromSearch(tag: string) {
         const next = search ? searchQuery(removeTag(search, tag)) : "";
-        router.push(
+        void router.push(
             next
                 ? { pathname: `/profile/${user.username}`, query: { query: next } }
                 : { pathname: `/profile/${user.username}` },
@@ -117,7 +117,7 @@ const Profile: NextPage<Props> = ({
                     <button
                         type="button"
                         className={`copy-to-clipboard ${actionClass}`}
-                        onClick={copyToClipboard}
+                        onClick={() => void copyToClipboard()}
                         title="copy titles and urls"
                         aria-label="copy titles and urls"
                     >
@@ -147,38 +147,23 @@ export const getServerSideProps = getTackServerSideProps(
     async (context: TackServerSidePropsContext) => {
         const username = getFirstParamValue(context.params, "username");
 
-        const profileUser: UserType = await (async function (): Promise<UserType> {
-            if (!username) {
-                throw "username not specified";
-            }
-            if (context.user) {
-                const retrievedUser = await context.user?.getUserByUsername(username);
-                if (!retrievedUser) {
-                    throw { user_not_found: username };
-                }
-                return retrievedUser.toObject();
-            }
-            const retrievedUser = await context.notLoggedInUser?.getUserByUsername(username);
-            if (!retrievedUser) {
-                throw { user_not_found: username };
-            }
-            return retrievedUser.toObject();
-        })();
+        if (!username) {
+            throw new Error("username not specified");
+        }
+        // whoever is looking: a profile is readable by anyone
+        const reader = context.user ?? context.notLoggedInUser;
+        if (!reader) {
+            throw new Error("nobody to read the profile as");
+        }
+        const found = await reader.getUserByUsername(username);
+        if (!found) {
+            throw new Error(`no user ${username}`);
+        }
+        const profileUser = found.toObject();
 
         const query = getFirstParamValue(context.query, "query");
-
-        const tacks = await (async function (): Promise<Tack[]> {
-            if (!username) {
-                throw "username not specified";
-            }
-            if (context.user) {
-                return await context.user.getTacksByUserId(profileUser.id, query);
-            }
-            return context.notLoggedInUser!.getTacksByUserId(profileUser.id, query);
-        })();
-        // the tack count, and the tags of the tacks found (all of them without a query), readable by
-        // anyone like the profile itself
-        const reader = context.user ?? context.notLoggedInUser!;
+        const tacks = await reader.getTacksByUserId(profileUser.id, query);
+        // the tack count, and the tags of the tacks found (all of them without a query)
         const [tags, total] = await Promise.all([
             hasSearch(query) ? countTags(tacks) : reader.getTagCountsByUserId(profileUser.id),
             reader.countTacksByUserId(profileUser.id),

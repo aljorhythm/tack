@@ -65,8 +65,8 @@ export default function PillTagsInput({
             delimiter={/[\s,]+/}
             // reject what would clean up to nothing or to a tag already there
             validate={(details) => {
-                const tag = termsToPills(details.inputValue)[0];
-                return Boolean(tag) && !details.value.includes(tag);
+                const [tag] = termsToPills(details.inputValue);
+                return tag !== undefined && !details.value.includes(tag);
             }}
             addOnPaste
             editable

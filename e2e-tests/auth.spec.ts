@@ -5,9 +5,9 @@ import { generatePassword } from "../test-helpers/user";
 
 const email = `${Date.now()}${faker.internet.email()}`;
 const password = generatePassword();
-const username = email.split("@")[0].replaceAll(/[\W_]/g, "");
+const username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
 
-test.describe("auth with no signup", async () => {
+test.describe("auth with no signup", () => {
     test("logged out, home says what tack is, and links to signing up, logging in and the docs", async ({
         browser,
     }) => {
@@ -44,7 +44,7 @@ test.describe("auth with no signup", async () => {
     });
 });
 
-test.describe.serial("auth with sign up", async () => {
+test.describe.serial("auth with sign up", () => {
     test(
         "sign up, sign in, see profile page and sign out",
         { tag: ["@deployed", "@deployed-safari"] },

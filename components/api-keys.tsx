@@ -93,7 +93,7 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                             <button
                                 type="button"
                                 aria-label={`${key.app ? "Disconnect" : "Revoke"} ${key.name}`}
-                                onClick={() => revoke(key)}
+                                onClick={() => void revoke(key)}
                                 className="h-8 shrink-0 rounded border border-zinc-200 px-3 text-xs text-zinc-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                             >
                                 {key.app ? "Disconnect" : "Revoke"}
@@ -120,7 +120,7 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                         />
                         <button
                             type="button"
-                            onClick={() => copy(made)}
+                            onClick={() => void copy(made)}
                             className="h-8 shrink-0 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
                         >
                             {copied ? "Copied" : "Copy key"}
@@ -138,7 +138,7 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                 <></>
             )}
 
-            <form onSubmit={make} className="mt-3 space-y-2">
+            <form onSubmit={(event) => void make(event)} className="mt-3 space-y-2">
                 <input
                     aria-label="Key name"
                     placeholder="Name it, e.g. my script"

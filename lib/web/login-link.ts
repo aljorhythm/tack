@@ -7,7 +7,7 @@ export type LoginLinkResponse = z.infer<typeof LOGIN_LINK>;
 
 function first(value: string | string[] | undefined): string | undefined {
     const one = Array.isArray(value) ? value[0] : value;
-    return one?.split(",")[0].trim() || undefined;
+    return one?.replace(/,.*$/s, "").trim() || undefined;
 }
 
 // Where the browser reached the app: behind Vercel's proxy, the forwarded host and protocol.

@@ -2,6 +2,7 @@ import TackItem, { formatTackDate } from "./tack-item";
 import type { Tack } from "../lib/tacks/tack";
 import { act, fireEvent, render, within } from "@testing-library/react";
 import api from "../lib/client/api";
+import { present } from "../test-helpers/present";
 
 describe("formatTackDate()", () => {
     test("shows day, short month and year, with the exact time for the tooltip", () => {
@@ -93,6 +94,13 @@ describe("tack item", () => {
             fireEvent.keyDown(input, { key: "Enter", code: "Enter", charCode: 13 });
         });
         expect(spyEditMyTag).toHaveBeenCalledWith("", "thisistheinputbox");
+
+        // the save button does the same
+        fireEvent.click(rendered.getByRole("button", { name: "Edit tags" }));
+        await act(async () => {
+            fireEvent.click(rendered.getByRole("button", { name: "save" }));
+        });
+        expect(spyEditMyTag).toHaveBeenCalledTimes(2);
     });
 
     test("tags show without # in their text, and edit and delete show without a menu", async () => {
@@ -199,7 +207,7 @@ describe("tack item", () => {
             expect(rendered.getByText("Reading the page…")).toBeVisible();
 
             await act(async () => resolve("First paragraph.\n\nSecond paragraph."));
-            const text = rendered.container.querySelector(".url-to-text")!;
+            const text = present(rendered.container.querySelector(".url-to-text"));
             expect(text.textContent).toBe("First paragraph.\n\nSecond paragraph.");
             expect(text).toHaveClass("whitespace-pre-line");
             expect(rendered.queryByText("Reading the page…")).toBeNull();
@@ -278,7 +286,9 @@ describe("tack item", () => {
         test("the preview is sandboxed: a framed site can't navigate tack's tab", () => {
             const rendered = render(<TackItem tack={tack} />);
             fireEvent.click(rendered.getByRole("button", { name: "Preview site" }));
-            const sandbox = rendered.container.querySelector("iframe")!.getAttribute("sandbox")!;
+            const sandbox = present(
+                present(rendered.container.querySelector("iframe")).getAttribute("sandbox"),
+            );
             expect(sandbox).toBeTruthy();
             expect(sandbox).not.toContain("allow-top-navigation");
         });

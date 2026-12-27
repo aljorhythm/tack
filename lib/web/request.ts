@@ -16,14 +16,14 @@ import nc from "next-connect";
 import * as z from "zod";
 import { logError } from "../../log";
 import type { NotLoggedInUser } from "../app/types";
-import { refusal } from "../shared/error-message";
+import { firstIssue, refusal } from "../shared/error-message";
 
 type UserConstructor = new (createFrom: UserType) => User;
 
 export type TackApiRequest = NextApiRequest & {
     user?: User | null;
     // what the request may do: everything for a session, its scopes for an API key
-    access?: Access;
+    access?: Access | undefined;
 };
 
 type FindUserById = (id: string) => Promise<User | null>;
@@ -179,7 +179,7 @@ export function noSuchEndpoint(req: NextApiRequest, res: NextApiResponse): void 
 }
 
 function reason(err: z.ZodError): string {
-    const [{ path, message }] = err.issues;
+    const { path, message } = firstIssue(err);
     return path.length > 0 ? `${path.join(".")}: ${message}` : "send a JSON object";
 }
 

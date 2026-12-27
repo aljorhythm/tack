@@ -1,5 +1,6 @@
 import type { TagQuery } from "./tag-query";
 import { parseTagQuery, tagQueryText } from "./tag-query";
+import { present } from "../../test-helpers/present";
 
 const tag = (name: string): TagQuery => ({ kind: "tag", tag: name });
 const and = (...of: TagQuery[]): TagQuery => ({ kind: "and", of });
@@ -97,6 +98,12 @@ describe("parseTagQuery()", () => {
         expect(parseTagQuery('a -""')).toEqual(tag("a"));
     });
 
+    test("a - before an empty quote leaves the operator after it", () => {
+        expect(parseTagQuery('a -"" | b')).toEqual(or(tag("a"), tag("b")));
+        expect(parseTagQuery('(a | b -"") c')).toEqual(and(or(tag("a"), tag("b")), tag("c")));
+        expect(parseTagQuery('a -"" & b')).toEqual(and(tag("a"), tag("b")));
+    });
+
     test("nothing to search for gives null", () => {
         expect(parseTagQuery("")).toBeNull();
         expect(parseTagQuery("   ")).toBeNull();
@@ -149,7 +156,7 @@ describe("tagQueryText()", () => {
         "(a | b) & (c | d) -later",
         "c (a | b",
     ])("parsing its text gives the same query: %s", (query) => {
-        const parsed = parseTagQuery(query)!;
+        const parsed = present(parseTagQuery(query));
         expect(parseTagQuery(tagQueryText(parsed))).toEqual(parsed);
     });
 });
@@ -192,7 +199,7 @@ describe("words: word:practical", () => {
     test.each(["word:a", 'word:"a b"', 'word:"a|b"', '"word:x"', "-word:a", "b (word:a | c)"])(
         "%s comes back as it was",
         (query) => {
-            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+            expect(tagQueryText(present(parseTagQuery(query)))).toBe(query);
         },
     );
 });
@@ -220,7 +227,7 @@ describe("tacks with no tags: is:untagged", () => {
     test.each(["is:untagged", "-is:untagged", '"is:untagged"', "later | is:untagged"])(
         "%s comes back as it was",
         (query) => {
-            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+            expect(tagQueryText(present(parseTagQuery(query)))).toBe(query);
         },
     );
 });
@@ -269,7 +276,7 @@ describe("tacks from a site: site:martinfowler.com", () => {
     test.each(["site:a.com", "-site:a.com", '"site:a.com"', "later | site:a.com"])(
         "%s comes back as it was",
         (query) => {
-            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+            expect(tagQueryText(present(parseTagQuery(query)))).toBe(query);
         },
     );
 });
@@ -299,7 +306,7 @@ describe("tacks saved at a time: saved:week", () => {
     test.each(["saved:week", "-saved:2026-11", '"saved:week"', "saved:weak", "a | saved:2026.."])(
         "%s comes back as it was",
         (query) => {
-            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+            expect(tagQueryText(present(parseTagQuery(query)))).toBe(query);
         },
     );
 });

@@ -53,14 +53,14 @@ export default function ConnectApp({ app, place, scopes, username, request }: Co
             <div className="mt-5 flex gap-2">
                 <button
                     type="button"
-                    onClick={() => answer(true)}
+                    onClick={() => void answer(true)}
                     className="h-10 flex-1 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                 >
                     Connect
                 </button>
                 <button
                     type="button"
-                    onClick={() => answer(false)}
+                    onClick={() => void answer(false)}
                     className="h-10 flex-1 rounded-md border border-zinc-300 bg-white px-4 text-sm text-zinc-700 hover:bg-zinc-100"
                 >
                     Cancel

@@ -7,6 +7,7 @@ import { getFirstParamValue } from "../lib/web/params";
 import { COMMAND_DETAIL, Command } from "./command";
 import { toInputString } from "./tag-pills";
 import PillTagsInput, { withPending } from "./pill-tags-input";
+import { typedIn } from "./typed-in";
 import TagSearchInput, { resolveTyped } from "./tag-search-input";
 import { useToast } from "./toast";
 import type { PopularTag } from "../lib/tacks/tack";
@@ -82,7 +83,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // my tags with counts, for the search suggestions
     const [myTags, setMyTags] = useState<PopularTag[]>([]);
     useEffect(() => {
-        api.getMyTags().then(setMyTags);
+        void api.getMyTags().then(setMyTags);
     }, []);
     const [loadingText, setLoadingText] = useState<string | null>(null);
 
@@ -134,10 +135,10 @@ export default function NavbarInput({ username }: { username: string }) {
     // the url, so go on typing it; a whole url (pasted, or a phone keyboard's clipboard chip) is
     // done, so on to its tags.
     function startTack(text: string) {
-        const [first, ...rest] = text.trim().split(/\s+/);
-        setUrl(first);
-        setPills(withPending([], rest.join(" ")));
-        focusNext.current = SCHEME_ONLY.test(text.trim()) ? urlRef : tagsRef;
+        const typed = text.trim();
+        setUrl(typed.replace(/\s.*$/s, ""));
+        setPills(withPending([], typed.replace(/^\S+/, "")));
+        focusNext.current = SCHEME_ONLY.test(typed) ? urlRef : tagsRef;
     }
 
     function backToSearch() {
@@ -169,27 +170,23 @@ export default function NavbarInput({ username }: { username: string }) {
     }
 
     async function addTack() {
-        // a tag still being typed counts too (Ark owns what's typed; the field is there when tacking)
-        const tags = withPending(pills, tagsRef.current!.value);
+        // a tag still being typed counts too (Ark owns what's typed)
+        const tags = withPending(pills, typedIn(tagsRef));
         const { id, alreadySaved } = await api.addTack(toInputString({ text: url, pills: tags }));
         if (alreadySaved) {
             toast(alreadySavedMessage(alreadySaved.addedTags), 4000);
         }
         if (id) {
-            router.push({ pathname: `/profile/${username}` });
+            void router.push({ pathname: `/profile/${username}` });
         }
     }
 
-    // what's chosen, plus a tag still being typed (and); the field is there when searching
+    // what's chosen, plus a tag still being typed (and)
     async function runSearch(
-        tags: TagSearch = addTag(
-            search,
-            resolveTyped(myTags, search, searchRef.current!.value),
-            "and",
-        ),
+        tags: TagSearch = addTag(search, resolveTyped(myTags, search, typedIn(searchRef)), "and"),
     ) {
         const query = { query: searchQuery(tags) };
-        router.push(
+        void router.push(
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
         );
@@ -210,7 +207,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // tags
     function onUrlKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            triggerAction();
+            void triggerAction();
             return;
         }
         if (event.key === "Escape") {
@@ -230,7 +227,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // nothing left goes back to the end of the url
     function onTagsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            triggerAction();
+            void triggerAction();
             return;
         }
         if (event.key === "Escape") {
@@ -328,7 +325,7 @@ export default function NavbarInput({ username }: { username: string }) {
                         onChange={setSearch}
                         tags={myTags}
                         inputRef={searchRef}
-                        onSubmit={(tags) => triggerAction(tags)}
+                        onSubmit={(tags) => void triggerAction(tags)}
                     />
                 </div>
             )}
@@ -336,7 +333,7 @@ export default function NavbarInput({ username }: { username: string }) {
             <button
                 type="button"
                 className="h-10 min-w-[4.5rem] shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                onClick={() => triggerAction()}
+                onClick={() => void triggerAction()}
             >
                 {tacking ? "tack" : "search"}
             </button>
