@@ -304,17 +304,34 @@ describe("the navbar field: search by tags, or tack a url", () => {
         expect(await rendered.findByText(alreadySavedMessage(["later"]))).toBeVisible();
     });
 
-    test("a tack the server refuses leaves you on the page", async () => {
-        const addTack = jest.spyOn(api, "addTack").mockRejectedValue(new Error("400"));
-        const rendered = await renderField();
-        await act(async () => {
-            fireEvent.change(field(rendered), { target: { value: "https://" } });
-        });
-        await act(async () => {
-            fireEvent.keyDown(urlField(rendered), { key: "Enter" });
-        });
-        expect(addTack).toHaveBeenCalledWith("https://");
+    test("a tack that fails says why, and keeps the url and tags to try again", async () => {
+        const addTack = jest
+            .spyOn(api, "addTack")
+            .mockRejectedValueOnce(new Error("not logged in"))
+            .mockResolvedValueOnce({ id: "t1" });
+        const user = userEvent.setup();
+        const rendered = render(
+            <>
+                <NavbarInput username="demo" />
+                <GlobalToast />
+            </>,
+        );
+        await user.click(field(rendered));
+        await user.paste("https://example.com one");
+        await user.type(rendered.getByPlaceholderText("tags"), "two{Enter}");
+
+        expect(await rendered.findByRole("status")).toHaveTextContent(
+            "Couldn't tack it: not logged in",
+        );
+        expect(urlField(rendered)).toHaveValue("https://example.com");
+        expect(pillText(rendered)).toEqual(["one", "two"]);
+        expect(rendered.getByPlaceholderText("tags")).toHaveFocus();
         expect(mockPush).not.toHaveBeenCalled();
+
+        await user.keyboard("{Enter}");
+        expect(addTack).toHaveBeenLastCalledWith("https://example.com #one #two");
+        expect(mockPush).toHaveBeenCalledWith({ pathname: "/profile/demo" });
+        noUrlField(rendered);
     });
 
     test("Backspace in the empty tags field, with no pills, goes back to the end of the url", async () => {

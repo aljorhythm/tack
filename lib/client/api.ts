@@ -15,11 +15,14 @@ import { NEW_API_KEY } from "../identity/api-key";
 import type { NewApiKey, Scope } from "../identity/api-key";
 import type { LoginLinkResponse } from "../web/login-link";
 
-// A refused request as an error: the server's reason, or `fallback` when it gave none.
+const SERVER_PROBLEM = "the server had a problem";
+
+// A refused request as an error: the server's reason, or `fallback` when it gave none (an error
+// page isn't JSON).
 async function refusal(response: Response, fallback: string): Promise<Error> {
     const body = ERROR.partial()
         .nullable()
-        .parse(await response.json());
+        .parse(await response.json().catch(() => null));
     return new Error(body?.error || fallback);
 }
 
@@ -75,6 +78,9 @@ const api = {
                 "Content-Type": "application/json",
             },
         });
+        if (!response.ok) {
+            throw await refusal(response, SERVER_PROBLEM);
+        }
         return CHANGED.parse(await response.json());
     },
     async editMyTack(tackId: string, tagsString: string): Promise<UserEditTagResponse> {
@@ -87,6 +93,9 @@ const api = {
                 tagsString,
             }),
         });
+        if (!response.ok) {
+            throw await refusal(response, SERVER_PROBLEM);
+        }
         return CHANGED.parse(await response.json());
     },
     async signUp(email: string, password: string, username: string): Promise<SignUpResponse> {
@@ -183,7 +192,9 @@ const api = {
             },
             body: JSON.stringify(createTackFrom),
         });
-
+        if (!response.ok) {
+            throw await refusal(response, SERVER_PROBLEM);
+        }
         return CREATE_RESPONSE.parse(await response.json());
     },
     async importTacks(archive: unknown): Promise<ImportResponse> {
@@ -225,6 +236,9 @@ const api = {
                 "Content-Type": "application/json",
             },
         });
+        if (!response.ok) {
+            throw await refusal(response, SERVER_PROBLEM);
+        }
         return tackFromJson(TACK_JSON.parse(await response.json()));
     },
 };

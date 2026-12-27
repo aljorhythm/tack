@@ -96,16 +96,19 @@ describe("api calls", () => {
         await expect(api.revokeApiKey("k1")).rejects.toThrow("no such key");
     });
 
-    test("deleteMyTack deletes one of my tacks", async () => {
+    test("deleteMyTack deletes one of my tacks, or throws the server's reason", async () => {
         const fetchMock = answer(200, true);
         expect(await api.deleteMyTack("t1")).toBe(true);
         expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", {
             method: "DELETE",
             headers: json,
         });
+
+        answer(401, { error: "not logged in" });
+        await expect(api.deleteMyTack("t1")).rejects.toThrow("not logged in");
     });
 
-    test("editMyTack sends the tags as typed", async () => {
+    test("editMyTack sends the tags as typed, or throws the server's reason", async () => {
         const fetchMock = answer(200, true);
         expect(await api.editMyTack("t1", "a #b")).toBe(true);
         expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", {
@@ -113,6 +116,9 @@ describe("api calls", () => {
             headers: json,
             body: JSON.stringify({ tagsString: "a #b" }),
         });
+
+        answer(401, { error: "not logged in" });
+        await expect(api.editMyTack("t1", "a")).rejects.toThrow("not logged in");
     });
 
     test("signUp gives the response, or throws it when refused", async () => {
@@ -166,7 +172,7 @@ describe("api calls", () => {
         });
     });
 
-    test("addTack sends the tack input", async () => {
+    test("addTack sends the tack input, or throws the server's reason", async () => {
         const fetchMock = answer(200, { id: "t1" });
         expect(await api.addTack("https://example.com #a")).toEqual({ id: "t1" });
         expect(fetchMock).toHaveBeenCalledWith("/api/tack", {
@@ -174,6 +180,21 @@ describe("api calls", () => {
             headers: json,
             body: JSON.stringify({ inputString: "https://example.com #a" }),
         });
+
+        answer(401, { error: "not logged in" });
+        await expect(api.addTack("https://example.com")).rejects.toThrow("not logged in");
+    });
+
+    test("an error page instead of the API's answer says what couldn't be done", async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: false,
+            status: 500,
+            json: async (): Promise<unknown> => JSON.parse("Something broke!"),
+        });
+        await expect(api.addTack("https://example.com")).rejects.toThrow(
+            "the server had a problem",
+        );
+        await expect(api.renameMyTag("a", "b")).rejects.toThrow("could not rename the tag");
     });
 
     test("importTacks sends the file, and throws the server's reason when refused", async () => {
@@ -261,7 +282,7 @@ describe("api calls", () => {
         await expect(api.chooseUsername("alice")).rejects.toThrow("could not set the username");
     });
 
-    test("getMyTack reads one of my tacks, its date a date", async () => {
+    test("getMyTack reads one of my tacks, its date a date, or throws the server's reason", async () => {
         const tack = {
             id: "t1",
             url: "https://example.com",
@@ -276,5 +297,8 @@ describe("api calls", () => {
             created_at: new Date("2026-12-20T09:15:00.000Z"),
         });
         expect(fetchMock).toHaveBeenCalledWith("/api/user/tack/t1", { headers: json });
+
+        answer(401, { error: "not logged in" });
+        await expect(api.getMyTack("t1")).rejects.toThrow("not logged in");
     });
 });

@@ -4,6 +4,7 @@ import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
 import { invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
+import { screenshot } from "../test-helpers/screenshot";
 import { present } from "../test-helpers/present";
 const site = sites[0];
 
@@ -170,6 +171,27 @@ test.describe("navbar", () => {
         const tack = page.locator(`.tack:has-text("${url}")`);
         await expect(tack).toHaveCount(1);
         await expect(tack.locator(".tag")).toHaveText(["first", "second"]);
+    });
+
+    test("a tack that fails says so and keeps what was typed, to try again", async ({}, testInfo) => {
+        const page = await context.newPage();
+        await page.goto("/");
+        const url = invalidUrl();
+        await page.route("**/api/tack", (route) => route.fulfill({ status: 500, body: "no" }));
+
+        await field(page).fill(`${url} #first`);
+        await button(page, "tack").click();
+        await expect(page.getByRole("status")).toHaveText(
+            "Couldn't tack it: the server had a problem",
+        );
+        await expect(urlField(page)).toHaveValue(url);
+        await expect(page.locator("nav .tag-pill")).toHaveText(["first"]);
+        await screenshot(page, testInfo, "tack-failed");
+
+        await page.unroute("**/api/tack");
+        await button(page, "tack").click();
+        await page.waitForURL(`/profile/${username}`);
+        await expect(page.locator(`.tack:has-text("${url}")`)).toHaveCount(1);
     });
 
     test("should go to profile page with query on search", async () => {
