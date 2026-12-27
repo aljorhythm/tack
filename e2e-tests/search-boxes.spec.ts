@@ -163,6 +163,30 @@ test.describe("search with and/or pills", () => {
         await expect(shownUrls(page)).toHaveCount(1);
     });
 
+    test("find the tacks with no tags, and tag one", async ({ browser }) => {
+        const own = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const [untagged, tagged] = [invalidUrl(), invalidUrl()];
+        await createTack(own.context.request, { inputString: untagged });
+        await createTack(own.context.request, { inputString: `${tagged} #reading` });
+        const page = await own.context.newPage();
+        await page.goto(`/profile/${own.username}`);
+        await expect(shownUrls(page)).toHaveCount(2);
+
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").click();
+        await page.locator("nav .suggestion-tag", { hasText: "is:untagged" }).click();
+        await page.locator("nav").getByRole("button", { name: "search", exact: true }).click();
+        await expect(page).toHaveURL(/\?query=is(:|%3A)untagged$/);
+        await expect(shownUrls(page)).toHaveCount(1);
+        expect(await shownHrefs(page)).toEqual(lower(untagged));
+
+        await page.getByRole("button", { name: "Edit tags" }).click();
+        await page.locator(".edit-tags").getByPlaceholder("tags").fill("later");
+        await page.getByRole("button", { name: "save" }).click();
+        await expect(page.locator(".tack .tag")).toHaveText(["later"]);
+        await page.reload();
+        await expect(page.locator(".profile-summary")).toContainText("showing 0 of 2");
+    });
+
     test("a pill's menu excludes it", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}?query=testing react`);

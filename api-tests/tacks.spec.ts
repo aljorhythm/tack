@@ -360,6 +360,24 @@ test.describe.serial("tacks api", async () => {
         expect(await found('word:"("')).toEqual([]);
     });
 
+    test("search finds the tacks with no tags, or only those with some", async ({ request }) => {
+        const own = await signUp(request);
+        const [one, two] = testSites;
+        await createTack(request, { inputString: one.url }, own.token);
+        await createTack(request, { inputString: `${two.url} #later` }, own.token);
+        const found = async (query: string) => {
+            const response = await request.get(`/api/tack/tacks`, {
+                params: { query },
+                headers: { token: own.token },
+            });
+            return (await jsonOf(response, TACKS)).map((tack) => tack.title).sort();
+        };
+        expect(await found("is:untagged")).toEqual(["One"]);
+        expect(await found("-is:untagged")).toEqual(["Two"]);
+        expect(await found("later | is:untagged")).toEqual(["One", "Two"]);
+        expect(await found("is:untagged word:two.htm")).toEqual([]);
+    });
+
     test("should be able to add and search tack with case insensitive tags", async ({
         request,
     }) => {

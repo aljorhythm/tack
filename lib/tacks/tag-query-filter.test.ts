@@ -48,6 +48,11 @@ describe("tagQueryFilter()", () => {
         });
     });
 
+    test("untagged is a tack with no tags", () => {
+        expect(filterOf("is:untagged")).toEqual({ tags: { $size: 0 } });
+        expect(filterOf("-is:untagged")).toEqual({ $nor: [{ tags: { $size: 0 } }] });
+    });
+
     test("a word is anywhere in the title, the url or a tag, taken literally", () => {
         const cpp = { $regex: "c\\+\\+", $options: "i" };
         expect(filterOf("word:c++")).toEqual({

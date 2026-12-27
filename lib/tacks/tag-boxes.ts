@@ -1,5 +1,14 @@
 import type { TagQuery } from "./tag-query";
-import { isWordTerm, parseTagQuery, tagQueryText, wordOf, wordTerm } from "./tag-query";
+import {
+    isMarkedTerm,
+    isWordTerm,
+    parseTagQuery,
+    readTerm,
+    tagQueryText,
+    UNTAGGED,
+    wordOf,
+    wordTerm,
+} from "./tag-query";
 import { sanitizeTag } from "./tags";
 
 // Search without syntax: tags in boxes, joined by "and"; a box of two or more tags means "either
@@ -7,7 +16,7 @@ import { sanitizeTag } from "./tags";
 // inside a box splits it again. Without tags come after, as "and not". The search becomes the tag
 // query text (lib/tacks/tag-query.ts), so urls and the server stay the same:
 // `testing (react | playwright) -later`. A word (`word:practical`, anywhere in a title, url or tag)
-// goes in a box as a tag does.
+// and `is:untagged` go in a box as a tag does.
 export type TagSearch = { boxes: string[][]; without: string[] };
 
 // How a tag is added: a new box (and), into the last box (or), or as a without tag (not).
@@ -21,17 +30,22 @@ export function isEmptySearch(search: TagSearch): boolean {
     return search.boxes.length === 0 && search.without.length === 0;
 }
 
-// what a box holds, a tag or a word, as part of a query
-const termNode = (term: string): TagQuery =>
-    isWordTerm(term) ? { kind: "word", word: wordOf(term) } : { kind: "tag", tag: term };
+// what a box holds, as part of a query: a box never holds a term that asks for nothing
+const termNode = (term: string): TagQuery => readTerm(term)!;
 
-// A part of a query as a box holds it; null when it can't: a group, or a tag that reads as a word
-// (one named `word:x`).
+// A part of a query as a box holds it; null when it can't: a group, or a tag that reads as something
+// else (one named `word:x`).
 function termOf(part: TagQuery): string | null {
-    if (part.kind === "word") {
-        return wordTerm(part.word);
+    switch (part.kind) {
+        case "word":
+            return wordTerm(part.word);
+        case "untagged":
+            return UNTAGGED;
+        case "tag":
+            return isMarkedTerm(part.tag) ? null : part.tag;
+        default:
+            return null;
     }
-    return part.kind === "tag" && !isWordTerm(part.tag) ? part.tag : null;
 }
 
 function boxNode(box: string[]): TagQuery {
@@ -98,7 +112,7 @@ function addTerm(search: TagSearch, term: string, as: AddAs): TagSearch {
     return { boxes: [...boxes, [term]], without };
 }
 
-// What's typed as a term: a tag, sanitized like every tag, or `word:` with a word (quotes mark a
+// What's typed as a term: a tag (or `is:untagged`), sanitized like every tag, or `word:` with a word (quotes mark a
 // word's ends in a query, so they can't be in it). "" when it's neither.
 function typedTerm(typed: string): string {
     if (!isWordTerm(typed)) {

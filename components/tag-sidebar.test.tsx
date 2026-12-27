@@ -141,6 +141,8 @@ describe("sidebarTags", () => {
         const counted = [{ tag: "testing", count: 1 }];
         const rows = (query: string) => sidebarTags(counted, query).map((t) => [t.tag, t.query]);
         expect(rows("testing word:practical")).toEqual([["testing", "word:practical"]]);
+        expect(rows("testing -is:untagged")).toEqual([["testing", "-is:untagged"]]);
+        expect(rows("testing | (is:untagged word:practical)")).toEqual([["testing", "testing"]]);
         expect(rows("testing | (word:practical react)")).toEqual([
             ["testing", "testing"],
             ["react", "react"],
