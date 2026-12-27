@@ -18,7 +18,7 @@ type McpUser = Pick<
 >;
 
 const INSTRUCTIONS =
-    "tack keeps the links a person saved, each with tags. Search finds tacks by their tags, not by words in their titles, so look at list_tags first when you don't know which tags they use.";
+    "tack keeps the links a person saved, each with tags. Search finds tacks by their tags, or with word: by a word in their title, url or tags. list_tags has the tags they use.";
 
 // About 10,000 tokens: a long page would fill the agent's context
 export const MAX_TEXT = 40_000;
@@ -53,7 +53,9 @@ export async function searchTacks(
     const tacks = await user.getMyTacks(search);
     if (tacks.length === 0) {
         return text(
-            search ? `No tacks match "${search}". list_tags has the tags in use.` : "No tacks yet.",
+            search
+                ? `No tacks match "${search}". list_tags has the tags in use; word: before a word searches titles and urls too.`
+                : "No tacks yet.",
         );
     }
     const shown = tacks.slice(0, limit);
@@ -119,13 +121,14 @@ function addReadingTools(server: McpServer, user: McpUser, ownOrigin: string | u
         "search_tacks",
         {
             title: "Search tacks",
-            description: "Find the person's saved links by their tags, or list the newest.",
+            description:
+                "Find the person's saved links by their tags or by words in their titles and urls, or list the newest.",
             inputSchema: z.object({
                 query: z
                     .string()
                     .optional()
                     .describe(
-                        'Tags, not free text. "testing react" is both, "testing | react" either, "testing -later" the first without the second, and parentheses group. Leave it out for the newest tacks.',
+                        'Tags, not free text. "testing react" is both, "testing | react" either, "testing -later" the first without the second, and parentheses group. word:practical finds a word, or part of one, anywhere in a title, url or tag, and combines like a tag. Leave it out for the newest tacks.',
                     ),
                 limit: z
                     .number()

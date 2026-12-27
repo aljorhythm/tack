@@ -47,4 +47,11 @@ describe("tagQueryFilter()", () => {
             $or: [{ tags: "a" }, { tags: { $all: ["b", "c"] } }],
         });
     });
+
+    test("a word is anywhere in the title, the url or a tag, taken literally", () => {
+        const cpp = { $regex: "c\\+\\+", $options: "i" };
+        expect(filterOf("word:c++")).toEqual({
+            $or: [{ title: cpp }, { url: cpp }, { tags: cpp }],
+        });
+    });
 });

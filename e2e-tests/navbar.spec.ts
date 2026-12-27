@@ -179,7 +179,7 @@ test.describe("navbar", async () => {
         const page = await context.newPage();
         await page.goto("/");
         await field(page).click();
-        await page.keyboard.type("Hello #there  ");
+        await page.keyboard.type("#Hello #there  ");
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "there"]);
         await expect(field(page)).toHaveValue("");
         // Backspace highlights the pill next to the cursor, a second one deletes it
@@ -187,7 +187,7 @@ test.describe("navbar", async () => {
         await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("there");
         await page.keyboard.press("Backspace");
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello"]);
-        await page.keyboard.type("again");
+        await page.keyboard.type("#again");
         await page.keyboard.press("Enter");
         await page.waitForURL(`/profile/${username}?query=hello+again`);
         await expect(page.locator("nav .tag-pill")).toHaveText(["hello", "again"]);

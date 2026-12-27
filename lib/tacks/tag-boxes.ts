@@ -1,12 +1,13 @@
 import type { TagQuery } from "./tag-query";
-import { parseTagQuery, tagQueryText } from "./tag-query";
+import { isWordTerm, parseTagQuery, tagQueryText, wordOf, wordTerm } from "./tag-query";
 import { sanitizeTag } from "./tags";
 
 // Search without syntax: tags in boxes, joined by "and"; a box of two or more tags means "either
 // of these". Clicking the "and" between two boxes makes it "or" and joins them; clicking an "or"
 // inside a box splits it again. Without tags come after, as "and not". The search becomes the tag
 // query text (lib/tacks/tag-query.ts), so urls and the server stay the same:
-// `testing (react | playwright) -later`.
+// `testing (react | playwright) -later`. A word (`word:practical`, anywhere in a title, url or tag)
+// goes in a box as a tag does.
 export type TagSearch = { boxes: string[][]; without: string[] };
 
 // How a tag is added: a new box (and), into the last box (or), or as a without tag (not).
@@ -20,19 +21,28 @@ export function isEmptySearch(search: TagSearch): boolean {
     return search.boxes.length === 0 && search.without.length === 0;
 }
 
-const tagNode = (tag: string): TagQuery => ({ kind: "tag", tag });
-const isTagNode = (part: TagQuery): part is Extract<TagQuery, { kind: "tag" }> =>
-    part.kind === "tag";
+// what a box holds, a tag or a word, as part of a query
+const termNode = (term: string): TagQuery =>
+    isWordTerm(term) ? { kind: "word", word: wordOf(term) } : { kind: "tag", tag: term };
+
+// A part of a query as a box holds it; null when it can't: a group, or a tag that reads as a word
+// (one named `word:x`).
+function termOf(part: TagQuery): string | null {
+    if (part.kind === "word") {
+        return wordTerm(part.word);
+    }
+    return part.kind === "tag" && !isWordTerm(part.tag) ? part.tag : null;
+}
 
 function boxNode(box: string[]): TagQuery {
-    return box.length === 1 ? tagNode(box[0]) : { kind: "or", of: box.map(tagNode) };
+    return box.length === 1 ? termNode(box[0]) : { kind: "or", of: box.map(termNode) };
 }
 
 // The query text for a search: the boxes, then the without tags.
 export function searchQuery(search: TagSearch): string {
     const parts: TagQuery[] = [
         ...search.boxes.map(boxNode),
-        ...search.without.map((tag): TagQuery => ({ kind: "not", of: tagNode(tag) })),
+        ...search.without.map((tag): TagQuery => ({ kind: "not", of: termNode(tag) })),
     ];
     if (parts.length === 0) {
         return "";
@@ -49,14 +59,16 @@ export function searchFromQuery(query: string | null): TagSearch | null {
     }
     const search = emptySearch();
     for (const part of parsed.kind === "and" ? parsed.of : [parsed]) {
-        if (part.kind === "tag") {
-            search.boxes.push([part.tag]);
-        } else if (part.kind === "not" && part.of.kind === "tag") {
-            search.without.push(part.of.tag);
-        } else if (part.kind === "or" && part.of.every(isTagNode)) {
-            search.boxes.push(part.of.map((p) => p.tag));
-        } else {
+        const isNot = part.kind === "not";
+        const terms = (isNot ? [part.of] : part.kind === "or" ? part.of : [part]).map(termOf);
+        const held = terms.filter((term) => term !== null);
+        if (held.length < terms.length) {
             return null;
+        }
+        if (isNot) {
+            search.without.push(...held);
+        } else {
+            search.boxes.push(held);
         }
     }
     return search;
@@ -73,29 +85,36 @@ export function removeTag(search: TagSearch, tag: string): TagSearch {
     };
 }
 
-// What's typed, added: each word a tag (tags never have spaces), sanitized like every tag. A tag
-// already in the search moves to where it's added.
-export function addTag(search: TagSearch, raw: string, as: AddAs): TagSearch {
-    let next = search;
-    for (const word of raw.split(/[\s,]+/)) {
-        const tag = sanitizeTag(word);
-        if (!tag) {
-            continue;
-        }
-        next = removeTag(next, tag);
-        if (as === "not") {
-            next = { ...next, without: [...next.without, tag] };
-        } else if (as === "or" && next.boxes.length > 0) {
-            const last = next.boxes.length - 1;
-            next = {
-                ...next,
-                boxes: next.boxes.map((box, i) => (i === last ? [...box, tag] : box)),
-            };
-        } else {
-            next = { ...next, boxes: [...next.boxes, [tag]] };
-        }
+// One tag or word added; one already in the search moves to where it's added.
+function addTerm(search: TagSearch, term: string, as: AddAs): TagSearch {
+    const { boxes, without } = removeTag(search, term);
+    if (as === "not") {
+        return { boxes, without: [...without, term] };
     }
-    return next;
+    if (as === "or" && boxes.length > 0) {
+        const last = boxes.length - 1;
+        return { boxes: boxes.map((box, i) => (i === last ? [...box, term] : box)), without };
+    }
+    return { boxes: [...boxes, [term]], without };
+}
+
+// What's typed as a term: a tag, sanitized like every tag, or `word:` with a word (quotes mark a
+// word's ends in a query, so they can't be in it). "" when it's neither.
+function typedTerm(typed: string): string {
+    if (!isWordTerm(typed)) {
+        return sanitizeTag(typed);
+    }
+    const word = wordOf(typed.replace(/"/g, ""));
+    return word && wordTerm(word);
+}
+
+// What's typed, added: a term for each word of it (tags never have spaces).
+export function addTag(search: TagSearch, raw: string, as: AddAs): TagSearch {
+    return raw
+        .split(/[\s,]+/)
+        .map(typedTerm)
+        .filter((term) => term)
+        .reduce((next, term) => addTerm(next, term, as), search);
 }
 
 // The "and" after box `at` clicked: it becomes "or", and the box joins the next one.
@@ -120,11 +139,11 @@ export function splitBox(search: TagSearch, at: number, before: number): TagSear
 }
 
 export function excludeTag(search: TagSearch, tag: string): TagSearch {
-    return addTag(search, tag, "not");
+    return addTerm(search, tag, "not");
 }
 
 export function includeTag(search: TagSearch, tag: string): TagSearch {
-    return addTag(search, tag, "and");
+    return addTerm(search, tag, "and");
 }
 
 export type SummaryPart =

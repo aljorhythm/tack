@@ -17,6 +17,12 @@ export function tagQueryFilter(query: TagQuery | null): TagFilter {
     switch (query.kind) {
         case "tag":
             return { tags: query.tag };
+        case "word": {
+            // taken literally: its characters mean nothing to the pattern
+            const $regex = query.word.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+            const anywhere = { $regex, $options: "i" };
+            return { $or: [{ title: anywhere }, { url: anywhere }, { tags: anywhere }] };
+        }
         case "not":
             return { $nor: [tagQueryFilter(query.of)] };
         case "and": {

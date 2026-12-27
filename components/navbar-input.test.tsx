@@ -99,11 +99,11 @@ describe("the navbar field: search by tags, or tack a url", () => {
         expect(urlField(rendered)).toHaveFocus();
     });
 
-    test("a word that only starts like a url is still a tag to search", async () => {
+    test("a word that only starts like a url is still searched for", async () => {
         const user = userEvent.setup();
         const rendered = await renderField("demo");
         await user.type(field(rendered), "https ");
-        expect(pillText(rendered)).toEqual(["https"]);
+        expect(pillText(rendered)).toEqual(["word:https"]);
         noUrlField(rendered);
     });
 
@@ -408,7 +408,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
     test("search: each word becomes a pill, and Enter searches all of them", async () => {
         const user = userEvent.setup();
         const rendered = await renderField("demo");
-        await user.type(field(rendered), "Testing architecture{Enter}");
+        await user.type(field(rendered), "Testing #architecture{Enter}");
         expect(mockPush).toHaveBeenCalledWith(
             { pathname: "/profile/[username]", query: { query: "testing architecture" } },
             { pathname: "/profile/demo", query: { query: "testing architecture" } },
@@ -542,7 +542,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
             Array.from(rendered.container.querySelectorAll(".suggestion-tag")).map(
                 (s) => s.textContent,
             ),
-        ).toEqual(["testing", "later"]);
+        ).toEqual(["testing", "later", "word:te"]);
         await user.click(rendered.getByText("testing", { selector: ".suggestion-tag" }));
         await user.type(input, "re");
         await user.click(rendered.getByRole("button", { name: "Add react with and" }));

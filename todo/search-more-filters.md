@@ -2,16 +2,13 @@
 status: next
 ---
 
-# More filters in the search bar: untagged, when, from site, words
+# More filters in the search bar: untagged, when, from site
 
 Filters beside the tag pills, in the same bar and with the same look (a pill you can remove):
 
 -   **untagged:** tacks with no tags, to tidy up
 -   **saved when:** this week, this month, a date range
 -   **from site:** everything from one domain (e.g. martinfowler.com)
--   **words:** match titles and urls, and partial words (`test` finds `testing`); today search
-    matches whole tags only, so `Practical` or `test` find nothing
 
-Double quotes are taken (a quoted term is a literal tag, product.md 2026-12-09), so typed forms need
-another marker (e.g. `title:practical`, `site:martinfowler.com`). Replaces the old
-search-titles-urls-partial item.
+Words are done (`word:practical`, product.md 2026-12-27). Do the others the same way: a marked term
+(`site:martinfowler.com`) that the query parser, the boxes and the field treat like a tag.

@@ -153,3 +153,46 @@ describe("tagQueryText()", () => {
         expect(parseTagQuery(tagQueryText(parsed))).toEqual(parsed);
     });
 });
+
+describe("words: word:practical", () => {
+    const word = (text: string) => ({ kind: "word", word: text });
+
+    test("a word is matched in titles, urls and tags, whatever its case", () => {
+        expect(parseTagQuery("word:Practical")).toEqual(word("practical"));
+        expect(parseTagQuery("WORD:practical")).toEqual(word("practical"));
+    });
+
+    test("quotes hold several words, or an operator", () => {
+        expect(parseTagQuery('word:"domain driven"')).toEqual(word("domain driven"));
+        expect(parseTagQuery('word:"a|b"')).toEqual(word("a|b"));
+        expect(parseTagQuery('word:"unclosed one')).toEqual(word("unclosed one"));
+    });
+
+    test("combines with tags like a tag does", () => {
+        expect(parseTagQuery("testing (word:a | b) -word:c")).toEqual({
+            kind: "and",
+            of: [
+                { kind: "tag", tag: "testing" },
+                { kind: "or", of: [word("a"), { kind: "tag", tag: "b" }] },
+                { kind: "not", of: word("c") },
+            ],
+        });
+    });
+
+    test("without a word after it, it asks for nothing", () => {
+        expect(parseTagQuery("word:")).toBeNull();
+        expect(parseTagQuery('word:" "')).toBeNull();
+        expect(parseTagQuery("word: testing")).toEqual({ kind: "tag", tag: "testing" });
+    });
+
+    test("quoted whole, it's a tag with that name", () => {
+        expect(parseTagQuery('"word:x"')).toEqual({ kind: "tag", tag: "word:x" });
+    });
+
+    test.each(["word:a", 'word:"a b"', 'word:"a|b"', '"word:x"', "-word:a", "b (word:a | c)"])(
+        "%s comes back as it was",
+        (query) => {
+            expect(tagQueryText(parseTagQuery(query)!)).toBe(query);
+        },
+    );
+});

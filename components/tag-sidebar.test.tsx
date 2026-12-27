@@ -137,6 +137,16 @@ describe("sidebarTags", () => {
         ]);
     });
 
+    test("a word in the search isn't a tag: it's not listed, and stays when a tag is taken out", () => {
+        const counted = [{ tag: "testing", count: 1 }];
+        const rows = (query: string) => sidebarTags(counted, query).map((t) => [t.tag, t.query]);
+        expect(rows("testing word:practical")).toEqual([["testing", "word:practical"]]);
+        expect(rows("testing | (word:practical react)")).toEqual([
+            ["testing", "testing"],
+            ["react", "react"],
+        ]);
+    });
+
     test("clicking the only active tag clears the query", () => {
         expect(sidebarTags([{ tag: "testing", count: 3 }], "testing")[0].query).toBeNull();
     });

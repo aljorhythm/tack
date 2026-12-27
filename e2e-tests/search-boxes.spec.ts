@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
+import { testSites } from "../test-helpers/test-sites";
 
 // Search without syntax: tags are pills joined by "and"; clicking an "and" makes it "or" (a box:
 // either of these); a pill can be excluded. That makes the same query a typed search would.
@@ -118,10 +119,34 @@ test.describe("search with and/or pills", () => {
         await page.goto(`/profile/${username}`);
         const field = page.locator("nav").getByPlaceholder("Search tags or paste a url");
         await field.fill("playw");
-        await expect(page.locator("nav .suggestion-tag")).toHaveText(["playwright"]);
+        await expect(page.locator("nav .suggestion-tag")).toHaveText(["playwright", "word:playw"]);
         await field.press("Enter");
         await page.waitForURL((url) => url.searchParams.get("query") === "playwright");
         await expect(shownUrls(page)).toHaveCount(1);
+    });
+
+    test("a word none of your tags match is searched for in titles and urls", async ({
+        browser,
+    }) => {
+        const own = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const [one, two] = testSites;
+        for (const { url } of [one, two]) {
+            await createTack(own.context.request, { inputString: `${url} #reading` });
+        }
+        const page = await own.context.newPage();
+        await page.goto(`/profile/${own.username}`);
+        await page.locator("nav").getByPlaceholder("Search tags or paste a url").fill("Two");
+        await expect(page.locator("nav .suggestion-tag")).toHaveText(["word:two"]);
+        await page.keyboard.press("Enter");
+        await page.waitForURL((url) => url.searchParams.get("query") === "word:two");
+        await expect(shownUrls(page)).toHaveCount(1);
+        expect(await shownHrefs(page)).toEqual(lower(two.url));
+        await expect.poll(() => shownPills(page)).toEqual(["word:two"]);
+
+        const summary = page.locator(".profile-summary .search-summary");
+        await summary.getByRole("button", { name: "Remove word:two from the search" }).click();
+        await page.waitForURL(`/profile/${own.username}`);
+        await expect(shownUrls(page)).toHaveCount(2);
     });
 
     test("a pill's menu excludes it", async () => {

@@ -32,6 +32,8 @@ const SEARCHES = [
     ["testing | react", "tagged either"],
     ["testing -later", "tagged testing, but not later"],
     ["(testing | react) -later", "grouped"],
+    ["word:practical", "with it anywhere in the title, url or tags"],
+    ['word:"domain driven"', "with those words side by side"],
 ];
 
 const link = "block rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100";
@@ -43,7 +45,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
             <title>tack docs</title>
             <meta
                 name="description"
-                content="How to use tack: tacking a link, searching by tags, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."
+                content="How to use tack: tacking a link, searching by tags and words, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."
                 key="description"
             />
         </Head>
@@ -94,7 +96,8 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
             </Section>
             <Section id="searching" title="Searching">
                 <p>
-                    Type tags into the same field, or click one. These searches also work in a
+                    Type tags into the same field, or click one. A word that none of your tags match
+                    is searched for in titles, urls and tags. These searches also work in a
                     profile&apos;s address (<Tag>?query=</Tag>) and in the API:
                 </p>
                 <dl className="divide-y divide-zinc-100">

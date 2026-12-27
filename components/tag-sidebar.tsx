@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { useEffect, useRef } from "react";
 import type { PopularTag } from "../lib/tacks/tack";
 import type { TagQuery } from "../lib/tacks/tag-query";
-import { parseTagQuery } from "../lib/tacks/tag-query";
+import { isWordTerm, parseTagQuery } from "../lib/tacks/tag-query";
 import { allTags, removeTag, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
 
 export type SidebarTag = PopularTag & {
@@ -20,6 +20,8 @@ function wantedTags(query: TagQuery, negated = false): string[] {
     switch (query.kind) {
         case "tag":
             return negated ? [] : [query.tag];
+        case "word":
+            return [];
         case "not":
             return wantedTags(query.of, !negated);
         default:
@@ -40,7 +42,9 @@ export function sidebarTags(counted: PopularTag[], query: string | null): Sideba
     // a query the boxes can't hold (typed in the url): mark its tags, and a click searches one
     const parsed = parseTagQuery(query ?? "");
     const wanted = search === null && parsed !== null ? wantedTags(parsed) : [];
-    const inQuery = new Set(search === null ? wanted : allTags(search));
+    const inQuery = new Set(
+        search === null ? wanted : allTags(search).filter((term) => !isWordTerm(term)),
+    );
     const missing = [...inQuery].filter((tag) => !counted.some((t) => t.tag === tag));
     return [...counted, ...missing.map((tag) => ({ tag, count: 0 }))]
         .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))

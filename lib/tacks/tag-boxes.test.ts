@@ -225,3 +225,34 @@ describe("searchSummary()", () => {
         expect(searchSummary(search([], ["later"]))).toEqual([{ kind: "not", tags: ["later"] }]);
     });
 });
+
+describe("words in a search", () => {
+    test.each(["word:practical", 'testing (word:"a b" | react) -word:later'])(
+        "%s fills the boxes and comes back exactly",
+        (query) => {
+            expect(searchQuery(searchFromQuery(query)!)).toBe(query);
+        },
+    );
+
+    test("they're in the boxes beside the tags", () => {
+        expect(searchFromQuery('testing word:"a b"')).toEqual(search([["testing"], ["word:a b"]]));
+    });
+
+    test("typed, a word is added like a tag", () => {
+        expect(addTag(emptySearch(), "word:Practical testing", "and")).toEqual(
+            search([["word:practical"], ["testing"]]),
+        );
+        expect(addTag(emptySearch(), "word:", "and")).toEqual(emptySearch());
+    });
+
+    test("one of several words stays whole when it's excluded and included again", () => {
+        const excluded = excludeTag(search([["word:a b"]]), "word:a b");
+        expect(excluded).toEqual(search([], ["word:a b"]));
+        expect(includeTag(excluded, "word:a b")).toEqual(search([["word:a b"]]));
+    });
+
+    test("a tag named like a word can't be told apart in a box, so it's shown as text", () => {
+        expect(searchFromQuery('"word:x"')).toBeNull();
+        expect(searchFromQuery('-"word:x"')).toBeNull();
+    });
+});
