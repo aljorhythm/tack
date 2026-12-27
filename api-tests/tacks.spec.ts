@@ -14,6 +14,7 @@ import type { TestTack } from "../test-helpers/tacks";
 import {
     createTack,
     createTestTacks,
+    importTackFrom,
     invalidUrl,
     daveFarley,
     django,
@@ -376,6 +377,36 @@ test.describe.serial("tacks api", async () => {
         expect(await found("-is:untagged")).toEqual(["Two"]);
         expect(await found("later | is:untagged")).toEqual(["One", "Two"]);
         expect(await found("is:untagged word:two.htm")).toEqual([]);
+    });
+
+    test("search finds the tacks saved lately, or on a date", async ({ request }) => {
+        const own = await signUp(request);
+        const DAY = 24 * 60 * 60 * 1000;
+        const save = async (savedAt: Date) => {
+            const url = invalidUrl();
+            await importTackFrom(request, { url, tags: ["reading"], savedAt }, own.token);
+            return url;
+        };
+        const now = Date.now();
+        const recent = await save(new Date(now - 6 * DAY));
+        const thisMonth = await save(new Date(now - 20 * DAY));
+        const lastOfMay = await save(new Date("2020-05-31T23:59:59.999Z"));
+        const firstOfJune = await save(new Date("2020-06-01T00:00:00.000Z"));
+        const found = async (query: string) => {
+            const response = await request.get(`/api/tack/tacks`, {
+                params: { query },
+                headers: { token: own.token },
+            });
+            return (await jsonOf(response, TACKS)).map((tack) => tack.url);
+        };
+        // newest first, as always
+        expect(await found("saved:week")).toEqual([recent]);
+        expect(await found("saved:month")).toEqual([recent, thisMonth]);
+        expect(await found("reading -saved:month")).toEqual([firstOfJune, lastOfMay]);
+        expect(await found("saved:2020-05")).toEqual([lastOfMay]);
+        expect(await found("saved:2020-06-01")).toEqual([firstOfJune]);
+        expect(await found("saved:2020-05..2020-06")).toEqual([firstOfJune, lastOfMay]);
+        expect(await found("saved:2020-05-32")).toEqual([]);
     });
 
     test("search finds the tacks from a site and its subdomains", async ({ request }) => {

@@ -142,6 +142,11 @@ describe("sidebarTags", () => {
         const rows = (query: string) => sidebarTags(counted, query).map((t) => [t.tag, t.query]);
         expect(rows("testing word:practical")).toEqual([["testing", "word:practical"]]);
         expect(rows("testing -is:untagged")).toEqual([["testing", "-is:untagged"]]);
+        expect(rows("testing saved:week")).toEqual([["testing", "saved:week"]]);
+        expect(rows("testing | (saved:week later)")).toEqual([
+            ["testing", "testing"],
+            ["later", "later"],
+        ]);
         expect(rows("testing site:a.com")).toEqual([["testing", "site:a.com"]]);
         expect(rows("testing | (site:a.com later)")).toEqual([
             ["testing", "testing"],

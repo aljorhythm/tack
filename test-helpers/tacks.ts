@@ -99,3 +99,21 @@ export async function createTestTacks(
     );
     return testTacks;
 }
+
+// A tack saved some days ago, which only an import can make.
+export async function importTackFrom(
+    request: APIRequestContext,
+    { url, tags, savedAt }: TestTack & { savedAt: Date },
+    token?: string,
+) {
+    const response = await request.post(`/api/user/import`, {
+        data: {
+            version: 1,
+            tacks: [{ url, tags, title: null, created_at: savedAt.toISOString() }],
+        },
+        ...(token ? { headers: { token } } : {}),
+    });
+    if (!response.ok()) {
+        throw new Error(`import failed: ${response.status()} ${await response.text()}`);
+    }
+}

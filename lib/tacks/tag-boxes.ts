@@ -5,6 +5,7 @@ import {
     isWordTerm,
     parseTagQuery,
     readTerm,
+    savedTerm,
     siteOf,
     siteTerm,
     tagQueryText,
@@ -19,7 +20,7 @@ import { sanitizeTag } from "./tags";
 // inside a box splits it again. Without tags come after, as "and not". The search becomes the tag
 // query text (lib/tacks/tag-query.ts), so urls and the server stay the same:
 // `testing (react | playwright) -later`. A word (`word:practical`, anywhere in a title, url or tag),
-// a site (`site:martinfowler.com`) and `is:untagged` go in a box as a tag does.
+// a site (`site:martinfowler.com`), a time (`saved:week`) and `is:untagged` go in a box as a tag does.
 export type TagSearch = { boxes: string[][]; without: string[] };
 
 // How a tag is added: a new box (and), into the last box (or), or as a without tag (not).
@@ -46,6 +47,8 @@ function termOf(part: TagQuery): string | null {
             return UNTAGGED;
         case "site":
             return siteTerm(part.host);
+        case "saved":
+            return savedTerm(part.when);
         case "tag":
             return isMarkedTerm(part.tag) ? null : part.tag;
         default:
@@ -117,7 +120,7 @@ function addTerm(search: TagSearch, term: string, as: AddAs): TagSearch {
     return { boxes: [...boxes, [term]], without };
 }
 
-// What's typed as a term: a tag (or `is:untagged`), sanitized like every tag, `site:` with a site, or
+// What's typed as a term: a tag (or `is:untagged`, or `saved:week`), sanitized like every tag, `site:` with a site, or
 // `word:` with a word (quotes mark a word's ends in a query, so they can't be in it). "" when it's
 // none of them.
 function typedTerm(typed: string): string {

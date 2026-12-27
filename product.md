@@ -10,6 +10,23 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### `saved:` finds the tacks saved lately, or on a date (2026-12-27)
+
+`saved:week` and `saved:month` are the last 7 and 30 days. `saved:2026`, `saved:2026-11` and
+`saved:2026-11-28` are that year, month or day, and `saved:2026-10..2026-11-15` everything between
+two of them; leave one out for before or after. It combines like a tag: `-saved:month` is anything
+older. The field offers the first two under your tags, and any date you type.
+
+-   **Why:** you remember saving something last week, not what you tagged it.
+-   **The last 7 days, not this week:** on a Monday morning "this week" would be nearly empty, and
+    it would start at a different moment in each time zone.
+-   **Dates are in UTC,** as in the API and an export. The list shows them in your time zone, so a
+    tack saved near midnight can be a day off what you searched for. Later, if it bothers someone.
+-   **Enter on "week" still searches the word:** you may mean it. Only the list offers the filter.
+-   **A mistyped time is a tag** (`saved:weak`), so it finds nothing instead of ignoring that you
+    asked for a time.
+-   **Rejected:** a date picker (the first two cover most searches, and a date is short to type).
+
 ### `site:` finds the tacks from a site (2026-12-27)
 
 `site:martinfowler.com` finds tacks whose url is on that site or a subdomain of it, whatever the

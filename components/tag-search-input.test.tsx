@@ -86,7 +86,15 @@ describe("TagSearchInput", () => {
     test("arrow keys move through the suggestions, and Enter adds the one picked", () => {
         const { field, search, suggested } = setup();
         fireEvent.click(field);
-        expect(suggested()).toEqual(["testing", "react", "later", "playwright", "is:untagged"]);
+        expect(suggested()).toEqual([
+            "testing",
+            "react",
+            "later",
+            "playwright",
+            "is:untagged",
+            "saved:week",
+            "saved:month",
+        ]);
         fireEvent.keyDown(field, { key: "ArrowDown" });
         fireEvent.keyDown(field, { key: "ArrowDown" });
         fireEvent.keyDown(field, { key: "ArrowUp" });
@@ -119,7 +127,37 @@ describe("TagSearchInput", () => {
         fireEvent.click(rendered.getByRole("button", { name: "Add is:untagged with or" }));
         expect(search()).toEqual({ boxes: [["is:untagged"]], without: [] });
         fireEvent.click(field);
-        expect(suggested()).toEqual(["testing", "react", "later", "playwright"]);
+        expect(suggested()).toEqual([
+            "testing",
+            "react",
+            "later",
+            "playwright",
+            "saved:week",
+            "saved:month",
+        ]);
+    });
+
+    test("typing week, month or saved offers when a tack was saved; Enter still means the word", () => {
+        const { rendered, field, search, suggested } = setup();
+        fireEvent.change(field, { target: { value: "sav" } });
+        expect(suggested()).toEqual(["saved:week", "saved:month", "word:sav"]);
+        fireEvent.change(field, { target: { value: "Week" } });
+        expect(suggested()).toEqual(["saved:week", "word:week"]);
+        fireEvent.click(rendered.getByRole("button", { name: "Add saved:week with and" }));
+        expect(search()).toEqual({ boxes: [["saved:week"]], without: [] });
+        fireEvent.change(field, { target: { value: "week" } });
+        expect(suggested()).toEqual(["word:week"]);
+        expect(resolveTyped(tags, emptySearch(), "week")).toBe("word:week");
+    });
+
+    test.each(["2026-11", "saved:2026-11"])("a date typed as %s is offered, once", (typed) => {
+        const { rendered, field, suggested } = setup();
+        const offered = () => suggested().filter((term) => term?.startsWith("saved:"));
+        fireEvent.change(field, { target: { value: typed } });
+        expect(offered()).toEqual(["saved:2026-11"]);
+        fireEvent.click(rendered.getByRole("button", { name: "Add saved:2026-11 with and" }));
+        fireEvent.change(field, { target: { value: typed } });
+        expect(offered()).toEqual([]);
     });
 
     test("a domain can be searched as a site, above the word, and once", () => {

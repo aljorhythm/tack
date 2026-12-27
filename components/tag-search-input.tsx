@@ -14,7 +14,15 @@ import {
     removeTag,
     splitBox,
 } from "../lib/tacks/tag-boxes";
-import { isMarkedTerm, siteOf, siteTerm, UNTAGGED, wordTerm } from "../lib/tacks/tag-query";
+import {
+    isMarkedTerm,
+    savedOf,
+    savedTerm,
+    siteOf,
+    siteTerm,
+    UNTAGGED,
+    wordTerm,
+} from "../lib/tacks/tag-query";
 import { sanitizeTag } from "../lib/tacks/tags";
 import SearchSummary from "./search-summary";
 
@@ -55,6 +63,28 @@ function offersUntagged(tags: PopularTag[], search: TagSearch, typed: string): b
     return start === ""
         ? tags.length > 0
         : start.length > 2 && ["untagged", UNTAGGED].some((name) => name.startsWith(start));
+}
+
+const RECENT = [
+    { when: "week", note: "in the last 7 days" },
+    { when: "month", note: "in the last 30 days" },
+];
+
+// When a tack was saved, to offer: lately, under your tags when nothing's typed or when it's the start
+// of "saved", "week" or "month"; and a date that's typed. Enter doesn't pick these: "week" may be the
+// word you want.
+function suggestSaved(tags: PopularTag[], search: TagSearch, typed: string) {
+    const start = typed.trim().toLowerCase();
+    const recent = RECENT.map(({ when, note }) => ({ tag: savedTerm(when), note, when })).filter(
+        ({ tag, when }) =>
+            start === ""
+                ? tags.length > 0
+                : start.length > 2 && [tag, when].some((name) => name.startsWith(start)),
+    );
+    const date = /\d/.test(start) ? savedOf(start) : null;
+    return [...recent, ...(date ? [{ tag: savedTerm(date), note: "saved then" }] : [])]
+        .filter(({ tag }) => !allTags(search).includes(tag))
+        .map(({ tag, note }) => ({ tag, note }));
 }
 
 // What's typed, to search for anywhere in titles, urls and tags; null when it's already marked as a
@@ -150,6 +180,7 @@ export default function TagSearchInput({
         ...(offersUntagged(tags, value, typed)
             ? [{ tag: UNTAGGED, note: "tacks with no tags" }]
             : []),
+        ...suggestSaved(tags, value, typed),
         ...(site ? [{ tag: site, note: "tacks from this site" }] : []),
         ...(word ? [{ tag: word, note: "in titles, urls and tags" }] : []),
     ];
@@ -431,8 +462,8 @@ export default function TagSearchInput({
                     ) : suggestions.length > 0 ? (
                         <ul
                             aria-label="Suggested tags"
-                            // nine rows: eight tags and is:untagged, in sight without scrolling
-                            className="suggestions max-h-[21rem] overflow-y-auto p-1"
+                            // eleven rows: eight tags, is:untagged and when saved, in sight without scrolling
+                            className="suggestions max-h-[min(25.25rem,60vh)] overflow-y-auto p-1"
                         >
                             {suggestions.map(({ tag, note }, index) => (
                                 <li
