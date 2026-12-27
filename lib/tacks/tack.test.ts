@@ -56,6 +56,18 @@ describe("parseTackInput()", () => {
         ).toEqual({ url: "https://example.com/post?id=7", tags: ["hello"] });
     });
 
+    test("the url is normalised before it is stored", () => {
+        expect(
+            parseTackInput({
+                inputString: "Example.COM/post/?utm_source=x&id=7#section #hello",
+            }),
+        ).toEqual({ url: "https://example.com/post?id=7", tags: ["hello"] });
+        expect(parseTackInput({ inputString: "example.com/ #hello" })).toEqual({
+            url: "https://example.com",
+            tags: ["hello"],
+        });
+    });
+
     test("a double space or a lone # adds no empty tag", () => {
         expect(
             parseTackInput({ inputString: "https://www.google.com  #hello # #bye " }).tags,

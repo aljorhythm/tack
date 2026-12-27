@@ -23,47 +23,47 @@ export type TestTack = { url: string; tags: string[] };
 
 // A url that never resolves, for tests that need a unique tack.
 export function invalidUrl(): string {
-    return `https://${faker.string.alphanumeric(12)}.invalid/`;
+    return `https://${faker.string.alphanumeric(12).toLowerCase()}.invalid`;
 }
 
 export const google = {
-    url: "google.invalid",
+    url: "https://google.invalid",
     tags: ["search"],
 };
 export const java = {
-    url: "java.invalid",
+    url: "https://java.invalid",
     tags: ["programming"],
 };
 export const springboot = {
-    url: "springboot.invalid",
+    url: "https://springboot.invalid",
     tags: ["programming", "java", "framework"],
 };
 export const nextjs = {
-    url: "nextjs.invalid",
+    url: "https://nextjs.invalid",
     tags: ["javascript", "typescript", "framework", "frontend", "backend", "serverless"],
 };
 export const nodejs = {
-    url: "nodejs.invalid",
+    url: "https://nodejs.invalid",
     tags: ["javascript", "typescript"],
 };
 export const django = {
-    url: "django.invalid",
+    url: "https://django.invalid",
     tags: ["programming", "python", "framework"],
 };
 export const react = {
-    url: "react.invalid",
+    url: "https://react.invalid",
     tags: ["javascript", "typescript", "frontend"],
 };
 export const allenHolub = {
-    url: "allenholub.invalid",
+    url: "https://allenholub.invalid",
     tags: ["agile", "c++"],
 };
 export const daveFarley = {
-    url: "davefarley.invalid",
+    url: "https://davefarley.invalid",
     tags: ["agile", "devops", "continuous-delivery", "continuous-integration"],
 };
 export const jezHumble = {
-    url: "jeshumble.invalid",
+    url: "https://jeshumble.invalid",
     tags: ["devops", "continuous-delivery", "agile"],
 };
 

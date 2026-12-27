@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { tagsFrom } from "./tags";
-import { withoutTracking } from "./url";
+import { normaliseUrl } from "./url";
 
 export type Tack = {
     url: string;
@@ -60,11 +60,10 @@ export function mergeTags(
     return { tags, added };
 }
 
-// The url and tags in a tack input: the first word is the url (without tracking parameters), the
-// rest are tags.
+// The url and tags in a tack input: the first word is the url (normalised), the rest are tags.
 export function parseTackInput(createFrom: CreateTackFrom): { url: string; tags: string[] } {
     const parsedElements = createFrom.inputString.split(" ");
-    return { url: withoutTracking(parsedElements[0]), tags: tagsFrom(parsedElements.slice(1)) };
+    return { url: normaliseUrl(parsedElements[0]), tags: tagsFrom(parsedElements.slice(1)) };
 }
 
 // A title as stored: whitespace (newlines, non-breaking spaces) trimmed and collapsed; blank is none.

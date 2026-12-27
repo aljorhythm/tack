@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { readdirSync } from "fs";
+import { sep } from "node:path";
 import {
     ENDPOINTS,
     NOT_DOCUMENTED,
@@ -18,6 +19,7 @@ import { refusal } from "../shared/error-message";
 // pages/api/user/tack/[id].ts answers /api/user/tack/{id}
 const served = readdirSync("pages/api", { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".ts"))
+    .map((file) => file.split(sep).join("/"))
     .map((file) => `/api/${file.replace(/\.ts$/, "").replace(/(^|\/)index$/, "")}`)
     .map((path) => path.replaceAll("[", "{").replaceAll("]", "}"));
 

@@ -59,6 +59,6 @@ describe("lookupPublic()", () => {
     });
 
     test("an unknown name is the lookup's own error", async () => {
-        await expect(lookupPublic("tack-test.invalid")).rejects.toThrow(/ENOTFOUND/);
+        await expect(lookupPublic("bad host")).rejects.toThrow(/ENOTFOUND/);
     });
 });

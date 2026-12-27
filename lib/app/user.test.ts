@@ -92,6 +92,28 @@ describe("adding a tack", () => {
         expect(created_at).toBeInstanceOf(Date);
     });
 
+    test("two forms of the same url find the same tack, stored in normalised form", async () => {
+        repo.getTack.mockResolvedValue(null);
+        pages.getTitle.mockResolvedValue("Example");
+        repo.createTack.mockResolvedValue("new-id");
+
+        await me().addTack({ inputString: "Example.COM/a/?utm_source=x#top #One" }, ownOrigin);
+
+        expect(repo.getTack).toHaveBeenCalledWith({
+            userId: new ObjectId(userId),
+            url: "https://example.com/a",
+        });
+        expect(pages.getTitle).toHaveBeenCalledWith("https://example.com/a", { ownOrigin });
+        const [{ created_at, ...created }] = repo.createTack.mock.calls[0];
+        expect(created).toEqual({
+            url: "https://example.com/a",
+            tags: ["one"],
+            title: "Example",
+            userId: new ObjectId(userId),
+        });
+        expect(created_at).toBeInstanceOf(Date);
+    });
+
     test("a url I already have gets only its new tags, in the same tack", async () => {
         repo.getTack.mockResolvedValue(tack({ tags: ["a", "b"] }));
 

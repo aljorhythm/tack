@@ -364,11 +364,11 @@ test.describe.serial("tacks api", async () => {
         request,
     }) => {
         const testTacks = [
-            { url: "singapore", tags: ["country", "southeast-asia"] },
-            { url: "malaysia", tags: ["country", "southeast-asia"] },
-            { url: "unitedkingdom", tags: ["country", "europe"] },
-            { url: "kualalumpur", tags: ["city", "southeast-asia"] },
-            { url: "gordonramsey", tags: ["food", "chef"] },
+            { url: "https://singapore", tags: ["country", "southeast-asia"] },
+            { url: "https://malaysia", tags: ["country", "southeast-asia"] },
+            { url: "https://unitedkingdom", tags: ["country", "europe"] },
+            { url: "https://kualalumpur", tags: ["city", "southeast-asia"] },
+            { url: "https://gordonramsey", tags: ["food", "chef"] },
         ];
         const [singapore, malaysia, unitedkingdom, kualalumpur, gordonramsey] = testTacks;
         await Promise.all(

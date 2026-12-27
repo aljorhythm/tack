@@ -56,3 +56,27 @@ export function withoutTracking(url: string): string {
     const query = kept.join("&");
     return beforeHash.slice(0, queryAt) + (query ? `?${query}` : "") + fragment;
 }
+
+// The canonical form stored for a tack's url: has a scheme (https:// when none was given), a
+// lowercased host, no default port, no trailing slash, no tracking parameters and no fragment.
+export function normaliseUrl(url: string): string {
+    const trimmed = url.trim();
+    if (!trimmed) {
+        return trimmed;
+    }
+    const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed)
+        ? trimmed
+        : `https://${trimmed.replace(/^\/\//, "")}`;
+    try {
+        new URL(withScheme);
+    } catch {
+        return withoutTracking(trimmed);
+    }
+    const hashAt = withScheme.indexOf("#");
+    const withoutFragment = hashAt === -1 ? withScheme : withScheme.slice(0, hashAt);
+    const href = new URL(withoutTracking(withoutFragment)).href;
+    const queryAt = href.indexOf("?");
+    const path = (queryAt === -1 ? href : href.slice(0, queryAt)).replace(/\/+$/, "");
+    const query = queryAt === -1 ? "" : href.slice(queryAt);
+    return path + (query === "?" ? "" : query);
+}
