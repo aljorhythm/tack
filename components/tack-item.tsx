@@ -4,6 +4,8 @@ import type { Tack } from "../lib/tacks/tack";
 import api from "../lib/client/api";
 import PillTagsInput, { withPending } from "./pill-tags-input";
 import { typedIn } from "./typed-in";
+import { useToast } from "./toast";
+import { errorMessage } from "../lib/shared/error-message";
 
 // "28 Nov 2026" for the row, plus the exact time for the tooltip. Day-first and unambiguous.
 export function formatTackDate(
@@ -201,6 +203,7 @@ export default function TackItem({
     // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
     canReadText?: boolean;
 }) {
+    const [toast] = useToast();
     const [tack, setTack] = useState<Tack>(tackArg);
     const [isViewing, setViewing] = useState(false);
     const [isViewingUrllToText, setViewingUrlToText] = useState(false);
@@ -224,8 +227,14 @@ export default function TackItem({
     }, [isEditing]);
 
     async function deleteTack() {
+        // gone at once; back if it couldn't be deleted
         setIsDeleted(true);
-        await api.deleteMyTack(tack.id);
+        try {
+            await api.deleteMyTack(tack.id);
+        } catch (e) {
+            setIsDeleted(false);
+            toast(`Couldn't delete it: ${errorMessage(e)}`, 5000);
+        }
     }
 
     function startEdit() {
@@ -237,9 +246,15 @@ export default function TackItem({
         // a tag still being typed counts too
         const tags = withPending(editTags, typedIn(editInput));
         setEditing(false);
-        await api.editMyTack(tack.id, tags.join(" "));
-        const updatedTack = await api.getMyTack(tack.id);
-        setTack(updatedTack);
+        try {
+            await api.editMyTack(tack.id, tags.join(" "));
+            setTack(await api.getMyTack(tack.id));
+        } catch (e) {
+            // back to editing, with what was typed
+            setEditTags(tags);
+            setEditing(true);
+            toast(`Couldn't save the tags: ${errorMessage(e)}`, 5000);
+        }
     }
 
     async function toggleSetViewingUrlToText() {

@@ -2,6 +2,7 @@ import TackItem, { formatTackDate } from "./tack-item";
 import type { Tack } from "../lib/tacks/tack";
 import { act, fireEvent, render, within } from "@testing-library/react";
 import api from "../lib/client/api";
+import { GlobalToast } from "./toast";
 import { present } from "../test-helpers/present";
 
 describe("formatTackDate()", () => {
@@ -167,6 +168,52 @@ describe("tack item", () => {
         });
         expect(rendered.queryByText("Going")).toBeNull();
         expect(api.deleteMyTack).toHaveBeenCalledWith("t9");
+    });
+
+    describe("when the server refuses", () => {
+        const tack: Tack = {
+            url: "https://example.com/kept",
+            userId: "",
+            id: "t9",
+            tags: ["one"],
+            created_at: new Date(),
+            title: "Kept",
+        };
+        const renderTack = () =>
+            render(
+                <>
+                    <TackItem tack={tack} canEdit />
+                    <GlobalToast />
+                </>,
+            );
+
+        test("a tack that isn't deleted comes back, and says why", async () => {
+            jest.spyOn(api, "deleteMyTack").mockRejectedValue(new Error("not logged in"));
+            const rendered = renderTack();
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
+            });
+            expect(rendered.getByText("Kept")).toBeVisible();
+            expect(rendered.getByRole("status")).toHaveTextContent(
+                "Couldn't delete it: not logged in",
+            );
+        });
+
+        test("tags that aren't saved stay in the field, a half-typed one too, and it says why", async () => {
+            jest.spyOn(api, "editMyTack").mockRejectedValue(new Error("not logged in"));
+            const rendered = renderTack();
+            fireEvent.click(rendered.getByRole("button", { name: "Edit tags" }));
+            const input = await rendered.findByPlaceholderText("tags");
+            fireEvent.change(input, { target: { value: "two" } });
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "save" }));
+            });
+            const pills = rendered.container.querySelectorAll(".edit-tags .tag-pill");
+            expect(Array.from(pills).map((pill) => pill.textContent)).toEqual(["one", "two"]);
+            expect(rendered.getByRole("status")).toHaveTextContent(
+                "Couldn't save the tags: not logged in",
+            );
+        });
     });
 
     test("clicking a tag tells the page, when it listens", () => {

@@ -112,6 +112,28 @@ test.describe("profile", () => {
         await expect(page.locator(`.tack:has-text("${url}") .tag`)).toHaveText(["another", "two"]);
     });
 
+    test("a tack that isn't deleted comes back and says why, and so do tags that aren't saved", async ({}, testInfo) => {
+        const url = invalidUrl();
+        await createTack(context.request, { inputString: `${url} #kept` });
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}`);
+        const tack = page.locator(".tack").filter({ has: page.locator(`[href="${url}" i]`) });
+        await page.route("**/api/user/tack/*", (route) =>
+            route.fulfill({ status: 401, json: { error: "not logged in" } }),
+        );
+
+        await tack.getByRole("button", { name: "Delete" }).click();
+        await expect(page.getByRole("status")).toHaveText("Couldn't delete it: not logged in");
+        await expect(tack).toHaveCount(1);
+
+        await tack.getByRole("button", { name: "Edit tags" }).click();
+        await tack.getByPlaceholder("tags").fill("half");
+        await tack.locator('button:text-is("save")').click();
+        await expect(page.getByRole("status")).toHaveText("Couldn't save the tags: not logged in");
+        await expect(tack.locator(".edit-tags .tag-pill")).toHaveText(["kept", "half"]);
+        await screenshot(page, testInfo, "tags-not-saved");
+    });
+
     test("tags removed faster than the page redraws all stay removed", async () => {
         const url = invalidUrl();
         await createTack(context.request, { inputString: `${url} #first #second #third` });

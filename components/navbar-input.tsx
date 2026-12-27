@@ -10,6 +10,7 @@ import PillTagsInput, { withPending } from "./pill-tags-input";
 import { typedIn } from "./typed-in";
 import TagSearchInput, { resolveTyped } from "./tag-search-input";
 import { useToast } from "./toast";
+import { errorMessage } from "../lib/shared/error-message";
 import type { PopularTag } from "../lib/tacks/tack";
 import type { TagSearch } from "../lib/tacks/tag-boxes";
 import { addTag, emptySearch, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
@@ -172,17 +173,28 @@ export default function NavbarInput({ username }: { username: string }) {
     async function addTack() {
         // a tag still being typed counts too (Ark owns what's typed)
         const tags = withPending(pills, typedIn(tagsRef));
-        const { id, alreadySaved } = await api.addTack(toInputString({ text: url, pills: tags }));
-        if (alreadySaved) {
-            toast(alreadySavedMessage(alreadySaved.addedTags), 4000);
+        setLoadingText("tacking...");
+        try {
+            const input = toInputString({ text: url, pills: tags });
+            const { id, alreadySaved } = await api.addTack(input);
+            if (alreadySaved) {
+                toast(alreadySavedMessage(alreadySaved.addedTags), 4000);
+            }
+            if (id) {
+                void router.push({ pathname: `/profile/${username}` });
+            }
+            reset();
+        } catch (e) {
+            // the url and tags stay, to try again
+            setPills(tags);
+            focusNext.current = tagsRef;
+            toast(`Couldn't tack it: ${errorMessage(e)}`, 5000);
         }
-        if (id) {
-            void router.push({ pathname: `/profile/${username}` });
-        }
+        setLoadingText(null);
     }
 
     // what's chosen, plus a tag still being typed (and)
-    async function runSearch(
+    function runSearch(
         tags: TagSearch = addTag(search, resolveTyped(myTags, search, typedIn(searchRef)), "and"),
     ) {
         const query = { query: searchQuery(tags) };
@@ -190,16 +202,6 @@ export default function NavbarInput({ username }: { username: string }) {
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
         );
-    }
-
-    async function triggerAction(searchTags?: TagSearch): Promise<void> {
-        if (tacking) {
-            setLoadingText("tacking...");
-        }
-        try {
-            await (tacking ? addTack() : runSearch(searchTags));
-        } catch {}
-        setLoadingText(null);
         reset();
     }
 
@@ -207,7 +209,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // tags
     function onUrlKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            void triggerAction();
+            void addTack();
             return;
         }
         if (event.key === "Escape") {
@@ -227,7 +229,7 @@ export default function NavbarInput({ username }: { username: string }) {
     // nothing left goes back to the end of the url
     function onTagsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (isEnter(event)) {
-            void triggerAction();
+            void addTack();
             return;
         }
         if (event.key === "Escape") {
@@ -325,7 +327,7 @@ export default function NavbarInput({ username }: { username: string }) {
                         onChange={setSearch}
                         tags={myTags}
                         inputRef={searchRef}
-                        onSubmit={(tags) => void triggerAction(tags)}
+                        onSubmit={runSearch}
                     />
                 </div>
             )}
@@ -333,7 +335,7 @@ export default function NavbarInput({ username }: { username: string }) {
             <button
                 type="button"
                 className="h-10 min-w-[4.5rem] shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                onClick={() => void triggerAction()}
+                onClick={() => (tacking ? void addTack() : runSearch())}
             >
                 {tacking ? "tack" : "search"}
             </button>
