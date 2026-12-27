@@ -5,39 +5,43 @@ import e2eTestHelper from "../test-helpers/e2e-user";
 import { createTack, invalidUrl } from "../test-helpers/tacks";
 
 test.describe("export and import tacks", async () => {
-    test("download my tacks from settings and import them into another account", async ({
-        browser,
-    }) => {
-        const source = await e2eTestHelper.newContextSignUpAndLogin(browser);
-        const urls = [invalidUrl(), invalidUrl()];
-        await createTack(source.context.request, { inputString: `${urls[0]} #one #two` });
-        await createTack(source.context.request, { inputString: `${urls[1]} #three` });
+    test(
+        "download my tacks from settings and import them into another account",
+        { tag: "@deployed" },
+        async ({ browser }) => {
+            const source = await e2eTestHelper.newContextSignUpAndLogin(browser);
+            const urls = [invalidUrl(), invalidUrl()];
+            await createTack(source.context.request, { inputString: `${urls[0]} #one #two` });
+            await createTack(source.context.request, { inputString: `${urls[1]} #three` });
 
-        const sourcePage = await source.context.newPage();
-        await sourcePage.goto("/settings");
-        const [download] = await Promise.all([
-            sourcePage.waitForEvent("download"),
-            sourcePage.locator(".export-tacks").click(),
-        ]);
-        expect(download.suggestedFilename()).toMatch(/^tack-export-.+\.json$/);
-        const path = (await download.path())!;
-        const archive = ARCHIVE.parse(JSON.parse(await readFile(path, "utf8")));
-        expect(archive.tacks.length).toBe(2);
+            const sourcePage = await source.context.newPage();
+            await sourcePage.goto("/settings");
+            const [download] = await Promise.all([
+                sourcePage.waitForEvent("download"),
+                sourcePage.locator(".export-tacks").click(),
+            ]);
+            expect(download.suggestedFilename()).toMatch(/^tack-export-.+\.json$/);
+            const path = (await download.path())!;
+            const archive = ARCHIVE.parse(JSON.parse(await readFile(path, "utf8")));
+            expect(archive.tacks.length).toBe(2);
 
-        const target = await e2eTestHelper.newContextSignUpAndLogin(browser);
-        const targetPage = await target.context.newPage();
-        await targetPage.goto("/settings");
-        await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
-        await expect(targetPage.locator("text=imported 2 tacks")).toBeVisible();
-        await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
-        await expect(targetPage.locator("text=imported 0 tacks, 2 already there")).toBeVisible();
+            const target = await e2eTestHelper.newContextSignUpAndLogin(browser);
+            const targetPage = await target.context.newPage();
+            await targetPage.goto("/settings");
+            await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
+            await expect(targetPage.locator("text=imported 2 tacks")).toBeVisible();
+            await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
+            await expect(
+                targetPage.locator("text=imported 0 tacks, 2 already there"),
+            ).toBeVisible();
 
-        await targetPage.goto(`/profile/${target.username}`);
-        for (const url of urls) {
-            await expect(targetPage.locator(`.tack:has-text("${url}")`)).toBeVisible();
-        }
-        await expect(targetPage.locator(".tack")).toHaveCount(2);
-    });
+            await targetPage.goto(`/profile/${target.username}`);
+            for (const url of urls) {
+                await expect(targetPage.locator(`.tack:has-text("${url}")`)).toBeVisible();
+            }
+            await expect(targetPage.locator(".tack")).toHaveCount(2);
+        },
+    );
 
     test("shows an error for a file that is not a tack export", async ({ browser }) => {
         const { context } = await e2eTestHelper.newContextSignUpAndLogin(browser);

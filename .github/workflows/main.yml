@@ -3,9 +3,18 @@ name: CI (preview, tests, then prod)
 on:
     push:
         branches: ["main"]
-        paths-ignore: ["**.md", "docs/**"]
+        # Documentation and agent tooling (skill pins, skills, agent settings) change nothing that's deployed.
+        paths-ignore: ["**.md", "docs/**", "skills-lock.json", "skills/**", ".claude/**"]
 
     workflow_dispatch:
+        inputs:
+            suite:
+                description:
+                    "Tests against the preview: deployed (what a deployment can break) or full
+                    (every test, on every device)"
+                type: choice
+                options: [deployed, full]
+                default: deployed
 
 # One run at a time: two at once doubled the tests' traffic to Vercel, whose Security Checkpoint then
 # answered every request with a 403 challenge page, failing both (2026-12-21). A newer push waits;
@@ -55,8 +64,25 @@ jobs:
                   health=$(curl -s -m 30 --retry 3 "$(cat deployment-url.txt)/api/health")
                   echo "$health" | head -c 500
                   echo "$health" | grep -q '"database":"tack-preview"'
-            - name: run e2e-test against ${{ steps.url.outputs.preview-url }}
-              run: source commands.sh && HOST=${{ steps.url.outputs.preview-url }} tack-e2e
+            # Every request the tests make counts against Vercel's allowance, and the full suites already ran on the
+            # PR against a local build (pr.yml). So here: the tests tagged @deployed, and every API test. The full
+            # suites run when a pushed commit's message has [full-preview], or a manual run asks for full.
+            - name: Which tests
+              id: suite
+              env:
+                  ASKED: ${{ inputs.suite }}
+                  FULL: ${{ contains(toJSON(github.event.commits.*.message), '[full-preview]') }}
+              run: |
+                  suite=${ASKED:-deployed}
+                  [ "$FULL" = true ] && suite=full
+                  echo "suite=$suite" >> "$GITHUB_OUTPUT"
+                  echo "running the $suite suite"
+            - name:
+                  run e2e-test (${{ steps.suite.outputs.suite }}) against ${{
+                  steps.url.outputs.preview-url }}
+              run:
+                  source commands.sh && SUITE=${{ steps.suite.outputs.suite }} HOST=${{
+                  steps.url.outputs.preview-url }} tack-e2e
             - uses: actions/upload-artifact@v7
               if: always()
               continue-on-error: true
