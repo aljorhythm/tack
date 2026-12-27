@@ -138,7 +138,7 @@ test.describe("search with and/or pills", () => {
         await page.locator("nav").getByPlaceholder("Search tags or paste a url").fill("Two");
         await expect(page.locator("nav .suggestion-tag")).toHaveText(["word:two"]);
         await page.keyboard.press("Enter");
-        await page.waitForURL((url) => url.searchParams.get("query") === "word:two");
+        await expect(page).toHaveURL(/\?query=word(:|%3A)two$/);
         await expect(shownUrls(page)).toHaveCount(1);
         expect(await shownHrefs(page)).toEqual(lower(two.url));
         await expect.poll(() => shownPills(page)).toEqual(["word:two"]);
@@ -147,6 +147,20 @@ test.describe("search with and/or pills", () => {
         await summary.getByRole("button", { name: "Remove word:two from the search" }).click();
         await page.waitForURL(`/profile/${own.username}`);
         await expect(shownUrls(page)).toHaveCount(2);
+    });
+
+    test("a word is searched for the same before your tags have loaded", async () => {
+        const page = await context.newPage();
+        // the tags never arrive
+        await page.route("**/api/user/tags", () => {});
+        await page.goto(`/profile/${username}`);
+        const field = page.locator("nav").getByPlaceholder("Search tags or paste a url");
+        await field.fill("playw");
+        await expect(page.locator("nav .suggestion-tag")).toHaveText(["word:playw"]);
+        await field.press("Enter");
+        await expect(page).toHaveURL(/\?query=word(:|%3A)playw$/);
+        // tags count too, so the tack tagged playwright is found
+        await expect(shownUrls(page)).toHaveCount(1);
     });
 
     test("a pill's menu excludes it", async () => {

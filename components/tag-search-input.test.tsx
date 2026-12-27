@@ -60,9 +60,13 @@ describe("suggestTags() and resolveTyped()", () => {
         expect(resolveTyped(tags, emptySearch(), "word:test")).toBe("word:test");
     });
 
-    test("with a # first it stays a tag, and so does any word before your tags have loaded", () => {
+    test("so is any word when you have no tags, or they haven't loaded yet", () => {
+        expect(resolveTyped([], emptySearch(), "zzz")).toBe("word:zzz");
+    });
+
+    test("with a # first it stays a tag", () => {
         expect(resolveTyped(tags, emptySearch(), "#zzz")).toBe("#zzz");
-        expect(resolveTyped([], emptySearch(), "zzz")).toBe("zzz");
+        expect(resolveTyped([], emptySearch(), "#zzz")).toBe("#zzz");
     });
 });
 

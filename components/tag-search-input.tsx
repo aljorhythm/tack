@@ -57,8 +57,8 @@ function typedWord(search: TagSearch, typed: string): string | null {
 }
 
 // What a typed word means: the tag with exactly that name, or else the first suggestion (so `arch` +
-// Enter finds architecture, not a tag named arch). None of your tags match? Then it's a word to find
-// in titles, urls and tags, unless your tags haven't loaded.
+// Enter finds architecture, not a tag named arch). None of your tags match, or they haven't loaded?
+// Then it's a word to find in titles, urls and tags.
 export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: string): string {
     const term = sanitizeTag(typed.trim());
     if (!term || term.includes(" ")) {
@@ -67,8 +67,7 @@ export function resolveTyped(tags: PopularTag[], search: TagSearch, typed: strin
     if (tags.some(({ tag }) => tag === term)) {
         return term;
     }
-    const suggested = suggestTags(tags, search, term)[0]?.tag;
-    return suggested ?? ((tags.length > 0 && typedWord(search, typed)) || typed);
+    return suggestTags(tags, search, term)[0]?.tag ?? typedWord(search, typed) ?? typed;
 }
 
 function CloseIcon() {
