@@ -123,8 +123,9 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   `/api/health` names the one in use, and `main.yml` won't test a preview that isn't on
     `tack-preview`. Why: [ADR 0003](docs/adr/0003-previews-use-their-own-database.md).
 -   **To look at prod's,** run the **database check (read-only)** workflow on `main`
-    (`gh workflow run db-check.yml`). It prints only index names and counts, as CI logs are public.
-    Add a count to `scripts/db-check.mjs` rather than connecting from a laptop.
+    (`gh workflow run db-check.yml`). It prints only index names, counts, and how a profile's
+    queries run and how long they take, as CI logs are public. Add to `scripts/db-check.mjs` rather
+    than connecting from a laptop.
 -   **Unique indexes** on `users.email` and `users.username` stop two sign-ups at the same time from
     sharing one. tack makes them at startup (`email_1`, `username_1`) and Better Auth makes its own
     (`users_email_uidx`, `users_username_uidx`). MongoDB can't build one while accounts already
