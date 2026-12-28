@@ -1,7 +1,8 @@
 name: database check (read-only)
 
 # Run by hand ("Run workflow") on main, to look at prod's database from CI instead of a local machine.
-# Only reads, and prints only index names and counts (scripts/db-check.mjs): these logs are public.
+# Only reads, and prints only index names, counts, and how queries run and how long they take
+# (scripts/db-check.mjs): these logs are public.
 
 on:
     workflow_dispatch:
