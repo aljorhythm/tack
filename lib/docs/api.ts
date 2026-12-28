@@ -365,5 +365,7 @@ export const NOT_DOCUMENTED = [
     "/api/oauth/server",
     "/api/oauth/token",
     "/api/openapi", // this, as OpenAPI
+    "/api/skill/discovery", // the skill for agents, at /.well-known/agent-skills
+    "/api/skill/tack",
     "/api/user/username", // after a first sign-in with Google
 ];

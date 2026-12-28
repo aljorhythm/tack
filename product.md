@@ -10,6 +10,21 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### tack hosts the skill for using it (2026-12-28)
+
+An agent that runs commands can install a skill for using tack straight from the site:
+`npx skills add https://tack.vercel.app`. It's found at the address the draft standard names,
+`/.well-known/agent-skills/index.json`, and says how to save, search, read and tag with an API key.
+Where tack is already connected over MCP, it tells the agent to use those tools instead.
+
+-   **Why:** one address to remember, and the skill ships with the API it describes. The unit tests
+    fail if it names an endpoint or a scope tack doesn't have.
+-   **Rejected:** its own GitHub repo, the plan until now (a second place to keep in step with the
+    API); files in `public/` (the index holds the skill's checksum, which would go stale on an edit,
+    and installers then refuse the skill).
+-   **Left out:** deleting tacks, renaming a tag everywhere, importing and making keys. The API does
+    them, and a skill that doesn't mention them makes a mistake less likely.
+
 ### `saved:` finds the tacks saved lately, or on a date (2026-12-27)
 
 `saved:week` and `saved:month` are the last 7 and 30 days. `saved:2026`, `saved:2026-11` and

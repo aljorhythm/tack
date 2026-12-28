@@ -173,6 +173,7 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   web/                request.ts: puts req.user on API requests and context.user on pages;
                       a request its schema can't parse is a 400 (`tackNextConnect`)
   docs/               the API as documented (api.ts): /docs and /api/openapi are made from it
+                      skill.ts: the skill for using tack, at /.well-known/agent-skills
   client/             browser side: api.ts (API calls), useSessionUser.ts
   shared/             mongodb.ts (the connection), database-name.ts (which database)
 components/           React components (+ their tests)

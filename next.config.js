@@ -22,6 +22,15 @@ const nextConfig = {
                 source: "/.well-known/oauth-authorization-server",
                 destination: "/api/oauth/server",
             },
+            // Where an agent finds the skill for using tack (lib/docs/skill.ts)
+            {
+                source: "/.well-known/agent-skills/index.json",
+                destination: "/api/skill/discovery",
+            },
+            {
+                source: "/.well-known/agent-skills/tack/SKILL.md",
+                destination: "/api/skill/tack",
+            },
         ];
     },
     // On every page and API answer (api-tests/security-headers.spec.ts): no other site may show tack
