@@ -1,6 +1,7 @@
 ## Summary
 
 <!-- What changes and why. One concern per PR: a bug found along the way gets its own PR. -->
+<!-- From outside the project: link the issue where this was agreed, and say if you used AI (CONTRIBUTING.md). -->
 
 ## Problem, and if we don't do this
 

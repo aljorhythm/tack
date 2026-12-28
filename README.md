@@ -22,6 +22,9 @@ What tack is and the product decisions behind it: [product.md](product.md).
 
 # Contribution
 
+**From outside the project?** Read [CONTRIBUTING.md](CONTRIBUTING.md) before you write code: ask
+first, then open a pull request.
+
 **Collaborating with aljorhythm's playbook?** Read its
 [Contributing](https://github.com/aljorhythm/aljorhythm-playbook#contributing) section first: your
 own accounts, setup, and how work flows from a work item to a merged PR.
