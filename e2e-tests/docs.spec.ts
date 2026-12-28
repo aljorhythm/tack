@@ -24,6 +24,10 @@ test(
             "add a custom connector with this address",
         );
 
+        await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
+            "npx skills add https://tack.vercel.app",
+        );
+
         const keys = page.getByRole("region", { name: "API keys", exact: true });
         await expect(keys).toContainText("tacks:delete");
         await expect(keys).toContainText("https://tack.vercel.app/api/key-tokens");
@@ -42,5 +46,6 @@ test(
         const guide = await llms.text();
         expect(guide).toContain("https://tack.vercel.app/api/mcp");
         expect(guide).toContain("https://tack.vercel.app/api/key-tokens");
+        expect(guide).toContain("/.well-known/agent-skills/tack/SKILL.md");
     },
 );
