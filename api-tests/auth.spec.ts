@@ -1,16 +1,15 @@
-import { faker } from "@faker-js/faker";
 import type { APIRequestContext } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import { SIGN_UP_RESPONSE, TOKEN_RESPONSE } from "../lib/accounts/account";
-import { generatePassword } from "../test-helpers/user";
+import { generatePassword, uniqueEmail, usernameFrom } from "../test-helpers/user";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { refusal } from "../lib/shared/error-message";
 import { present } from "../test-helpers/present";
 
-let email = `${Date.now().toString()}${faker.internet.email()}`;
+let email = uniqueEmail();
 let password = generatePassword();
-let username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
+let username = usernameFrom(email);
 
 test.describe.serial("sign up, login and token issuance", () => {
     test("should fail to create user with invalid fields", async ({ request }) => {
@@ -265,7 +264,7 @@ test.describe("sign-ups at the same time can't share an email or a username", ()
     }
 
     test("same email: one account, the others are told the email is taken", async ({ request }) => {
-        const email = `${Date.now().toString()}${faker.internet.email()}`;
+        const email = uniqueEmail();
         const results = await signUpAtOnce(
             request,
             Array.from({ length: attempts }, (_, i) => ({
@@ -288,7 +287,7 @@ test.describe("sign-ups at the same time can't share an email or a username", ()
     test("same email, moments apart: nobody is told they have an account that doesn't exist", async ({
         request,
     }) => {
-        const email = `${Date.now().toString()}${faker.internet.email()}`;
+        const email = uniqueEmail();
         const statuses = await Promise.all(
             Array.from({ length: 30 }, async (_, i) => {
                 await new Promise((resolve) => setTimeout(resolve, i * 5));
@@ -306,8 +305,8 @@ test.describe("sign-ups at the same time can't share an email or a username", ()
         const username = `same${Date.now().toString()}`;
         const results = await signUpAtOnce(
             request,
-            Array.from({ length: attempts }, (_, i) => ({
-                email: `${i}${Date.now().toString()}${faker.internet.email()}`,
+            Array.from({ length: attempts }, () => ({
+                email: uniqueEmail(),
                 username,
             })),
         );

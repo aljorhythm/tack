@@ -1,11 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { faker } from "@faker-js/faker";
 import PageObjectModel from "./page-object-model";
-import { generatePassword } from "../test-helpers/user";
+import { generatePassword, uniqueEmail, usernameFrom } from "../test-helpers/user";
 
-const email = `${Date.now()}${faker.internet.email()}`;
+const email = uniqueEmail();
 const password = generatePassword();
-const username = email.replace(/@.*$/, "").replaceAll(/[\W_]/g, "");
+const username = usernameFrom(email);
 
 test.describe("auth with no signup", () => {
     test("logged out, home says what tack is, and links to signing up, logging in and the docs", async ({
