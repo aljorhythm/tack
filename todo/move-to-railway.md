@@ -40,13 +40,13 @@ Tick a step here only in a PR; the order matters.
         project token for `production`, named `github-actions`, and store it:
         `tack-doppler prd secrets set RAILWAY_TOKEN --silent`. Not yat6's token, nor the workspace
         one.
-    -   **Copy the variables,** once this PR is merged and step 2 and the token are done:
-        `gh workflow run main.yml --repo aljorhythm/tack`. Its first job copies the four values from
-        Doppler to Railway and redeploys. Run it again: each should say "unchanged" (if not,
+    -   **Done (2026-12-30): the variables.** #267's merge ran `main.yml`, which copied the four
+        from Doppler and deployed. Still to see: a second run says "unchanged" for each (if not,
         Railway's `--kv` listing doesn't read as the job expects).
     -   **An email alert** on the workspace's Usage page.
 
-5.  **Agent: check the new address**, which reads only:
+5.  **Done (2026-12-30): the new address passes all 12 checks**, from the pre-deploy command and
+    from outside, which reads only:
 
     ```bash
     node scripts/check-deployment.mts https://tack-production.up.railway.app --database tack --google
@@ -82,11 +82,11 @@ Tick a step here only in a PR; the order matters.
 **Worth doing:** make `image` a required check on `main` beside `checks` and `scope`. It builds
 Railway's image and runs a deploy's checks in it on every PR.
 
-**Not known yet,** as it's only from Railway's docs: that the pre-deploy command runs as written,
-that a failed one leaves the old build serving, what the proxy does to the headers, and whether a
-push to `main` deploys by itself (the API listed no trigger for the service on 2026-12-30). If it
-doesn't, `main.yml` would deploy with `railway up`, as yat6 does. If one is wrong, correct
-[railway.md](../docs/railway.md) in the PR that fixes it.
+**Seen on 2026-12-30:** the pre-deploy command runs as written, and the proxy keeps the headers a
+login needs. A push to `main` doesn't deploy by itself: `main.yml` deploys each one. **Still not
+known:** that a failed pre-deploy leaves the old build serving. **Found:** prod's `users` has
+duplicate emails and usernames, so neither unique index could be built (the deploy's log): see
+[account-duplicates.md](account-duplicates.md).
 
 **Done when** `main.yml` passes at the new address, the owner has signed in there, and nothing names
 `tack.vercel.app` as tack's address.

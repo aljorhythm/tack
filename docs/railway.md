@@ -3,7 +3,9 @@
 One service, built from the [Dockerfile](../Dockerfile), always on. Why:
 [ADR 0005](adr/0005-lean-deploys-on-railway.md).
 
-**A push to `main` deploys.** Railway sees it on GitHub, with no token or workflow of ours. It:
+**A push to `main` deploys,** through `main.yml`: it copies the variables (below), then tells
+Railway to deploy that commit (`railway redeploy --commit`). Railway doesn't deploy a push by
+itself: the service has no deploy trigger (seen 2026-12-30). Railway then:
 
 1. builds the Dockerfile (builds are free);
 2. runs `node scripts/pre-deploy.mts` in the new build, with prod's settings: it starts the app
@@ -22,7 +24,6 @@ https://tack-production.up.railway.app. Its pages are under
 | Where                | Setting            | Value                                            |
 | -------------------- | ------------------ | ------------------------------------------------ |
 | Settings, Source     | Repo and branch    | `aljorhythm/tack`, `main`                        |
-| Settings, Source     | Wait for CI        | off: `main.yml` waits for the deploy             |
 | Settings, Networking | Public address     | Generate Domain                                  |
 | Settings, Deploy     | Pre-deploy command | `node scripts/pre-deploy.mts`                    |
 | Settings, Deploy     | Healthcheck path   | `/api/health`                                    |
@@ -34,9 +35,8 @@ Leave **PR environments** off. If one is ever made it uses the database `tack-pr
 
 **Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 **Never edit them in Railway.** Doppler `tack/prd` holds them, and `main.yml`'s first job copies the
-four to Railway on every run, setting only what differs, and redeploys the commit if anything did.
-After changing one in Doppler, run `main.yml` by hand
-(`gh workflow run main.yml --repo aljorhythm/tack`).
+four to Railway on every run, setting only what differs, before it deploys. To redeploy, or after
+changing one in Doppler, run `main.yml` by hand (`gh workflow run main.yml --repo aljorhythm/tack`).
 
 -   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
@@ -73,8 +73,8 @@ The deploy settings have no CLI command: they went through the API, with `railwa
 `healthcheckPath`, `sleepApplication: false`). Railway has no "Dockerfile" builder value: it builds
 from a Dockerfile whenever it finds one, and the service still says `RAILPACK`. A new service
 deploys `main` at once, before it has variables, so its first deploys fail at the pre-deploy check.
-The API listed no deploy trigger for the service: whether a push deploys by itself was still to be
-seen.
+The API listed no deploy trigger for the service, and indeed a push doesn't deploy by itself:
+`main.yml` deploys each one.
 
 ## Moving from Vercel (once)
 
