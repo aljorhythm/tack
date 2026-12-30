@@ -101,9 +101,9 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
     `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
     `docs/`) runs documentation checks (`scripts/doc-check.mts`, prettier) instead of the code
     checks. It also builds the image Railway will, and runs a deploy's checks in it. **Pushes to
-    `main` deploy to prod**: Railway builds the [Dockerfile](Dockerfile), checks the build, then
-    switches over, and `main.yml` checks the public address. Settings, going back and cost:
-    [docs/railway.md](docs/railway.md).
+    `main` deploy to prod** unless only docs or agent tooling changed: Railway builds the
+    [Dockerfile](Dockerfile), checks the build, then switches over, and `main.yml` checks the public
+    address. Settings, going back and cost: [docs/railway.md](docs/railway.md).
 
 **Which database:** each environment has its own.
 
@@ -174,7 +174,7 @@ components/           React components (+ their tests)
 test-helpers/         sign-up/login and tack helpers shared by API and browser tests
 api-tests/            API tests (Playwright)
 e2e-tests/            browser tests (Playwright)
-scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.mts (docs checks, copied from devtools)
+scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.mts (docs checks) and change-scope.mts (does a push deploy?), copied from devtools
 skills/               source of our own agent skills
 commands.sh           everyday commands as tack-* shell functions (source it)
 ```
