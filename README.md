@@ -1,7 +1,5 @@
 [![CI](https://github.com/aljorhythm/tack/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/aljorhythm/tack/actions/workflows/main.yml)
 
-[![deploy to prod](https://github.com/aljorhythm/tack/actions/workflows/prod-deploy.yml/badge.svg?branch=main)](https://github.com/aljorhythm/tack/actions/workflows/prod-deploy.yml)
-
 # Product
 
 What tack is and the product decisions behind it: [product.md](product.md).
@@ -17,8 +15,8 @@ What tack is and the product decisions behind it: [product.md](product.md).
     -   extended matchers with `expect-playwright`
 -   styling with `tailwind.css`
 -   workflow supported by `commands.sh` (`tack-*` shell functions)
--   continuously deployed with `github actions`
--   hosted in `vercel`
+-   tested with `github actions`
+-   hosted on `railway`, which deploys `main`
 
 # Contribution
 

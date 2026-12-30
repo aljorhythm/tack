@@ -10,7 +10,7 @@ function first(value: string | string[] | undefined): string | undefined {
     return one?.replace(/,.*$/s, "").trim() || undefined;
 }
 
-// Where the browser reached the app: behind Vercel's proxy, the forwarded host and protocol.
+// Where the browser reached the app: behind Railway's proxy, the forwarded host and protocol.
 export function requestOrigin(headers: IncomingHttpHeaders): string {
     const host = first(headers["x-forwarded-host"]) || first(headers.host) || "localhost";
     const proto = first(headers["x-forwarded-proto"]) || "http";

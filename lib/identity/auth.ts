@@ -5,6 +5,7 @@ import { setSessionCookie } from "better-auth/cookies";
 import { bearer, username } from "better-auth/plugins";
 import validator from "validator";
 import * as z from "zod";
+import { hostedAs } from "../shared/hosted-as";
 import { database } from "../shared/mongodb";
 import { googleClient, withUsername } from "./google";
 import { hashPassword, isPasswordOf } from "./password-hash";
@@ -70,15 +71,19 @@ function makeAuth() {
         logger: {
             log: (level, message) => (level === "error" ? logError : log)(`[auth] ${message}`),
         },
-        // where tack is served: prod, its Vercel previews, and a local server. Requests from any
-        // other host are refused.
+        // where tack is served: its public address, which Railway names, and a local server. Requests
+        // from any other host are refused.
         baseURL: {
-            allowedHosts: ["tack.vercel.app", "tack-*.vercel.app", "localhost:*", "127.0.0.1:*"],
+            allowedHosts: [
+                ...(process.env.RAILWAY_PUBLIC_DOMAIN ? [process.env.RAILWAY_PUBLIC_DOMAIN] : []),
+                "localhost:*",
+                "127.0.0.1:*",
+            ],
         },
         basePath: "/api/auth",
-        // Secure cookies on Vercel (https); a local production build runs on plain http, where
+        // Secure cookies on Railway (https); a local production build runs on plain http, where
         // WebKit refuses them
-        advanced: { useSecureCookies: process.env.VERCEL === "1" },
+        advanced: { useSecureCookies: hostedAs() !== "local" },
         database: mongodbAdapter(database()),
         user: {
             modelName: "users",

@@ -172,12 +172,12 @@ describe("chooseUsername()", () => {
 
 describe("passwordSignUpOpen()", () => {
     test("on prod, accounts are made with Google only: they come with an email Google verified", () => {
-        expect(passwordSignUpOpen({ VERCEL_ENV: "production" })).toBe(false);
+        expect(passwordSignUpOpen("production")).toBe(false);
     });
 
     test("on previews and local servers, where the tests make their accounts, with a password too", () => {
-        expect(passwordSignUpOpen({ VERCEL_ENV: "preview" })).toBe(true);
-        expect(passwordSignUpOpen({})).toBe(true);
+        expect(passwordSignUpOpen("preview")).toBe(true);
+        expect(passwordSignUpOpen("local")).toBe(true);
         expect(passwordSignUpOpen()).toBe(true); // this process: a test, not prod
     });
 });

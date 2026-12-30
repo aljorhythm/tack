@@ -138,7 +138,7 @@ tack commands (source commands.sh to get them):
             tack-todo owner       what waits on the owner: each work item's owner: line
             tack-seed             demo user (demo@example.com / DemoPass123) + tacks in the running local app
             tack-open [url] [path]   open it in your browser logged in as demo, by a login link
-                                  (local apps and Vercel previews only; default http://localhost:PORT)
+                                  (local apps only; default http://localhost:PORT)
             tack-screenshot [url] [path ...]   desktop + phone screenshots as demo → screenshots/
                                   (default: /profile/demo and /explore)
 

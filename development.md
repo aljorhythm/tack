@@ -80,18 +80,11 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   **Run API and browser tests against a production build** (`tack-e2e` does this). Against
     `tack-dev` each page compiles on first hit and tests time out: 31 failures in 42 min, against 78
     passes in 1.4 min on a build.
--   **What runs against the deployed preview is a part, not the whole.** Every request a test makes
-    counts against Vercel's allowance: a cold page load is about 34 requests, and the full browser
-    suite on three devices is over 200 tests, on every push to `main`. The full suites run on every
-    PR against a local build, which is the same code in the browser. So CI's run on `main`
-    (`SUITE=deployed`) runs every API test and only the browser tests tagged `@deployed`, in desktop
-    Chromium, plus signing in on the iPhone (`@deployed-safari`).
-    -   Tag a browser test `{ tag: "@deployed" }` when the deployment itself can break it: cookies
-        over HTTPS, the app's own address in a redirect or link, a file a function reads, a static
-        file, a value set at deploy time, the database. Layout and what a click does are the same
-        bundle wherever it's served: leave those untagged.
-    -   For the full suites against the preview, put `[full-preview]` in the commit message, or
-        start the workflow by hand: `gh workflow run main.yml -f suite=full`.
+-   **A deploy doesn't repeat the PR's tests.** They ran on the same code. It runs
+    `scripts/check-deployment.mts` instead, a dozen requests that only read: on each new build
+    before it's live, and on prod after. `tack-e2e` runs the same checks on the local build. Add one
+    when something can break only where tack is deployed; it must be safe to ask of prod, whose
+    database a new build already uses. Why: [ADR 0005](docs/adr/0005-lean-deploys-on-railway.md).
 -   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
     `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
 -   **No internet in tests.** Pages a test tacks for their title or text are served by the app
@@ -107,21 +100,21 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,
     `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
     `docs/`) runs documentation checks (`scripts/doc-check.mts`, prettier) instead of the code
-    checks. **Pushes to `main` deploy to prod**: `main.yml` runs unit tests, a build, a Vercel
-    preview deploy and the API and browser tests against it, then removes the preview; if they pass,
-    it calls `prod-deploy.yml`, which deploys https://tack.vercel.app and checks that `/api/health`
-    reports the merged commit. `prod-deploy.yml` can also be run by hand.
+    checks. It also builds the image Railway will, and runs a deploy's checks in it. **Pushes to
+    `main` deploy to prod**: Railway builds the [Dockerfile](Dockerfile), checks the build, then
+    switches over, and `main.yml` checks the public address. Settings, going back and cost:
+    [docs/railway.md](docs/railway.md).
 
 **Which database:** each environment has its own.
 
-| Where            | `MONGODB_URI`                             | Database       |
-| ---------------- | ----------------------------------------- | -------------- |
-| Prod             | Vercel's, for Production                  | `tack`         |
-| Vercel previews  | Vercel's, for all other environments      | `tack-preview` |
-| Local, PR checks | none: a local MongoDB (`with-dev-db.mjs`) | `tack`         |
+| Where                                    | `MONGODB_URI`                             | Database       |
+| ---------------------------------------- | ----------------------------------------- | -------------- |
+| Prod                                     | Railway's variables                       | `tack`         |
+| Any other Railway environment (none now) | Railway's variables                       | `tack-preview` |
+| Local, PR checks                         | none: a local MongoDB (`with-dev-db.mjs`) | `tack`         |
 
--   `/api/health` names the one in use, and `main.yml` won't test a preview that isn't on
-    `tack-preview`. Why: [ADR 0003](docs/adr/0003-previews-use-their-own-database.md).
+-   `/api/health` names the one in use, and a deploy to prod stops if it isn't `tack`. Why:
+    [ADR 0003](docs/adr/0003-previews-use-their-own-database.md).
 -   **To look at prod's,** run the **database check (read-only)** workflow on `main`
     (`gh workflow run db-check.yml`). It prints only index names, counts, and how a profile's
     queries run and how long they take, as CI logs are public. Add to `scripts/db-check.mjs` rather

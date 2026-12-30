@@ -5,7 +5,7 @@ import { hashApiKey } from "./api-key";
 import type { Authorization } from "./connected-app";
 
 // The codes that sign an app in (lib/identity/connected-app.ts), as stored in MongoDB: never the
-// code itself. Not in memory: on Vercel the next request may reach another instance.
+// code itself. Not in memory: a deploy replaces the server, and the next request reaches the new one.
 // A code lives ten minutes at most, and is used once.
 const CODE_TTL_MS = 10 * 60 * 1000;
 

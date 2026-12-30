@@ -3,7 +3,7 @@ import { connectToDatabase } from "../shared/mongodb";
 import type { LoginLimit } from "./login-limit";
 import { LOGIN_LIMIT_WINDOW_MS, retryAfterSeconds } from "./login-limit";
 
-// The counts are in MongoDB, not in memory: on Vercel each server instance has its own memory.
+// The counts are in MongoDB, not in memory: a deploy starts a new server, with an empty one.
 type DbLoginAttempts = { _id: string; count: number; expires_at: Date };
 
 let collection: Collection<DbLoginAttempts> | null = null;

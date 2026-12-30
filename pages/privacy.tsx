@@ -53,9 +53,9 @@ const Privacy: NextPage = () => (
         </Section>
         <Section title="Who else handles it">
             <p>
-                tack runs on Vercel and keeps its data in MongoDB Atlas. They handle it to run tack,
-                and may keep logs of their own. tack has no ads or analytics, and doesn&apos;t sell
-                your data or share it with anyone else.
+                tack runs on Railway and keeps its data in MongoDB Atlas. They handle it to run
+                tack, and may keep logs of their own. tack has no ads or analytics, and doesn&apos;t
+                sell your data or share it with anyone else.
             </p>
             <p>
                 An app you connect, like Claude, gets your tacks when it asks for them, until you

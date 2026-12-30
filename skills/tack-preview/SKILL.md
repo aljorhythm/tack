@@ -37,11 +37,10 @@ or component, and put the screenshots in the PR.
    website is fetched. Running it again imports only tacks it hasn't got yet. Add tacks to that file
    when a change needs different data (e.g. many tags, a long url).
 4. **Hand the user a login link, not credentials,** whenever you give them a running preview:
-   `PORT=<port> tack-open` (or `tack-open https://<preview>.vercel.app`) logs in as demo through the
-   app's own API, makes a "Log in on another device" link and prints it. Give the user that link:
-   they open it in their own browser (not an editor's built-in one, which drops the cookie) and
-   click "Log in as @demo". It works once and expires in 10 minutes; run `tack-open` again for a new
-   one. It refuses prod, and on a preview it only logs in (seed the preview's demo user first).
+   `PORT=<port> tack-open` logs in as demo through the app's own API, makes a "Log in on another
+   device" link and prints it. Give the user that link: they open it in their own browser (not an
+   editor's built-in one, which drops the cookie) and click "Log in as @demo". It works once and
+   expires in 10 minutes; run `tack-open` again for a new one. It refuses anything but a local app.
 5. **Take the screenshots:**
 
     ```bash

@@ -9,8 +9,8 @@ import {
     tooManyTriesMessage,
 } from "./login-limit";
 
-const address = (forwardedFor?: string) =>
-    clientAddress(new Headers(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}));
+const address = (realIp?: string) =>
+    clientAddress(new Headers(realIp ? { "x-real-ip": realIp } : {}));
 
 describe("loginLimits(): what a login attempt counts towards", () => {
     test("10 tries at an account from one address, and 100 from that address at any account", () => {
@@ -46,9 +46,10 @@ describe("loginLimits(): what a login attempt counts towards", () => {
 });
 
 describe("clientAddress()", () => {
-    test("the forwarded address (Vercel sets it, whatever the client sent)", () => {
+    test("the address the host's proxy saw, whatever a client says it is", () => {
         expect(address("203.0.113.7")).toBe("203.0.113.7");
-        expect(address("203.0.113.7, 10.0.0.1")).toBe("203.0.113.7");
+        const claimed = new Headers({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "192.0.2.1" });
+        expect(clientAddress(claimed)).toBe("203.0.113.7");
     });
 
     test("an IPv6 address counts as its /64 network, which is one customer's", () => {

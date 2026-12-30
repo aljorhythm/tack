@@ -3,7 +3,7 @@ import { connectToDatabase, database } from "../../lib/shared/mongodb";
 import { buildVersion, type BuildVersion } from "../../components/app-version";
 type Response = {
     mongodb: string;
-    database: string; // its name: main.yml checks that a preview isn't on prod's
+    database: string; // its name: scripts/pre-deploy.mts checks it's the right one
     version: BuildVersion;
 };
 

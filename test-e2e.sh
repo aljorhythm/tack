@@ -3,11 +3,7 @@
 #
 #   tack-e2e                           local: builds, starts the app on $PORT with the
 #                                      local dev database, tests, then stops it
-#   HOST=https://... tack-e2e          against an existing deployment (CI uses this)
-#   SUITE=deployed HOST=... tack-e2e  what a deployment can break, and a local build can't show: every API
-#                                      test, and the browser tests tagged @deployed, in desktop Chromium
-#                                      (plus @deployed-safari on the iPhone). CI's run on main uses this; the
-#                                      full suites run on every PR, against a local build (development.md)
+#   HOST=https://... tack-e2e          against an app that's already running
 #   tack-e2e e2e-tests/x.spec.ts ...   only these specs (API specs run on desktop chromium only, like
 #                                      the full API suite); the full suites run in CI on every PR
 
@@ -60,6 +56,14 @@ for spec in "$@"; do
 done
 if [ $# -eq 0 ]; then API_SPECS=./api-tests BROWSER_SPECS=./e2e-tests; fi
 
+# The checks a deploy runs (scripts/check-deployment.mts), on the full run against a local build: a change
+# that breaks one shows on its PR, not when it deploys.
+CHECK_STATUS=""
+if [ $# -eq 0 ] && [ -n "$SERVER_PID" ]; then
+    node scripts/check-deployment.mts "$HOST" --database tack --wait 0
+    CHECK_STATUS=$?
+fi
+
 # Run both suites even when the first fails, so one run reports every failure.
 API_STATUS="" BROWSER_STATUS=""
 if [ -n "$API_SPECS" ]; then
@@ -72,18 +76,12 @@ fi
 if [ -n "$BROWSER_SPECS" ]; then
     echo testing with browser
     # shellcheck disable=SC2086
-    if [ "${SUITE:-full}" = deployed ]; then
-        TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test $BROWSER_SPECS --project=chromium --grep "@deployed"
-        BROWSER_STATUS=$?
-        # Safari has its own cookie rules over real HTTPS: signing in is tried there too.
-        TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test $BROWSER_SPECS --project="iPhone 11" --grep "@deployed-safari" || BROWSER_STATUS=1
-    else
-        TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test $BROWSER_SPECS
-        BROWSER_STATUS=$?
-    fi
+    TEST_HOST=$HOST PLAYWRIGHT_SLOW_MO=$PLAYWRIGHT_SLOW_MO npx playwright test $BROWSER_SPECS
+    BROWSER_STATUS=$?
 fi
 
 result() { if [ -z "$1" ]; then echo "not run"; elif [ "$1" -eq 0 ]; then echo passed; else echo FAILED; fi; }
+echo "deploy checks: $(result "$CHECK_STATUS")"
 echo "api tests:     $(result "$API_STATUS")"
 echo "browser tests: $(result "$BROWSER_STATUS")"
-[ "${API_STATUS:-0}" -eq 0 ] && [ "${BROWSER_STATUS:-0}" -eq 0 ]
+[ "${CHECK_STATUS:-0}" -eq 0 ] && [ "${API_STATUS:-0}" -eq 0 ] && [ "${BROWSER_STATUS:-0}" -eq 0 ]

@@ -16,10 +16,10 @@ profiles or chat. A command gets them only while it runs, through
 
 ## Configs
 
-| Config | Holds                                                                                                                                                                                                    | Used by                                                                                                                                                                                  |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`)                                                                                                          | `gather-evidence`'s Cloudinary fallback for PR screenshots; `tack-evidence` needs none                                                                                                   |
-| `prd`  | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (`prod-deploy.yml` passes them to prod); prod's `MONGODB_URI` and `AUTH_TOKEN_SECRET` are in Vercel env | **CI only**: CI reads this config with `DOPPLER_TOKEN`, in the GitHub environments Preview and Production, both limited to `main`; the deployed app reads its own copies from Vercel env |
+| Config | Holds                                                                                           | Used by                                                                                                                                                                                                            |
+| ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev`  | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (references to `shared`) | `gather-evidence`'s Cloudinary fallback for PR screenshots; `tack-evidence` needs none                                                                                                                             |
+| `prd`  | `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                  | **CI only**: the database check reads this config with `DOPPLER_TOKEN`, in the GitHub environment Production, limited to `main`. The deployed app reads its own copies, in Railway's variables (`docs/railway.md`) |
 
 Local development needs **no secrets**: `tack-dev` and `tack-e2e` use a local MongoDB and a dev-only
 `AUTH_TOKEN_SECRET`.
@@ -33,7 +33,7 @@ prints counts and ids, never emails, tokens or tack contents. A prod write is th
 `shared`** (config `dev`), and each project references them: `tack/dev` has
 `CLOUDINARY_API_KEY = ${shared.dev.CLOUDINARY_API_KEY}`. Rotating a key in `shared` updates every
 project that points at it. Put a new cross-project secret in `shared` and reference it; keep
-tack-only secrets (the prod database, Vercel) in `tack`.
+tack-only secrets (the prod database) in `tack`.
 
 ## Set up a machine (once)
 

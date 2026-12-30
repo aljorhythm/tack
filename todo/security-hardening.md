@@ -28,4 +28,4 @@ Left:
 
 Checked and fine at the time: every other tack endpoint works only on the signed-in account's tacks;
 import is capped at 4mb; login link codes are stored hashed, last 10 minutes and work once; session
-cookies are `HttpOnly; SameSite=Lax`, and `Secure` on Vercel.
+cookies are `HttpOnly; SameSite=Lax`, and `Secure` on Railway.

@@ -7,11 +7,11 @@ describe("resolveCommitSha()", () => {
         expect(resolveCommitSha({ NODE_ENV: "development", GITHUB_SHA: "gh" }, git)).toBe("dev");
     });
 
-    test("prefers Vercel's sha, then GitHub Actions', then git", () => {
-        expect(resolveCommitSha({ VERCEL_GIT_COMMIT_SHA: "vercel", GITHUB_SHA: "gh" }, git)).toBe(
-            "vercel",
+    test("prefers Railway's sha, then GitHub Actions', then git", () => {
+        expect(resolveCommitSha({ RAILWAY_GIT_COMMIT_SHA: "railway", GITHUB_SHA: "gh" }, git)).toBe(
+            "railway",
         );
-        expect(resolveCommitSha({ VERCEL_GIT_COMMIT_SHA: "", GITHUB_SHA: "gh" }, git)).toBe("gh");
+        expect(resolveCommitSha({ RAILWAY_GIT_COMMIT_SHA: "", GITHUB_SHA: "gh" }, git)).toBe("gh");
         expect(resolveCommitSha({}, git)).toBe("git-head");
     });
 

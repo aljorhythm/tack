@@ -39,9 +39,8 @@ Follow the `dev-loop` skill. For tack:
 
 ## Rules
 
--   **Never push to `main`, never merge a PR, never start a prod deploy** (`prod-deploy.yml`).
-    Merging to `main` deploys to prod, so merging is the user's call. Give the user the command
-    instead.
+-   **Never push to `main`, never merge a PR, never start a prod deploy** (on Railway). Merging to
+    `main` deploys to prod, so merging is the user's call. Give the user the command instead.
 -   **Never leave a server running that `tack-status` doesn't show.** A background server goes
     through pm2 (`tack-up`), and is paused (`tack-pause`) once you've looked or collected the
     evidence.
@@ -86,11 +85,10 @@ Follow the `dev-loop` skill. For tack:
     listen for the PR's events in the background, as dev-loop says
     (`node .claude/skills/dev-loop/scripts/pr-listen.mts <pr-url>`), and fix failures before handing
     over.
--   **Pushes to `main` deploy to prod.** `main.yml` runs unit tests, a build, a Vercel **preview**
-    deploy and the API and browser tests against it (the preview url is in the "Extract deployment
-    URL" step), then removes the preview, whether they passed or not. If they pass, it calls
-    `prod-deploy.yml`, which deploys to https://tack.vercel.app and fails unless prod's
-    `/api/health` then reports the merged commit. `prod-deploy.yml` can also be run by hand to
-    redeploy.
+-   **Pushes to `main` deploy to prod.** Railway builds the `Dockerfile`, runs
+    `scripts/pre-deploy.mts` in the new build (it starts the app with prod's settings and checks
+    it), and switches over only if that passes. `main.yml` then checks that the public address (repo
+    variable `PROD_URL`) runs the merged commit. Settings, going back, redeploying and cost:
+    [docs/railway.md](docs/railway.md).
 -   Check a run with `gh run list --branch <branch>` and `gh run view <id> --log-failed`.
 -   The running version is in the page footer and on `/api/health` (`version.sha`, `builtAt`).

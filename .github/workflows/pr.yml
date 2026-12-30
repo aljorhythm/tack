@@ -97,3 +97,47 @@ jobs:
                   path: test-results
                   retention-days: 7
                   if-no-files-found: ignore
+
+    # The image Railway will build, and the checks it runs before a build goes live
+    # (scripts/pre-deploy.mts), on an empty database. On the bare runner, which has Docker.
+    image:
+        needs: scope
+        if: needs.scope.outputs.docs_only != 'true'
+        timeout-minutes: 15
+        runs-on: ubuntu-latest
+        services:
+            mongodb:
+                image: mongo:6.0.14
+                ports: ["27017:27017"]
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+            - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" -t tack .
+            - name: Settings like prod's, none of them real
+              run: |
+                  {
+                      echo "RAILWAY_ENVIRONMENT_NAME=production"
+                      echo "RAILWAY_GIT_COMMIT_SHA=$GITHUB_SHA"
+                      echo "MONGODB_URI=mongodb://localhost:27017"
+                      echo "AUTH_TOKEN_SECRET=$(openssl rand -hex 32)"
+                      echo "GOOGLE_CLIENT_ID=not-real"
+                      echo "GOOGLE_CLIENT_SECRET=not-real"
+                  } > "$RUNNER_TEMP/settings"
+            - name: The checks before going live
+              run:
+                  docker run --rm --network host --env-file "$RUNNER_TEMP/settings" tack node
+                  scripts/pre-deploy.mts
+            - name: They refuse a build that can't reach its database
+              run: |
+                  if docker run --rm --network host --env-file "$RUNNER_TEMP/settings" -e MONGODB_URI="mongodb://localhost:1/?serverSelectionTimeoutMS=500" tack node scripts/pre-deploy.mts; then
+                      echo "it passed without a database" >&2
+                      exit 1
+                  fi
+            - name: It starts as Railway starts it, on the port it's given
+              run: |
+                  docker run -d --name tack --network host --env-file "$RUNNER_TEMP/settings" -e PORT=8080 tack
+                  node scripts/check-deployment.mts http://localhost:8080 --sha "$GITHUB_SHA" --database tack --google
+                  docker logs tack
+                  time docker stop tack

@@ -1,5 +1,5 @@
 // Opens tack in your own browser, logged in as the demo user, with the app's own "Log in on another
-// device" link: no dev-only sign-in in the app. Local apps and Vercel previews only, never prod.
+// device" link: no dev-only sign-in in the app. Local apps only, never prod.
 //
 //   node scripts/open.mjs [baseUrl] [path]      baseUrl defaults to http://localhost:${PORT:-3100}
 //
@@ -11,10 +11,8 @@ import { DEFAULT_BASE_URL, login } from "./demo.mjs";
 
 const [baseArg = DEFAULT_BASE_URL, path = ""] = process.argv.slice(2);
 const baseUrl = baseArg.replace(/\/+$/, "");
-const { hostname } = new URL(baseUrl);
-const local = ["localhost", "127.0.0.1"].includes(hostname);
 
-const token = await login(baseUrl, { local });
+const token = await login(baseUrl);
 const response = await fetch(`${baseUrl}/api/login-links`, { method: "POST", headers: { token } });
 if (!response.ok) {
     throw new Error(`making a login link failed: ${response.status}`);

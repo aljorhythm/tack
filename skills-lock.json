@@ -71,12 +71,12 @@
       "sourceType": "github"
     },
     "tack-preview": {
-      "computedHash": "9d324f85b6d075c80a91554aca5c7ecff36d6a49772ab852548e4329dc283b37",
+      "computedHash": "ec0f461bbc5fbff5b75ecd8f7837bab82d2f252cc91ed21878d9c2d1be7cdc9a",
       "source": "./skills",
       "sourceType": "local"
     },
     "tack-secrets": {
-      "computedHash": "d0c7976deee6e7a1c805d7a3a8875867ad99d4a84edaec2df6dbeaf52ba03a4f",
+      "computedHash": "96659828893fb9bc9eddf6b2c036c794dab3c95365ec98f5e192c4c14020c744",
       "source": "./skills",
       "sourceType": "local"
     },
