@@ -37,7 +37,7 @@ test("a key is exchanged for a token that works for 15 minutes, with the key's s
     expect(response.headers()["cache-control"]).toBe("no-store");
     const made = await jsonOf(response, KEY_TOKEN);
     expect(made.token).toMatch(/^tackt_/);
-    // 15 minutes from the exchange, give or take the server's clock (on Vercel, not this machine's)
+    // 15 minutes from the exchange, give or take the server's clock (it may not be this machine's)
     const ends = new Date(made.expiresAt).getTime();
     const skew = 5_000;
     expect(ends).toBeGreaterThanOrEqual(before + 15 * 60_000 - skew);

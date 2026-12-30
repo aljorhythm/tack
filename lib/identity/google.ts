@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 
 // Sign in with Google (product.md, 2026-12-13). On only where the OAuth client's id and secret are
-// set: prod, and a local server given them. A Vercel preview has none.
+// set: prod, and a local server given them. A preview has none.
 export function googleClient(
     env: Record<string, string | undefined> = process.env,
 ): { clientId: string; clientSecret: string } | null {

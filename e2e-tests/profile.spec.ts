@@ -57,25 +57,23 @@ test.describe("profile", () => {
         await expect(rowMenus(otherPage)).toHaveCount(0);
     });
 
-    test(
-        "read text shows only to signed-in viewers (the text endpoint needs a login)",
-        { tag: "@deployed" },
-        async ({ browser }) => {
-            await createTack(context.request, { inputString: `${invalidUrl()} #read-text` });
-            const readButtons = (page: Page) =>
-                page.locator(".tack").getByRole("button", { name: "Read text" });
+    test("read text shows only to signed-in viewers (the text endpoint needs a login)", async ({
+        browser,
+    }) => {
+        await createTack(context.request, { inputString: `${invalidUrl()} #read-text` });
+        const readButtons = (page: Page) =>
+            page.locator(".tack").getByRole("button", { name: "Read text" });
 
-            const visitor = await (await browser.newContext()).newPage();
-            await visitor.goto(`/profile/${username}`);
-            await expect(visitor.locator(".tack").first()).toBeVisible();
-            await expect(readButtons(visitor)).toHaveCount(0);
+        const visitor = await (await browser.newContext()).newPage();
+        await visitor.goto(`/profile/${username}`);
+        await expect(visitor.locator(".tack").first()).toBeVisible();
+        await expect(readButtons(visitor)).toHaveCount(0);
 
-            const other = await e2eTestHelper.newContextSignUpAndLogin(browser);
-            const otherPage = await other.context.newPage();
-            await otherPage.goto(`/profile/${username}`);
-            await expect(readButtons(otherPage).first()).toBeVisible();
-        },
-    );
+        const other = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const otherPage = await other.context.newPage();
+        await otherPage.goto(`/profile/${username}`);
+        await expect(readButtons(otherPage).first()).toBeVisible();
+    });
 
     test("should be able to edit tack", async () => {
         const page = await context.newPage();
@@ -178,24 +176,20 @@ test.describe("profile", () => {
         await expect(iframe).toBeHidden();
     });
 
-    test(
-        "should be able to see text of target website after clicking read text",
-        { tag: "@deployed" },
-        async () => {
-            const page = await context.newPage();
-            await page.goto(`/profile/${username}`);
+    test("should be able to see text of target website after clicking read text", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}`);
 
-            const { url, text } = site;
-            const tack = await page.locator(`.tack:has-text("${url}")`);
-            await expect(tack.locator(".url-to-text")).toBeHidden();
+        const { url, text } = site;
+        const tack = await page.locator(`.tack:has-text("${url}")`);
+        await expect(tack.locator(".url-to-text")).toBeHidden();
 
-            // open
-            await tack.getByRole("button", { name: "Read text" }).click();
+        // open
+        await tack.getByRole("button", { name: "Read text" }).click();
 
-            await expect(tack.locator(".url-to-text")).toBeVisible();
-            await expect.poll(() => tack.locator(".url-to-text").textContent()).toBe(text);
-        },
-    );
+        await expect(tack.locator(".url-to-text")).toBeVisible();
+        await expect.poll(() => tack.locator(".url-to-text").textContent()).toBe(text);
+    });
 
     test("should open website in new tab when url is clicked", async () => {
         const page = await context.newPage();

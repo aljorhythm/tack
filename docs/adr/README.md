@@ -17,3 +17,5 @@ is built and deployed.
     `tack-preview`. Accepted.
 -   [0004](0004-tack-is-its-own-oauth-server.md): tack is its own OAuth server, for `/api/mcp` only.
     Accepted.
+-   [0005](0005-lean-deploys-on-railway.md): tack runs on Railway, and a deploy doesn't repeat the
+    PR's tests. Accepted.

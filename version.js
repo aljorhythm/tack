@@ -1,6 +1,5 @@
 // Which commit is running and when it was built, baked into the build by next.config.js `env`.
-// Deploys are built in GitHub Actions with `vercel build`, so Vercel's sha may be missing or empty:
-// fall back to GitHub Actions' sha, then to git. The dev server shows "dev".
+// Railway names the commit it builds (Dockerfile), GitHub Actions the one it tests; elsewhere, git. The dev server shows "dev".
 const { execSync } = require("child_process");
 
 function gitHead() {
@@ -15,7 +14,7 @@ function gitHead() {
 
 function resolveCommitSha(env, git) {
     if (env.NODE_ENV === "development") return "dev";
-    return env.VERCEL_GIT_COMMIT_SHA || env.GITHUB_SHA || git() || "";
+    return env.RAILWAY_GIT_COMMIT_SHA || env.GITHUB_SHA || git() || "";
 }
 
 function versionEnv() {

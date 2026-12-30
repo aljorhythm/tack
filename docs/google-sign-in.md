@@ -22,7 +22,7 @@ tack-doppler prd secrets set GOOGLE_CLIENT_ID --silent
 tack-doppler prd secrets set GOOGLE_CLIENT_SECRET --silent
 ```
 
-`prod-deploy.yml` passes them to the deployment, so a new value takes effect at the next deploy. The
-button shows only where both are set. Previews have neither: Google needs exact redirect urls, and
-theirs change. For the real Google on localhost, put both in `tack/dev` and start the app with
-`tack-doppler dev run -- zsh -c 'source commands.sh && tack-start'`.
+Prod reads its own copies from Railway's variables ([railway.md](railway.md)): change them there
+too. The button shows only where both are set. Previews have neither: Google needs exact redirect
+urls, and theirs change. For the real Google on localhost, put both in `tack/dev` and start the app
+with `tack-doppler dev run -- zsh -c 'source commands.sh && tack-start'`.

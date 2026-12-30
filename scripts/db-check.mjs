@@ -10,9 +10,7 @@ import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
-    console.error(
-        "MONGODB_URI is empty. From CI: Vercel doesn't hand out a variable marked Sensitive, so it can't be pulled.",
-    );
+    console.error("MONGODB_URI is empty. From CI: is it in Doppler tack/prd?");
     process.exit(1);
 }
 

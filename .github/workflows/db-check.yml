@@ -29,15 +29,5 @@ jobs:
               with:
                   doppler-token: ${{ secrets.DOPPLER_TOKEN }}
                   inject-env-vars: true
-            - name: Install Vercel CLI
-              run: npm install --global vercel@latest
-            # The database url comes from Vercel's own settings, so it isn't copied into Doppler.
-            - name: Database url from Vercel
-              run:
-                  vercel env pull "$RUNNER_TEMP/vercel.env" --yes --environment=production
-                  --token="$VERCEL_TOKEN" > /dev/null
             - name: Check the database
-              run: node --env-file="$RUNNER_TEMP/vercel.env" scripts/db-check.mjs
-            - name: Remove the pulled settings
-              if: always()
-              run: rm -f "$RUNNER_TEMP/vercel.env"
+              run: node scripts/db-check.mjs

@@ -21,9 +21,10 @@ export function loginLimits(email: string, address: string): [LoginLimit, LoginL
     ];
 }
 
-// Who is asking. Vercel sets x-forwarded-for itself, so a client can't make one up there.
+// Who is asking: the address Railway puts in x-real-ip. Not x-forwarded-for, which a client can send
+// with any address in it, for a new count each time.
 export function clientAddress(headers: Headers): string {
-    const address = (headers.get("x-forwarded-for") ?? "").replace(/,.*$/s, "").trim();
+    const address = (headers.get("x-real-ip") ?? "").trim();
     const mapped = address.replace(/^::ffff:/i, "");
     if (isIPv4(mapped)) {
         return mapped;

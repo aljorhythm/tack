@@ -8,7 +8,7 @@ describe("requestOrigin()", () => {
         expect(requestOrigin({ host: "localhost:3100" })).toBe("http://localhost:3100");
     });
 
-    test("behind a proxy (Vercel), the forwarded host and protocol", () => {
+    test("behind a proxy (Railway), the forwarded host and protocol", () => {
         expect(
             requestOrigin({
                 host: "internal:3000",

@@ -1,0 +1,17 @@
+# git's data, installed and built files, secrets, and what only development uses
+.git
+.github
+.claude
+.agents
+node_modules
+.next
+.dev-db
+.env*
+coverage
+screenshots
+test-results
+api-tests
+e2e-tests
+docs
+todo
+skills

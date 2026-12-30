@@ -4,7 +4,7 @@ import { tackNextConnect, withUser } from "../../../lib/web/request";
 import { InvalidArchiveError } from "../../../lib/tacks/archive";
 import { refusal } from "../../../lib/shared/error-message";
 
-// Vercel caps request bodies at 4.5mb.
+// Room for thousands of tacks; Next's own limit is 1mb.
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 
 const handler = tackNextConnect(findUserById, UserClass).post(

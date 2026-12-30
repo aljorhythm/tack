@@ -1,102 +1,39 @@
-name: CI (preview, tests, then prod)
+name: prod runs main
+
+# Railway deploys every push to main by itself (docs/railway.md): it builds the Dockerfile, checks
+# the build, then switches over. This waits for that and checks tack from outside, at its public
+# address, so a deploy that failed shows here. It repeats none of the PR's tests: those ran on this
+# same code (docs/adr/0005-lean-deploys-on-railway.md).
+#
+# Don't turn on Railway's "Wait for CI": it would wait for this, which waits for it.
 
 on:
     push:
         branches: ["main"]
-        # Documentation and agent tooling (skill pins, skills, agent settings) change nothing that's deployed.
-        paths-ignore: ["**.md", "docs/**", "skills-lock.json", "skills/**", ".claude/**"]
-
     workflow_dispatch:
-        inputs:
-            suite:
-                description:
-                    "Tests against the preview: deployed (what a deployment can break) or full
-                    (every test, on every device)"
-                type: choice
-                options: [deployed, full]
-                default: deployed
 
-# One run at a time: two at once doubled the tests' traffic to Vercel, whose Security Checkpoint then
-# answered every request with a 403 challenge page, failing both (2026-12-21). A newer push waits;
-# GitHub keeps only the newest waiting run, which deploys everything merged before it.
+permissions:
+    contents: read
+
+# a newer push replaces the deploy an older run waits for
 concurrency:
-    group: main-ci
-    cancel-in-progress: false
+    group: main
+    cancel-in-progress: true
 
 jobs:
-    build_and_deploy:
-        # install, unit tests, two builds, a preview deploy and both e2e suites: about 8-10 minutes
-        timeout-minutes: 20
+    check:
+        # the repo variable PROD_URL: tack's public address
+        if: vars.PROD_URL != ''
+        timeout-minutes: 25
         runs-on: ubuntu-latest
-        # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
-        environment: Preview
-
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-                  cache: "npm"
-            - run: source commands.sh && tack-install
-            - run: source commands.sh && tack-test
-            - run: source commands.sh && tack-build
-            # Every CI secret comes from Doppler tack/prd; GitHub holds only DOPPLER_TOKEN (read-only, that config).
-            - name: Secrets from Doppler
-              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
-              with:
-                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
-                  inject-env-vars: true
-            - name: Install Vercel CLI
-              run: npm install --global vercel@latest
-            - name: Pull Vercel Environment Information
-              run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
-            - name: Build Project Artifacts
-              run: vercel build --token="$VERCEL_TOKEN"
-            - name: Deploy Project Artifacts to Vercel
-              id: deploy
-              run: vercel deploy --prebuilt --token="$VERCEL_TOKEN" > deployment-url.txt
-            - name: Extract deployment URL
-              id: url
-              run: echo "preview-url=$(cat deployment-url.txt)" >> $GITHUB_OUTPUT
-            # The tests sign up accounts and save tacks: never in prod's database (docs/adr/0003).
-            - name: Check the preview has its own database
-              run: |
-                  health=$(curl -s -m 30 --retry 3 "$(cat deployment-url.txt)/api/health")
-                  echo "$health" | head -c 500
-                  echo "$health" | grep -q '"database":"tack-preview"'
-            # Every request the tests make counts against Vercel's allowance, and the full suites already ran on the
-            # PR against a local build (pr.yml). So here: the tests tagged @deployed, and every API test. The full
-            # suites run when a pushed commit's message has [full-preview], or a manual run asks for full.
-            - name: Which tests
-              id: suite
+            - name: Wait until prod runs ${{ github.sha }}, and check it
               env:
-                  ASKED: ${{ inputs.suite }}
-                  FULL: ${{ contains(toJSON(github.event.commits.*.message), '[full-preview]') }}
-              run: |
-                  suite=${ASKED:-deployed}
-                  [ "$FULL" = true ] && suite=full
-                  echo "suite=$suite" >> "$GITHUB_OUTPUT"
-                  echo "running the $suite suite"
-            - name:
-                  run e2e-test (${{ steps.suite.outputs.suite }}) against ${{
-                  steps.url.outputs.preview-url }}
+                  PROD_URL: ${{ vars.PROD_URL }}
               run:
-                  source commands.sh && SUITE=${{ steps.suite.outputs.suite }} HOST=${{
-                  steps.url.outputs.preview-url }} tack-e2e
-            - uses: actions/upload-artifact@v7
-              if: always()
-              continue-on-error: true
-              with:
-                  name: test-results
-                  path: test-results
-            # The preview has served its tests: remove it however they ended (passed, failed or
-            # cancelled), so previews don't pile up holding connections to the database.
-            # Prod is a separate deployment (prod-deploy.yml), untouched by this.
-            - name: Remove the preview deployment
-              if: always() && steps.deploy.outcome == 'success'
-              run: vercel remove "$(cat deployment-url.txt)" --yes --token="$VERCEL_TOKEN"
-
-    deploy_prod:
-        needs: build_and_deploy
-        uses: ./.github/workflows/prod-deploy.yml
-        secrets: inherit
+                  node scripts/check-deployment.mts "$PROD_URL" --sha "$GITHUB_SHA" --database tack
+                  --google --wait 1200
