@@ -2,11 +2,12 @@
 status: next
 ---
 
-# Tag sidebar: top N tags, after checking query performance
+# Tag sidebar: top N tags
 
-Explore: tag sidebar showing the top N tags (plus a filter box for the rest) instead of all of them;
-the main account has 837 distinct tags, 561 used once. **Check query performance first:** the code
-creates no MongoDB indexes, so every profile view scans `tacks` by `userId` and `$unwind`s every tag
-to count them. Run the `database check` workflow on `main` (`gh workflow run db-check.yml`): it
-prints prod's indexes and how those queries run. Then consider indexes `{userId: 1, created_at: -1}`
-and `{userId: 1, tags: 1}`, and whether tag counts need caching
+Explore: tag sidebar showing the top N tags (plus a filter box for the rest) instead of all of them.
+The main account has over 800 distinct tags, most of them used once.
+
+**Speed isn't a problem, so no indexes or caching are needed.** The database check on 2026-12-29
+([run](https://github.com/aljorhythm/tack/actions/runs/52553104961)): 5 accounts and 720 tacks in
+all, 715 of them and 816 tags in the biggest account. Every query a profile makes scans all of
+`tacks`, and takes 1 to 2 ms. Look again if tacks grow to tens of thousands.
