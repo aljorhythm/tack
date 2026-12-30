@@ -3,7 +3,7 @@
  */
 import * as z from "zod";
 import type { Endpoint } from "./api";
-import { ENDPOINTS } from "./api";
+import { API_URL, ENDPOINTS } from "./api";
 import { curl, endpointDoc, fields, openApi } from "./reference";
 import { refusal } from "../shared/error-message";
 import { present } from "../../test-helpers/present";
@@ -41,7 +41,7 @@ describe("curl()", () => {
     test("a search: the query in the url, and the token", () => {
         expect(curl(find("GET", "/api/tack/tacks"))).toBe(
             [
-                'curl "https://tack.vercel.app/api/tack/tacks?query=testing+-later"',
+                `curl "${API_URL}/api/tack/tacks?query=testing+-later"`,
                 '  -H "token: $TACK_TOKEN"',
             ].join(" \\\n"),
         );
@@ -50,7 +50,7 @@ describe("curl()", () => {
     test("logging in: a body, and no token yet", () => {
         expect(curl(find("POST", "/api/token"))).toBe(
             [
-                'curl -X POST "https://tack.vercel.app/api/token"',
+                `curl -X POST "${API_URL}/api/token"`,
                 '  -H "content-type: application/json"',
                 `  -d '{"email":"you@example.com","password":"your password"}'`,
             ].join(" \\\n"),

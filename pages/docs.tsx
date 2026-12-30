@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ApiReference from "../components/api-reference";
 import Code from "../components/code";
-import { ENDPOINTS } from "../lib/docs/api";
+import { API_URL, ENDPOINTS } from "../lib/docs/api";
 import type { EndpointDoc } from "../lib/docs/reference";
 import { endpointDoc } from "../lib/docs/reference";
 import { SEARCHES } from "../lib/docs/searches";
@@ -132,9 +132,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     Send it in a <Tag>token</Tag> header, or as <Tag>Authorization: Bearer</Tag>:
                 </p>
                 <Code>
-                    {
-                        'export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "https://tack.vercel.app/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"'
-                    }
+                    {`export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "${API_URL}/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"`}
                 </Code>
                 <p>
                     A key works until you revoke it in settings, which stops it at once. For a
@@ -143,9 +141,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     still works until it expires.
                 </p>
                 <Code>
-                    {
-                        'curl -X POST "https://tack.vercel.app/api/key-tokens" -H "token: $TACK_TOKEN"\n# {"token":"tackt_…","expiresAt":"…"}'
-                    }
+                    {`curl -X POST "${API_URL}/api/key-tokens" -H "token: $TACK_TOKEN"\n# {"token":"tackt_…","expiresAt":"…"}`}
                 </Code>
             </Section>
             <Section id="agents" title="Agents (MCP)">
@@ -161,22 +157,18 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     in claude.ai&apos;s settings, under connectors, add a custom connector with this
                     address. You log in to tack, see what it may do, and connect it.
                 </p>
-                <Code>{"https://tack.vercel.app/api/mcp"}</Code>
+                <Code>{`${API_URL}/api/mcp`}</Code>
                 <p>
                     In Claude Code, add it and sign in with <Tag>/mcp</Tag>:
                 </p>
-                <Code>
-                    {"claude mcp add --transport http tack https://tack.vercel.app/api/mcp"}
-                </Code>
+                <Code>{`claude mcp add --transport http tack ${API_URL}/api/mcp`}</Code>
                 <p>
                     <b className="font-semibold text-zinc-900">With an API key,</b> where nobody is
                     there to sign in: make one in settings with <Tag>tacks:read</Tag>, and{" "}
                     <Tag>tacks:write</Tag> if it may save and tag.
                 </p>
                 <Code>
-                    {
-                        'claude mcp add --transport http tack https://tack.vercel.app/api/mcp \\\n  --header "Authorization: Bearer tack_…"'
-                    }
+                    {`claude mcp add --transport http tack ${API_URL}/api/mcp \\\n  --header "Authorization: Bearer tack_…"`}
                 </Code>
                 <p>
                     In another agent, add a remote (Streamable HTTP) server with the same address
@@ -190,7 +182,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     straight from this site. Keep the key in <Tag>TACK_TOKEN</Tag>, where the agent
                     runs.
                 </p>
-                <Code>{"npx skills add https://tack.vercel.app"}</Code>
+                <Code>{`npx skills add ${API_URL}`}</Code>
             </Section>
             <Section id="api" title="API">
                 <p>

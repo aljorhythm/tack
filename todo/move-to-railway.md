@@ -70,8 +70,8 @@ Tick a step here only in a PR; the order matters.
     profile, save a tack, and use "Log in on another device". Reconnect Claude at
     `https://tack-production.up.railway.app/api/mcp`, and replace the address in anything that uses
     an API key.
-9.  **Agent: replace `https://tack.vercel.app`** in the code and docs with the new address, in a PR:
-    slice 3 of [production-domain.md](production-domain.md).
+9.  **Done (2026-12-30): `https://tack.vercel.app` replaced** in the code and docs with the new
+    address, in a PR: slice 3 of [production-domain.md](production-domain.md).
 10. **Owner: run the database check** (`gh workflow run db-check.yml --repo aljorhythm/tack`), which
     now reads `MONGODB_URI` from Doppler.
 11. **Owner: disconnect the Vercel project from GitHub**, once Railway has served tack for a few

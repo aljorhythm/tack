@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { PUBLIC_URL } from "../lib/shared/public-url";
 
 test("the docs are linked from every page, read without an account, and fit the screen", async ({
     page,
@@ -10,7 +11,7 @@ test("the docs are linked from every page, read without an account, and fit the 
     await expect(page.getByRole("region", { name: "Tack a url" })).toContainText("POST/api/tack");
 
     await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
-        "claude mcp add --transport http tack https://tack.vercel.app/api/mcp",
+        `claude mcp add --transport http tack ${PUBLIC_URL}/api/mcp`,
     );
 
     await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
@@ -22,12 +23,12 @@ test("the docs are linked from every page, read without an account, and fit the 
     );
 
     await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
-        "npx skills add https://tack.vercel.app",
+        `npx skills add ${PUBLIC_URL}`,
     );
 
     const keys = page.getByRole("region", { name: "API keys", exact: true });
     await expect(keys).toContainText("tacks:delete");
-    await expect(keys).toContainText("https://tack.vercel.app/api/key-tokens");
+    await expect(keys).toContainText(`${PUBLIC_URL}/api/key-tokens`);
     await expect(keys.getByRole("link", { name: "settings" })).toHaveAttribute("href", "/settings");
 
     const overflow = await page.evaluate(
@@ -38,7 +39,7 @@ test("the docs are linked from every page, read without an account, and fit the 
     const llms = await page.request.get("/llms.txt");
     expect(llms.ok()).toBeTruthy();
     const guide = await llms.text();
-    expect(guide).toContain("https://tack.vercel.app/api/mcp");
-    expect(guide).toContain("https://tack.vercel.app/api/key-tokens");
+    expect(guide).toContain(`${PUBLIC_URL}/api/mcp`);
+    expect(guide).toContain(`${PUBLIC_URL}/api/key-tokens`);
     expect(guide).toContain("/.well-known/agent-skills/tack/SKILL.md");
 });

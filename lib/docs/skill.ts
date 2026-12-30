@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import { API_URL } from "./api";
 import { SEARCHES } from "./searches";
 
-// The skill an agent installs to use tack for a person (`npx skills add https://tack.vercel.app`),
+// The skill an agent installs to use tack for a person (`npx skills add <tack's address>`),
 // and the index it's found by, at /.well-known/agent-skills/index.json: the draft standard is
 // https://github.com/cloudflare/agent-skills-discovery-rfc. skill.test.ts checks what it says
 // against the API's description.
