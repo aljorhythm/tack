@@ -88,8 +88,8 @@ The API listed no deploy trigger for the service, and indeed a push doesn't depl
 4. Add the new address to Google's client ([google-sign-in.md](google-sign-in.md)) and set
    `PROD_URL`.
 5. Sign in, open your profile, and save a tack.
-6. Disconnect the Vercel project from GitHub, or delete it. Then `vercel.json` can go: until then it
-   stops Vercel from deploying by itself.
+6. Disconnect the Vercel project from GitHub (done 2026-12-30, in the project's Settings, Git), then
+   delete `vercel.json` (done).
 
 The database doesn't move: it's the same MongoDB Atlas cluster. Its network access list has to let
 Railway in; Hobby has no fixed address, as Vercel hadn't. The `0.0.0.0/0` entry there was made by

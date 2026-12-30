@@ -74,11 +74,12 @@ Tick a step here only in a PR; the order matters.
     address, in a PR: slice 3 of [production-domain.md](production-domain.md).
 10. **Owner: run the database check** (`gh workflow run db-check.yml --repo aljorhythm/tack`), which
     now reads `MONGODB_URI` from Doppler.
-11. **Owner: disconnect the Vercel project from GitHub**, once Railway has served tack for a few
-    days. It also ends the failing "Vercel" status on every PR. **Right after, check Atlas's Network
-    Access:** its `0.0.0.0/0` entry is Vercel's integration's, and may go with it. Then **agent:** a
-    PR deleting `vercel.json`, and the owner deletes `VERCEL_TOKEN`, `VERCEL_ORG_ID` and
-    `VERCEL_PROJECT_ID` from Doppler `tack/prd`.
+11. **Done (2026-12-30): the Vercel project is disconnected from GitHub,** early, as Vercel was
+    blocked and couldn't serve tack anyway, and `vercel.json` is deleted. Prod still reached the
+    database after. Still, owner: delete `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`
+    from Doppler `tack/prd`. **Keep Vercel's Atlas integration** (and so the Vercel project) until
+    Atlas's Network Access has a `0.0.0.0/0` entry of its own: the one there is the integration's,
+    and Railway reaches the database through it.
 
 **Worth doing:** make `image` a required check on `main` beside `checks` and `scope`. It builds
 Railway's image and runs a deploy's checks in it on every PR.
