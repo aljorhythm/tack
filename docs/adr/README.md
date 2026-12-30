@@ -19,3 +19,5 @@ is built and deployed.
     Accepted.
 -   [0005](0005-lean-deploys-on-railway.md): tack runs on Railway, and a deploy doesn't repeat the
     PR's tests. Accepted.
+-   [0006](0006-main-runs-the-tests-before-a-deploy.md): `main` runs the tests again, before it
+    deploys. Accepted.

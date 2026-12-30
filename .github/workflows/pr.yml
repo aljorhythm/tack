@@ -2,16 +2,20 @@ name: PR checks
 
 # Every pull request: format, typecheck, unit tests, then the API and browser tests against a local
 # production build with a local MongoDB (tack-e2e). Needs no secrets.
+# main.yml calls this workflow too, before it deploys: one definition of "all the tests". Called from
+# there, nothing is docs only (main.yml has already decided that), so every job runs.
 # A docs-only PR (every changed file is *.md, or under todo/ or docs/) runs documentation checks
 # instead: scripts/doc-check.mts and prettier on the changed Markdown. It is still the `checks` job,
 # the required check (a workflow skipped by `paths-ignore` would never report it).
 
 on:
     pull_request:
+    workflow_call:
     workflow_dispatch:
 
 concurrency:
-    group: pr-${{ github.event.pull_request.number || github.ref }}
+    # github.workflow is the caller's name when main.yml calls this, so the two never cancel each other
+    group: ${{ github.workflow }}-tests-${{ github.event.pull_request.number || github.ref }}
     cancel-in-progress: true
 
 jobs:

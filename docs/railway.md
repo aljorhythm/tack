@@ -3,12 +3,12 @@
 One service, built from the [Dockerfile](../Dockerfile), always on. Why:
 [ADR 0005](adr/0005-lean-deploys-on-railway.md).
 
-**A push to `main` deploys,** through `main.yml`: it copies the variables (below), then tells
-Railway to deploy that commit (`railway redeploy --commit`). Railway doesn't deploy a push by
-itself: the service has no deploy trigger (seen 2026-12-30). A push doesn't deploy when only
-documentation, agent tooling or git hooks changed since the commit prod runs
-(`scripts/change-scope.mts` decides, from `sha` in `/api/health`); in doubt it deploys. Railway
-then:
+**A push to `main` deploys,** through `main.yml`: it runs every test a PR runs (it calls `pr.yml`)
+and stops if one fails, copies the variables (below), then tells Railway to deploy that commit
+(`railway redeploy --commit`). Railway doesn't deploy a push by itself: the service has no deploy
+trigger (seen 2026-12-30). A push doesn't deploy when only documentation, agent tooling or git hooks
+changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sha` in
+`/api/health`); in doubt it deploys. Railway then:
 
 1. builds the Dockerfile (builds are free);
 2. runs `node scripts/pre-deploy.mts` in the new build, with prod's settings: it starts the app
@@ -37,9 +37,10 @@ Leave **PR environments** off. If one is ever made it uses the database `tack-pr
 (`lib/shared/hosted-as.ts`).
 
 **Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-**Never edit them in Railway.** Doppler `tack/prd` holds them, and `main.yml`'s first job copies the
-four to Railway before each deploy, setting only what differs. To redeploy, or after changing one in
-Doppler, run `main.yml` by hand (`gh workflow run main.yml --repo aljorhythm/tack`).
+**Never edit them in Railway.** Doppler `tack/prd` holds them, and `main.yml`'s `deploy` job copies
+the four to Railway before each deploy, setting only what differs. To redeploy, or after changing
+one in Doppler, run `main.yml` by hand (`gh workflow run main.yml --repo aljorhythm/tack`): it
+deploys `main` without running the tests, so check that `main`'s last run is green first.
 
 -   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out

@@ -1,9 +1,10 @@
 name: prod runs main
 
-# Deploys main on Railway (docs/railway.md), unless only documentation or agent tooling changed since
-# the commit prod runs. Railway builds the Dockerfile, checks the build, then switches over. Then this checks tack from outside, at its public address, so a deploy
-# that failed shows here. It repeats none of the PR's tests: those ran on this same code
-# (docs/adr/0005-lean-deploys-on-railway.md). Railway doesn't deploy a push by itself: this does.
+# Runs every test on main, then deploys it on Railway (docs/railway.md), unless only documentation or
+# agent tooling changed since the commit prod runs. A failing test stops the deploy
+# (docs/adr/0006-main-runs-the-tests-before-a-deploy.md). Railway builds the Dockerfile, checks the
+# build, then switches over. Then this checks tack from outside, at its public address, so a deploy
+# that failed shows here. Railway doesn't deploy a push by itself: this does.
 
 on:
     push:
@@ -41,13 +42,28 @@ jobs:
                   node scripts/change-scope.mts --since-live "$PROD_URL/api/health" >>
                   "$GITHUB_OUTPUT"
 
+    # Every test a PR runs, by calling the same workflow. If one fails, nothing is deployed.
+    tests:
+        needs: served
+        # as it does if `served` failed; by hand there are no tests (see `deploy`)
+        if:
+            ${{ !cancelled() && github.event_name == 'push' && needs.served.outputs.deploy !=
+            'false' }}
+        permissions:
+            contents: read
+            pull-requests: read # its `scope` job asks for this, and a caller has to grant it
+        uses: ./.github/workflows/pr.yml
+
     # Prod's variables come from Doppler tack/prd, the only place to change them (docs/railway.md).
     # It copies the four tack needs to Railway, if they differ, then deploys this commit with
-    # them. To redeploy, or after changing one in Doppler, run this workflow by hand ("Run workflow").
+    # them. To redeploy, or after changing one in Doppler, run this workflow by hand ("Run workflow"):
+    # that deploys main without running the tests.
     deploy:
-        needs: served
-        # by hand, `served` is skipped and this always runs, as it does if `served` failed
-        if: ${{ !cancelled() && needs.served.outputs.deploy != 'false' }}
+        needs: tests
+        # a push: only once the tests passed (skipped, for a docs-only push, isn't passed). By hand: always
+        if:
+            ${{ !cancelled() && (needs.tests.result == 'success' || github.event_name ==
+            'workflow_dispatch') }}
         timeout-minutes: 10
         runs-on: ubuntu-latest
         # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).

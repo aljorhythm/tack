@@ -101,7 +101,8 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
     `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
     `docs/`) runs documentation checks (`scripts/doc-check.mts`, prettier) instead of the code
     checks. It also builds the image Railway will, and runs a deploy's checks in it. **Pushes to
-    `main` deploy to prod** unless only docs or agent tooling changed: Railway builds the
+    `main` deploy to prod** unless only docs or agent tooling changed: `main.yml` runs all of
+    `pr.yml`'s jobs again and deploys only if they pass, Railway builds the
     [Dockerfile](Dockerfile), checks the build, then switches over, and `main.yml` checks the public
     address. Settings, going back and cost: [docs/railway.md](docs/railway.md).
 
