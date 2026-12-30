@@ -41,8 +41,7 @@ Tick a step here only in a PR; the order matters.
         `tack-doppler prd secrets set RAILWAY_TOKEN --silent`. Not yat6's token, nor the workspace
         one.
     -   **Done (2026-12-30): the variables.** #267's merge ran `main.yml`, which copied the four
-        from Doppler and deployed. Still to see: a second run says "unchanged" for each (if not,
-        Railway's `--kv` listing doesn't read as the job expects).
+        from Doppler and deployed; #268's said "unchanged" for each.
     -   **An email alert** on the workspace's Usage page.
 
 5.  **Done (2026-12-30): the new address passes all 12 checks**, from the pre-deploy command and
@@ -55,20 +54,22 @@ Tick a step here only in a PR; the order matters.
     "a login from tack's own page isn't taken for another site's" failing with 403 means Railway's
     proxy changes the `Host` header, and nobody can log in: fix `lib/web/another-site.ts` first.
 
-6.  **Owner: add the address at Google**, beside the old one, in the
+6.  **Done (2026-12-30): the address at Google**, beside the old one (saving the redirect url added
+    the domain by itself), in the
     [console](https://console.cloud.google.com/auth/overview?project=aljorhythm-tack): the redirect
     url `https://tack-production.up.railway.app/api/auth/callback/google` and the authorised domain
     `tack-production.up.railway.app`.
-7.  **Agent: name it in GitHub**, then run the check from there:
+7.  **Done (2026-12-30): named in GitHub**, and checked from there:
 
     ```bash
     gh variable set PROD_URL --repo aljorhythm/tack --body https://tack-production.up.railway.app
     gh workflow run main.yml --repo aljorhythm/tack
     ```
 
-8.  **Owner: try it.** Sign in with Google, open your profile, save a tack, and use "Log in on
-    another device". Reconnect Claude at `https://tack-production.up.railway.app/api/mcp`, and
-    replace the address in anything that uses an API key.
+8.  **Owner: try it.** Google sign-in works, with prod's accounts (2026-12-30). Still: open your
+    profile, save a tack, and use "Log in on another device". Reconnect Claude at
+    `https://tack-production.up.railway.app/api/mcp`, and replace the address in anything that uses
+    an API key.
 9.  **Agent: replace `https://tack.vercel.app`** in the code and docs with the new address, in a PR:
     slice 3 of [production-domain.md](production-domain.md).
 10. **Owner: run the database check** (`gh workflow run db-check.yml --repo aljorhythm/tack`), which
@@ -84,9 +85,14 @@ Railway's image and runs a deploy's checks in it on every PR.
 
 **Seen on 2026-12-30:** the pre-deploy command runs as written, and the proxy keeps the headers a
 login needs. A push to `main` doesn't deploy by itself: `main.yml` deploys each one. **Still not
-known:** that a failed pre-deploy leaves the old build serving. **Found:** prod's `users` has
-duplicate emails and usernames, so neither unique index could be built (the deploy's log): see
-[account-duplicates.md](account-duplicates.md).
+known:** that a failed pre-deploy leaves the old build serving. **Found:** prod logs a clash over
+the unique index on `users.email`: see [email-index-conflict.md](email-index-conflict.md).
+
+**A mistake to avoid:** prod's first `MONGODB_URI` in Doppler was the preview cluster's, and the
+checks passed, as they compare only the database's name (`tack` on both). Prod ran on preview data
+for its first hour (2026-12-30) until the owner saw it. The preview URI is now in `tack/stg`. And
+`main.yml`'s check passed against the old build: a redeploy for a variable has the same commit, so
+"prod runs this commit" is true before the new build is up.
 
 **Done when** `main.yml` passes at the new address, the owner has signed in there, and nothing names
 `tack.vercel.app` as tack's address.
