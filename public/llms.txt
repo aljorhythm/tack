@@ -2,11 +2,11 @@
 
 > tack saves links with tags, so a person can find them again.
 
-- [API, as OpenAPI 3.1](https://tack.vercel.app/api/openapi): every endpoint, with what it takes and answers
-- [Guide and API reference](https://tack.vercel.app/docs): tacking, the search syntax, and examples with curl
-- MCP server, at https://tack.vercel.app/api/mcp (Streamable HTTP): tools to search tacks, read a tack's page and list tags (tacks:read), and to save a link and edit a tack's tags (tacks:write). Sign in (OAuth: Claude, or an app on the person's own computer), or send an API key with those scopes as `Authorization: Bearer tack_…`
-- [Skill](https://tack.vercel.app/.well-known/agent-skills/tack/SKILL.md): how to use tack from a command line, for an agent that installs skills (`npx skills add https://tack.vercel.app`)
+- [API, as OpenAPI 3.1](https://tack-production.up.railway.app/api/openapi): every endpoint, with what it takes and answers
+- [Guide and API reference](https://tack-production.up.railway.app/docs): tacking, the search syntax, and examples with curl
+- MCP server, at https://tack-production.up.railway.app/api/mcp (Streamable HTTP): tools to search tacks, read a tack's page and list tags (tacks:read), and to save a link and edit a tack's tags (tacks:write). Sign in (OAuth: Claude, or an app on the person's own computer), or send an API key with those scopes as `Authorization: Bearer tack_…`
+- [Skill](https://tack-production.up.railway.app/.well-known/agent-skills/tack/SKILL.md): how to use tack from a command line, for an agent that installs skills (`npx skills add https://tack-production.up.railway.app`)
 
-To act for a person you need an API key, in a `token` header. Ask them to make one in their settings (https://tack.vercel.app/settings) with the scopes you need: tacks:read to read, tacks:write to add or change, tacks:delete to delete. Don't ask for their password.
+To act for a person you need an API key, in a `token` header. Ask them to make one in their settings (https://tack-production.up.railway.app/settings) with the scopes you need: tacks:read to read, tacks:write to add or change, tacks:delete to delete. Don't ask for their password.
 
-If you call often, exchange the key for a token that works for 15 minutes with the same scopes, and send that instead: `POST https://tack.vercel.app/api/key-tokens` with the key in the `token` header. A 401 means the key was revoked or the token expired; a 403 names the scope that's missing. Every refusal is JSON: `error` says what's wrong, `docs` links to the guide.
+If you call often, exchange the key for a token that works for 15 minutes with the same scopes, and send that instead: `POST https://tack-production.up.railway.app/api/key-tokens` with the key in the `token` header. A 401 means the key was revoked or the token expired; a 403 names the scope that's missing. Every refusal is JSON: `error` says what's wrong, `docs` links to the guide.

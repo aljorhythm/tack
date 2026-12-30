@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { errorMessage, firstIssue, refusal } from "./error-message";
+import { PUBLIC_URL } from "./public-url";
 
 test("an error's message, or what was thrown", () => {
     expect(errorMessage(new Error("could not rename the tag"))).toBe("could not rename the tag");
@@ -9,7 +10,7 @@ test("an error's message, or what was thrown", () => {
 test("a refusal says what's wrong and where the docs are", () => {
     expect(refusal("not logged in")).toEqual({
         error: "not logged in",
-        docs: "https://tack.vercel.app/docs",
+        docs: `${PUBLIC_URL}/docs`,
     });
 });
 

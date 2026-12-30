@@ -2,6 +2,7 @@ import * as z from "zod";
 import { TOKEN_RESPONSE, USER } from "../accounts/account";
 import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
 import { ERROR, refusal } from "../shared/error-message";
+import { PUBLIC_URL } from "../shared/public-url";
 import { ARCHIVE, ARCHIVED_TACK, IMPORT_RESPONSE } from "../tacks/archive";
 import { POPULAR_TAG, TACK_JSON, TACK_TEXT } from "../tacks/tack";
 import { API_KEY, API_KEY_INPUT, NEW_API_KEY, SCOPE } from "../identity/api-key";
@@ -15,7 +16,7 @@ import { KEY_TOKEN } from "../identity/key-token";
 // parse them with, next to their types; here they allow no other fields, so the API tests notice
 // one that isn't documented.
 
-export const API_URL = "https://tack.vercel.app";
+export const API_URL = PUBLIC_URL;
 
 export type Endpoint = {
     method: "GET" | "POST" | "PATCH" | "DELETE";

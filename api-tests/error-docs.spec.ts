@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { signUp } from "../test-helpers/api-user";
+import { PUBLIC_URL } from "../lib/shared/public-url";
 
 // Whoever gets an API call wrong, a script or an agent, is told where to read how it's done.
-const docs = "https://tack.vercel.app/docs";
+const docs = `${PUBLIC_URL}/docs`;
 
 test("a refused API request says what's wrong and where the docs are", async ({ request }) => {
     const { email, token } = await signUp(request);

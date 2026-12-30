@@ -22,12 +22,14 @@ host ever changes, and directories, sign-in screens and docs show tack's name, n
     records Railway names (a `CNAME` and a `TXT`). Write down what was done in
     [railway.md](../docs/railway.md): the records, where they live, how to check. tack takes its
     allowed host from Railway's `RAILWAY_PUBLIC_DOMAIN`: check which of its addresses that names.
-3.  **The address in the code and docs is one value.** `https://tack.vercel.app` is written out in
-    about forty places: `lib/docs/api.ts` (`API_URL`), `lib/shared/error-message.ts`,
-    `pages/docs.tsx`, `public/llms.txt`, `robots.txt` and `sitemap.xml`, the tests that expect them,
-    `CLAUDE.md`, `development.md` and `docs/google-sign-in.md`. Make the code read one constant
-    first (no change in behaviour), then change it once. **Don't wait for the domain:** do it with
-    Railway's address as soon as there is one.
+3.  **Done (2026-12-30): the address in the code and docs is one value,** `PUBLIC_URL` in
+    `lib/shared/public-url.ts`, written out by hand only in `public/`'s three files. Was:
+    `https://tack.vercel.app` is written out in about forty places: `lib/docs/api.ts` (`API_URL`),
+    `lib/shared/error-message.ts`, `pages/docs.tsx`, `public/llms.txt`, `robots.txt` and
+    `sitemap.xml`, the tests that expect them, `CLAUDE.md`, `development.md` and
+    `docs/google-sign-in.md`. Make the code read one constant first (no change in behaviour), then
+    change it once. **Don't wait for the domain:** do it with Railway's address as soon as there is
+    one.
 4.  **Sign-in moves with the address** ([google-sign-in.md](../docs/google-sign-in.md)): Google's
     client takes the new redirect URL and authorised domain beside the old ones, the branding's home
     page and privacy policy links change, and `allowedHosts` in `lib/identity/auth.ts` gains the

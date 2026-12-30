@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { PUBLIC_URL } from "../lib/shared/public-url";
 
 // How agents and crawlers find the docs without knowing the urls.
 
@@ -12,7 +13,7 @@ test("robots.txt lets crawlers in, keeps them out of people's pages and the API,
     for (const path of ["/api/", "/profile/", "/settings", "/login"]) {
         expect(robots).toContain(`Disallow: ${path}`);
     }
-    expect(robots).toMatch(/^Sitemap: https:\/\/tack\.vercel\.app\/sitemap\.xml$/m);
+    expect(robots.split("\n")).toContain(`Sitemap: ${PUBLIC_URL}/sitemap.xml`);
 });
 
 test("the sitemap lists home, the docs and the privacy policy", async ({ request }) => {
@@ -20,7 +21,7 @@ test("the sitemap lists home, the docs and the privacy policy", async ({ request
     expect(response.status()).toBe(200);
     const sitemap = await response.text();
     for (const path of ["/", "/docs", "/privacy"]) {
-        expect(sitemap).toContain(`<loc>https://tack.vercel.app${path}</loc>`);
+        expect(sitemap).toContain(`<loc>${PUBLIC_URL}${path}</loc>`);
     }
 });
 

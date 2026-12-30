@@ -1,7 +1,8 @@
 import * as z from "zod";
+import { PUBLIC_URL } from "./public-url";
 
 // The guide and the API reference.
-const DOCS_URL = "https://tack.vercel.app/docs";
+const DOCS_URL = `${PUBLIC_URL}/docs`;
 
 // What the API answers when it refuses. Whoever called it, a script or an agent, may have only this
 // to go by, so it says where the docs are.
