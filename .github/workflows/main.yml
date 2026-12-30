@@ -21,7 +21,48 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # Prod's variables come from Doppler tack/prd, the only place to change them (docs/railway.md).
+    # Each run copies the four tack needs to Railway, if they differ. After changing one in Doppler,
+    # run this workflow by hand ("Run workflow"): with no build in flight, Railway redeploys with it.
+    variables:
+        timeout-minutes: 10
+        runs-on: ubuntu-latest
+        # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
+        environment: Production
+        steps:
+            - name: Secrets from Doppler
+              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+              with:
+                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+                  inject-env-vars: true
+            - name: Install the Railway CLI
+              run: npm install --global @railway/cli@5.78.0
+            # RAILWAY_TOKEN is tack's own project token: it reaches tack's production and nothing else,
+            # so no project or environment is named. Values go on stdin, never on a command line, and
+            # nothing here prints one: these logs are public.
+            - name: Copy tack's variables to Railway
+              run: |
+                  keys=(MONGODB_URI AUTH_TOKEN_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET)
+                  for key in "${keys[@]}"; do
+                      if [ -z "${!key:-}" ]; then echo "::error::$key is missing from Doppler tack/prd"; exit 1; fi
+                  done
+                  current=$(railway variable list --service tack --kv)
+                  changed=0
+                  for key in "${keys[@]}"; do
+                      want=${!key}
+                      have=$(printf '%s\n' "$current" | sed -n "s/^$key=//p")
+                      if [ "$have" = "$want" ]; then echo "$key: unchanged"; continue; fi
+                      printf '%s' "$want" | railway variable set "$key" --stdin --service tack --skip-deploys > /dev/null
+                      echo "$key: set"
+                      changed=1
+                  done
+                  if [ "$changed" = 1 ]; then
+                      railway redeploy --service tack --commit "$GITHUB_SHA" --yes > /dev/null
+                      echo "redeploying $GITHUB_SHA with them"
+                  fi
+
     check:
+        needs: variables
         # the repo variable PROD_URL: tack's public address
         if: vars.PROD_URL != ''
         timeout-minutes: 25

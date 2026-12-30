@@ -14,7 +14,10 @@ One service, built from the [Dockerfile](../Dockerfile), always on. Why:
 
 ## Settings
 
-In the project's `production` environment (keep that name: it's how tack knows it's prod).
+The project `tack` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
+that name: it's how tack knows it's prod) and its one service `tack`, at
+https://tack-production.up.railway.app. Its pages are under
+`https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
 
 | Where                | Setting            | Value                                            |
 | -------------------- | ------------------ | ------------------------------------------------ |
@@ -24,18 +27,54 @@ In the project's `production` environment (keep that name: it's how tack knows i
 | Settings, Deploy     | Pre-deploy command | `node scripts/pre-deploy.mts`                    |
 | Settings, Deploy     | Healthcheck path   | `/api/health`                                    |
 | Settings, Deploy     | Serverless         | off: the first visit after a quiet spell can 502 |
+| Settings, Build      | Dockerfile path    | `Dockerfile`                                     |
 
 Leave **PR environments** off. If one is ever made it uses the database `tack-preview`, not prod's
 (`lib/shared/hosted-as.ts`).
 
 **Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-Doppler `tack/prd` holds the originals: change one there first, then here, which redeploys.
+**Never edit them in Railway.** Doppler `tack/prd` holds them, and `main.yml`'s first job copies the
+four to Railway on every run, setting only what differs, and redeploys the commit if anything did.
+After changing one in Doppler, run `main.yml` by hand
+(`gh workflow run main.yml --repo aljorhythm/tack`).
+
+-   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
+    (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
+    and ends every such token. Made on 2026-12-30 for the move, as the one Vercel had wasn't kept;
+    to make a new one without seeing it:
+    `openssl rand -hex 32 | tr -d '\n' | tack-doppler prd secrets set AUTH_TOKEN_SECRET --silent`.
+-   `MONGODB_URI` uses a database user of its own, made in Atlas for Railway on 2026-12-30.
+
+**The token:** `RAILWAY_TOKEN` in Doppler `tack/prd` is a **project token** for tack's `production`,
+made at `/settings/tokens` above. It reaches that environment and nothing else, which is why the
+workflow names no project or environment. Not yat6's `RAILWAY_TOKEN` (its own project only), nor the
+workspace token `RAILWAY_API_TOKEN` in Doppler `owner/prd`, which reaches every project in the
+workspace.
 
 **In GitHub:** the repo variable `PROD_URL`, the public address. `main.yml` does nothing without it.
 
 ```bash
-gh variable set PROD_URL --repo aljorhythm/tack --body https://<address>
+gh variable set PROD_URL --repo aljorhythm/tack --body https://tack-production.up.railway.app
 ```
+
+## Making the project (done 2026-12-30, with the CLI)
+
+Logged in as the owner (`railway login`), from a folder outside the repo so nothing is linked in it:
+
+```bash
+railway init --name tack                                                # project + production
+railway add --service tack --repo aljorhythm/tack --branch main         # the service, from GitHub
+railway service source connect --repo aljorhythm/tack --branch main --service tack
+railway domain --service tack                                           # the public address
+```
+
+The deploy settings have no CLI command: they went through the API, with `railway api` and the
+`serviceInstanceUpdate` mutation (input `dockerfilePath`, `preDeployCommand` as a list,
+`healthcheckPath`, `sleepApplication: false`). Railway has no "Dockerfile" builder value: it builds
+from a Dockerfile whenever it finds one, and the service still says `RAILPACK`. A new service
+deploys `main` at once, before it has variables, so its first deploys fail at the pre-deploy check.
+The API listed no deploy trigger for the service: whether a push deploys by itself was still to be
+seen.
 
 ## Moving from Vercel (once)
 
@@ -53,7 +92,10 @@ gh variable set PROD_URL --repo aljorhythm/tack --body https://<address>
    stops Vercel from deploying by itself.
 
 The database doesn't move: it's the same MongoDB Atlas cluster. Its network access list has to let
-Railway in; Hobby has no fixed address, as Vercel hadn't.
+Railway in; Hobby has no fixed address, as Vercel hadn't. The `0.0.0.0/0` entry there was made by
+**Vercel's Atlas integration** ("Required for your Cluster(s) linked to Vercel"): removing the
+Vercel project or that integration may delete it, and cut Railway off. Check Atlas's Network Access
+right after, and add the entry back if it's gone.
 
 ## Going back, and redeploying
 
