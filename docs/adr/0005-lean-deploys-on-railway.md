@@ -1,6 +1,7 @@
 # 0005. tack runs on Railway, and a deploy doesn't repeat the PR's tests
 
--   **Status:** Accepted
+-   **Status:** Accepted, except that a merge runs the tests again
+    ([ADR 0006](0006-main-runs-the-tests-before-a-deploy.md))
 -   **Date:** 2026-12-30
 
 ## Context
