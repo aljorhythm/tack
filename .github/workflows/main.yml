@@ -1,7 +1,7 @@
 name: prod runs main
 
-# Deploys every push to main on Railway (docs/railway.md): Railway builds the Dockerfile, checks the
-# build, then switches over. Then this checks tack from outside, at its public address, so a deploy
+# Deploys main on Railway (docs/railway.md), unless only documentation or agent tooling changed since
+# the commit prod runs. Railway builds the Dockerfile, checks the build, then switches over. Then this checks tack from outside, at its public address, so a deploy
 # that failed shows here. It repeats none of the PR's tests: those ran on this same code
 # (docs/adr/0005-lean-deploys-on-railway.md). Railway doesn't deploy a push by itself: this does.
 
@@ -19,10 +19,35 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # Did anything prod serves change? Compared with the commit prod runs, not with the push before: a
+    # newer push cancels an older run, so that one may never have deployed. In doubt, it deploys.
+    served:
+        if: github.event_name == 'push'
+        timeout-minutes: 5
+        runs-on: ubuntu-latest
+        outputs:
+            deploy: ${{ steps.scope.outputs.deploy }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0 # back to the commit prod runs
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+            - id: scope
+              env:
+                  PROD_URL: ${{ vars.PROD_URL }}
+              run:
+                  node scripts/change-scope.mts --since-live "$PROD_URL/api/health" >>
+                  "$GITHUB_OUTPUT"
+
     # Prod's variables come from Doppler tack/prd, the only place to change them (docs/railway.md).
-    # Each run copies the four tack needs to Railway, if they differ, then deploys this commit with
+    # It copies the four tack needs to Railway, if they differ, then deploys this commit with
     # them. To redeploy, or after changing one in Doppler, run this workflow by hand ("Run workflow").
     deploy:
+        needs: served
+        # by hand, `served` is skipped and this always runs, as it does if `served` failed
+        if: ${{ !cancelled() && needs.served.outputs.deploy != 'false' }}
         timeout-minutes: 10
         runs-on: ubuntu-latest
         # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
@@ -58,7 +83,7 @@ jobs:
     check:
         needs: deploy
         # the repo variable PROD_URL: tack's public address
-        if: vars.PROD_URL != ''
+        if: ${{ !cancelled() && needs.deploy.result == 'success' && vars.PROD_URL != '' }}
         timeout-minutes: 25
         runs-on: ubuntu-latest
         steps:

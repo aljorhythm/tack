@@ -85,11 +85,13 @@ Follow the `dev-loop` skill. For tack:
     listen for the PR's events in the background, as dev-loop says
     (`node .claude/skills/dev-loop/scripts/pr-listen.mts <pr-url>`), and fix failures before handing
     over.
--   **Pushes to `main` deploy to prod,** through `main.yml`: it copies prod's variables from Doppler
-    to Railway and tells Railway to deploy the commit. Railway builds the `Dockerfile`, runs
-    `scripts/pre-deploy.mts` in the new build (it starts the app with prod's settings and checks
-    it), and switches over only if that passes. `main.yml` then checks that the public address (repo
-    variable `PROD_URL`) runs the merged commit. Settings, going back, redeploying and cost:
-    [docs/railway.md](docs/railway.md).
+-   **Pushes to `main` deploy to prod,** through `main.yml`, unless only documentation or agent
+    tooling (`skills/`, `skills-lock.json`, `.claude/`) changed since the commit prod runs
+    (`scripts/change-scope.mts`, copied from devtools: never edit it). It copies prod's variables
+    from Doppler to Railway and tells Railway to deploy the commit. Railway builds the `Dockerfile`,
+    runs `scripts/pre-deploy.mts` in the new build (it starts the app with prod's settings and
+    checks it), and switches over only if that passes. `main.yml` then checks that the public
+    address (repo variable `PROD_URL`) runs the merged commit. Settings, going back, redeploying and
+    cost: [docs/railway.md](docs/railway.md).
 -   Check a run with `gh run list --branch <branch>` and `gh run view <id> --log-failed`.
 -   The running version is in the page footer and on `/api/health` (`version.sha`, `builtAt`).
