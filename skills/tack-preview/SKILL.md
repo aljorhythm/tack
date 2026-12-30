@@ -49,7 +49,10 @@ or component, and put the screenshots in the PR.
     tack-screenshot http://localhost:3200 /profile/demo
     ```
 
-    They are taken logged in as `demo`, at 1280×800 and Pixel 5 width, full page.
+    They are taken logged in as `demo`, at 1280×800 and 390×844, full page, with reduced motion. The
+    script is the `gather-evidence` skill's `scripts/screenshot.mts`, shared by every app; tack's
+    part, the demo sign-in, is `scripts/screenshot-setup.mts`. A page that doesn't answer 2xx fails
+    the command.
 
 6. **Look at them** (open each PNG) and check:
     - The newest tack is first.

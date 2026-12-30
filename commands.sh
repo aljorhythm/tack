@@ -63,7 +63,13 @@ tack-explore() (                                                                
 tack-todo() ( cd "$TACK_ROOT" && node scripts/todo.mts "$@" )
 tack-db-reset()  ( cd "$TACK_ROOT" && rm -rf .dev-db && echo "local database cleared" )              # empty the local db (stop the server first)
 tack-seed()      ( cd "$TACK_ROOT" && _tack_node node scripts/demo.mjs seed "$@" )                    # demo user + tacks in the running local app
-tack-screenshot() ( cd "$TACK_ROOT" && _tack_node node scripts/screenshot.mjs "$@" )                  # [url] [path ...] desktop + phone, as demo → screenshots/
+tack-screenshot() (                                                                # [url] [path ...] desktop + phone, as demo → screenshots/ (the gather-evidence skill's script; tack's part is scripts/screenshot-setup.mts)
+  cd "$TACK_ROOT" || exit 1
+  url="http://localhost:${PORT:-3100}"
+  case "${1:-}" in http*) url=$1; shift ;; esac
+  [ $# -gt 0 ] || set -- /profile/demo /explore
+  _tack_node node .claude/skills/gather-evidence/scripts/screenshot.mts "$url" "$@" --out screenshots --setup scripts/screenshot-setup.mts
+)
 
 # The app in the background, under pm2 (ecosystem.config.cjs: tack-app). Looked, or collected the evidence?
 # tack-pause. Back to it? tack-resume.
