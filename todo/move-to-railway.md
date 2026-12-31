@@ -86,8 +86,7 @@ Railway's image and runs a deploy's checks in it on every PR.
 
 **Seen on 2026-12-30:** the pre-deploy command runs as written, and the proxy keeps the headers a
 login needs. A push to `main` doesn't deploy by itself: `main.yml` deploys each one. **Still not
-known:** that a failed pre-deploy leaves the old build serving. **Found:** prod logs a clash over
-the unique index on `users.email`: see [email-index-conflict.md](email-index-conflict.md).
+known:** that a failed pre-deploy leaves the old build serving.
 
 **A mistake to avoid:** prod's first `MONGODB_URI` in Doppler was the preview cluster's, and the
 checks passed, as they compare only the database's name (`tack` on both). Prod ran on preview data
