@@ -7,6 +7,7 @@ import log, { logError } from "../../log";
 import type { UserType } from "./account";
 import { AccountTakenError, EMAIL_TAKEN, USERNAME_TAKEN } from "./account";
 import { signUpErrors } from "./sign-up";
+import { hasUniqueIndex } from "./unique-index";
 
 // an account as stored in MongoDB
 export type DbUser = {
@@ -44,7 +45,8 @@ export async function usersCollection(): Promise<Collection<DbUser>> {
 // Unique indexes make sure no two accounts share an email or a username, even when two sign-ups
 // at the same time both pass sign-up's check. MongoDB can't build one while accounts already share
 // that field: then it's logged and the app carries on without it (sign-up's check still applies),
-// and the next start tries again once the duplicates are gone. Made at startup
+// and the next start tries again once the duplicates are gone. It also refuses a second index like one
+// that's there under another name: Better Auth makes its own on email, which does as well. Made at startup
 // (instrumentation.ts), since Better Auth writes accounts without going through usersCollection().
 export async function createAccountIndexes(db: Db): Promise<void> {
     const users = db.collection<DbUser>("users");
@@ -52,6 +54,9 @@ export async function createAccountIndexes(db: Db): Promise<void> {
         try {
             await users.createIndex({ [field]: 1 }, { unique: true });
         } catch (e) {
+            if (hasUniqueIndex(await users.indexes().catch(() => []), field)) {
+                continue;
+            }
             // the code name only: the message quotes the duplicate email or username
             const reason = e instanceof MongoServerError ? e.codeName : String(e);
             logError(
