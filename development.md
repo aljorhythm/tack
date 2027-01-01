@@ -164,7 +164,8 @@ lib/                  everything else, by subdomain (+ unit tests next to the co
   identity/           sign-in and sessions (Better Auth, auth.ts), login links, and the limit on
                       wrong passwords (login-limit.ts)
   app/                joins across subdomains, what a person can do: user.ts (UserClass, a
-                      signed-in user), visitor.ts (not signed in), types.ts (their interfaces)
+                      signed-in user), visitor.ts (not signed in), types.ts (their interfaces);
+                      admin.ts (who may open /admin), analytics.ts (its counts)
   web/                request.ts: puts req.user on API requests and context.user on pages;
                       a request its schema can't parse is a 400 (`tackNextConnect`)
   docs/               the API as documented (api.ts): /docs and /api/openapi are made from it

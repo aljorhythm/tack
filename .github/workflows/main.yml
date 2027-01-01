@@ -55,7 +55,7 @@ jobs:
         uses: ./.github/workflows/pr.yml
 
     # Prod's variables come from Doppler tack/prd, the only place to change them (docs/railway.md).
-    # It copies the four tack needs to Railway, if they differ, then deploys this commit with
+    # It copies the ones tack needs to Railway, if they differ, then deploys this commit with
     # them. To redeploy, or after changing one in Doppler, run this workflow by hand ("Run workflow"):
     # that deploys main without running the tests.
     deploy:
@@ -85,6 +85,8 @@ jobs:
                   for key in "${keys[@]}"; do
                       if [ -z "${!key:-}" ]; then echo "::error::$key is missing from Doppler tack/prd"; exit 1; fi
                   done
+                  # tack runs without it, with no admin
+                  if [ -n "${ADMIN_EMAIL:-}" ]; then keys+=(ADMIN_EMAIL); else echo "::warning::ADMIN_EMAIL isn't in Doppler tack/prd: if Railway has none either, nobody can open /admin"; fi
                   current=$(railway variable list --service tack --kv)
                   for key in "${keys[@]}"; do
                       want=${!key}

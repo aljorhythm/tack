@@ -5,6 +5,7 @@ Allow: /api/openapi
 Disallow: /api/
 Disallow: /profile/
 Disallow: /settings
+Disallow: /admin
 Disallow: /explore
 Disallow: /login
 Disallow: /signup
