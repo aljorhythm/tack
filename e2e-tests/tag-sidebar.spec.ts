@@ -135,3 +135,36 @@ test.describe("tag sidebar on a profile", () => {
         expect(gap).toBeLessThan(40);
     });
 });
+
+test("with many tags, lists the most used, and typing finds any other", async ({ browser }) => {
+    const { context, username } = await e2eTestHelper.newContextSignUpAndLogin(browser);
+    const rare = Array.from({ length: 24 }, (_, i) => `rare-${String(i + 1).padStart(2, "0")}`);
+    await createTack(context.request, { inputString: `${invalidUrl()} #often` });
+    await createTack(context.request, {
+        inputString: `${invalidUrl()} #often ${rare.map((t) => `#${t}`).join(" ")}`,
+    });
+    const page = await context.newPage();
+    await page.goto(`/profile/${username}`);
+
+    const nav = tagsNav(page);
+    await expect(nav.locator(".tag-name")).toHaveText(["often", ...rare.slice(0, 19)]);
+    await expect(nav.getByRole("button", { name: "Show 5 more" })).toBeAttached();
+
+    const filter = nav.getByRole("searchbox", { name: "Filter tags" });
+    // on a phone the tags are a row that scrolls sideways: typing goes back to its start
+    const row = nav.getByRole("list");
+    await row.evaluate((list) => (list.scrollLeft = list.scrollWidth));
+    await filter.fill("rare");
+    await expect.poll(() => row.evaluate((list) => list.scrollLeft)).toBe(0);
+    await filter.fill("24");
+    await expect(nav.locator(".tag-name")).toHaveText(["rare-24"]);
+    await nav.getByRole("link", { name: /^rare-24/ }).click();
+    await page.waitForURL(`/profile/${username}?query=rare-24`);
+    await expect(page.locator(".tack")).toHaveCount(1);
+    await expect(filter).toHaveValue("");
+    await expect(nav.getByRole("link", { name: /^rare-24/ })).toHaveAttribute(
+        "aria-current",
+        "true",
+    );
+    await context.close();
+});

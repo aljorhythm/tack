@@ -10,6 +10,15 @@ export function tagsFrom(words: string[]): string[] {
     return words.map(sanitizeTag).filter((tag) => tag);
 }
 
+// The tags that match what's typed: names starting with it first, then ones containing it, each in the
+// order given. All of them when nothing's typed.
+export function matchTags<T extends { tag: string }>(tags: T[], typed: string): T[] {
+    const term = sanitizeTag(typed.trim());
+    const starts = tags.filter(({ tag }) => tag.startsWith(term));
+    const contains = tags.filter(({ tag }) => !tag.startsWith(term) && tag.includes(term));
+    return [...starts, ...contains];
+}
+
 // A name typed for a tag (renaming one): sanitized, or null when it's no tag (empty, only #s, or
 // more than one word: tags have no spaces).
 export function tagName(typed: string): string | null {

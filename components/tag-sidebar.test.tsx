@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import TagSidebar, { hasSearch, sidebarTags } from "./tag-sidebar";
+import userEvent from "@testing-library/user-event";
+import TagSidebar, { hasSearch, sidebarTags, TOP_TAGS } from "./tag-sidebar";
 
 describe("hasSearch", () => {
     test("a query that asks for something is a search; none, or only operators, isn't", () => {
@@ -235,5 +236,69 @@ describe("TagSidebar", () => {
     test("All is active when there is no query", () => {
         render(<TagSidebar username="demo" tags={[{ tag: "testing", count: 3 }]} query={null} />);
         expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("aria-current", "true");
+    });
+});
+
+describe("TagSidebar with more tags than it lists", () => {
+    // most used first: tag-01, tag-02, …, then "start" and "art", used least
+    const numbered = Array.from({ length: TOP_TAGS + 3 }, (_, i) => ({
+        tag: `tag-${String(i + 1).padStart(2, "0")}`,
+        count: 100 - i,
+    }));
+    const tags = [...numbered, { tag: "start", count: 2 }, { tag: "art", count: 1 }];
+    const names = () =>
+        screen
+            .getAllByRole("link")
+            .map((link) => link.querySelector(".tag-name")?.textContent)
+            .filter(Boolean);
+    const filter = () => screen.getByRole("searchbox", { name: "Filter tags" });
+
+    test("lists the most used, and the rest on request", async () => {
+        render(<TagSidebar username="demo" tags={tags} query={null} />);
+        expect(names()).toEqual(numbered.slice(0, TOP_TAGS).map((t) => t.tag));
+        await userEvent.click(screen.getByRole("button", { name: "Show 5 more" }));
+        expect(names()).toHaveLength(tags.length);
+        await userEvent.click(screen.getByRole("button", { name: "Show fewer" }));
+        expect(names()).toHaveLength(TOP_TAGS);
+    });
+
+    test("typing finds any tag: names starting with it first, then ones containing it", async () => {
+        render(<TagSidebar username="demo" tags={tags} query={null} />);
+        await userEvent.type(filter(), " #ART");
+        expect(names()).toEqual(["art", "start"]);
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
+        await userEvent.clear(filter());
+        expect(names()).toHaveLength(TOP_TAGS);
+    });
+
+    test("says when no tag matches", async () => {
+        render(<TagSidebar username="demo" tags={tags} query={null} />);
+        await userEvent.type(filter(), "nothing");
+        expect(names()).toEqual([]);
+        expect(screen.getByRole("status")).toHaveTextContent("No tag has “nothing” in it");
+    });
+
+    test("a tag in the search is listed however little it's used", () => {
+        render(<TagSidebar username="demo" tags={tags} query="art -start" />);
+        expect(names()).toEqual([...numbered.slice(0, TOP_TAGS).map((t) => t.tag), "start", "art"]);
+        expect(screen.getByRole("button", { name: "Show 3 more" })).toBeVisible();
+    });
+
+    test("a new search, or another profile, starts from the most used again", async () => {
+        const { rerender } = render(<TagSidebar username="demo" tags={tags} query={null} />);
+        await userEvent.type(filter(), "art");
+        rerender(<TagSidebar username="demo" tags={tags} query="art" />);
+        expect(filter()).toHaveValue("");
+        expect(names()).toHaveLength(TOP_TAGS + 1);
+        await userEvent.type(filter(), "art");
+        rerender(<TagSidebar username="other" tags={tags} query="art" />);
+        expect(filter()).toHaveValue("");
+    });
+
+    test("with few enough tags to list them all, there's nothing to filter", () => {
+        render(<TagSidebar username="demo" tags={numbered.slice(0, TOP_TAGS)} query={null} />);
+        expect(names()).toHaveLength(TOP_TAGS);
+        expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 });
