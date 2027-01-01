@@ -1,10 +1,15 @@
 import Link from "next/link";
 import classNames from "classnames";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PopularTag } from "../lib/tacks/tack";
 import type { TagQuery } from "../lib/tacks/tag-query";
 import { isMarkedTerm, parseTagQuery } from "../lib/tacks/tag-query";
 import { allTags, removeTag, searchFromQuery, searchQuery } from "../lib/tacks/tag-boxes";
+import { matchTags } from "../lib/tacks/tags";
+
+// How many tags are listed at first: the most used ones, about a screen's height. Most tags are used
+// once, and a list of hundreds hides the ones used often.
+export const TOP_TAGS = 20;
 
 export type SidebarTag = PopularTag & {
     // in the search (in a box)
@@ -94,6 +99,15 @@ export default function TagSidebar({
         query ? { pathname: `/profile/${username}`, query: { query } } : `/profile/${username}`;
     const rows = sidebarTags(tags, query);
     const allActive = !hasSearch(query);
+    // what's typed in the filter and whether the rest is shown, for this profile and search only: after
+    // a click on a tag the list starts from the most used again
+    const place = `${username}?${query ?? ""}`;
+    const start = { place, typed: "", all: false };
+    const [view, setView] = useState(start);
+    const { typed, all } = view.place === place ? view : start;
+    const found = matchTags(rows, typed);
+    const top = found.filter((row, i) => i < TOP_TAGS || row.active || row.excluded);
+    const more = found.length - top.length;
     const list = useRef<HTMLUListElement>(null);
     // In the phone's chip row, scroll the active tag into sight.
     useEffect(() => {
@@ -103,11 +117,36 @@ export default function TagSidebar({
             ul.scrollLeft = active.offsetLeft - ul.offsetLeft - 16;
         }
     }, [query]);
+    // and when filtering, the best match
+    useEffect(() => {
+        const ul = list.current;
+        if (ul && typed) {
+            ul.scrollLeft = 0;
+        }
+    }, [typed]);
     return (
         <nav aria-label="Tags" className={`tag-sidebar min-w-0 ${className}`}>
             <div className="hidden px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 md:block">
                 Tags
             </div>
+            {rows.length > TOP_TAGS && (
+                <input
+                    type="search"
+                    aria-label="Filter tags"
+                    placeholder={`Filter ${rows.length} tags`}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={typed}
+                    onChange={(event) => setView({ place, typed: event.target.value, all: false })}
+                    className="mb-2 h-9 w-full rounded border border-zinc-300 bg-white px-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none md:h-8 md:text-sm"
+                />
+            )}
+            {found.length === 0 && typed && (
+                <p role="status" className="px-2 pb-2 text-xs text-zinc-500">
+                    No tag has “{typed.trim()}” in it
+                </p>
+            )}
             <ul
                 ref={list}
                 className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:gap-0.5 md:overflow-visible md:pb-0"
@@ -121,7 +160,7 @@ export default function TagSidebar({
                         All
                     </Link>
                 </li>
-                {rows.map((row) => (
+                {(all ? found : top).map((row) => (
                     <li key={row.tag} className="shrink-0">
                         <Link
                             href={href(row.query)}
@@ -145,6 +184,17 @@ export default function TagSidebar({
                         </Link>
                     </li>
                 ))}
+                {more > 0 && (
+                    <li className="shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setView({ place, typed, all: !all })}
+                            className="h-9 whitespace-nowrap rounded-sm px-3 text-sm text-orange-800 hover:underline md:h-8 md:px-2"
+                        >
+                            {all ? "Show fewer" : `Show ${more} more`}
+                        </button>
+                    </li>
+                )}
             </ul>
         </nav>
     );

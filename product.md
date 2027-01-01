@@ -10,6 +10,20 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### The tag sidebar lists the 20 most used tags, and a filter finds the rest (2027-01-01)
+
+With more than 20 tags, a profile's tag sidebar lists the 20 used most, then "Show N more" for all
+of them. A field above it filters by part of a name: names that start with it come first, as in the
+search field. Tags in the search are always listed, however little they're used. After a click on a
+tag the list starts from the most used again. With 20 tags or fewer nothing changes.
+
+-   **Why:** the biggest account has over 800 tags, most used once. The list ran on for dozens of
+    screens after the last tack, and on a phone it was one row of 800 chips.
+-   **20** is about a screen's height, so the whole list stays in sight while the tacks scroll.
+-   **Rejected:** hiding tags used once (a new account has only those); only the filter, without
+    "Show N more" (you can't browse for a tag whose name you've forgotten); searching from the
+    filter with Enter (the search field does that).
+
 ### tack hosts the skill for using it (2026-12-28)
 
 An agent that runs commands can install a skill for using tack straight from the site:

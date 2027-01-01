@@ -23,7 +23,7 @@ import {
     UNTAGGED,
     wordTerm,
 } from "../lib/tacks/tag-query";
-import { sanitizeTag } from "../lib/tacks/tags";
+import { matchTags, sanitizeTag } from "../lib/tacks/tags";
 import SearchSummary from "./search-summary";
 
 // Search by tags and words without any syntax: each tag is a pill, and pills are joined by a small "and".
@@ -39,18 +39,11 @@ const ADD_AS: Array<{ as: AddAs; label: string }> = [
     { as: "not", label: "+ not" },
 ];
 
-// The user's tags not in the search yet that match what's typed: names starting with it first,
-// then ones containing it; with nothing typed, the most used.
+// The user's tags not in the search yet that match what's typed; with nothing typed, the most used.
 export function suggestTags(tags: PopularTag[], search: TagSearch, typed: string): PopularTag[] {
-    const term = sanitizeTag(typed.trim());
     const chosen = allTags(search);
     const free = tags.filter(({ tag }) => !chosen.includes(tag));
-    if (!term) {
-        return free.slice(0, MAX_SUGGESTIONS);
-    }
-    const starts = free.filter(({ tag }) => tag.startsWith(term));
-    const contains = free.filter(({ tag }) => !tag.startsWith(term) && tag.includes(term));
-    return [...starts, ...contains].slice(0, MAX_SUGGESTIONS);
+    return matchTags(free, typed).slice(0, MAX_SUGGESTIONS);
 }
 
 // Whether to offer tacks with no tags: under your tags when nothing's typed, else when it's the start
