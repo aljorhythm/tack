@@ -120,6 +120,10 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
     (`gh workflow run db-check.yml`). It prints only index names, counts, and how a profile's
     queries run and how long they take, as CI logs are public. Add to `scripts/db-check.mjs` rather
     than connecting from a laptop.
+-   **Indexes on `tacks`** keep a query from reading every account's tacks: an account's tacks,
+    newest first, and who saved when (the admin's analytics). tack makes them at startup
+    (`createTackIndexes`). A new query on `tacks` uses one of them or brings its own: the database
+    check should show `IXSCAN`, not `COLLSCAN`.
 -   **Unique indexes** on `users.email` and `users.username` stop two sign-ups at the same time from
     sharing one. tack makes them at startup (`email_1`, `username_1`) and Better Auth makes its own
     (`users_email_uidx`, `users_username_uidx`). MongoDB can't build one while accounts already

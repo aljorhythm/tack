@@ -4,8 +4,10 @@ export async function register() {
         const { database } = await import("./lib/shared/mongodb");
         const { createAccountIndexes } = await import("./lib/accounts/account-repository");
         const { moveLegacyAccounts } = await import("./lib/accounts/legacy-account-repository");
+        const { createTackIndexes } = await import("./lib/tacks/tack-repository");
         // indexes first: they stop the move's lowercased emails from colliding with another account
         await createAccountIndexes(database());
         await moveLegacyAccounts(database());
+        await createTackIndexes(database());
     }
 }

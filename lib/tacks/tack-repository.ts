@@ -1,7 +1,7 @@
-import type { Collection, Filter, UpdateFilter, WithId } from "mongodb";
-import { ObjectId } from "mongodb";
+import type { Collection, Db, Filter, UpdateFilter, WithId } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import * as z from "zod";
-import log from "../../log";
+import log, { logError } from "../../log";
 import { connectToDatabase } from "../shared/mongodb";
 import type { PopularTag, Tack } from "./tack";
 import { renameTag } from "./tags";
@@ -30,6 +30,20 @@ export async function tacksCollection(): Promise<Collection<DbTack>> {
     }
     collection = await db.collection<DbTack>("tacks");
     return collection;
+}
+
+// So that no query reads every account's tacks: an account's tacks, newest first (a profile, a search,
+// its tags), and who saved when (the admin's analytics, answered from the index alone). Made at
+// startup (instrumentation.ts). Without them the answers are the same, only slower, so a failure is
+// logged and the app carries on.
+export async function createTackIndexes(db: Db): Promise<void> {
+    const tacks = db.collection<DbTack>("tacks");
+    try {
+        await tacks.createIndex({ userId: 1, created_at: -1, _id: -1 });
+        await tacks.createIndex({ created_at: 1, userId: 1 });
+    } catch (e) {
+        logError(`no index on tacks: ${e instanceof MongoServerError ? e.codeName : String(e)}`);
+    }
 }
 
 export async function createTacks(tacks: DbTack[]): Promise<number> {
