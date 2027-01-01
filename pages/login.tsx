@@ -16,7 +16,7 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
     }
 
     return (
-        <div className="place-self-center w-96">
+        <div className="mx-auto w-full max-w-sm px-4">
             {!isLoggedIn ? (
                 <>
                     {googleFailed && (
@@ -29,14 +29,14 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
                     <div>
                         <label
                             htmlFor="email"
-                            className="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                            className="block mb-2 text-sm font-medium text-gray-900"
                         >
                             Email
                         </label>
                         <input
                             type="text"
                             id="email"
-                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-slate-500 focus:border-slate-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-slate-500 focus:border-slate-500 block w-full p-2.5"
                             placeholder="Email"
                             onChange={(e) => setEmail(e.target.value)}
                             value={email}
@@ -46,14 +46,14 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
                     <div className="mb-6">
                         <label
                             htmlFor="password"
-                            className="block mb-2 text-sm font-medium text-gray-900 dark:text-gray-300"
+                            className="block mb-2 text-sm font-medium text-gray-900"
                         >
                             Password
                         </label>
                         <input
                             type="password"
                             id="password"
-                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-slate-500 focus:border-slate-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-slate-500 focus:border-slate-500 block w-full p-2.5"
                             placeholder="•••••••••"
                             onChange={(e) => setPassword(e.target.value)}
                             value={password}
