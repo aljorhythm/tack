@@ -48,7 +48,8 @@ async function explained(name, cursor) {
     console.log(`    ${stages(plan.queryPlan ?? plan)}`);
 }
 
-// The queries a profile makes (lib/tacks/tack-repository.ts), for the account with the most tacks.
+// The queries a profile makes (lib/tacks/tack-repository.ts), for the account with the most tacks,
+// and the one the admin's analytics makes.
 async function reportSpeed(tacks) {
     const [most] = await tacks
         .aggregate([
@@ -80,6 +81,12 @@ async function reportSpeed(tacks) {
             tacks.find(tagged).sort(newestFirst),
         );
     }
+    // the admin's analytics (savesSince)
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const whoAndWhen = { _id: 0, userId: 1, created_at: 1 };
+    await explained("who saved in 30 days", () =>
+        tacks.find({ created_at: { $gte: since } }).project(whoAndWhen),
+    );
 }
 
 async function report(db) {
