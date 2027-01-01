@@ -24,8 +24,4 @@ or runs a command that reads Doppler `tack/prd`.
     a `0.0.0.0/0` entry of its own: the one there is the integration's, and Railway reaches the
     database through it ([railway.md](../docs/railway.md#moving-from-vercel-once)).
 
-**Worth doing, by an agent:** make `image` a required check on `main` beside `checks` and `scope`
-(still only those two on 2027-01-01). It builds Railway's image and runs a deploy's checks in it on
-every PR. A repo setting, so it needs the owner's yes.
-
 **Done when** each line above is ticked off here in a PR, or said not to be wanted.
