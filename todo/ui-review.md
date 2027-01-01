@@ -7,15 +7,10 @@ status: next # now | next | later
 The owner, 2027-01-01: _"also do huge ui review"_. Every page was opened logged in and out, at 1280
 and 390 px wide (sign-in, a profile, settings, docs and tags at 320 too), with demo data and axe's
 accessibility checks. The lists work well: dense, readable, and nothing scrolls sideways outside the
-sign-in page. Most of what's wrong is at the edges: signing in, errors and first use.
+sign-in page (fixed since). Most of what's wrong is at the edges: signing in, errors and first use.
 
 ## 1. Broken
 
--   **Signing in on a phone in dark mode:** the labels are almost invisible and the fields turn dark
-    on a light page. `dark:` classes are left in `pages/login.tsx`, `pages/signup.tsx` and
-    `components/pill-tags-input.tsx`; no page has a dark theme. Remove them.
--   **Signing in on a narrow phone:** the form is a fixed 384 px (`w-96`), so it's cut off at 375 px
-    (by 9) and at 320 (by 64), and touches the edges at 390.
 -   **A profile that doesn't exist answers 500** "Internal Server Error". It should be a 404.
 -   **Long tags at 320 px:** `continuous-delivery` wraps out of its box and under the next tag.
 
