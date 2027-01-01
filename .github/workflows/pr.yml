@@ -37,9 +37,9 @@ jobs:
               run: |
                   files=$(gh pr diff ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --name-only)
                   { echo "files<<EOF"; echo "$files"; echo "EOF"; } >> "$GITHUB_OUTPUT"
-                  if [ -n "$files" ] && ! grep -qvE '(\.md$|^todo/|^docs/)' <<<"$files"; then
+                  if [ -n "$files" ] && ! grep -qvE '(\.md$|^todo/|^docs/|^skills-lock\.json$)' <<<"$files"; then
                       echo "docs_only=true" >> "$GITHUB_OUTPUT"
-                      echo "Only documentation changed: running documentation checks, skipping code checks."
+                      echo "Only documentation or the skills lock changed: running documentation checks, skipping code checks."
                   fi
 
     checks:
