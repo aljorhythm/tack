@@ -276,7 +276,8 @@ test.describe("profile with query", () => {
 
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
-        await page.click(".copy-to-clipboard");
+        await page.getByRole("button", { name: "Copy list of titles and urls" }).click();
+        await expect(page.getByRole("status")).toHaveText("Copied");
         const text = await page.evaluate(async () => await navigator.clipboard.readText());
         expect(text).toEqual(`${sites[1].title}
 ${sites[1].url}

@@ -1,14 +1,13 @@
 import type { NextPage } from "next";
 import { useRouter } from "next/router";
-import { FaCopy } from "react-icons/fa";
 import TacksList from "../../components/tacks-list";
 import Link from "next/link";
 import TagSidebar, { hasSearch } from "../../components/tag-sidebar";
 import { countTags } from "../../lib/tacks/tags";
+import CopyButton from "../../components/copy-button";
 import SearchSummary from "../../components/search-summary";
 import { isEmptySearch, removeTag, searchFromQuery, searchQuery } from "../../lib/tacks/tag-boxes";
 import { parseTagQuery, tagQueryText } from "../../lib/tacks/tag-query";
-import { useToast } from "../../components/toast";
 import NotLoggedInUserClass from "../../lib/app/visitor";
 import type { Tack } from "../../lib/tacks/tack";
 import { findUserById } from "../../lib/app/user";
@@ -40,23 +39,7 @@ const Profile: NextPage<Props> = ({
     isOwner,
     isSignedIn,
 }: Props) => {
-    const [toast] = useToast();
     const router = useRouter();
-    async function copyToClipboard() {
-        await navigator.clipboard.writeText(
-            tacks
-                .map((t) => {
-                    return `${t.title}\n${t.url}`;
-                })
-                .join("\n\n"),
-        );
-
-        toast("copied to clipboard", 600);
-    }
-
-    const actionClass =
-        "inline-flex h-9 w-9 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:cursor-pointer hover:bg-zinc-100 hover:text-zinc-900";
-
     function tagOnClick(tag: string) {
         void router.push({
             pathname: `/profile/${user.username}`,
@@ -113,17 +96,11 @@ const Profile: NextPage<Props> = ({
                     </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                        type="button"
-                        className={`copy-to-clipboard ${actionClass}`}
-                        onClick={() => void copyToClipboard()}
-                        title="copy titles and urls"
-                        aria-label="copy titles and urls"
-                    >
-                        <FaCopy />
-                    </button>
-                </div>
+                <CopyButton
+                    text={tacks.map(({ title, url }) => `${title}\n${url}`).join("\n\n")}
+                    name="Copy list of titles and urls"
+                    label="Copy list"
+                />
             </header>
             <TagSidebar
                 username={user.username}

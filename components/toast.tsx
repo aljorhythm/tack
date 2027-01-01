@@ -21,16 +21,20 @@ export function Toast({ milliseconds, message, id }: ToastProps) {
     }, [id, milliseconds]);
     const isVisible = milliseconds > 0 && expiredId !== id;
 
-    return isVisible ? (
-        // at the bottom, clear of the navbar's url field; full width less a gutter on phone
+    // always on the page, empty between toasts: a screen reader says what changes in a status it
+    // already knows, and can miss one that arrives with its message
+    return (
         <div
             role="status"
-            className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-md rounded-md border-l-4 border-orange-500 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 shadow-lg sm:bottom-6"
+            className={
+                isVisible
+                    ? // at the bottom, clear of the navbar's url field; full width less a gutter on phone
+                      "fixed inset-x-4 bottom-4 z-30 mx-auto max-w-md rounded-md border-l-4 border-orange-500 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 shadow-lg sm:bottom-6"
+                    : "sr-only"
+            }
         >
-            {message}
+            {isVisible ? message : null}
         </div>
-    ) : (
-        <></>
     );
 }
 

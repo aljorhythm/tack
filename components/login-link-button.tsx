@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaMobileAlt } from "react-icons/fa";
 import api from "../lib/client/api";
+import CopyButton from "./copy-button";
 
 type Made = { url: string; qr: string; minutes: number };
 
@@ -10,13 +11,11 @@ export default function LoginLinkButton() {
     const [isOpen, setOpen] = useState(false);
     const [made, setMade] = useState<Made | null>(null);
     const [failed, setFailed] = useState(false);
-    const [copied, setCopied] = useState(false);
 
     async function open() {
         setOpen(true);
         setMade(null);
         setFailed(false);
-        setCopied(false);
         const link = await api.createLoginLink();
         if (!link) {
             setFailed(true);
@@ -27,11 +26,6 @@ export default function LoginLinkButton() {
         const qr = await QRCode.toDataURL(link.url, { margin: 1, width: 320 });
         const minutes = Math.round((new Date(link.expiresAt).getTime() - Date.now()) / 60_000);
         setMade({ url: link.url, qr, minutes });
-    }
-
-    async function copy(url: string) {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
     }
 
     return (
@@ -90,13 +84,11 @@ export default function LoginLinkButton() {
                                     onFocus={(event) => event.target.select()}
                                     className="h-8 min-w-0 flex-1 rounded-md border border-zinc-300 bg-zinc-50 px-2 font-mono text-[11px] text-zinc-700 focus:border-orange-500 focus:outline-none"
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => void copy(made.url)}
-                                    className="h-8 shrink-0 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
-                                >
-                                    {copied ? "Copied" : "Copy link"}
-                                </button>
+                                <CopyButton
+                                    text={made.url}
+                                    label="Copy link"
+                                    className="bg-orange-600 font-semibold text-zinc-950 hover:bg-orange-500"
+                                />
                             </div>
                             <p className="mt-2 text-[11px] text-zinc-500">
                                 It works once and expires in {made.minutes} minutes. Anyone with it

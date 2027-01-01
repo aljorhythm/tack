@@ -1,54 +1,37 @@
-import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import Profile from "../pages/profile/[username]";
-import Layout from "./layout";
-import api from "../lib/client/api";
-import { present } from "../test-helpers/present";
 
-// Next 13+ throws if useRouter() runs with no router mounted (Next 12 returned null).
 jest.mock("next/router", () => ({
-    useRouter() {
-        return {
-            route: "/",
-            pathname: "",
-            query: {},
-            asPath: "",
-            push: jest.fn(),
-            reload: jest.fn(),
-        };
-    },
+    useRouter: () => ({ query: {}, push: jest.fn() }),
 }));
 
-describe("copy to clipboard", () => {
-    test("should show toast", async () => {
-        // the navbar asks who is signed in: nobody
-        jest.spyOn(api, "getMe").mockResolvedValue(null);
-        const rendered = render(
-            <Profile
-                key={null}
-                isOwner={false}
-                isSignedIn={false}
-                user={{
-                    id: "",
-                    username: "",
-                }}
-                tacks={[]}
-                query={null}
-                tags={[]}
-                total={0}
-            />,
-            {
-                wrapper: Layout,
-            },
-        );
-        await act(async () => {}); // the navbar's answer
-        for (const _ in Array.from({ length: 3 })) {
-            await act(async () => {
-                fireEvent.click(present(rendered.container.querySelector(".copy-to-clipboard")));
-            });
-            expect(await rendered.findByText("copied to clipboard")).toBeVisible();
-            await waitFor(async () => {
-                expect(rendered.queryByText("copied to clipboard")).toBeNull();
-            });
-        }
+test("a profile's button copies the titles and urls shown", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    const tack = (id: string) => ({
+        id,
+        userId: "u",
+        url: `https://example.com/${id}`,
+        title: `Title ${id}`,
+        tags: [],
+        created_at: new Date(0),
     });
+    const rendered = render(
+        <Profile
+            key={null}
+            isOwner={false}
+            isSignedIn={false}
+            user={{ id: "u", username: "someone" }}
+            tacks={[tack("a"), tack("b")]}
+            query={null}
+            tags={[]}
+            total={2}
+        />,
+    );
+    await act(async () => {
+        fireEvent.click(rendered.getByRole("button", { name: "Copy list of titles and urls" }));
+    });
+    expect(writeText).toHaveBeenCalledWith(
+        "Title a\nhttps://example.com/a\n\nTitle b\nhttps://example.com/b",
+    );
 });
