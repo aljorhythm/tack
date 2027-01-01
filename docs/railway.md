@@ -36,17 +36,22 @@ https://tack-production.up.railway.app. Its pages are under
 Leave **PR environments** off. If one is ever made it uses the database `tack-preview`, not prod's
 (`lib/shared/hosted-as.ts`).
 
-**Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-**Never edit them in Railway.** Doppler `tack/prd` holds them, and `main.yml`'s `deploy` job copies
-the four to Railway before each deploy, setting only what differs. To redeploy, or after changing
-one in Doppler, run `main.yml` by hand (`gh workflow run main.yml --repo aljorhythm/tack`): it
-deploys `main` without running the tests, so check that `main`'s last run is green first.
+**Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and,
+if there's an admin, `ADMIN_EMAIL`. **Never edit them in Railway.** Doppler `tack/prd` holds them,
+and `main.yml`'s `deploy` job copies them to Railway before each deploy, setting only what differs.
+To redeploy, or after changing one in Doppler, run `main.yml` by hand
+(`gh workflow run main.yml --repo aljorhythm/tack`): it deploys `main` without running the tests, so
+check that `main`'s last run is green first.
 
 -   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
     and ends every such token. Made on 2026-12-30 for the move, as the one Vercel had wasn't kept;
     to make a new one without seeing it:
     `openssl rand -hex 32 | tr -d '\n' | tack-doppler prd secrets set AUTH_TOKEN_SECRET --silent`.
+-   `ADMIN_EMAIL` is the Google account that may open `/admin`, and nobody can without it. It asks
+    for the value, so it isn't in your shell's history:
+    `tack-doppler prd secrets set ADMIN_EMAIL --silent`. Taking it out of Doppler leaves Railway's
+    copy: to have no admin, delete it in Railway too.
 -   `MONGODB_URI` uses a database user of its own, made in Atlas for Railway on 2026-12-30.
 
 **The token:** `RAILWAY_TOKEN` in Doppler `tack/prd` is a **project token** for tack's `production`,

@@ -10,6 +10,20 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### An admin page shows how many people use tack (2027-01-01)
+
+`/admin` is for one account, the owner's, and `/admin/analytics` counts: all accounts, new ones and
+active ones in the last 7 and 30 days, and both per day for 14 days. Active means it saved a tack
+that day. Every account counts, the owner's too. Settings links to it, for the admin only; for
+anyone else the pages aren't there.
+
+-   **Who:** the account with the email in `ADMIN_EMAIL`, once Google has verified it. Without the
+    setting there's no admin.
+-   **Counts only,** from what tack already keeps: no tracking, and no names, emails or tacks.
+-   **Rejected:** a command that prints them (planned first): it needs a way into prod, and a
+    workflow's log is public. A page works on a phone.
+-   **Days are in UTC,** so one starts at 8 in the morning in Singapore.
+
 ### The tag sidebar lists the 20 most used tags, and a filter finds the rest (2027-01-01)
 
 With more than 20 tags, a profile's tag sidebar lists the 20 used most, then "Show N more" for all

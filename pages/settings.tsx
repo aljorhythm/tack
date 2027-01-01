@@ -1,7 +1,8 @@
 import type { GetServerSidePropsResult } from "next";
 import type { ChangeEvent, ReactNode } from "react";
 import Link from "next/link";
-import { FaBook, FaDownload, FaTags, FaUpload } from "react-icons/fa";
+import { FaBook, FaDownload, FaLock, FaTags, FaUpload } from "react-icons/fa";
+import { isAdmin } from "../lib/app/admin";
 import { findUserById } from "../lib/app/user";
 import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
@@ -15,10 +16,10 @@ import { errorMessage } from "../lib/shared/error-message";
 import type { TackServerSidePropsContext } from "../lib/web/request";
 import { getTackServerSideProps } from "../lib/web/request";
 
-type Props = { username: string; keys: ApiKey[] };
+type Props = { username: string; keys: ApiKey[]; admin: boolean };
 
 // Your name in the header opens this: what you do now and then with your account.
-export default function Settings({ username, keys }: Props) {
+export default function Settings({ username, keys, admin }: Props) {
     const [, , , , logout] = useSessionUser();
     const [toast] = useToast();
 
@@ -91,6 +92,14 @@ export default function Settings({ username, keys }: Props) {
             >
                 <LoginLinkButton />
             </Row>
+            {admin && (
+                <Row title="Run tack" about="Only you see this: how many people use it">
+                    <Link href="/admin" className={button}>
+                        <FaLock aria-hidden="true" />
+                        Admin
+                    </Link>
+                </Row>
+            )}
             <Row title="Log out" about="Of tack, in this browser">
                 <button type="button" onClick={() => void logout()} className={button}>
                     Log out
@@ -122,7 +131,8 @@ export const getServerSideProps = getTackServerSideProps(
         if (!user?.username) {
             return { redirect: { destination: "/login", permanent: false } };
         }
-        return { props: { username: user.username, keys: await listApiKeys(user.id) } };
+        const [keys, admin] = await Promise.all([listApiKeys(user.id), isAdmin(context.user)]);
+        return { props: { username: user.username, keys, admin } };
     },
     findUserById,
     NotLoggedInUserClass,

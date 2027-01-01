@@ -163,3 +163,14 @@ export async function findOneById(id: string): Promise<null | Tack> {
 }
 
 //todo combine all into persistence object
+
+// Every account's tacks saved since then: whose, and when. Nothing else about them.
+export async function savesSince(since: Date): Promise<{ userId: string; at: Date }[]> {
+    const saved = (await tacksCollection())
+        .find({ created_at: { $gte: since } })
+        .project<{ userId: ObjectId; created_at: Date }>({ _id: 0, userId: 1, created_at: 1 });
+    return (await saved.toArray()).map(({ userId, created_at }) => ({
+        userId: userId.toString(),
+        at: created_at,
+    }));
+}

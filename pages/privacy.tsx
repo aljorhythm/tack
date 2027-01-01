@@ -22,7 +22,7 @@ const Privacy: NextPage = () => (
         </Head>
         <header className="space-y-1">
             <h1 className="text-xl font-semibold text-zinc-900">Privacy policy</h1>
-            <p>What tack keeps about you, and who can see it. Last changed 26 December 2026.</p>
+            <p>What tack keeps about you, and who can see it. Last changed 1 January 2027.</p>
         </header>
         <Section title="What anyone can see">
             <p>
@@ -54,8 +54,8 @@ const Privacy: NextPage = () => (
         <Section title="Who else handles it">
             <p>
                 tack runs on Railway and keeps its data in MongoDB Atlas. They handle it to run
-                tack, and may keep logs of their own. tack has no ads or analytics, and doesn&apos;t
-                sell your data or share it with anyone else.
+                tack, and may keep logs of their own. tack doesn&apos;t sell your data or share it
+                with anyone else.
             </p>
             <p>
                 An app you connect, like Claude, gets your tacks when it asks for them, until you

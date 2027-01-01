@@ -16,6 +16,9 @@ export type DbUser = {
     username: string;
     displayUsername?: string;
     usernamePending?: boolean | null;
+    // Better Auth's: whether Google has proved the email, and when the account was made
+    emailVerified?: boolean;
+    createdAt?: Date;
 };
 
 let collection: Collection<DbUser> | null;
@@ -78,6 +81,24 @@ function toAccount(dbUser: WithId<DbUser>): UserType {
 export async function findAccountById(id: string): Promise<UserType | null> {
     const user = await (await usersCollection()).findOne({ _id: new ObjectId(id) });
     return user ? toAccount(user) : null;
+}
+
+// Whether Google has proved that the account's email is its owner's.
+export async function hasVerifiedEmail(id: string): Promise<boolean> {
+    const filter = { _id: new ObjectId(id), emailVerified: true };
+    return (await (await usersCollection()).countDocuments(filter)) > 0;
+}
+
+export async function countAccounts(): Promise<number> {
+    return await (await usersCollection()).countDocuments();
+}
+
+// When each account made since then was made.
+export async function signUpsSince(since: Date): Promise<Date[]> {
+    const made = (await usersCollection())
+        .find({ createdAt: { $gte: since } })
+        .project<{ createdAt: Date }>({ _id: 0, createdAt: 1 });
+    return (await made.toArray()).map(({ createdAt }) => createdAt);
 }
 
 // Gives an account still waiting for a username this one. The unique index refuses a taken one, even

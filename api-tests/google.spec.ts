@@ -8,23 +8,17 @@ import { LOGIN_LINK } from "../lib/web/login-link";
 import { NEW_API_KEY } from "../lib/identity/api-key";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
-import type { GooglePerson } from "../test-helpers/google";
-import { googleAnswer, googlePerson, hasFakeGoogle } from "../test-helpers/google";
+import {
+    GOOGLE_URL,
+    googleAnswer,
+    googlePerson,
+    hasFakeGoogle,
+    signInWithGoogle,
+} from "../test-helpers/google";
 import { present } from "../test-helpers/present";
 
 test.skip(!hasFakeGoogle, "the fake Google is in local test servers only");
 
-async function signInWithGoogle(request: APIRequestContext, person: GooglePerson) {
-    const started = await request.post("/api/auth/google");
-    expect(started.status()).toBe(200);
-    const { url } = await jsonOf(started, GOOGLE_URL);
-    expect(url).toMatch(/^https:\/\/accounts\.google\.com\//);
-    const answer = await request.get(googleAnswer(url, person), { maxRedirects: 0 });
-    expect(answer.status()).toBe(302);
-    return new URL(present(answer.headers().location), "http://tack").pathname;
-}
-
-const GOOGLE_URL = z.object({ url: z.string() });
 const me = async (request: APIRequestContext) => await jsonOf(await request.get("/api/user"), USER);
 const choose = (request: APIRequestContext, username: unknown) =>
     request.post("/api/user/username", { data: { username } });
