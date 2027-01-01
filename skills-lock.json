@@ -42,6 +42,13 @@
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
+    "handover-laptop": {
+      "commit": "c769233b890b2adfe7217996378c9a0e035dc12f",
+      "computedHash": "f7af46f6f65c5e726da36454d02b7c1e2849b8b2969f6aac74060e1c64cf3e58",
+      "skillPath": "skills/handover-laptop/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
     "parallelize": {
       "commit": "c769233b890b2adfe7217996378c9a0e035dc12f",
       "computedHash": "b46b5f6394e4b97fc61f2dd250714ce425a83eced3d509b2c7210cfd4e87bb6c",
