@@ -131,7 +131,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                 <p>
                     Send it in a <Tag>token</Tag> header, or as <Tag>Authorization: Bearer</Tag>:
                 </p>
-                <Code>
+                <Code name="the search example">
                     {`export TACK_TOKEN="tack_…"   # an API key, from settings\ncurl "${API_URL}/api/tack/tacks?query=testing" -H "token: $TACK_TOKEN"`}
                 </Code>
                 <p>
@@ -140,7 +140,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     send that instead; it&apos;s faster. A token made before you revoke its key
                     still works until it expires.
                 </p>
-                <Code>
+                <Code name="the token example">
                     {`curl -X POST "${API_URL}/api/key-tokens" -H "token: $TACK_TOKEN"\n# {"token":"tackt_…","expiresAt":"…"}`}
                 </Code>
             </Section>
@@ -157,17 +157,17 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     in claude.ai&apos;s settings, under connectors, add a custom connector with this
                     address. You log in to tack, see what it may do, and connect it.
                 </p>
-                <Code>{`${API_URL}/api/mcp`}</Code>
+                <Code name="the MCP address">{`${API_URL}/api/mcp`}</Code>
                 <p>
                     In Claude Code, add it and sign in with <Tag>/mcp</Tag>:
                 </p>
-                <Code>{`claude mcp add --transport http tack ${API_URL}/api/mcp`}</Code>
+                <Code name="the command">{`claude mcp add --transport http tack ${API_URL}/api/mcp`}</Code>
                 <p>
                     <b className="font-semibold text-zinc-900">With an API key,</b> where nobody is
                     there to sign in: make one in settings with <Tag>tacks:read</Tag>, and{" "}
                     <Tag>tacks:write</Tag> if it may save and tag.
                 </p>
-                <Code>
+                <Code name="the command with an API key">
                     {`claude mcp add --transport http tack ${API_URL}/api/mcp \\\n  --header "Authorization: Bearer tack_…"`}
                 </Code>
                 <p>
@@ -182,7 +182,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                     straight from this site. Keep the key in <Tag>TACK_TOKEN</Tag>, where the agent
                     runs.
                 </p>
-                <Code>{`npx skills add ${API_URL}`}</Code>
+                <Code name="the skill command">{`npx skills add ${API_URL}`}</Code>
             </Section>
             <Section id="api" title="API">
                 <p>

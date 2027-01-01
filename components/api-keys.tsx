@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { FaKey } from "react-icons/fa";
 import api from "../lib/client/api";
+import CopyButton from "./copy-button";
 import type { ApiKey, Scope } from "../lib/identity/api-key";
 import { SCOPES, SCOPE_LABELS } from "../lib/identity/api-key";
 import { errorMessage } from "../lib/shared/error-message";
@@ -15,7 +16,6 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
     const [name, setName] = useState("");
     const [scopes, setScopes] = useState<Scope[]>(["tacks:read"]);
     const [made, setMade] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
     const [refused, setRefused] = useState<string | null>(null);
 
     function toggle(scope: Scope) {
@@ -33,7 +33,6 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
             const { key, ...listed } = await api.createApiKey(name, scopes);
             setKeys([...keys, listed]);
             setMade(key);
-            setCopied(false);
             setName("");
         } catch (e) {
             setRefused(errorMessage(e));
@@ -54,11 +53,6 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
         } catch (e) {
             setRefused(errorMessage(e));
         }
-    }
-
-    async function copy(key: string) {
-        await navigator.clipboard.writeText(key);
-        setCopied(true);
     }
 
     return (
@@ -118,13 +112,11 @@ export default function ApiKeys({ keys: initial }: { keys: ApiKey[] }) {
                             onFocus={(event) => event.target.select()}
                             className="h-8 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 font-mono text-[11px] text-zinc-700 focus:border-orange-500 focus:outline-none"
                         />
-                        <button
-                            type="button"
-                            onClick={() => void copy(made)}
-                            className="h-8 shrink-0 rounded-md bg-orange-600 px-3 text-xs font-semibold text-zinc-950 hover:bg-orange-500"
-                        >
-                            {copied ? "Copied" : "Copy key"}
-                        </button>
+                        <CopyButton
+                            text={made}
+                            label="Copy key"
+                            className="bg-orange-600 font-semibold text-zinc-950 hover:bg-orange-500"
+                        />
                         <button
                             type="button"
                             onClick={() => setMade(null)}

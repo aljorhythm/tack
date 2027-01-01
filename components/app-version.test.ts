@@ -1,4 +1,4 @@
-import { describeVersion } from "./app-version";
+import { buildVersion, describeVersion } from "./app-version";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";
 const now = new Date("2026-12-02T12:00:00.000Z");
@@ -39,4 +39,8 @@ describe("describeVersion()", () => {
         expect(describeVersion({ sha, builtAt: "" }, now).builtAgo).toBeNull();
         expect(describeVersion({ sha, builtAt: "not a date" }, now).builtAgo).toBeNull();
     });
+});
+
+test("a build that wasn't given its sha or time has neither", () => {
+    expect(buildVersion).toEqual({ sha: null, builtAt: null });
 });

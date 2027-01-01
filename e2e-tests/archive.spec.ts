@@ -58,7 +58,9 @@ test.describe("export and import tacks", () => {
         const owner = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const ownerPage = await owner.context.newPage();
         await ownerPage.goto(`/profile/${owner.username}`);
-        await expect(ownerPage.locator(".copy-to-clipboard")).toBeVisible();
+        await expect(
+            ownerPage.getByRole("button", { name: "Copy list of titles and urls" }),
+        ).toBeVisible();
         await expect(ownerPage.locator(".export-tacks")).toHaveCount(0);
         await expect(ownerPage.locator(".import-tacks")).toHaveCount(0);
 

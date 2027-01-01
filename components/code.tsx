@@ -1,8 +1,17 @@
-// A block of code or JSON; long lines scroll inside it.
-export default function Code({ children }: { children: string }) {
+import CopyButton from "./copy-button";
+
+const onDark =
+    "border border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white";
+
+// A block of code or JSON, with a button that copies it; long lines scroll inside it, beside the
+// button and never under it. `name` says what it is, for the button: "the command".
+export default function Code({ children, name }: { children: string; name: string }) {
     return (
-        <pre className="overflow-x-auto rounded-md bg-zinc-900 px-3 py-2 font-mono text-xs leading-relaxed text-zinc-100">
-            {children}
-        </pre>
+        <div className="flex items-start gap-2 rounded-md bg-zinc-900 p-2">
+            <pre className="min-w-0 flex-1 self-center overflow-x-auto px-1 font-mono text-xs leading-relaxed text-zinc-100">
+                {children}
+            </pre>
+            <CopyButton text={children} name={`Copy ${name}`} className={onDark} />
+        </div>
     );
 }

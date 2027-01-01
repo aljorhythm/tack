@@ -49,7 +49,7 @@ export default function ApiReference({ endpoints }: { endpoints: EndpointDoc[] }
                         {endpoint.details} {needsText(endpoint.needs)}
                     </p>
                     <Fields title="Takes" fields={endpoint.request} />
-                    <Code>{endpoint.curl}</Code>
+                    <Code name={`the call: ${endpoint.summary}`}>{endpoint.curl}</Code>
                     {endpoint.answer.status === 204 ? (
                         <p className="text-sm text-zinc-700">Answers 204, with nothing.</p>
                     ) : (
@@ -62,7 +62,9 @@ export default function ApiReference({ endpoints }: { endpoints: EndpointDoc[] }
                                 }
                                 fields={endpoint.answer.fields}
                             />
-                            <Code>{endpoint.answer.example}</Code>
+                            <Code name={`the answer: ${endpoint.summary}`}>
+                                {endpoint.answer.example}
+                            </Code>
                         </>
                     )}
                     {endpoint.refusal ? (

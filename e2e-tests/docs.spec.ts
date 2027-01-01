@@ -43,3 +43,12 @@ test("the docs are linked from every page, read without an account, and fit the 
     expect(guide).toContain(`${PUBLIC_URL}/api/key-tokens`);
     expect(guide).toContain("/.well-known/agent-skills/tack/SKILL.md");
 });
+
+test("a block on the docs has a button that copies it", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "only Chromium lets a test read the clipboard");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/docs");
+    await page.getByRole("button", { name: "Copy the MCP address" }).click();
+    await expect(page.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${PUBLIC_URL}/api/mcp`);
+});
