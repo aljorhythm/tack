@@ -1,5 +1,5 @@
 ---
-status: next
+status: now
 ---
 
 # How many people use it: a command that counts production's accounts, and the active ones
@@ -25,6 +25,15 @@ Every account counts for now, tests and the owner's own included: leaving those 
 
 -   **Read-only, counts only.** It reads production with the secrets the app already has for it,
     changes nothing, and never prints a name, an email or an id.
+-   **Nothing blocks it (2027-01-01):** production serves from Railway, and its deployment check
+    passes ([railway.md](../docs/railway.md)). The owner asked whether tack has analytics; this
+    command is the answer, so it is next.
+-   **Settle first how it reaches production, and who can see the numbers.** A cloud session can't
+    read Doppler `tack/prd`, and shouldn't. `db-check.yml` reads `MONGODB_URI` there from a
+    workflow, but this repository is public and so are its workflow logs: numbers printed there are
+    published. Analytics are for the owner only, so either the owner runs the command on their own
+    machine, or it runs inside the server (`railway ssh`), as another of the owner's apps does. Not
+    a workflow that prints them.
 -   **Not yet:** what else they did, visitors who never signed up. Those are later questions, asked
     once this number is being read.
 -   **Done when** the command prints the five numbers and the 14 days from production, and
