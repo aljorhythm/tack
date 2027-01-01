@@ -101,6 +101,18 @@ Railway in; Hobby has no fixed address, as Vercel hadn't. The `0.0.0.0/0` entry 
 Vercel project or that integration may delete it, and cut Railway off. Check Atlas's Network Access
 right after, and add the entry back if it's gone.
 
+Two mistakes from the move, to avoid the next time a deployment changes address or database:
+
+-   **The checks compare only the database's name.** Prod's first `MONGODB_URI` in Doppler was the
+    preview cluster's, and every check passed, as the database is named `tack` on both. Prod ran on
+    preview data for its first hour (2026-12-30) until the owner saw it. The preview URI is now in
+    `tack/stg`.
+-   **"Prod runs this commit" is true before a redeploy is up.** A redeploy for a changed variable
+    has the same commit, so `main.yml`'s check passed against the old build.
+
+Seen on 2026-12-30: the pre-deploy command runs as written, and Railway's proxy keeps the headers a
+login needs. Not yet seen: a failed pre-deploy leaving the old build serving, as it should.
+
 ## Going back, and redeploying
 
 On the service's Deployments page: **Rollback** on an earlier deployment (its image and variables;
