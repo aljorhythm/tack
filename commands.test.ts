@@ -22,11 +22,7 @@ describe("commands.sh", () => {
         }
     });
 
-    it("still answers to each command's old name, with its arguments", () => {
-        expect(commands("tack")).toEqual(commands("tagpin"));
-        expect(sourced("tack-help")).toBe(sourced("tagpin-help"));
-        expect(sourced(`tagpin-todo() { printf '[%s]' "$@"; }; tack-todo "two words" x`)).toBe(
-            "[two words][x]",
-        );
+    it("no longer answers to the old tack-* names", () => {
+        expect(commands("tack")).toEqual([]);
     });
 });

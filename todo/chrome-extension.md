@@ -24,8 +24,8 @@ tags, and API keys already let a program act for a person ([api.ts](../lib/docs/
     decision, a new ADR), or the session from being signed in to tack in the same browser.
 4.  **List it in the Chrome Web Store.** The owner's to approve: a developer account (a one-time
     fee), a privacy policy page, screenshots, and a review that takes days. List it as tagpin
-    ([rename-to-tagpin.md](rename-to-tagpin.md)): a listing's name is awkward to change once people
-    have installed it.
+    ([product.md](../product.md)): a listing's name is awkward to change once people have installed
+    it.
 
 **The browser steps go to the laptop** with the `handover-laptop` skill: a PR labelled `handover`
 and `local`, with a run sheet, taken by a session on the owner's laptop. A remote session can't open

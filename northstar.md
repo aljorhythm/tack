@@ -7,8 +7,6 @@ direction changes.
 
 -   **The goal: a person finds again what they saved.**
     -   **Used: accounts that saved a tack this week.** Read it at `/admin/analytics`.
-        -   **In the way: the name people are told is changing.**
-            -   [Rename tack to tagpin](todo/rename-to-tagpin.md): the owner's.
         -   **In the way: what trips a new person up.**
             -   [UI review: what to fix, worst first](todo/ui-review.md)
         -   **In the way: saving means opening the site.**

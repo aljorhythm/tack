@@ -118,7 +118,7 @@ tagpin-skills-own()     ( cd "$TAGPIN_ROOT" && npx -y skills add ./skills --skil
 
 tagpin-help() {
   cat <<'USAGE'
-tagpin commands (source commands.sh to get them; each still answers to its old tack- name):
+tagpin commands (source commands.sh to get them):
 
   develop   tagpin-install          dependencies, Playwright browsers, agent skills, git hooks
             tagpin-test             unit tests once           tagpin-watch      re-run unit tests on save (TDD loop)
@@ -162,11 +162,3 @@ tagpin commands (source commands.sh to get them; each still answers to its old t
   Commands run on the Node version in .nvmrc via mise. MONGODB_URI, if set, replaces the local database.
 USAGE
 }
-
-# ── old names ──────────────────────────────────────────────────────────────────────────────────────────────
-# The commands were tack-* until January 2027. Each still answers to that name, for what calls it from outside this repo
-# (the playbook's remote-dev/apps.txt, an open session). Remove this when nothing does (todo/rename-to-tagpin.md, step 7).
-while read -r _tagpin_name; do
-  eval "tack-$_tagpin_name() { tagpin-$_tagpin_name \"\$@\"; }"
-done <<< "$(sed -n 's/^tagpin-\([a-z0-9-]*\)().*/\1/p' "$TAGPIN_ROOT/commands.sh")"
-unset _tagpin_name
