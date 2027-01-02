@@ -44,7 +44,7 @@ test.describe("auth with no signup", () => {
 });
 
 test.describe.serial("auth with sign up", () => {
-    test("sign up, sign in, see profile page and sign out", async ({ browser }) => {
+    test("sign up, see your profile page, sign out and sign in", async ({ browser }) => {
         const context = await browser.newContext();
         const page = await context.newPage();
         const pom = new PageObjectModel(page);
@@ -60,11 +60,7 @@ test.describe.serial("auth with sign up", () => {
 
         await page.locator("main >> text=Sign Up").click();
 
-        await page.waitForURL("/login");
-        await page.locator('[placeholder="Email"]').fill(email);
-        await page.locator('[placeholder="•••••••••"]').fill(password);
-        await page.locator('button:text("Login")').click();
-        // home, signed in, is your tacks
+        // signed in already, and home, signed in, is your tacks
         await page.waitForURL(`/profile/${username}`);
 
         await page.goto("/");
@@ -83,6 +79,9 @@ test.describe.serial("auth with sign up", () => {
         await pom.logout();
         await expect(page.locator(`nav >> text=${username}`)).toHaveCount(0);
         await expect(page.locator(`nav >> text=Sign Up`)).toHaveCount(1);
+
+        await pom.login(email, password);
+        await page.waitForURL(`/profile/${username}`);
     });
 
     test("should fail login with incorrect credentials", async ({ browser }) => {

@@ -7,22 +7,6 @@ export default class PageObjectModel {
         this.page = page;
     }
 
-    async signup(email: string, password: string, username: string) {
-        const page = this.page;
-
-        await page.goto("/");
-        await page.locator(`nav >> text=Sign Up`).click();
-
-        await page.waitForURL("/signup");
-
-        await page.locator('[placeholder="Email"]').fill(email);
-        await page.locator('[placeholder="Username"]').fill(username);
-        await page.locator('[placeholder="•••••••••"]').fill(password);
-
-        await page.locator("main >> text=Sign Up").click();
-        await page.waitForURL("/login");
-    }
-
     async logout() {
         const page = this.page;
         await page.goto("/settings");

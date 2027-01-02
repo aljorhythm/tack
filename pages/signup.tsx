@@ -1,25 +1,26 @@
 import type { GetServerSideProps, NextPage } from "next";
-import { useRouter } from "next/router";
 import { useState } from "react";
 import GoogleButton from "../components/google-button";
 import { googleClient } from "../lib/identity/google";
 import api from "../lib/client/api";
+import useSessionUser from "../lib/client/useSessionUser";
 import { SignUpRefusedError } from "../lib/accounts/account";
 import { passwordSignUpOpen } from "../lib/accounts/sign-up";
 
 type Props = { google: boolean; withPassword: boolean };
 
 const Signup: NextPage<Props> = ({ google, withPassword }) => {
-    const router = useRouter();
+    const [, , login, loginErrorMessage] = useSessionUser();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
 
     async function signUp() {
+        setErrorMessage("");
         try {
             await api.signUp(email, password, username);
-            void router.push("/login");
+            await login(email, password);
         } catch (refused) {
             if (!(refused instanceof SignUpRefusedError)) {
                 throw refused;
@@ -92,7 +93,7 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
                 Sign Up
             </button>
 
-            <div className="error-message">{errorMessage}</div>
+            <div className="error-message">{errorMessage || loginErrorMessage}</div>
         </div>
     );
 };
