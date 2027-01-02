@@ -100,6 +100,23 @@ test.describe("profile", () => {
         await expect(tack).toHaveCount(0);
     });
 
+    test("a long tag stays inside its box on a narrow phone", async () => {
+        const long = "continuous-delivery-and-integration";
+        await createTack(context.request, { inputString: `${invalidUrl()} ${long} devops` });
+        const page = await context.newPage();
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(`/profile/${username}?query=${long}`);
+        const tag = page.locator(".tack .tag").filter({ hasText: long });
+        await expect(tag).toBeVisible();
+        const spill = await tag.evaluate((box) => {
+            const text = document.createRange();
+            text.selectNodeContents(box);
+            const [inside, around] = [text.getBoundingClientRect(), box.getBoundingClientRect()];
+            return Math.max(inside.bottom - around.bottom, inside.right - around.right);
+        });
+        expect(spill).toBeLessThanOrEqual(0);
+    });
+
     test("read text shows only to signed-in viewers (the text endpoint needs a login)", async ({
         browser,
     }) => {

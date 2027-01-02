@@ -391,7 +391,7 @@ export default function TackItem({
                                         type="button"
                                         key={tag}
                                         onClick={() => tagOnClick && tagOnClick(tag)}
-                                        className="tag h-[22px] rounded bg-orange-50 px-1.5 font-mono text-[11px] leading-[22px] text-orange-800 ring-1 ring-inset ring-orange-200 hover:bg-orange-100"
+                                        className="tag rounded bg-orange-50 px-1.5 py-0.5 text-left font-mono text-[11px] leading-[18px] [overflow-wrap:anywhere] text-orange-800 ring-1 ring-inset ring-orange-200 hover:bg-orange-100"
                                     >
                                         {tag}
                                     </button>
