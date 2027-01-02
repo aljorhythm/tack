@@ -39,8 +39,8 @@ test.describe("profile", () => {
     test("a search that finds nothing says so, and one click shows every tack again", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}?query=nothing-has-this-tag`);
-        await expect(page.getByText("No tacks match this search.")).toBeVisible();
-        await page.getByRole("link", { name: /^Show (all|the) \d+ tacks?$/ }).click();
+        await expect(page.getByText("No pins match this search.")).toBeVisible();
+        await page.getByRole("link", { name: /^Show (all|the) \d+ pins?$/ }).click();
         await page.waitForURL(`/profile/${username}`);
         await expect(page.locator(".tack").first()).toBeVisible();
     });
@@ -49,12 +49,12 @@ test.describe("profile", () => {
         const newcomer = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const page = await newcomer.context.newPage();
         await page.goto(`/profile/${newcomer.username}`);
-        await expect(page.getByText("No tacks yet")).toBeVisible();
+        await expect(page.getByText("No pins yet")).toBeVisible();
 
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/profile/${newcomer.username}`);
         await expect(
-            visitor.getByText(`@${newcomer.username} hasn't tacked a link yet.`),
+            visitor.getByText(`@${newcomer.username} hasn't pinned a link yet.`),
         ).toBeVisible();
     });
 
@@ -90,35 +90,35 @@ test.describe("profile", () => {
         const page = await own.context.newPage();
         await page.goto(`/profile/${own.username}`);
         const summary = page.locator(".profile-summary");
-        await expect(summary).toHaveText("2 tacks");
+        await expect(summary).toHaveText("2 pins");
 
         const tack = page.locator(".tack").filter({ hasText: url });
         await tack.getByRole("button", { name: "Delete" }).click();
-        await expect(summary).toHaveText("1 tack");
+        await expect(summary).toHaveText("1 pin");
         await page.getByRole("button", { name: /^Undo deleting/ }).click();
-        await expect(summary).toHaveText("2 tacks");
+        await expect(summary).toHaveText("2 pins");
         await expect(tack.locator(".tag")).toHaveText(["kept-tag"]);
         await expect(tack.locator(".created-at")).toHaveText("4 Mar 2026");
 
         // undoing one leaves the other's undo, though the list was fetched again
         const other = page.locator(".tack").filter({ hasText: "other" });
         await other.getByRole("button", { name: "Delete" }).click();
-        await expect(summary).toHaveText("1 tack");
+        await expect(summary).toHaveText("1 pin");
         await tack.getByRole("button", { name: "Delete" }).click();
-        await expect(summary).toHaveText("0 tacks");
+        await expect(summary).toHaveText("0 pins");
         const undos = page.getByRole("button", { name: /^Undo deleting/ });
         await expect(undos).toHaveCount(2);
         await undos.first().click();
-        await expect(summary).toHaveText("1 tack");
+        await expect(summary).toHaveText("1 pin");
         await expect(undos).toHaveCount(1);
         await undos.click();
-        await expect(summary).toHaveText("2 tacks");
+        await expect(summary).toHaveText("2 pins");
 
         // without the undo it's gone for good
         await tack.getByRole("button", { name: "Delete" }).click();
         await expect(page.getByRole("button", { name: /^Undo deleting/ })).toBeVisible();
         await page.reload();
-        await expect(summary).toHaveText("1 tack");
+        await expect(summary).toHaveText("1 pin");
         await expect(tack).toHaveCount(0);
     });
 

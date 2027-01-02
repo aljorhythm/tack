@@ -105,7 +105,7 @@ function appFrom(clientId: string): App {
         );
         return parseRegistration({ client_name, redirect_uris });
     } catch {
-        throw new OAuthRefusedError("invalid_client", "tack doesn't know this app");
+        throw new OAuthRefusedError("invalid_client", "tagpin doesn't know this app");
     }
 }
 
@@ -254,7 +254,7 @@ export function resourceMetadata(origin: string) {
         authorization_servers: [origin],
         scopes_supported: APP_SCOPES,
         bearer_methods_supported: ["header"],
-        resource_name: "tack",
+        resource_name: "tagpin",
         resource_documentation: `${origin}/docs`,
     };
 }

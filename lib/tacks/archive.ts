@@ -63,7 +63,7 @@ const IMPORTED_ARCHIVE = z.object(
         }),
         tacks: z.array(IMPORTED_TACK, "tacks must be a list"),
     },
-    "not a tack export file",
+    "not a tagpin export file",
 );
 
 // A file that isn't one throws the first thing wrong with it, and which tack it's in.
@@ -75,7 +75,7 @@ function importedArchive(raw: unknown): z.infer<typeof IMPORTED_ARCHIVE> {
         const [field, index] = path;
         throw new InvalidArchiveError(
             field === "tacks" && typeof index === "number"
-                ? `tack ${index + 1}: ${message}`
+                ? `pin ${index + 1}: ${message}`
                 : message,
         );
     }

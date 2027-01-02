@@ -21,9 +21,9 @@ afterEach(() => jest.restoreAllMocks());
 
 test("says who asks, what for, as whom, and where you go back to", () => {
     show();
-    expect(screen.getByRole("heading", { name: "Connect Claude to tack" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Connect Claude to tagpin" })).toBeVisible();
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-        "Read tacks and tags",
+        "Read pins and tags",
     ]);
     expect(screen.getByText("@alice")).toBeVisible();
     expect(screen.getByText("claude.ai")).toBeVisible();

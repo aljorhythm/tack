@@ -20,7 +20,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     // a page on another site can't log you in to an account of its choosing
     if (fromAnotherSite(req.headers)) {
-        res.status(403).json(refusal("not from tack"));
+        res.status(403).json(refusal("not from tagpin"));
         return;
     }
     const { code: sent } = BODY_FIELDS.parse(req.body);

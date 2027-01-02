@@ -209,9 +209,9 @@ export function openApi(endpoints: Endpoint[], version: string) {
     return {
         openapi: "3.1.0",
         info: {
-            title: "tack",
+            title: "tagpin",
             version,
-            description: `Save links with tags, and find them again. Guide: ${API_URL}/docs`,
+            description: `Save links with tags, and find them again. A saved link is a pin; in paths, fields and scopes it has its older name, tack. Guide: ${API_URL}/docs`,
         },
         servers: [{ url: API_URL }],
         components: {

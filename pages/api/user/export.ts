@@ -8,7 +8,7 @@ const handler = tackNextConnect(findUserById, UserClass).get(
         const date = archive.exported_at.slice(0, 10);
         res.setHeader(
             "Content-Disposition",
-            `attachment; filename="tack-export-${archive.username}-${date}.json"`,
+            `attachment; filename="tagpin-export-${archive.username}-${date}.json"`,
         );
         res.status(200).json(archive);
     }),

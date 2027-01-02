@@ -40,7 +40,7 @@ export type CreateTackFrom = {
 
 export const POPULAR_TAG = z.object({
     tag: z.string(),
-    count: z.number().int().describe("how many of your tacks have it"),
+    count: z.number().int().describe("how many of your pins have it"),
 });
 export type PopularTag = z.infer<typeof POPULAR_TAG>;
 

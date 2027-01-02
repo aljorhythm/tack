@@ -21,7 +21,7 @@ const handler = tackNextConnect(findUserById, UserClass).post(
     withUser("session", async (req, res, user) => {
         res.setHeader("Cache-Control", "no-store");
         if (fromAnotherSite(req.headers)) {
-            res.status(403).json(refusal("not from tack"));
+            res.status(403).json(refusal("not from tagpin"));
             return;
         }
         const { allow } = DECISION.parse(req.body);

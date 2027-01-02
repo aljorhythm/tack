@@ -91,7 +91,7 @@ export default function TagTile({ tag, count, username, otherTags, onRenamed }: 
                         <p className="px-0.5 pt-1 text-xs text-red-700">{hint}</p>
                     ) : merges ? (
                         <p className="px-0.5 pt-1 text-xs text-zinc-500">
-                            You have {name}: its tacks and these join as one tag
+                            You have {name}: its pins and these join as one tag
                         </p>
                     ) : null}
                 </form>

@@ -33,16 +33,16 @@ const link = "block rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100";
 const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
     <div className="docs mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-10 gap-y-6 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
         <Head>
-            <title>tack docs</title>
+            <title>tagpin docs</title>
             <meta
                 name="description"
-                content="How to use tack: tacking a link, searching by tags and words, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."
+                content="How to use tagpin: pinning a link, searching by tags and words, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."
                 key="description"
             />
         </Head>
         <nav aria-label="Docs" className="text-sm md:sticky md:top-4 md:self-start">
             <a href="#tacking" className={link}>
-                Tacking a link
+                Pinning a link
             </a>
             <a href="#searching" className={link}>
                 Searching
@@ -71,18 +71,18 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
         </nav>
         <div className="min-w-0 max-w-3xl space-y-8 text-sm leading-relaxed text-zinc-700">
             <header className="space-y-1">
-                <h1 className="text-xl font-semibold text-zinc-900">tack docs</h1>
-                <p>tack saves links with tags, so you can find them again.</p>
+                <h1 className="text-xl font-semibold text-zinc-900">tagpin docs</h1>
+                <p>tagpin saves links with tags, so you can find them again.</p>
             </header>
-            <Section id="tacking" title="Tacking a link">
+            <Section id="tacking" title="Pinning a link">
                 <p>
                     Paste a url into the field at the top, type its tags with a space after each,
                     and press Enter. A tag is one word, in lowercase: use hyphens for more, like{" "}
                     <Tag>system-design</Tag>.
                 </p>
                 <p>
-                    Tacking a url you already have adds the new tags to it. Your profile shows your
-                    tacks to anyone with its address; only you can change them.
+                    Pinning a url you already have adds the new tags to it. Your profile shows your
+                    pins to anyone with its address; only you can change them.
                 </p>
             </Section>
             <Section id="searching" title="Searching">
@@ -104,13 +104,13 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
             </Section>
             <Section id="your-data" title="Your data">
                 <p>
-                    On your own profile, download all your tacks as one file, or import one into any
-                    account. Tacks you already have are skipped.
+                    On your own profile, download all your pins as one file, or import one into any
+                    account. Pins you already have are skipped.
                 </p>
             </Section>
             <Section id="api-keys" title="API keys">
                 <p>
-                    A script or an agent uses tack with an API key instead of your password. Make
+                    A script or an agent uses tagpin with an API key instead of your password. Make
                     one in{" "}
                     <Link href="/settings" className="text-orange-800 underline">
                         settings
@@ -146,29 +146,29 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
             </Section>
             <Section id="agents" title="Agents (MCP)">
                 <p>
-                    Claude Code, an editor or any other agent that speaks MCP can use tack as tools:
-                    search your tacks, read a tack&apos;s page, list your tags, save a link and
-                    change a tack&apos;s tags.
+                    Claude Code, an editor or any other agent that speaks MCP can use tagpin as
+                    tools: search your pins, read a pin&apos;s page, list your tags, save a link and
+                    change a pin&apos;s tags.
                 </p>
                 <p>
                     <b className="font-semibold text-zinc-900">
                         Claude, or another app that signs in:
                     </b>{" "}
                     in claude.ai&apos;s settings, under connectors, add a custom connector with this
-                    address. You log in to tack, see what it may do, and connect it.
+                    address. You log in to tagpin, see what it may do, and connect it.
                 </p>
                 <Code name="the MCP address">{`${API_URL}/api/mcp`}</Code>
                 <p>
                     In Claude Code, add it and sign in with <Tag>/mcp</Tag>:
                 </p>
-                <Code name="the command">{`claude mcp add --transport http tack ${API_URL}/api/mcp`}</Code>
+                <Code name="the command">{`claude mcp add --transport http tagpin ${API_URL}/api/mcp`}</Code>
                 <p>
                     <b className="font-semibold text-zinc-900">With an API key,</b> where nobody is
                     there to sign in: make one in settings with <Tag>tacks:read</Tag>, and{" "}
                     <Tag>tacks:write</Tag> if it may save and tag.
                 </p>
                 <Code name="the command with an API key">
-                    {`claude mcp add --transport http tack ${API_URL}/api/mcp \\\n  --header "Authorization: Bearer tack_…"`}
+                    {`claude mcp add --transport http tagpin ${API_URL}/api/mcp \\\n  --header "Authorization: Bearer tack_…"`}
                 </Code>
                 <p>
                     In another agent, add a remote (Streamable HTTP) server with the same address
@@ -178,7 +178,7 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
                 </p>
                 <p>
                     <b className="font-semibold text-zinc-900">As a skill,</b> for an agent that
-                    runs commands: instructions for using tack&apos;s API with a key, installed
+                    runs commands: instructions for using tagpin&apos;s API with a key, installed
                     straight from this site. Keep the key in <Tag>TACK_TOKEN</Tag>, where the agent
                     runs.
                 </p>
@@ -186,7 +186,8 @@ const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
             </Section>
             <Section id="api" title="API">
                 <p>
-                    Everything here works from a script, a command line or an agent. Requests and
+                    Everything here works from a script, a command line or an agent. A pin has its
+                    older name here, in paths, fields and scopes: a <Tag>tack</Tag>. Requests and
                     answers are JSON. Send an{" "}
                     <a href="#api-keys" className="text-orange-800 underline">
                         API key

@@ -8,10 +8,10 @@ test("the docs are linked from every page, read without an account, and fit the 
     await page.getByRole("contentinfo").getByRole("link", { name: "docs" }).click();
     await page.waitForURL("/docs");
     await expect(page.getByRole("heading", { name: "Searching" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Tack a url" })).toContainText("POST/api/tack");
+    await expect(page.getByRole("region", { name: "Pin a url" })).toContainText("POST/api/tack");
 
     await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
-        `claude mcp add --transport http tack ${PUBLIC_URL}/api/mcp`,
+        `claude mcp add --transport http tagpin ${PUBLIC_URL}/api/mcp`,
     );
 
     await expect(page.getByRole("region", { name: "Agents (MCP)" })).toContainText(
@@ -41,7 +41,7 @@ test("the docs are linked from every page, read without an account, and fit the 
     const guide = await llms.text();
     expect(guide).toContain(`${PUBLIC_URL}/api/mcp`);
     expect(guide).toContain(`${PUBLIC_URL}/api/key-tokens`);
-    expect(guide).toContain("/.well-known/agent-skills/tack/SKILL.md");
+    expect(guide).toContain("/.well-known/agent-skills/tagpin/SKILL.md");
 });
 
 test("a block on the docs has a button that copies it", async ({ page, context, browserName }) => {

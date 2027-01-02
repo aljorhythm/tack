@@ -209,8 +209,8 @@ describe("api calls", () => {
             body: JSON.stringify({ version: 1, tacks: [] }),
         });
 
-        answer(400, { error: "not a tack export file" });
-        await expect(api.importTacks({})).rejects.toThrow("not a tack export file");
+        answer(400, { error: "not a tagpin export file" });
+        await expect(api.importTacks({})).rejects.toThrow("not a tagpin export file");
         answer(500, {});
         await expect(api.importTacks({})).rejects.toThrow("could not import");
     });

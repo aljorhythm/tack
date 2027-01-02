@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { SKILL } from "../../../lib/docs/skill";
 
-// At /.well-known/agent-skills/tack/SKILL.md (next.config.js): how an agent uses tack.
+// At /.well-known/agent-skills/tagpin/SKILL.md, and where it was before the rename (next.config.js): how an
+// agent uses tagpin.
 export default function handler(_: NextApiRequest, res: NextApiResponse) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Cache-Control", "public, max-age=0");

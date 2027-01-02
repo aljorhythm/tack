@@ -29,7 +29,7 @@ export default function ConnectApp({ app, place, scopes, username, request }: Co
     return (
         <div className="mx-auto w-full min-w-0 max-w-sm px-4 py-10">
             <h1 className="text-lg font-semibold text-zinc-900 [overflow-wrap:anywhere]">
-                Connect {app} to tack
+                Connect {app} to tagpin
             </h1>
             <p className="mt-2 text-sm text-zinc-700">
                 It calls itself {app}, and will be able to do this as{" "}
@@ -41,7 +41,7 @@ export default function ConnectApp({ app, place, scopes, username, request }: Co
                 ))}
             </ul>
             <p className="mt-3 text-sm text-zinc-500">
-                It can&apos;t delete tacks or change your account. You go back to{" "}
+                It can&apos;t delete pins or change your account. You go back to{" "}
                 <b className="font-semibold text-zinc-700">{place}</b>. Connect only if you started
                 this there. You can disconnect it in settings.
             </p>

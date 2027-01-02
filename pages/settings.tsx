@@ -33,7 +33,7 @@ export default function Settings({ username, keys, admin }: Props) {
         try {
             const { imported, skipped } = await api.importTacks(JSON.parse(await file.text()));
             toast(
-                `imported ${imported} tacks` + (skipped ? `, ${skipped} already there` : ""),
+                `imported ${imported} pins` + (skipped ? `, ${skipped} already there` : ""),
                 3000,
             );
         } catch (e) {
@@ -55,15 +55,15 @@ export default function Settings({ username, keys, admin }: Props) {
                     Your tags
                 </Link>
             </Row>
-            <Row title="Download your tacks" about="All of them, as one file you can import again">
+            <Row title="Download your pins" about="All of them, as one file you can import again">
                 <a className={`export-tacks ${button}`} href="/api/user/export" download>
                     <FaDownload aria-hidden="true" />
                     Download
                 </a>
             </Row>
             <Row
-                title="Import tacks"
-                about="From a downloaded file; tacks you have already are skipped"
+                title="Import pins"
+                about="From a downloaded file; pins you have already are skipped"
             >
                 <label className={`import-tacks ${button} cursor-pointer`}>
                     <FaUpload aria-hidden="true" />
@@ -77,7 +77,7 @@ export default function Settings({ username, keys, admin }: Props) {
                 </label>
             </Row>
             <Row
-                title="Use tack from scripts and agents"
+                title="Use tagpin from scripts and agents"
                 about="The API and how to call it, with examples"
             >
                 <Link href="/docs" className={button}>
@@ -93,14 +93,14 @@ export default function Settings({ username, keys, admin }: Props) {
                 <LoginLinkButton />
             </Row>
             {admin && (
-                <Row title="Run tack" about="Only you see this: how many people use it">
+                <Row title="Run tagpin" about="Only you see this: how many people use it">
                     <Link href="/admin" className={button}>
                         <FaLock aria-hidden="true" />
                         Admin
                     </Link>
                 </Row>
             )}
-            <Row title="Log out" about="Of tack, in this browser">
+            <Row title="Log out" about="Of tagpin, in this browser">
                 <button type="button" onClick={() => void logout()} className={button}>
                     Log out
                 </button>

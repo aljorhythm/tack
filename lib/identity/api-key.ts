@@ -17,9 +17,9 @@ export type Scope = z.infer<typeof SCOPE>;
 
 // What each scope lets a key do, as settings and the docs say it.
 export const SCOPE_LABELS: Record<Scope, string> = {
-    "tacks:read": "Read tacks and tags",
-    "tacks:write": "Add and change tacks",
-    "tacks:delete": "Delete tacks",
+    "tacks:read": "Read pins and tags",
+    "tacks:write": "Add and change pins",
+    "tacks:delete": "Delete pins",
     "keys:read": "List keys",
     "keys:write": "Make keys, with its own scopes at most",
     "keys:delete": "Revoke keys",

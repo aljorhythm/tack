@@ -14,7 +14,7 @@ test.describe("auth with no signup", () => {
         await page.goto("/");
         const main = page.locator("main");
         await expect(
-            main.getByRole("heading", { name: "tack saves links with tags" }),
+            main.getByRole("heading", { name: "tagpin saves links with tags" }),
         ).toBeVisible();
         await expect(main.getByRole("link", { name: "Sign up" })).toHaveAttribute(
             "href",

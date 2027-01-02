@@ -50,6 +50,6 @@ export type UserEditTagResponse = z.infer<typeof CHANGED>;
 // A renamed tag: its new name as stored, and how many of your tacks changed.
 export const TAG_RENAME_RESPONSE = z.object({
     to: z.string(),
-    tacks: z.number().int().describe("how many tacks changed"),
+    tacks: z.number().int().describe("how many pins changed"),
 });
 export type TagRenameResponse = z.infer<typeof TAG_RENAME_RESPONSE>;

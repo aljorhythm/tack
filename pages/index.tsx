@@ -11,9 +11,9 @@ const link = "text-orange-800 underline hover:text-orange-900";
 export default function Index() {
     return (
         <div className="mx-auto w-full max-w-xl px-4 py-8 text-sm leading-6 text-zinc-700">
-            <h1 className="text-lg font-semibold text-zinc-900">tack saves links with tags</h1>
+            <h1 className="text-lg font-semibold text-zinc-900">tagpin saves links with tags</h1>
             <p className="mt-2">
-                Tack a url with a few tags, find links again by their tags, and keep your data: all
+                Pin a url with a few tags, find links again by their tags, and keep your data: all
                 of it can be downloaded and imported again.
             </p>
             <p className="mt-2">
@@ -24,7 +24,7 @@ export default function Index() {
                 <Link href="/login" className={link}>
                     log in
                 </Link>{" "}
-                to see your tacks. Scripts and agents can use tack too: the{" "}
+                to see your pins. Scripts and agents can use tagpin too: the{" "}
                 <Link href="/docs" className={link}>
                     docs
                 </Link>{" "}

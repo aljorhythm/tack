@@ -18,27 +18,27 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const Privacy: NextPage = () => (
     <div className="mx-auto w-full max-w-3xl space-y-8 px-4 text-sm leading-relaxed text-zinc-700">
         <Head>
-            <title>tack privacy policy</title>
+            <title>tagpin privacy policy</title>
         </Head>
         <header className="space-y-1">
             <h1 className="text-xl font-semibold text-zinc-900">Privacy policy</h1>
-            <p>What tack keeps about you, and who can see it. Last changed 1 January 2027.</p>
+            <p>What tagpin keeps about you, and who can see it. Last changed 2 January 2027.</p>
         </header>
         <Section title="What anyone can see">
             <p>
-                Your profile is public: your username, and every link you tack with its title, tags
-                and date. Don&apos;t tack a link you want to keep private.
+                Your profile is public: your username, and every link you pin with its title, tags
+                and date. Don&apos;t pin a link you want to keep private.
             </p>
         </Section>
-        <Section title="What tack keeps">
+        <Section title="What tagpin keeps">
             <ul className="list-disc space-y-2 pl-5">
-                <li>Your email, your username, and your tacks.</li>
+                <li>Your email, your username, and your pins.</li>
                 <li>Your password, if you set one, only as a hash: it can&apos;t be read back.</li>
                 <li>
                     If you sign in with Google: your name, your email, the address of your Google
                     picture, your Google account&apos;s id, and the sign-in tokens Google gives
-                    tack. tack asks for nothing else in your Google account, and uses these only to
-                    sign you in.
+                    tagpin. tagpin asks for nothing else in your Google account, and uses these only
+                    to sign you in.
                 </li>
                 <li>
                     For each login: a cookie in your browser, and your IP address and browser type.
@@ -53,23 +53,23 @@ const Privacy: NextPage = () => (
         </Section>
         <Section title="Who else handles it">
             <p>
-                tack runs on Railway and keeps its data in MongoDB Atlas. They handle it to run
-                tack, and may keep logs of their own. tack doesn&apos;t sell your data or share it
-                with anyone else.
+                tagpin runs on Railway and keeps its data in MongoDB Atlas. They handle it to run
+                tagpin, and may keep logs of their own. tagpin doesn&apos;t sell your data or share
+                it with anyone else.
             </p>
             <p>
-                An app you connect, like Claude, gets your tacks when it asks for them, until you
+                An app you connect, like Claude, gets your pins when it asks for them, until you
                 disconnect it in settings. What it does with them is up to its own policy.
             </p>
             <p>
-                When you tack a link, tack&apos;s server opens that page to read its title. The site
-                sees tack, not you.
+                When you pin a link, tagpin&apos;s server opens that page to read its title. The
+                site sees tagpin, not you.
             </p>
         </Section>
         <Section title="Taking or deleting your data">
             <p>
-                Delete a tack, or download all of them as one file, on your own profile. To have
-                your account and everything in it deleted, or to ask anything about this page,{" "}
+                Delete a pin, or download all of them as one file, on your own profile. To have your
+                account and everything in it deleted, or to ask anything about this page,{" "}
                 <a href={ISSUES} className="text-orange-800 underline">
                     open an issue on GitHub
                 </a>{" "}

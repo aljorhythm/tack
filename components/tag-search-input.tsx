@@ -171,10 +171,10 @@ export default function TagSearchInput({
     const suggestions: Array<{ tag: string; note: number | string }> = [
         ...suggestTags(tags, value, typed).map(({ tag, count }) => ({ tag, note: count })),
         ...(offersUntagged(tags, value, typed)
-            ? [{ tag: UNTAGGED, note: "tacks with no tags" }]
+            ? [{ tag: UNTAGGED, note: "pins with no tags" }]
             : []),
         ...suggestSaved(tags, value, typed),
-        ...(site ? [{ tag: site, note: "tacks from this site" }] : []),
+        ...(site ? [{ tag: site, note: "pins from this site" }] : []),
         ...(word ? [{ tag: word, note: "in titles, urls and tags" }] : []),
     ];
 

@@ -18,7 +18,7 @@ export default function AnalyticsPage({ accounts, newAccounts, active, days }: A
                     <Link href="/admin" className="text-orange-800 hover:underline">
                         Admin
                     </Link>{" "}
-                    · every account counts, yours too; active means it saved a tack; days are in UTC
+                    · every account counts, yours too; active means it saved a pin; days are in UTC
                 </p>
             </header>
             <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">

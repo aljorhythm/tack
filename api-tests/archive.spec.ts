@@ -22,7 +22,7 @@ test.describe("export and import my tacks", () => {
         });
         expect(exportResponse.ok()).toBeTruthy();
         expect(exportResponse.headers()["content-disposition"]).toMatch(
-            /^attachment; filename="tack-export-.+\.json"$/,
+            /^attachment; filename="tagpin-export-.+\.json"$/,
         );
         const download: unknown = await exportResponse.json();
         expect(JSON.stringify(download)).not.toContain("userId");

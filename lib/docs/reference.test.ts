@@ -134,7 +134,9 @@ describe("openApi()", () => {
     });
 
     test("a key, a token from one, or a token from logging in: in the token header or as a bearer", () => {
-        const { securitySchemes } = openApi(ENDPOINTS, "abc1234").components;
+        const { info, components } = openApi(ENDPOINTS, "abc1234");
+        expect(info.title).toBe("tagpin");
+        const { securitySchemes } = components;
         expect(securitySchemes.token).toMatchObject({
             type: "apiKey",
             in: "header",

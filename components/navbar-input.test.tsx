@@ -24,12 +24,12 @@ jest.mock("next/router", () => ({
 }));
 
 const FIELD = "Search tags or paste a url";
-const HINT = "Enter tacks this url · Esc to search instead";
+const HINT = "Enter pins this url · Esc to search instead";
 type Rendered = ReturnType<typeof render>;
 const field = (rendered: Rendered) => rendered.getByPlaceholderText(FIELD);
-const urlField = (rendered: Rendered) => rendered.getByRole("textbox", { name: "Url to tack" });
+const urlField = (rendered: Rendered) => rendered.getByRole("textbox", { name: "Url to pin" });
 const noUrlField = (rendered: Rendered) =>
-    expect(rendered.queryByRole("textbox", { name: "Url to tack" })).toBeNull();
+    expect(rendered.queryByRole("textbox", { name: "Url to pin" })).toBeNull();
 const pillText = (rendered: Rendered) =>
     Array.from(rendered.container.querySelectorAll(".tag-pill")).map((p) => p.textContent);
 // the field, once it has fetched my tags (for the suggestions)
@@ -85,7 +85,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         expect(urlField(rendered)).toHaveValue("https://example.com");
         expect(urlField(rendered)).toHaveFocus();
         expect(urlField(rendered)).toHaveAccessibleDescription(HINT);
-        expect(rendered.getByRole("button", { name: "tack" })).toBeVisible();
+        expect(rendered.getByRole("button", { name: "pin" })).toBeVisible();
         expect(rendered.queryByPlaceholderText(FIELD)).toBeNull();
         // space after the url moves on to the tags
         await user.keyboard(" ");
@@ -210,7 +210,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         expect(field(rendered)).toHaveFocus();
 
         await userEvent.setup().type(field(rendered), "https://x");
-        rendered.getByRole("button", { name: "tack" }).focus();
+        rendered.getByRole("button", { name: "pin" }).focus();
         await focusCommand();
         expect(urlField(rendered)).toHaveFocus();
     });
@@ -225,13 +225,13 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await act(async () => {
             fireEvent.keyDown(urlField(rendered), { key: "Enter", code: "Enter", charCode: 13 });
         });
-        expect(await rendered.findByText("tacking...")).toBeVisible();
+        expect(await rendered.findByText("pinning...")).toBeVisible();
 
         await act(async () => {
             jest.advanceTimersByTime(1100);
         });
 
-        expect(rendered.queryByText("tacking...")).toBeNull();
+        expect(rendered.queryByText("pinning...")).toBeNull();
         expect(field(rendered)).toHaveValue("");
         noUrlField(rendered);
     });
@@ -282,7 +282,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         const rendered = await renderField();
         await user.click(field(rendered));
         await user.paste("https://example.com one");
-        await user.click(rendered.getByRole("button", { name: "tack" }));
+        await user.click(rendered.getByRole("button", { name: "pin" }));
         expect(addTack).toHaveBeenCalledWith("https://example.com #one");
     });
 
@@ -321,7 +321,7 @@ describe("the navbar field: search by tags, or tack a url", () => {
         await user.type(rendered.getByPlaceholderText("tags"), "two{Enter}");
 
         expect(await rendered.findByRole("status")).toHaveTextContent(
-            "Couldn't tack it: not logged in",
+            "Couldn't pin it: not logged in",
         );
         expect(urlField(rendered)).toHaveValue("https://example.com");
         expect(pillText(rendered)).toEqual(["one", "two"]);

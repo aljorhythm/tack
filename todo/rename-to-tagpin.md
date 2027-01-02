@@ -50,14 +50,11 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
 
 1.  **Done (2027-01-02): buy the domain.** `tagpin.app` is on the owner's Porkbun account, paid
     until 2028-01-02, with auto-renew on. Slice 1 of [production-domain.md](production-domain.md).
-2.  **Rename what people see, in one PR:**
-    -   The app's words in `components/`, `pages/` and `lib/page-content/`: the navbar's "tack"
-        button, page titles, empty states, error messages ("Something broke in tack").
-    -   What agents see: the MCP server's `name` and `INSTRUCTIONS` in `lib/app/mcp.ts`, the OAuth
-        consent's `resource_name` in `lib/identity/connected-app.ts`, the skill at `/api/skill/tack`
-        and `lib/docs/` (keep the old route working beside the new one).
-    -   `public/`: `llms.txt`, `robots.txt`, `sitemap.xml`, and the icons if they show the name.
-    -   The tests that expect those words.
+2.  **Done: rename what people see.** Pages, messages, the API's descriptions, what the MCP server
+    and the skill say, and `public/`. The skill is at `/.well-known/agent-skills/tagpin/SKILL.md`,
+    and its old address answers too. Still tack on purpose: routes, scopes, tool names,
+    `TACK_TOKEN`, keys' `tack_` prefix, the downloaded file's `tacks` field and the `/docs#tacking`
+    link, which people already use; and the address and the GitHub links, until steps 3 and 6.
 3.  **Move production to the domain:** the rest of [production-domain.md](production-domain.md):
     DNS, Railway's custom domain, `PUBLIC_URL`, Google sign-in's redirect and branding (the consent
     screen shows the app's name), and production checked there. Railway's address keeps working for

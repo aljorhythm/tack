@@ -84,28 +84,28 @@ describe("parseArchive()", () => {
 
     const second = (tack: object) => ({ ...valid(), tacks: [valid().tacks[0], tack] });
     test.each([
-        ["not an object", "nope", "not a tack export file"],
-        ["null", null, "not a tack export file"],
+        ["not an object", "nope", "not a tagpin export file"],
+        ["null", null, "not a tagpin export file"],
         ["unknown version", { ...valid(), version: 99 }, "unsupported export version: 99"],
         ["no version", { tacks: [] }, "unsupported export version: undefined"],
         ["tacks not a list", { ...valid(), tacks: {} }, "tacks must be a list"],
-        ["a tack that isn't an object", { ...valid(), tacks: [null] }, "tack 1: is not an object"],
-        ["tack without url", second({ ...valid().tacks[0], url: " " }), "tack 2: url is missing"],
-        ["tack with no url", second({ tags: [], title: null }), "tack 2: url is missing"],
+        ["a tack that isn't an object", { ...valid(), tacks: [null] }, "pin 1: is not an object"],
+        ["tack without url", second({ ...valid().tacks[0], url: " " }), "pin 2: url is missing"],
+        ["tack with no url", second({ tags: [], title: null }), "pin 2: url is missing"],
         [
             "tags not strings",
             second({ ...valid().tacks[0], tags: [1] }),
-            "tack 2: tags must be a list of text",
+            "pin 2: tags must be a list of text",
         ],
         [
             "title a number",
             second({ ...valid().tacks[0], title: 5 }),
-            "tack 2: title must be text or empty",
+            "pin 2: title must be text or empty",
         ],
         [
             "bad date",
             second({ ...valid().tacks[0], created_at: "yesterday" }),
-            "tack 2: created_at is not a date",
+            "pin 2: created_at is not a date",
         ],
     ])("rejects %s, saying what's wrong", (_, input, reason) => {
         expect(() => parseArchive(input)).toThrow(new InvalidArchiveError(reason));
