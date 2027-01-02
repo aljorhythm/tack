@@ -23,6 +23,9 @@ tags ([api.ts](../lib/docs/api.ts)).
     fee), a privacy policy page, screenshots, and a review that takes days. List it as tagpin
     ([product.md](../product.md)): a listing's name is awkward to change once people have installed
     it.
+4.  **Open it from the keyboard,** with Option+Shift+P (a person can change it in Chrome's
+    settings): the click on the pin goes, and it's tags, then Enter. The owner wants few clicks
+    (2027-01-02). Small, and can come before 2 and 3.
 
 **The browser steps go to the laptop** with the `handover-laptop` skill: a PR labelled `handover`
 and `local`, with a run sheet, taken by a session on the owner's laptop. A remote session can test

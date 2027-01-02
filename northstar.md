@@ -10,6 +10,7 @@ direction changes.
         -   **In the way: what trips a new person up.**
             -   [UI review: what to fix, worst first](todo/ui-review.md)
         -   **In the way: saving means opening the site.**
+            -   [A Telegram bot: send it a link, and it's pinned](todo/telegram-bot.md)
             -   [A Chrome extension: tack the page you're on](todo/chrome-extension.md)
     -   **Paid: accounts on the paid plan.** Money is a goal here, after use: a free tier with
         limits, and paying lifts them (decided 2026-12-23).
