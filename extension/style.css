@@ -96,6 +96,10 @@ a.main {
     display: inline-block;
     margin-top: 12px;
 }
+.note {
+    color: #71717a;
+    font-size: 12px;
+}
 [role="alert"] {
     color: #b91c1c;
 }

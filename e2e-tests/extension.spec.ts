@@ -164,6 +164,20 @@ test("tags are typed as on tagpin: pills, tidied, and taken out again", async ({
     }
 });
 
+test("it says what it saves, and who can see that, before you pin", async ({ baseURL }) => {
+    const { context, extension, close } = await chromeWithExtension(present(baseURL));
+    try {
+        await signUp(context.request);
+        const tab = { url: site.url, title: site.title };
+        const popup = await openPopup(context, extension, tab);
+        await expect(
+            popup.getByText("Saves the address and tags to your profile, which anyone can see."),
+        ).toBeVisible();
+    } finally {
+        await close();
+    }
+});
+
 test("your pins are one press away before you pin anything", async ({ baseURL }) => {
     const { context, extension, close } = await chromeWithExtension(present(baseURL));
     try {
