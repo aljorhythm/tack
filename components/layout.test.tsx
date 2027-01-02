@@ -33,14 +33,14 @@ describe("Layout", () => {
     test("the footer links the commit and says when it was built", () => {
         const shown = footer({
             sha: "abc1234",
-            href: "https://github.com/aljorhythm/tack/commit/abc1234",
+            href: "https://github.com/aljorhythm/tagpin/commit/abc1234",
             builtAgo: "2 hours ago",
             builtAt: "2026-12-11T00:00:00.000Z",
         });
         expect(shown).toHaveTextContent("abc1234 · built 2 hours ago");
         expect(shown.querySelector("a")).toHaveAttribute(
             "href",
-            "https://github.com/aljorhythm/tack/commit/abc1234",
+            "https://github.com/aljorhythm/tagpin/commit/abc1234",
         );
         expect(shown.querySelector("time")).toHaveAttribute("dateTime", "2026-12-11T00:00:00.000Z");
     });

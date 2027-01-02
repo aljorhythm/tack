@@ -26,7 +26,7 @@ as before, https://tack-production.up.railway.app). Its pages are under
 
 | Where                | Setting            | Value                                            |
 | -------------------- | ------------------ | ------------------------------------------------ |
-| Settings, Source     | Repo and branch    | `aljorhythm/tack`, `main`                        |
+| Settings, Source     | Repo and branch    | `aljorhythm/tagpin`, `main`                      |
 | Settings, Networking | Public addresses   | `tagpin.app` (below), and Railway's own          |
 | Settings, Deploy     | Pre-deploy command | `node scripts/pre-deploy.mts`                    |
 | Settings, Deploy     | Healthcheck path   | `/api/health`                                    |
@@ -40,8 +40,8 @@ Leave **PR environments** off. If one is ever made it uses the database `tack-pr
 if there's an admin, `ADMIN_EMAIL`. **Never edit them in Railway.** Doppler `tack/prd` holds them,
 and `main.yml`'s `deploy` job copies them to Railway before each deploy, setting only what differs.
 To redeploy, or after changing one in Doppler, run `main.yml` by hand
-(`gh workflow run main.yml --repo aljorhythm/tack`): it deploys `main` without running the tests, so
-check that `main`'s last run is green first.
+(`gh workflow run main.yml --repo aljorhythm/tagpin`): it deploys `main` without running the tests,
+so check that `main`'s last run is green first.
 
 -   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
@@ -63,7 +63,7 @@ workspace.
 **In GitHub:** the repo variable `PROD_URL`, the public address. `main.yml` does nothing without it.
 
 ```bash
-gh variable set PROD_URL --repo aljorhythm/tack --body https://tagpin.app
+gh variable set PROD_URL --repo aljorhythm/tagpin --body https://tagpin.app
 ```
 
 ## Making the project (done 2026-12-30, with the CLI)
@@ -72,8 +72,8 @@ Logged in as the owner (`railway login`), from a folder outside the repo so noth
 
 ```bash
 railway init --name tack                                                # project + production
-railway add --service tack --repo aljorhythm/tack --branch main         # the service, from GitHub
-railway service source connect --repo aljorhythm/tack --branch main --service tack
+railway add --service tack --repo aljorhythm/tagpin --branch main         # the service, from GitHub
+railway service source connect --repo aljorhythm/tagpin --branch main --service tack
 railway domain --service tack                                           # the public address
 ```
 

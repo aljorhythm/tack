@@ -2,7 +2,7 @@ import type { NextPage } from "next";
 import Head from "next/head";
 import type { ReactNode } from "react";
 
-const ISSUES = "https://github.com/aljorhythm/tack/issues";
+const ISSUES = "https://github.com/aljorhythm/tagpin/issues";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (

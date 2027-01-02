@@ -13,7 +13,7 @@ export const buildVersion: BuildVersion = {
     builtAt: process.env.TACK_BUILT_AT || null,
 };
 
-const REPO = "https://github.com/aljorhythm/tack";
+const REPO = "https://github.com/aljorhythm/tagpin";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
     ["year", 365 * 24 * 3600],
