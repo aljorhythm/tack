@@ -16,8 +16,8 @@ come later than the pin (2027-01-02).
     as missing, and ask again for the ones saved so.
 3.  **YouTube through its oEmbed endpoint,** which answers with the title alone, where the page is
     1.5 MB and may ask for consent first.
-4.  **An untitled pin shows its whole address.** The part after `?` is left out now, so every
-    untitled YouTube video reads `https://www.youtube.com/watch`.
+4.  **Done (2027-01-02): an untitled pin shows its whole address,** so two untitled YouTube videos
+    can be told apart.
 5.  **The Chrome extension sends the tab's title,** which works for sites that refuse a server
     (LinkedIn, Medium).
 
