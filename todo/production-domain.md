@@ -1,6 +1,6 @@
 ---
 status: next # now | next | later
-owner: Approve the DNS records, Railway's custom domain and Google's client, in your browser
+owner: Approve Google's client and branding for tagpin.app, in your browser
 ---
 
 # tack on its own domain: set tagpin.app in Railway
@@ -17,11 +17,9 @@ has the decision, and the order. Its step 2, the words people see, comes before 
 
 1.  **Done (2027-01-02): buy the domain.** It's on the owner's Porkbun account. The registrar's keys
     control every domain on the account: they stay with the owner, never in the app's secrets.
-2.  **Add it to the Railway service** (Settings, Networking, Custom Domain) and write the DNS
-    records Railway names (a `CNAME` and a `TXT`). Write down what was done in
-    [railway.md](../docs/railway.md): the records, where they live, how to check. **Done: sign-in
-    answers at both addresses** (`lib/identity/allowed-hosts.ts`), whichever one Railway's
-    `RAILWAY_PUBLIC_DOMAIN` names. That has to be deployed before the domain is added.
+2.  **Done (2027-01-02): it's on the Railway service,** with its DNS records at Porkbun:
+    [railway.md](../docs/railway.md) has each step. Sign-in answers at both addresses
+    (`lib/identity/allowed-hosts.ts`).
 3.  **Done (2026-12-30): the address in the code and docs is one value,** `PUBLIC_URL` in
     `lib/shared/public-url.ts`, written out by hand only in `public/`'s three files. Was:
     `https://tack.vercel.app` is written out in about forty places: `lib/docs/api.ts` (`API_URL`),
