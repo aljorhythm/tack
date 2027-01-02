@@ -23,8 +23,8 @@ A typo or a broken link needs no asking.
 1.  **One concern,** in one commit, on the latest `main`.
 2.  **A test that failed before your change.** [development.md](development.md) says which kind goes
     where.
-3.  **`tack-check` passing:** types, lint and unit tests at 100% coverage. If you changed a page or
-    an endpoint, `tack-e2e` with its test file too. Neither needs any secrets. The
+3.  **`tagpin-check` passing:** types, lint and unit tests at 100% coverage. If you changed a page
+    or an endpoint, `tagpin-e2e` with its test file too. Neither needs any secrets. The
     [README](README.md#contribution) has the setup.
 4.  **The template filled in,** with a link to where the change was agreed, and what you ran and
     saw.

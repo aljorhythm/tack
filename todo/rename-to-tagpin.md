@@ -61,9 +61,9 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
     [after-the-move-to-railway.md](after-the-move-to-railway.md).
 4.  **Done: the docs,** with the decision in [product.md](../product.md). The ADRs and older
     decisions keep the name that was true then.
-5.  **The developer tools, in one PR:** `package.json`'s name, `commands.sh`'s `tack-*` functions,
-    the `tack-secrets`, `tack-preview` and `tack-tdd` skills, `.githooks`, the CI workflows,
-    `Dockerfile` and `ecosystem.config.cjs`.
+5.  **Done: the developer tools.** The commands are `tagpin-*`, and each still answers to its
+    `tack-*` name (`commands.sh`, last section). The skills, the pm2 name, the package and CI's
+    image are tagpin too. Still tack: what step 6 renames, and the database names.
 6.  **The accounts, each the owner's to approve:**
     -   The GitHub repo, `aljorhythm/tack` to `aljorhythm/tagpin`. GitHub redirects the old URLs and
         clones.
@@ -72,6 +72,9 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
         stay.
     -   The Google OAuth client's name.
 7.  **Outside this repo, as PRs there:**
+    -   Playbook: `prefix: "tagpin"` for this app in `conform.config.ts`, in the PR that moves its
+        pin past step 5, and `tagpin-install` in `remote-dev/apps.txt`. Then remove the old command
+        names here.
     -   aljorhythm-playbook: the submodule's name and path, the README (about 170 mentions),
         `conform.config.ts`, `rc-master.sh` and `remote-dev/apps.txt`, and its CI.
     -   devtools: `shared/doppler.mts` and `shared/post-merge.mts` name the Doppler project, and a

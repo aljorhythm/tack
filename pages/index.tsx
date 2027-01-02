@@ -34,7 +34,7 @@ export default function Index() {
                     have its API.
                 </p>
             </div>
-            {/* the demo account (tack-seed), logged in, at 1100x620 and 390x640: take them again when
+            {/* the demo account (tagpin-seed), logged in, at 1100x620 and 390x640: take them again when
                 the profile looks different */}
             <picture>
                 <source media="(min-width: 640px)" srcSet="/home-desktop.webp" />

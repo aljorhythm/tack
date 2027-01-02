@@ -1,10 +1,10 @@
 #!/bin/sh
 # Runs the API and browser E2E tests.
 #
-#   tack-e2e                           local: builds, starts the app on $PORT with the
+#   tagpin-e2e                           local: builds, starts the app on $PORT with the
 #                                      local dev database, tests, then stops it
-#   HOST=https://... tack-e2e          against an app that's already running
-#   tack-e2e e2e-tests/x.spec.ts ...   only these specs (API specs run on desktop chromium only, like
+#   HOST=https://... tagpin-e2e          against an app that's already running
+#   tagpin-e2e e2e-tests/x.spec.ts ...   only these specs (API specs run on desktop chromium only, like
 #                                      the full API suite); the full suites run in CI on every PR
 
 PORT="${PORT:-3100}"

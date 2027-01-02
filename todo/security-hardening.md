@@ -24,7 +24,8 @@ An audit of auth and the API (2026-12-21) against a local production build, addi
 Left:
 
 -   **Doppler `tack/prd` is readable by a personal Doppler login:** limit it to the CI service
-    token, to back up the no-local-prod rule (`tack-secrets` skill). The user does this in Doppler.
+    token, to back up the no-local-prod rule (`tagpin-secrets` skill). The user does this in
+    Doppler.
 
 Checked and fine at the time: every other tack endpoint works only on the signed-in account's tacks;
 import is capped at 4mb; login link codes are stored hashed, last 10 minutes and work once; session

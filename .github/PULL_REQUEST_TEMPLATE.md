@@ -24,14 +24,14 @@ sequenceDiagram
 **Checks:**
 
 ```text
-tack-check: …
-tack-e2e: …
+tagpin-check: …
+tagpin-e2e: …
 ```
 
 **Screenshots:**
 
 <!--
-UI changes: desktop and phone screenshots from `tack-evidence`, local app with demo data only, never a real account.
+UI changes: desktop and phone screenshots from `tagpin-evidence`, local app with demo data only, never a real account.
 Put each `![caption](url)` on its own line, not in a list or table.
 No UI change: a curl response or test output in a code block instead.
 -->

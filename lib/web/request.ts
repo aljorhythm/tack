@@ -29,7 +29,7 @@ export type TackApiRequest = NextApiRequest & {
 type FindUserById = (id: string) => Promise<User | null>;
 
 // The request's headers as Better Auth reads them. tack's API takes a session token in a `token`
-// header too (tack-open, the API tests): it goes on as a bearer token, ahead of any cookie.
+// header too (tagpin-open, the API tests): it goes on as a bearer token, ahead of any cookie.
 export function sessionHeaders(req: { headers: TackApiRequest["headers"] }): Headers {
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers)) {

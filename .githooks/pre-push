@@ -2,20 +2,20 @@
 # Fast checks before a push (under a minute): format, typecheck + lint + unit tests.
 # The build, external tests (real websites) and the API + browser tests run in CI on every PR (pr.yml): the
 # build once there, not on every push too (1 GB on a dev VM several sessions share). Run them locally with
-# tack-build, tack-test-external and tack-e2e when a change needs it.
+# tagpin-build, tagpin-test-external and tagpin-e2e when a change needs it.
 
 cd "$(git rev-parse --show-toplevel)" && . ./commands.sh
 
 # A documentation-only push (every file *.md, todo/ or docs/) gets the documentation checks, not the app's.
 input=$(cat)
 if docs=$(node scripts/docs-only.mts --pre-push <<<"$input"); then
-  echo "Only documentation changed: documentation checks, not tack-check."
+  echo "Only documentation changed: documentation checks, not tagpin-check."
   f=(); while IFS= read -r l; do f+=("$l"); done <<<"$docs"   # not mapfile: macOS's bash 3.2 lacks it
   [ -z "$docs" ] || node scripts/doc-check.mts "${f[@]}" || exit 1
   exit 0
 fi
 
-tack-format-check || { echo 'format check failed: run tack-format'; exit 1; }
-tack-check || { echo 'tack-check failed (typecheck, lint or unit tests)'; exit 1; }
+tagpin-format-check || { echo 'format check failed: run tagpin-format'; exit 1; }
+tagpin-check || { echo 'tagpin-check failed (typecheck, lint or unit tests)'; exit 1; }
 
 exit 0

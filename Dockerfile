@@ -1,4 +1,4 @@
-# tack as Railway builds and runs it (docs/railway.md). pr.yml builds it too, and runs the checks a
+# tagpin as Railway builds and runs it (docs/railway.md). pr.yml builds it too, and runs the checks a
 # deploy does.
 FROM node:24-slim AS build
 WORKDIR /app

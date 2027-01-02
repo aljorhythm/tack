@@ -1,4 +1,4 @@
-// tack's part of tack-screenshot: every picture is taken logged in as the demo user, on a local app only.
+// tagpin's part of tagpin-screenshot: every picture is taken logged in as the demo user, on a local app only.
 // The pictures themselves are the gather-evidence skill's scripts/screenshot.mts, which calls this before
 // any page opens (its --setup).
 import type { BrowserContext } from "playwright";
