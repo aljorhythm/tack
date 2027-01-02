@@ -25,6 +25,23 @@ test.describe("auth with no signup", () => {
         await page.waitForURL("/docs");
     });
 
+    test("logged out, home shows what the app looks like, in the size of the screen", async ({
+        browser,
+        isMobile,
+    }) => {
+        const page = await (await browser.newContext()).newPage();
+        await page.goto("/");
+        const picture = page.getByRole("img", { name: /^A profile in tagpin/ });
+        await expect(picture).toBeVisible();
+        const shown = () =>
+            picture.evaluate((img: HTMLImageElement) => ({
+                file: img.currentSrc.split("/").pop(),
+                loaded: img.naturalWidth > 0,
+            }));
+        const file = isMobile ? "home-phone.webp" : "home-desktop.webp";
+        await expect.poll(shown).toEqual({ file, loaded: true });
+    });
+
     test("should show error message on sign up failure", async ({ browser }) => {
         const context = await browser.newContext();
         const page = await context.newPage();
