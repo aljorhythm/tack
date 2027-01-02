@@ -16,7 +16,10 @@ export type Tack = {
 export const TACK_JSON = z.object({
     id: z.string(),
     url: z.string(),
-    title: z.string().nullable().describe("the page's title; null if it couldn't be read"),
+    title: z
+        .string()
+        .nullable()
+        .describe("the page's title; null if it couldn't be read yet (it's asked for again later)"),
     tags: z.array(z.string()),
     created_at: z.iso.datetime(),
     userId: z.string(),

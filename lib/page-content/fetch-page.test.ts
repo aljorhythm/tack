@@ -106,6 +106,13 @@ describe("getTitle()", () => {
         });
     });
 
+    test("a huge file isn't read to its end: no title", async () => {
+        const body = `<title>Huge</title>${"x".repeat(11 * 1024 * 1024)}`;
+        await withPage({ body }, async (page) => {
+            expect(await getTitle(page.url, { ownOrigin: page.origin })).toBeNull();
+        });
+    });
+
     test("still gives up eventually: no title rather than a hung request", async () => {
         await withPage(
             {},
