@@ -19,9 +19,10 @@ changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sh
 
 ## Settings
 
-The project `tack` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
-that name: it's how the app knows it's prod) and its one service `tack`, at https://tagpin.app (and,
-as before, https://tack-production.up.railway.app). Its pages are under
+The project `tagpin` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
+that name: it's how the app knows it's prod) and its one service `tack` (`main.yml` deploys it by
+its id, `aa96ddf7-4eba-4450-b15a-b95efed9874b`), at https://tagpin.app (and, as before,
+https://tack-production.up.railway.app). Its pages are under
 `https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
 
 | Where                | Setting            | Value                                            |

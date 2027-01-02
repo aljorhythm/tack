@@ -68,9 +68,10 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
     -   **Done (2027-01-02): the GitHub repo** is `aljorhythm/tagpin`. GitHub redirects the old URLs
         and clones. In a checkout: `git remote set-url origin git@github.com:aljorhythm/tagpin.git`.
     -   The Doppler project `tack`, and the CI service token that reads it.
-    -   The Railway project and service names. The `tack-production.up.railway.app` address can
-        stay.
-    -   The Google OAuth client's name.
+    -   **Done (2027-01-02): the Railway project's name.** Its service is still `tack`: `main.yml`
+        names it by id, so it can be renamed once that has deployed. The
+        `tack-production.up.railway.app` address can stay.
+    -   **Done (2027-01-02): the Google OAuth client's name.**
 7.  **Outside this repo, as PRs there:**
     -   Playbook: `prefix: "tagpin"` for this app in `conform.config.ts`, in the PR that moves its
         pin past step 5, and `tagpin-install` in `remote-dev/apps.txt`. Then remove the old command
