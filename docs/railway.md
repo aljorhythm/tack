@@ -154,6 +154,11 @@ Bought at Porkbun, on the owner's account. What was done, in order:
    and privacy policy ([google-sign-in.md](google-sign-in.md)).
 7. **GitHub:** `PROD_URL` set to `https://tagpin.app` (the command above), so `main.yml` checks each
    deploy there.
+8. **Google's proof that the domain is ours:** `tagpin.app` is a domain property in
+   [Search Console](https://search.google.com/search-console), verified by a TXT record on the root
+   at Porkbun (`google-site-verification=…`, TTL 600). Keep the record: without it the proof lapses.
+   Google's consent screen needs it before it shows the app's name
+   ([google-sign-in.md](google-sign-in.md)).
 
 ## Going back, and redeploying
 
