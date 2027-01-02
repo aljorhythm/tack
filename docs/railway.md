@@ -20,7 +20,7 @@ changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sh
 ## Settings
 
 The project `tagpin` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
-that name: it's how the app knows it's prod) and its one service `tack` (`main.yml` deploys it by
+that name: it's how the app knows it's prod) and its one service `tagpin` (`main.yml` deploys it by
 its id, `aa96ddf7-4eba-4450-b15a-b95efed9874b`), at https://tagpin.app (and, as before,
 https://tack-production.up.railway.app). Its pages are under
 `https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
@@ -72,10 +72,10 @@ gh variable set PROD_URL --repo aljorhythm/tagpin --body https://tagpin.app
 Logged in as the owner (`railway login`), from a folder outside the repo so nothing is linked in it:
 
 ```bash
-railway init --name tack                                                # project + production
-railway add --service tack --repo aljorhythm/tagpin --branch main         # the service, from GitHub
-railway service source connect --repo aljorhythm/tagpin --branch main --service tack
-railway domain --service tack                                           # the public address
+railway init --name tagpin                                                # project + production
+railway add --service tagpin --repo aljorhythm/tagpin --branch main         # the service, from GitHub
+railway service source connect --repo aljorhythm/tagpin --branch main --service tagpin
+railway domain --service tagpin                                           # the public address
 ```
 
 The deploy settings have no CLI command: they went through the API, with `railway api` and the
@@ -148,7 +148,7 @@ Bought at Porkbun, on the owner's account. What was done, in order:
 
     ```bash
     node scripts/check-deployment.mts https://tagpin.app --database tack --wait 0
-    railway domain status tagpin.app --service tack   # the records, and the certificate
+    railway domain status tagpin.app --service tagpin   # the records, and the certificate
     ```
 
 6. **Google:** the new redirect url on the sign-in client, and the consent screen's name, home page
