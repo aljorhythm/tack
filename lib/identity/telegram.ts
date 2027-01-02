@@ -39,10 +39,27 @@ const MESSAGE = z.object({
             username: z.string().optional(),
         }),
         text: z.string().default(""),
+        // where the text has a url, or words that link to one; counted in UTF-16, as strings are
+        entities: z
+            .array(
+                z.object({
+                    type: z.string(),
+                    offset: z.number(),
+                    length: z.number(),
+                    url: z.string().optional(),
+                }),
+            )
+            .default([]),
+        forward_origin: z.unknown().optional(),
     }),
 });
 
-export type TelegramMessage = { from: TelegramAccount; code: string | null };
+export type TelegramMessage = {
+    from: TelegramAccount;
+    code: string | null; // what Start sends
+    url: string | null; // the first one
+    words: string; // the text without it; none when forwarded: they're someone else's
+};
 
 // Null for what the bot has nothing to say to: a group's message, an edit, someone blocking it.
 export function messageOf(update: unknown): TelegramMessage | null {
@@ -51,8 +68,14 @@ export function messageOf(update: unknown): TelegramMessage | null {
         return null;
     }
     const { id, username, first_name } = message.from;
+    const { text, entities, forward_origin } = message;
+    const link = entities.find(({ type }) => type === "url" || type === "text_link");
+    const end = link ? link.offset + link.length : 0;
+    const around = link ? [text.slice(0, link.offset), text.slice(end)] : [text];
     return {
         from: { id, name: username ? `@${username}` : first_name },
-        code: /^\/start (\S+)$/.exec(message.text)?.[1] ?? null,
+        code: /^\/start (\S+)$/.exec(text)?.[1] ?? null,
+        url: link ? link.url ?? text.slice(link.offset, end) : null,
+        words: forward_origin ? "" : around.join(" ").split(/\s+/).filter(Boolean).join(" "),
     };
 }
