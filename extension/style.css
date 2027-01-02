@@ -90,6 +90,10 @@ a.main {
     text-align: center;
     text-decoration: none;
 }
+.main + .see {
+    display: inline-block;
+    margin-top: 12px;
+}
 [role="alert"] {
     color: #b91c1c;
 }

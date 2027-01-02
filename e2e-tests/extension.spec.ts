@@ -133,6 +133,23 @@ test("not logged in: it offers to log in, also when the login ends while it's op
     }
 });
 
+test("your pins are one press away before you pin anything", async ({ baseURL }) => {
+    const { context, extension, close } = await chromeWithExtension(present(baseURL));
+    try {
+        const { username } = await signUp(context.request);
+        const tab = { url: site.url, title: site.title };
+        const popup = await openPopup(context, extension, tab);
+        await expect(popup.getByRole("button", { name: "Pin this page" })).toBeVisible();
+        const [pins] = await Promise.all([
+            context.waitForEvent("page"),
+            popup.getByRole("link", { name: "See your pins" }).click({ timeout: 5000 }),
+        ]);
+        await expect(pins).toHaveURL(`/profile/${username}`);
+    } finally {
+        await close();
+    }
+});
+
 test("the browser's own pages can't be pinned", async ({ baseURL }) => {
     const { context, extension, close } = await chromeWithExtension(present(baseURL));
     try {

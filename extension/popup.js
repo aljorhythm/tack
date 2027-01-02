@@ -11,7 +11,9 @@ const send = (url, init) => fetch(url, init);
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
 $("log-in").href = `${SERVER}/login`;
-$("see").href = SERVER;
+for (const link of document.querySelectorAll(".see")) {
+    link.href = SERVER;
+}
 
 $("pin").addEventListener("submit", async (event) => {
     event.preventDefault();
