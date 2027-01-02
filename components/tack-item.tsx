@@ -29,7 +29,12 @@ export function formatTackDate(
     return { date: day, full: `${day}, ${time}` };
 }
 
-function presentUrl(url: string): string {
+// Under a title, the address without what comes after "?". It's the whole address when that's all there
+// is to tell a tack by: every YouTube video is at /watch?v=...
+function presentUrl({ url, title }: Tack): string {
+    if (!title) {
+        return url;
+    }
     try {
         new URL(url);
         return url.replace(/\?.*$/s, "");
@@ -308,7 +313,7 @@ export default function TackItem({
     }
 
     const created = formatTackDate(tack.created_at);
-    const url = presentUrl(tack.url);
+    const url = presentUrl(tack);
 
     return deletion ? (
         <DeletedRow name={tack.title || url} deletion={deletion} onUndo={() => void undoDelete()} />

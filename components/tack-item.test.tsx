@@ -26,20 +26,24 @@ describe("tack item", () => {
         jest.resetAllMocks();
     });
 
-    test("displayed url should be shortened", async () => {
-        const url = "https://www.whatever.com?abc=123&bcd=234";
-        const tack: Tack = {
-            url,
-            userId: "",
-            id: "",
-            tags: [],
-            created_at: new Date(),
-            title: null,
-        };
-        const rendered = render(<TackItem tack={tack} />);
-        const element = await rendered.findByText("https://www.whatever.com");
-        expect(element).not.toBeNull();
-        expect(element).toHaveAttribute("href", url);
+    const video = (title: string | null): Tack => ({
+        url: "https://www.youtube.com/watch?v=abc123",
+        userId: "",
+        id: "",
+        tags: [],
+        created_at: new Date(),
+        title,
+    });
+
+    test("under a title, the address is shortened", () => {
+        const rendered = render(<TackItem tack={video("A video")} />);
+        const link = rendered.getByText("https://www.youtube.com/watch");
+        expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=abc123");
+    });
+
+    test("without a title, the whole address shows: it's all there is to tell it by", () => {
+        const rendered = render(<TackItem tack={video(null)} />);
+        expect(rendered.getByText("https://www.youtube.com/watch?v=abc123")).toBeVisible();
     });
 
     test("shows the tack's new tags when the page passes it again with more", () => {
@@ -252,10 +256,10 @@ describe("tack item", () => {
         };
         const rendered = render(<TackItem tack={tack} canEdit />);
         fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
-        expect(rendered.getByText("Deleting https://example.com/gone")).toBeVisible();
+        expect(rendered.getByText("Deleting https://example.com/gone?utm=1")).toBeVisible();
         expect(rendered.queryByRole("button")).toBeNull();
         await act(async () => deleted(true));
-        expect(rendered.getByText("Deleted https://example.com/gone")).toBeVisible();
+        expect(rendered.getByText("Deleted https://example.com/gone?utm=1")).toBeVisible();
     });
 
     describe("when the server refuses", () => {
