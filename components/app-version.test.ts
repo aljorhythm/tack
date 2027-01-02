@@ -7,7 +7,7 @@ describe("describeVersion()", () => {
     test("shows the short sha linking to the commit on GitHub", () => {
         const version = describeVersion({ sha, builtAt: "2026-12-02T09:00:00.000Z" }, now);
         expect(version.sha).toBe("0123456");
-        expect(version.href).toBe(`https://github.com/aljorhythm/tack/commit/${sha}`);
+        expect(version.href).toBe(`https://github.com/aljorhythm/tagpin/commit/${sha}`);
     });
 
     test("shows dev without a link in the dev server", () => {

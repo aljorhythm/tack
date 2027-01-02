@@ -65,8 +65,8 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
     `tack-*` name (`commands.sh`, last section). The skills, the pm2 name, the package and CI's
     image are tagpin too. Still tack: what step 6 renames, and the database names.
 6.  **The accounts, each the owner's to approve:**
-    -   The GitHub repo, `aljorhythm/tack` to `aljorhythm/tagpin`. GitHub redirects the old URLs and
-        clones.
+    -   **Done (2027-01-02): the GitHub repo** is `aljorhythm/tagpin`. GitHub redirects the old URLs
+        and clones. In a checkout: `git remote set-url origin git@github.com:aljorhythm/tagpin.git`.
     -   The Doppler project `tack`, and the CI service token that reads it.
     -   The Railway project and service names. The `tack-production.up.railway.app` address can
         stay.

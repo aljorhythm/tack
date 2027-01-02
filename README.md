@@ -1,4 +1,4 @@
-[![CI](https://github.com/aljorhythm/tack/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/aljorhythm/tack/actions/workflows/main.yml)
+[![CI](https://github.com/aljorhythm/tagpin/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/aljorhythm/tagpin/actions/workflows/main.yml)
 
 # tagpin
 

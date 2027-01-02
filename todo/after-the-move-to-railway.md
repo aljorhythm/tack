@@ -21,8 +21,8 @@ or runs a command that reads Doppler `tack/prd`.
     issues, "I have fixed the issues", Proceed. Then Google's sign-in page says tagpin. An agent can
     press it once the owner says so.
 -   **An email alert** on the Railway workspace's Usage page ([cost](../docs/railway.md#cost)).
--   **Run the database check once more:** `gh workflow run db-check.yml --repo aljorhythm/tack`. It
-    last ran on 2026-12-30 at 09:41 UTC, which may have been before it read `MONGODB_URI` from
+-   **Run the database check once more:** `gh workflow run db-check.yml --repo aljorhythm/tagpin`.
+    It last ran on 2026-12-30 at 09:41 UTC, which may have been before it read `MONGODB_URI` from
     Doppler.
 -   **Delete `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`** from Doppler `tack/prd`.
 -   **Keep Vercel's Atlas integration,** and so the Vercel project, until Atlas's Network Access has

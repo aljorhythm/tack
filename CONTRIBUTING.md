@@ -50,4 +50,4 @@ Pull requests sent in bulk to many projects, or with nobody answering, are close
 ## Security problems
 
 Please don't describe one in an issue or a pull request: both are public. Report it privately with
-[Report a vulnerability](https://github.com/aljorhythm/tack/security/advisories/new).
+[Report a vulnerability](https://github.com/aljorhythm/tagpin/security/advisories/new).
