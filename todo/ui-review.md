@@ -11,7 +11,6 @@ easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
 ## 1. Missing for everyone, quick to add
 
--   **404 and 500 pages** are the framework's own: white, another font, no way back.
 -   **Contrast:** the sidebar's tag counts (`zinc-400`) are too faint.
 -   **Keyboard:** the docs' code blocks scroll sideways but can't be reached with Tab.
 -   **Headings:** sign-in and sign-up have none.
