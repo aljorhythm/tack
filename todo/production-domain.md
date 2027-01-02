@@ -1,23 +1,22 @@
 ---
 status: next # now | next | later
-owner: Choose the domain, and buy it
+owner: Approve the DNS records, Railway's custom domain and Google's client, in your browser
 ---
 
-# tack on its own domain: buy one, and set it in Railway
+# tack on its own domain: set tagpin.app in Railway
 
 Production moves to Railway ([railway.md](../docs/railway.md)), at an address that is Railway's;
 `https://tack.vercel.app`, still written in the docs and code, stops working. A product people sign
 up to, connect Claude to and keep API keys for wants an address of its own: it stays the same if the
 host ever changes, and directories, sign-in screens and docs show tack's name, not Vercel's.
 
-**For the owner first:** which domain. Everything below waits on it.
+**The domain is `tagpin.app`,** and tack becomes tagpin: [rename-to-tagpin.md](rename-to-tagpin.md)
+has the decision, and the order. Its step 2, the words people see, comes before the slices below.
 
 **Slices, a PR each where there's code:**
 
-1.  **Buy the domain.** Through the registrar's API if the account allows it (some buy only from
-    prepaid credit, and only once the account's phone and email are verified), else by hand. The
-    registrar's keys control every domain on the account: they stay with the owner, never in the
-    app's secrets.
+1.  **Done (2027-01-02): buy the domain.** It's on the owner's Porkbun account. The registrar's keys
+    control every domain on the account: they stay with the owner, never in the app's secrets.
 2.  **Add it to the Railway service** (Settings, Networking, Custom Domain) and write the DNS
     records Railway names (a `CNAME` and a `TXT`). Write down what was done in
     [railway.md](../docs/railway.md): the records, where they live, how to check. tack takes its
