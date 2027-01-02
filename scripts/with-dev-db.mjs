@@ -6,7 +6,7 @@
 // mongodb-memory-server, with its data kept in .dev-db/ so it survives restarts.
 // Delete .dev-db/ to start from an empty database. AUTH_TOKEN_SECRET defaults to a
 // dev-only value. FAKE_GOOGLE=1 (tagpin-e2e) turns on "Sign in with Google" against a fake one,
-// and makes admin@example.com the admin (test-helpers/admin.ts).
+// makes admin@example.com the admin (test-helpers/admin.ts), and turns on the Telegram bot.
 
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -48,6 +48,7 @@ if (process.env.FAKE_GOOGLE) {
     env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ""} --import=${fake}`;
     env.GOOGLE_CLIENT_ID = env.GOOGLE_CLIENT_SECRET = "fake";
     env.ADMIN_EMAIL = "admin@example.com";
+    env.TELEGRAM_BOT_TOKEN = "fake"; // the specs play Telegram (test-helpers/telegram.ts)
 }
 
 const child = spawn(cmd, args, { env, stdio: "inherit" });

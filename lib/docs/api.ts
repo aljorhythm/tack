@@ -368,5 +368,7 @@ export const NOT_DOCUMENTED = [
     "/api/openapi", // this, as OpenAPI
     "/api/skill/discovery", // the skill for agents, at /.well-known/agent-skills
     "/api/skill/tagpin",
+    "/api/telegram", // "Connect Telegram", in settings
+    "/api/telegram/webhook", // what Telegram calls
     "/api/user/username", // after a first sign-in with Google
 ];

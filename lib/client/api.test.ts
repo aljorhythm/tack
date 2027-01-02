@@ -50,6 +50,18 @@ const listedKey = {
 };
 
 describe("api calls", () => {
+    test("telegramLink and disconnectTelegram ask for your Telegram, or say why not", async () => {
+        const made = answer(200, { url: "https://t.me/x?start=c" });
+        expect(await api.telegramLink()).toBe("https://t.me/x?start=c");
+        expect(made).toHaveBeenCalledWith("/api/telegram", { method: "POST" });
+        const gone = answer(204, null);
+        await api.disconnectTelegram();
+        expect(gone).toHaveBeenCalledWith("/api/telegram", { method: "DELETE" });
+        answer(401, { error: "not logged in" });
+        await expect(api.telegramLink()).rejects.toThrow("not logged in");
+        await expect(api.disconnectTelegram()).rejects.toThrow("not logged in");
+    });
+
     test("getTackText reads a tack's text", async () => {
         const fetchMock = answer(200, { text: "the text" });
         expect(await api.getTackText("t1")).toBe("the text");
