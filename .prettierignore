@@ -11,6 +11,7 @@ skills-lock.json
 test-results/
 playwright-report/
 coverage/
+dist/
 screenshots/
 .dev-db/
 AGENTS.md

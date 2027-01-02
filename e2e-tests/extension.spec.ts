@@ -1,4 +1,5 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
@@ -20,7 +21,7 @@ async function chromeWithExtension(host: string): Promise<{
     close: () => Promise<void>;
 }> {
     const folder = mkdtempSync(path.join(tmpdir(), "tagpin-extension-"));
-    cpSync("extension", folder, { recursive: true });
+    execFileSync("node", ["scripts/build-extension.mts", folder]);
     for (const file of ["manifest.json", "pin.js"]) {
         const copy = path.join(folder, file);
         writeFileSync(copy, readFileSync(copy, "utf8").replaceAll(SERVER, host));
@@ -97,8 +98,8 @@ test("install it, log in to tagpin, press its button on a page: the page is pinn
         await page.goto(site.url.replace("localhost", "127.0.0.1"));
         const popup = await pressButton(page);
         await expect(popup.getByText(site.title, { exact: true })).toBeVisible();
-        await popup.getByLabel("Tags").fill("from-chrome later");
-        await popup.getByLabel("Tags").press("Enter");
+        await popup.getByRole("textbox", { name: "Tags" }).fill("from-chrome later");
+        await popup.getByRole("textbox", { name: "Tags" }).press("Enter");
         await expect(popup.getByRole("status")).toHaveText("Pinned");
 
         const profile = await context.newPage();
@@ -124,10 +125,57 @@ test("not logged in: it offers to log in, also when the login ends while it's op
 
         await signUp(context.request);
         const popup = await openPopup(context, extension, tab);
-        await popup.getByLabel("Tags").fill("later");
+        await popup.getByRole("textbox", { name: "Tags" }).fill("later");
         await context.clearCookies();
         await popup.getByRole("button", { name: "Pin this page" }).click();
         await expect(popup.getByRole("link", { name: "Log in" })).toBeVisible();
+    } finally {
+        await close();
+    }
+});
+
+test("tags are typed as on tagpin: pills, tidied, and taken out again", async ({ baseURL }) => {
+    const { context, extension, close } = await chromeWithExtension(present(baseURL));
+    try {
+        const { username } = await signUp(context.request);
+        const tab = { url: site.url, title: site.title };
+        const popup = await openPopup(context, extension, tab);
+        const pills = popup.locator(".tag-pill");
+        const field = popup.getByRole("textbox", { name: "Tags" });
+        await field.pressSequentially("#Reading later,wrong oops ");
+        await expect(pills).toHaveText(["reading", "later", "wrong", "oops"], { timeout: 5000 });
+        await popup.getByRole("button", { name: "Remove tag wrong" }).click();
+        await expect(pills).toHaveText(["reading", "later", "oops"]);
+        await field.focus();
+        // the first picks the last pill, the second takes it out
+        await field.press("Backspace");
+        await field.press("Backspace");
+        await expect(pills).toHaveText(["reading", "later"]);
+        // one still being typed counts too
+        await field.pressSequentially("last");
+        await field.press("Enter");
+        await expect(popup.getByRole("status")).toHaveText("Pinned");
+
+        const profile = await context.newPage();
+        await profile.goto(`/profile/${username}`);
+        await expect(profile.locator(".tack .tag")).toHaveText(["last", "later", "reading"]);
+    } finally {
+        await close();
+    }
+});
+
+test("your pins are one press away before you pin anything", async ({ baseURL }) => {
+    const { context, extension, close } = await chromeWithExtension(present(baseURL));
+    try {
+        const { username } = await signUp(context.request);
+        const tab = { url: site.url, title: site.title };
+        const popup = await openPopup(context, extension, tab);
+        await expect(popup.getByRole("button", { name: "Pin this page" })).toBeVisible();
+        const [pins] = await Promise.all([
+            context.waitForEvent("page"),
+            popup.getByRole("link", { name: "See your pins" }).click({ timeout: 5000 }),
+        ]);
+        await expect(pins).toHaveURL(`/profile/${username}`);
     } finally {
         await close();
     }

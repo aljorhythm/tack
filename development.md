@@ -183,7 +183,8 @@ components/           React components (+ their tests)
 test-helpers/         sign-up/login and tack helpers shared by API and browser tests
 api-tests/            API tests (Playwright)
 e2e-tests/            browser tests (Playwright)
-extension/            the Chrome extension: plain files Chrome loads as they are (no build)
+extension/            the Chrome extension, with the site's own tags field: `tagpin-extension` builds it into
+                      dist/extension, the folder Chrome loads
 scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.mts (docs checks) and change-scope.mts (does a push deploy?), copied from devtools
 skills/               source of our own agent skills
 commands.sh           everyday commands as tagpin-* shell functions (source it)

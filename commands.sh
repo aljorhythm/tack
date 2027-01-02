@@ -36,6 +36,7 @@ tagpin-lint()      ( cd "$TAGPIN_ROOT" && _tagpin_node npx eslint . "$@" )      
 tagpin-check() { node "$TAGPIN_ROOT/scripts/heavy.mts" bash -c '. "$0" && _tagpin_check "$@"' "$TAGPIN_ROOT/commands.sh" "$@"; }  # check, once it holds a heavy-command slot (scripts/heavy.mts)
 _tagpin_check()     ( cd "$TAGPIN_ROOT" && tagpin-typecheck && tagpin-lint && tagpin-coverage --verbose )   # typecheck + lint + unit tests at 100% coverage — before committing
 tagpin-build()     ( cd "$TAGPIN_ROOT" && _tagpin_node npm run build )
+tagpin-extension() ( cd "$TAGPIN_ROOT" && _tagpin_node node scripts/build-extension.mts "$@" )  # build the Chrome extension into dist/extension, the folder to load in Chrome
 tagpin-e2e() { node "$TAGPIN_ROOT/scripts/heavy.mts" bash -c '. "$0" && _tagpin_e2e "$@"' "$TAGPIN_ROOT/commands.sh" "$@"; }  # e2e, once it holds a heavy-command slot (scripts/heavy.mts)
 _tagpin_e2e()       ( cd "$TAGPIN_ROOT" && _tagpin_node sh test-e2e.sh "$@" )             # build, start on PORT (3100), API + browser tests, stop; [spec ...] only those
 tagpin-format()       ( cd "$TAGPIN_ROOT" && _tagpin_node npx prettier --write . )
@@ -127,6 +128,7 @@ tagpin commands (source commands.sh to get them):
             tagpin-typecheck        type-check only           tagpin-lint       ESLint
             tagpin-check            typecheck + lint + unit tests at 100% coverage, before committing
             tagpin-build            production build
+            tagpin-extension        build the Chrome extension → dist/extension, the folder to load in Chrome
             tagpin-e2e              build, start on PORT (default 3100) with the local db, API + browser tests, stop
                                     (HOST=https://... to test a deployment instead, HEADED=1 to watch;
                                     tagpin-e2e <spec> ... runs only those specs)
