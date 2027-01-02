@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import Code from "./code";
 
 test("a block of code has a button that copies all of it", async () => {
@@ -10,4 +11,10 @@ test("a block of code has a button that copies all of it", async () => {
         fireEvent.click(rendered.getByRole("button", { name: "Copy the command" }));
     });
     expect(writeText).toHaveBeenCalledWith("curl \\\n  -X POST");
+});
+
+test("the keyboard can reach a block of code, to scroll it", async () => {
+    const rendered = render(<Code name="the command">{"curl"}</Code>);
+    await userEvent.tab();
+    expect(rendered.getByRole("group", { name: "the command" })).toHaveFocus();
 });

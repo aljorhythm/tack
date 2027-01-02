@@ -8,7 +8,13 @@ const onDark =
 export default function Code({ children, name }: { children: string; name: string }) {
     return (
         <div className="flex items-start gap-2 rounded-md bg-zinc-900 p-2">
-            <pre className="min-w-0 flex-1 self-center overflow-x-auto px-1 font-mono text-xs leading-relaxed text-zinc-100">
+            <pre
+                // a stop for the Tab key, so the arrow keys can scroll it
+                tabIndex={0}
+                role="group"
+                aria-label={name}
+                className="min-w-0 flex-1 self-center overflow-x-auto px-1 font-mono text-xs leading-relaxed text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            >
                 {children}
             </pre>
             <CopyButton text={children} name={`Copy ${name}`} className={onDark} />

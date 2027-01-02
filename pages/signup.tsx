@@ -40,6 +40,7 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
                 <Head>
                     <title>Sign up · tagpin</title>
                 </Head>
+                <h1 className="mb-4 text-lg font-semibold text-zinc-900">Sign up</h1>
                 <p className="mb-6 text-sm text-zinc-700">Sign up with your Google account.</p>
                 <GoogleButton alone />
             </div>
@@ -51,6 +52,7 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
             <Head>
                 <title>Sign up · tagpin</title>
             </Head>
+            <h1 className="mb-4 text-lg font-semibold text-zinc-900">Sign up</h1>
             {google && <GoogleButton />}
             <div>
                 <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900">

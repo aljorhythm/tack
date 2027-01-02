@@ -25,6 +25,7 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
             </Head>
             {!isLoggedIn ? (
                 <>
+                    <h1 className="mb-4 text-lg font-semibold text-zinc-900">Log in</h1>
                     {googleFailed && (
                         <p role="alert" className="mb-4 text-sm text-red-700">
                             Google sign-in didn&apos;t work. Try again, or log in with your
