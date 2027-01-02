@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import TagTile from "../components/tag-tile";
@@ -19,6 +20,9 @@ const Explore = function ({ popularTags, username }: Props) {
 
     return (
         <div className="mx-auto w-full min-w-0 max-w-6xl px-4">
+            <Head>
+                <title>Your tags · tagpin</title>
+            </Head>
             <header className="border-b border-zinc-200 pb-3">
                 <h1 className="text-lg font-semibold text-zinc-900">Your tags</h1>
                 <p className="text-xs text-zinc-500">

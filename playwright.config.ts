@@ -15,13 +15,14 @@ const host = TEST_HOST.replace(/\/$/, "");
 log(`playwright env config: ${JSON.stringify({ host, CI, slowMo })}`);
 
 const testIgnore = ["pages/**", "__tests__/**"];
-// Checks that don't depend on the device (head tags, served files, a 404, the Chrome extension) run on
-// desktop only.
+// Checks that don't depend on the device (head tags and titles, served files, a 404, the Chrome
+// extension) run on desktop only.
 const phoneTestIgnore = [
     ...testIgnore,
     "**/favicon.spec.ts",
     "**/tacks.spec.ts",
     "**/extension.spec.ts",
+    "**/page-titles.spec.ts",
 ];
 
 const config: PlaywrightTestConfig = {

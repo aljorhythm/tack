@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Link from "next/link";
 import { countAccounts, signUpsSince } from "../../lib/accounts/account-repository";
 import { adminPage } from "../../lib/app/admin";
@@ -12,6 +13,9 @@ import { getTackServerSideProps } from "../../lib/web/request";
 export default function AnalyticsPage({ accounts, newAccounts, active, days }: Analytics) {
     return (
         <div className="mx-auto w-full min-w-0 max-w-3xl px-4">
+            <Head>
+                <title>Analytics · tagpin</title>
+            </Head>
             <header className="border-b border-zinc-200 pb-3">
                 <h1 className="text-lg font-semibold text-zinc-900">Analytics</h1>
                 <p className="text-xs text-zinc-500">

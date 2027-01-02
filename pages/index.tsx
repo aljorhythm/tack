@@ -1,4 +1,5 @@
 import type { GetServerSidePropsResult } from "next";
+import Head from "next/head";
 import Link from "next/link";
 import { findUserById } from "../lib/app/user";
 import type { TackServerSidePropsContext } from "../lib/web/request";
@@ -11,6 +12,9 @@ const link = "text-orange-800 underline hover:text-orange-900";
 export default function Index() {
     return (
         <div className="mx-auto w-full max-w-4xl px-4 py-8 text-sm leading-6 text-zinc-700">
+            <Head>
+                <title>tagpin: save links with tags</title>
+            </Head>
             <div className="mx-auto max-w-xl">
                 <h1 className="text-lg font-semibold text-zinc-900">
                     tagpin saves links with tags
