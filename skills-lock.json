@@ -49,6 +49,13 @@
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
+    "northstar": {
+      "commit": "53ac5f54679239c72c886549adf9433dd4213d80",
+      "computedHash": "6edd9eb16faf3bec7cb1e7989ca7fe97b4326b747a91ba8e07dad825857584a5",
+      "skillPath": "skills/northstar/SKILL.md",
+      "source": "aljorhythm/devtools",
+      "sourceType": "github"
+    },
     "parallelize": {
       "commit": "6e5fe926a7c742f85d8d39238f1a9ee2bd28e2ba",
       "computedHash": "b46b5f6394e4b97fc61f2dd250714ce425a83eced3d509b2c7210cfd4e87bb6c",
