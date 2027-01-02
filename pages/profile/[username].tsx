@@ -134,7 +134,7 @@ export const getServerSideProps = getTackServerSideProps(
         }
         const found = await reader.getUserByUsername(username);
         if (!found) {
-            throw new Error(`no user ${username}`);
+            return { notFound: true };
         }
         const profileUser = found.toObject();
 

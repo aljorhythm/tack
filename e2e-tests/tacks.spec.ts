@@ -7,3 +7,9 @@ test.describe.serial("list tacks", () => {
         await expect(page.locator("main")).toContainText("404");
     });
 });
+
+test("a profile nobody has is a page not found, not an error", async ({ page }) => {
+    const answer = await page.goto("/profile/nobody-has-this-name");
+    expect(answer?.status()).toBe(404);
+    await expect(page.locator("main")).toContainText("404");
+});
