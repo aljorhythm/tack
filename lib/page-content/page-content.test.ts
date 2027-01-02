@@ -29,6 +29,28 @@ describe("pageText()", () => {
         expect(pageText(html)).toBe("One\n\nTwo");
     });
 
+    test("is the page's main part when it has one, without the menus around it", () => {
+        const html = `<body><div>Home About</div><main><p>The article.</p></main>
+            <div>Follow us</div></body>`;
+        expect(pageText(html)).toBe("The article.");
+    });
+
+    test("with no main part, is the article, if there's just one", () => {
+        const article = "<article><p>The article.</p></article>";
+        expect(pageText(`<body><div>Home</div>${article}</body>`)).toBe("The article.");
+        expect(pageText(`<body><div>Home</div>${article}${article}</body>`)).toContain("Home");
+    });
+
+    test("leaves out menus and the page's footer wherever they are", () => {
+        const html = `<body><nav>Home About</nav><p>The article.</p><footer>Follow us</footer></body>`;
+        expect(pageText(html)).toBe("The article.");
+    });
+
+    test("a page with its text only in those parts still has its text", () => {
+        expect(pageText("<body><main></main><nav>Home</nav><p>Hello</p></body>")).toBe("Hello");
+        expect(pageText("<body><nav>Home</nav></body>")).toBe("Home");
+    });
+
     test("no body, or nothing but whitespace: no text", () => {
         expect(pageText("")).toBeNull();
         expect(pageText("<body>  <script>x()</script>  </body>")).toBeNull();
