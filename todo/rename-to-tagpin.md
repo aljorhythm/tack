@@ -69,7 +69,10 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
         and clones. In a checkout: `git remote set-url origin git@github.com:aljorhythm/tagpin.git`.
     -   The Doppler project `tack`, and the CI service token that reads it.
     -   **Done (2027-01-02): the Railway project's and service's names.** `main.yml` names the
-        service by its id. The `tack-production.up.railway.app` address stays.
+        service by its id.
+    -   **The old address, `tack-production.up.railway.app`,** isn't needed any more (the owner,
+        2027-01-02), and sign-in no longer answers there. Left: delete it in Railway, then its
+        redirect url and authorised domain at Google.
     -   **Done (2027-01-02): the Google OAuth client's name.**
 7.  **Outside this repo, as PRs there:**
     -   Playbook: `prefix: "tagpin"` for this app in `conform.config.ts`, in the PR that moves its
@@ -84,5 +87,5 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
         redirects.
 8.  **The Chrome extension,** its own item, is listed under the new name from the start.
 
-**Done when** people see tagpin everywhere, it answers at its domain, the old address still gets
-them there, and the developer tools and accounts carry the new name.
+**Done when** people see tagpin everywhere, it answers at its domain, and the developer tools and
+accounts carry the new name.
