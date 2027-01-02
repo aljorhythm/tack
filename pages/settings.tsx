@@ -1,5 +1,6 @@
 import type { GetServerSidePropsResult } from "next";
 import type { ChangeEvent, ReactNode } from "react";
+import Head from "next/head";
 import Link from "next/link";
 import { FaBook, FaDownload, FaLock, FaTags, FaUpload } from "react-icons/fa";
 import { isAdmin } from "../lib/app/admin";
@@ -45,6 +46,9 @@ export default function Settings({ username, keys, admin }: Props) {
 
     return (
         <div className="mx-auto w-full min-w-0 max-w-3xl px-4">
+            <Head>
+                <title>Settings · tagpin</title>
+            </Head>
             <header className="border-b border-zinc-200 pb-3">
                 <h1 className="text-lg font-semibold text-zinc-900">Settings</h1>
                 <p className="truncate text-xs text-zinc-500">@{username}</p>

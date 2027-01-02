@@ -1,3 +1,4 @@
+import Head from "next/head";
 import Link from "next/link";
 import { FaChartBar } from "react-icons/fa";
 import { adminPage } from "../../lib/app/admin";
@@ -10,6 +11,9 @@ import { getTackServerSideProps } from "../../lib/web/request";
 export default function Admin() {
     return (
         <div className="mx-auto w-full min-w-0 max-w-3xl px-4">
+            <Head>
+                <title>Admin · tagpin</title>
+            </Head>
             <header className="border-b border-zinc-200 pb-3">
                 <h1 className="text-lg font-semibold text-zinc-900">Admin</h1>
                 <p className="text-xs text-zinc-500">Only you can open these pages</p>

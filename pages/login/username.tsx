@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from "next";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -31,6 +32,9 @@ export default function ChooseUsername() {
             onSubmit={(event) => void choose(event)}
             className="mx-auto w-full max-w-sm px-4 py-10"
         >
+            <Head>
+                <title>Choose your username · tagpin</title>
+            </Head>
             <h1 className="text-lg font-semibold text-zinc-900">Choose your username</h1>
             <p className="mt-2 text-sm text-zinc-500">
                 Letters and numbers. It&apos;s in your profile&apos;s address, which anyone can

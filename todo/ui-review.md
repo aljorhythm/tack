@@ -11,9 +11,6 @@ easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
 ## 1. Missing for everyone, quick to add
 
--   **Page titles:** home, profiles, tags and settings have none, so tabs, history and shared links
-    show an address.
--   **`lang="en"`** on the page (no `pages/_document.tsx`).
 -   **404 and 500 pages** are the framework's own: white, another font, no way back.
 -   **Contrast:** the sidebar's tag counts (`zinc-400`) are too faint.
 -   **Keyboard:** the docs' code blocks scroll sideways but can't be reached with Tab.
@@ -34,5 +31,5 @@ easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
 ## How to do it
 
-One PR for 1; 2 after the owner has picked. The header that shows "Login" for a moment is its own
-item: [header-flashes-logged-out](header-flashes-logged-out.md).
+Small PRs for 1, one behaviour each; 2 after the owner has picked. The header that shows "Login" for
+a moment is its own item: [header-flashes-logged-out](header-flashes-logged-out.md).

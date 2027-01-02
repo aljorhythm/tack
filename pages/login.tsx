@@ -1,4 +1,5 @@
 import type { GetServerSideProps, NextPage } from "next";
+import Head from "next/head";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import GoogleButton from "../components/google-button";
@@ -19,6 +20,9 @@ const Login: NextPage<Props> = ({ google, googleFailed }) => {
 
     return (
         <div className="mx-auto w-full max-w-sm px-4">
+            <Head>
+                <title>Log in · tagpin</title>
+            </Head>
             {!isLoggedIn ? (
                 <>
                     {googleFailed && (

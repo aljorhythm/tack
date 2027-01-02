@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const Privacy: NextPage = () => (
     <div className="mx-auto w-full max-w-3xl space-y-8 px-4 text-sm leading-relaxed text-zinc-700">
         <Head>
-            <title>tagpin privacy policy</title>
+            <title>Privacy policy · tagpin</title>
         </Head>
         <header className="space-y-1">
             <h1 className="text-xl font-semibold text-zinc-900">Privacy policy</h1>

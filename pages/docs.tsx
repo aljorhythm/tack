@@ -33,7 +33,7 @@ const link = "block rounded px-2 py-1 text-zinc-700 hover:bg-zinc-100";
 const Docs: NextPage<Props> = ({ endpoints, scopes }) => (
     <div className="docs mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-10 gap-y-6 px-4 md:grid-cols-[240px_minmax(0,1fr)]">
         <Head>
-            <title>tagpin docs</title>
+            <title>Docs · tagpin</title>
             <meta
                 name="description"
                 content="How to use tagpin: pinning a link, searching by tags and words, your data, API keys, connecting an agent (MCP), and the API reference with curl examples."

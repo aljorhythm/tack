@@ -1,5 +1,6 @@
 import type { NextPage } from "next";
 import { useState } from "react";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import TacksList, { withDeleted } from "../../components/tacks-list";
 import NoTacks from "../../components/no-tacks";
@@ -68,8 +69,12 @@ const Profile: NextPage<Props> = ({
         );
     }
 
+    const asked = parsedQuery ? `${tagQueryText(parsedQuery)} · ` : "";
     return (
         <div className="profile mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-x-8 gap-y-3 px-4 md:grid-cols-[240px_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
+            <Head>
+                <title>{`${asked}@${user.username} · tagpin`}</title>
+            </Head>
             <header className="flex min-w-0 items-center justify-between gap-3 border-b border-zinc-200 pb-3 md:col-start-2 md:row-start-1">
                 <div className="min-w-0">
                     <h1 className="truncate text-lg font-semibold text-zinc-900">

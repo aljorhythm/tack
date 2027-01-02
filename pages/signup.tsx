@@ -1,4 +1,5 @@
 import type { GetServerSideProps, NextPage } from "next";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import GoogleButton from "../components/google-button";
@@ -36,6 +37,9 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
     if (!withPassword) {
         return (
             <div className="mx-auto w-full max-w-sm px-4">
+                <Head>
+                    <title>Sign up · tagpin</title>
+                </Head>
                 <p className="mb-6 text-sm text-zinc-700">Sign up with your Google account.</p>
                 <GoogleButton alone />
             </div>
@@ -44,6 +48,9 @@ const Signup: NextPage<Props> = ({ google, withPassword }) => {
 
     return (
         <div className="mx-auto w-full max-w-sm px-4">
+            <Head>
+                <title>Sign up · tagpin</title>
+            </Head>
             {google && <GoogleButton />}
             <div>
                 <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900">

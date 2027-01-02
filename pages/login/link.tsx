@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from "next";
+import Head from "next/head";
 import Link from "next/link";
 import { loginLinkUsername } from "../../lib/app/login-link";
 import { getFirstParamValue } from "../../lib/web/params";
@@ -11,6 +12,9 @@ type Props = { code: string; username: string | null };
 export default function LoginLink({ code, username }: Props) {
     return (
         <div className="mx-auto w-full max-w-sm px-4 py-10 text-center">
+            <Head>
+                <title>Log in on this device · tagpin</title>
+            </Head>
             {username === null ? (
                 <>
                     <h1 className="text-lg font-semibold text-zinc-900">
