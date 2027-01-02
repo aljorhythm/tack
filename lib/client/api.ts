@@ -10,7 +10,7 @@ import type { CreateTackFrom } from "../tacks/tack";
 import { CHANGED, CREATE_RESPONSE, TAG_RENAME_RESPONSE } from "../app/types";
 import type { CreateResponse, TagRenameResponse, UserEditTagResponse } from "../app/types";
 import { ERROR } from "../shared/error-message";
-import { LOGIN_LINK } from "../web/login-link";
+import { LOGIN_LINK, TELEGRAM_LINK } from "../web/login-link";
 import { NEW_API_KEY } from "../identity/api-key";
 import type { NewApiKey, Scope } from "../identity/api-key";
 import type { LoginLinkResponse } from "../web/login-link";
@@ -44,6 +44,20 @@ const api = {
             return null;
         }
         return LOGIN_LINK.parse(await response.json());
+    },
+    // the link that opens tagpin's Telegram bot, and connects that Telegram to me
+    async telegramLink(): Promise<string> {
+        const response = await fetch("/api/telegram", { method: "POST" });
+        if (!response.ok) {
+            throw await refusal(response, "could not connect Telegram");
+        }
+        return TELEGRAM_LINK.parse(await response.json()).url;
+    },
+    async disconnectTelegram(): Promise<void> {
+        const response = await fetch("/api/telegram", { method: "DELETE" });
+        if (!response.ok) {
+            throw await refusal(response, "could not disconnect Telegram");
+        }
     },
     // makes a key with these scopes: the answer carries the key, this once
     async createApiKey(name: string, scopes: Scope[]): Promise<NewApiKey> {
