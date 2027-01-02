@@ -9,8 +9,7 @@ Saving a link now means copying its url into tack. An extension saves the tab yo
 in one click: the main way people save links in tools like this. The owner asked for one
 (2027-01-02).
 
-**It's built on what's there:** `POST /api/tack` saves a link, the popular tags endpoint suggests
-tags ([api.ts](../lib/docs/api.ts)).
+**It's built on what's there:** `POST /api/tack` saves a link ([api.ts](../lib/docs/api.ts)).
 
 **Slices, a PR each:**
 
@@ -18,7 +17,8 @@ tags ([api.ts](../lib/docs/api.ts)).
     `e2e-tests/extension.spec.ts`. It pins as whoever is logged in to tagpin in that browser
     ([product.md](../product.md)). It saves to `tagpin.app`. Left: trying it in the owner's Chrome
     (below).
-2.  **Suggest tags** from the person's popular tags as they type, the same as the app's tags box.
+2.  **Done (2027-01-02): type tags as on the site,** in the same field. Suggesting tags isn't wanted
+    in the extension alone.
 3.  **List it in the Chrome Web Store.** The owner's to approve: a developer account (a one-time
     fee), a privacy policy page, screenshots, and a review that takes days. List it as tagpin
     ([product.md](../product.md)): a listing's name is awkward to change once people have installed
@@ -29,8 +29,8 @@ and `local`, with a run sheet, taken by a session on the owner's laptop. A remot
 in Playwright's Chromium, but not press the toolbar's button in the owner's Chrome, so it writes the
 code and the tests, and hands over:
 
--   **Trying each slice in Chrome:** load the unpacked `extension/` folder, pin a page, and see it
-    in tagpin. A screenshot of each in the PR's description.
+-   **Trying each slice in Chrome:** run `tagpin-extension` and load the `dist/extension` folder,
+    pin a page, and see it in tagpin. A screenshot of each in the PR's description.
 -   **The Web Store:** the developer account, the listing and its screenshots, and sending it for
     review. Each is the owner's to approve.
 

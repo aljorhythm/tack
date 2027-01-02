@@ -34,6 +34,7 @@ const config = [
     {
         ignores: [
             ".next/",
+            "dist/",
             "node_modules/",
             ".claude/",
             "test-results/",
