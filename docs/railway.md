@@ -37,11 +37,11 @@ Leave **PR environments** off. If one is ever made it uses the database `tack-pr
 (`lib/shared/hosted-as.ts`).
 
 **Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and,
-if there's an admin, `ADMIN_EMAIL`. **Never edit them in Railway.** Doppler `tagpin/prd` holds them,
-and `main.yml`'s `deploy` job copies them to Railway before each deploy, setting only what differs.
-To redeploy, or after changing one in Doppler, run `main.yml` by hand
-(`gh workflow run main.yml --repo aljorhythm/tagpin`): it deploys `main` without running the tests,
-so check that `main`'s last run is green first.
+if there's an admin, `ADMIN_EMAIL`, and for the Telegram bot, `TELEGRAM_BOT_TOKEN`. **Never edit
+them in Railway.** Doppler `tagpin/prd` holds them, and `main.yml`'s `deploy` job copies them to
+Railway before each deploy, setting only what differs. To redeploy, or after changing one in
+Doppler, run `main.yml` by hand (`gh workflow run main.yml --repo aljorhythm/tagpin`): it deploys
+`main` without running the tests, so check that `main`'s last run is green first.
 
 -   `AUTH_TOKEN_SECRET` signs login cookies and the 15-minute tokens scripts get from API keys
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
@@ -52,6 +52,11 @@ so check that `main`'s last run is green first.
     for the value, so it isn't in your shell's history:
     `tagpin-doppler prd secrets set ADMIN_EMAIL --silent`. Taking it out of Doppler leaves Railway's
     copy: to have no admin, delete it in Railway too.
+-   `TELEGRAM_BOT_TOKEN` is `@tagpin_bot`'s, from [BotFather](https://t.me/BotFather); settings show
+    "Connect Telegram" only with it. After each deploy `main.yml` tells Telegram where to post the
+    bot's messages (`scripts/telegram-webhook.mts`). For a new one (BotFather's `/revoke`):
+    `tagpin-doppler prd secrets set TELEGRAM_BOT_TOKEN --silent`, then run `main.yml` by hand. To
+    switch the bot off, delete it in Doppler and in Railway.
 -   `MONGODB_URI` uses a database user of its own, made in Atlas for Railway on 2026-12-30.
 
 **The token:** `RAILWAY_TOKEN` in Doppler `tagpin/prd` is a **project token** for tack's

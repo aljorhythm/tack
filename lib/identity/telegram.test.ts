@@ -1,18 +1,8 @@
 /** @jest-environment node */
-import { isFromTelegram, messageOf, startUrl, webhookSecret } from "./telegram";
+import { isFromTelegram, messageOf, startUrl } from "./telegram";
+import { webhookSecret } from "./telegram-webhook";
 
 const on = { TELEGRAM_BOT_TOKEN: "1:x" };
-
-describe("webhookSecret()", () => {
-    it("is made from the bot's token, in the characters Telegram allows", () => {
-        expect(webhookSecret(on)).toMatch(/^[0-9a-f]{64}$/);
-        expect(webhookSecret({ TELEGRAM_BOT_TOKEN: "2:y" })).not.toBe(webhookSecret(on));
-    });
-
-    it("is none without a token: the bot is off", () => {
-        expect(webhookSecret({})).toBeNull();
-    });
-});
 
 describe("isFromTelegram()", () => {
     it("knows a request by the secret, and nothing else", () => {
