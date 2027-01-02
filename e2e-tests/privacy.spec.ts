@@ -23,3 +23,12 @@ test("it says what connecting Telegram gives tagpin, and Telegram", async ({ pag
     );
     await expect(page.getByText("Telegram can read what you send a bot")).toBeVisible();
 });
+
+test("it says what the Chrome extension reads and sends, as the Chrome Web Store asks", async ({
+    page,
+}) => {
+    await page.goto("/privacy");
+    await expect(page.getByRole("heading", { name: "The Chrome extension" })).toBeVisible();
+    await expect(page.getByText("The address isn't sent until you press")).toBeVisible();
+    await expect(page.getByText("including the Limited Use requirements")).toBeVisible();
+});

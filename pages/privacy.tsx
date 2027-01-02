@@ -56,6 +56,27 @@ const Privacy: NextPage = () => (
                 </li>
             </ul>
         </Section>
+        <Section title="The Chrome extension">
+            <p>
+                When you press its button, it reads the address and title of the tab you&apos;re on,
+                and asks tagpin whether you&apos;re logged in. The address isn&apos;t sent until you
+                press &ldquo;Pin this page&rdquo;: then tagpin gets it with the tags you typed, and
+                keeps them as a pin. The title is only shown to you. It doesn&apos;t read
+                what&apos;s on the page, your other tabs or your history, and it stores nothing in
+                your browser.
+            </p>
+            <p>
+                tagpin&apos;s use of what it gets from the extension follows the{" "}
+                <a
+                    href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq"
+                    className="text-orange-800 underline"
+                >
+                    Chrome Web Store User Data Policy
+                </a>
+                , including the Limited Use requirements: it&apos;s used to keep your pins, and
+                never for advertising.
+            </p>
+        </Section>
         <Section title="Who else handles it">
             <p>
                 tagpin runs on Railway and keeps its data in MongoDB Atlas. They handle it to run
