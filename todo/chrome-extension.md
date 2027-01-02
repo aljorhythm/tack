@@ -16,8 +16,8 @@ tags ([api.ts](../lib/docs/api.ts)).
 
 1.  **Done (2027-01-02): save the current tab.** In `extension/`, tested in a real Chromium by
     `e2e-tests/extension.spec.ts`. It pins as whoever is logged in to tagpin in that browser
-    ([product.md](../product.md)). It saves to `tagpin.app`. Left: trying it in the owner's Chrome
-    (below).
+    ([product.md](../product.md)). It saves to `tagpin.app`. The owner has tried it in their own
+    Chrome.
 2.  **Suggest tags** from the person's popular tags as they type, the same as the app's tags box.
 3.  **List it in the Chrome Web Store.** The owner's to approve: a developer account (a one-time
     fee), a privacy policy page, screenshots, and a review that takes days. List it as tagpin
