@@ -11,7 +11,12 @@ type DbTelegramAccount = {
     userId: string;
     name: string;
     connected_at: Date;
+    // the link they sent last, for tags sent right after it
+    last_url?: string;
+    last_url_at?: Date;
 };
+
+const TAGS_FOLLOW_WITHIN_MS = 10 * 60 * 1000;
 
 const DUPLICATE_KEY = 11000;
 
@@ -85,6 +90,25 @@ export async function connectTelegram(
 export async function findTelegramUser(telegramId: number): Promise<string | null> {
     const { accounts } = await collections();
     return (await accounts.findOne({ telegram_id: telegramId }))?.userId ?? null;
+}
+
+export async function rememberTelegramUrl(telegramId: number, url: string): Promise<void> {
+    const { accounts } = await collections();
+    await accounts.updateOne(
+        { telegram_id: telegramId },
+        { $set: { last_url: url, last_url_at: new Date() } },
+    );
+}
+
+// The link a Telegram sent last; null when that's too long ago for tags to be about it.
+export async function lastTelegramUrl(telegramId: number): Promise<string | null> {
+    const { accounts } = await collections();
+    const since = new Date(Date.now() - TAGS_FOLLOW_WITHIN_MS);
+    const found = await accounts.findOne({
+        telegram_id: telegramId,
+        last_url_at: { $gte: since },
+    });
+    return found?.last_url ?? null;
 }
 
 // What an account's Telegram is called; null when none is connected.

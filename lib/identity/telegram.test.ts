@@ -45,17 +45,55 @@ describe("messageOf()", () => {
     });
 
     it("reads who sent it, and the code that Start sends", () => {
-        expect(messageOf(message({ text: "/start a-b_c" }))).toEqual({
+        expect(messageOf(message({ text: "/start a-b_c" }))).toMatchObject({
             from: { id: 7, name: "@ana_t" },
             code: "a-b_c",
         });
-        expect(messageOf(message({}))).toEqual({ from: { id: 7, name: "@ana_t" }, code: null });
+        expect(messageOf(message({}))).toMatchObject({
+            from: { id: 7, name: "@ana_t" },
+            code: null,
+        });
         expect(messageOf(message({ text: "hello /start x" }))?.code).toBeNull();
     });
 
     it("names someone without a Telegram username by their first name", () => {
         const from = { id: 7, first_name: "Ana" };
         expect(messageOf(message({ from }))?.from.name).toBe("Ana");
+    });
+
+    // as an iPhone's share sheet sent them, 2027-01-02: the page, then the comment by itself
+    it("reads a shared page's url, and a comment as words", () => {
+        const url = "https://example.invalid/a?b=1";
+        const shared = { text: url, entities: [{ type: "url", offset: 0, length: url.length }] };
+        expect(messageOf(message(shared))).toMatchObject({ url, words: "" });
+        expect(messageOf(message({ text: "Test tags" }))).toMatchObject({
+            url: null,
+            words: "Test tags",
+        });
+    });
+
+    it("reads a url and the words around it, and a url behind other words", () => {
+        const text = "👋 example.invalid/a later";
+        const entities = [{ type: "url", offset: 3, length: 17 }];
+        expect(messageOf(message({ text, entities }))).toMatchObject({
+            url: "example.invalid/a",
+            words: "👋 later",
+        });
+        const link = { type: "text_link", offset: 0, length: 4, url: "https://example.invalid/b" };
+        expect(messageOf(message({ text: "this later", entities: [link] }))).toMatchObject({
+            url: "https://example.invalid/b",
+            words: "later",
+        });
+    });
+
+    it("takes only the url from a forwarded message: its words aren't yours", () => {
+        const text = "read https://example.invalid/a today";
+        const entities = [{ type: "url", offset: 5, length: 25 }];
+        const forwarded = { text, entities, forward_origin: { type: "channel" } };
+        expect(messageOf(message(forwarded))).toMatchObject({
+            url: "https://example.invalid/a",
+            words: "",
+        });
     });
 
     it("takes a message without text, like a photo", () => {

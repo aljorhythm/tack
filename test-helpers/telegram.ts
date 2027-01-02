@@ -26,6 +26,12 @@ export const sendToBot = (
                 chat: { id: from, type: chat },
                 from: { id: from, is_bot: false, first_name: "Ana", username: "ana_t" },
                 text,
+                // Telegram marks the links in a text
+                entities: [...text.matchAll(/https?:\/\/\S+/g)].map((found) => ({
+                    type: "url",
+                    offset: found.index,
+                    length: found[0].length,
+                })),
             },
         },
     });

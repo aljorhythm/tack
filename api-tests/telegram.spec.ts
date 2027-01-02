@@ -1,9 +1,12 @@
 import type { APIRequestContext } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import * as z from "zod";
+import { TACK_JSON } from "../lib/tacks/tack";
 import { TELEGRAM_LINK } from "../lib/web/login-link";
 import { signUp } from "../test-helpers/api-user";
 import { jsonOf } from "../test-helpers/json";
 import { present } from "../test-helpers/present";
+import sites from "../test-helpers/test-sites";
 import { botAnswer, newTelegramId, sendToBot } from "../test-helpers/telegram";
 
 // "Connect Telegram", in settings: a link that opens the bot, whose Start sends a code back to us.
@@ -44,6 +47,28 @@ test("a code works once, and a Telegram stays with its account until disconnecte
     const gone = await request.delete("/api/telegram", { headers: { token: ana.token } });
     expect(gone.status()).toBe(204);
     expect(await botAnswer(request, phone, "/start")).toContain("press Connect Telegram");
+});
+
+test("share a page to the bot, with a comment: it's pinned with the comment as tags", async ({
+    request,
+}) => {
+    const { token } = await signUp(request);
+    const phone = newTelegramId();
+    const site = sites[0];
+    // not connected: nothing to save it to
+    expect(await botAnswer(request, phone, site.url)).toContain("press Connect Telegram");
+
+    await botAnswer(request, phone, await startMessage(request, token));
+    expect(await botAnswer(request, phone, "hello")).toContain("Send a link");
+    // an iPhone sends the page, then the comment by itself
+    expect(await botAnswer(request, phone, site.url)).toContain("Pinned");
+    expect(await botAnswer(request, phone, "Test tags")).toBe("Tagged test tags.");
+
+    const response = await request.get("/api/tack/tacks", { headers: { token } });
+    const tacks = await jsonOf(response, z.array(TACK_JSON));
+    expect(tacks.map(({ url, title, tags }) => ({ url, title, tags }))).toEqual([
+        { url: site.url, title: site.title, tags: ["test", "tags"] },
+    ]);
 });
 
 test("a telegram code can't log anyone in", async ({ request, playwright, baseURL }) => {

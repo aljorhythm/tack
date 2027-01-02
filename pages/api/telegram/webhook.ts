@@ -4,6 +4,7 @@ import { logError } from "../../../log";
 import { answerTelegram } from "../../../lib/app/telegram";
 import { isFromTelegram, messageOf } from "../../../lib/identity/telegram";
 import { refusal } from "../../../lib/shared/error-message";
+import { ownOrigin } from "../../../lib/web/own-origin";
 import { noSuchEndpoint } from "../../../lib/web/request";
 
 // What people send the bot, posted by Telegram. The answer is the bot's reply, so tagpin never
@@ -28,7 +29,7 @@ const handler = nc<NextApiRequest, NextApiResponse>({
         method: "sendMessage",
         // your own chat with the bot has your id
         chat_id: message.from.id,
-        text: await answerTelegram(message),
+        text: await answerTelegram(message, ownOrigin(req.headers)),
         link_preview_options: { is_disabled: true },
     });
 });
