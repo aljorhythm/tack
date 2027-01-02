@@ -1,4 +1,5 @@
 import { parse } from "node-html-parser";
+import type { HTMLElement } from "node-html-parser";
 import axios from "axios";
 import net from "node:net";
 import { log } from "../../log";
@@ -85,23 +86,36 @@ export async function getTitle(url: string, options: FetchOptions = {}): Promise
     return html === null ? null : pageTitle(html);
 }
 
-// A page's readable text: the body's text without scripts, styles and other non-text elements,
-// lines trimmed and runs of blank lines squeezed to one. null when there's none.
-export function pageText(html: string): string | null {
-    const body = parse(html).querySelector("body");
-    if (!body) {
-        return null;
-    }
-    body.querySelectorAll("script, style, noscript, template").forEach((element) =>
-        element.remove(),
-    );
-    const text = body.innerText
+// Where a page keeps what it's about: its main part, or its one article (several are a list of them).
+function mainPart(body: HTMLElement): HTMLElement {
+    const main = body.querySelector("main, [role=main]");
+    const articles = body.querySelectorAll("article");
+    return main ?? (articles.length === 1 ? articles[0] : undefined) ?? body;
+}
+
+// An element's text, lines trimmed and runs of blank lines squeezed to one.
+function textOf(element: HTMLElement): string {
+    return element.innerText
         .split("\n")
         .map((line) => line.trim())
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
-    return text || null;
+}
+
+// A page's readable text: its main part's, without menus and footers, scripts and styles. When that
+// leaves nothing, everything the page says. null when there's none.
+export function pageText(html: string): string | null {
+    const body = parse(html).querySelector("body");
+    if (!body) {
+        return null;
+    }
+    const without = (selector: string) =>
+        body.querySelectorAll(selector).forEach((element) => element.remove());
+    without("script, style, noscript, template");
+    const everything = textOf(body);
+    without("nav, footer");
+    return textOf(mainPart(body)) || textOf(body) || everything || null;
 }
 
 export async function getText(url: string, options: FetchOptions = {}): Promise<string | null> {
