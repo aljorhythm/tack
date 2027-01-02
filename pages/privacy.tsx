@@ -49,6 +49,11 @@ const Privacy: NextPage = () => (
                     when it was made and last used. The key itself only as a hash. Revoking or
                     disconnecting it removes them.
                 </li>
+                <li>
+                    If you connect Telegram: your Telegram account&apos;s id and name, when you
+                    connected it, and the last link you sent the bot. Disconnecting it in settings
+                    removes them.
+                </li>
             </ul>
         </Section>
         <Section title="Who else handles it">
@@ -60,6 +65,11 @@ const Privacy: NextPage = () => (
             <p>
                 An app you connect, like Claude, gets your pins when it asks for them, until you
                 disconnect it in settings. What it does with them is up to its own policy.
+            </p>
+            <p>
+                If you connect Telegram, what you send tagpin&apos;s bot goes through Telegram.
+                Telegram can read what you send a bot. tagpin keeps the links you send and their
+                tags, as pins, and nothing else you write.
             </p>
             <p>
                 When you pin a link, tagpin&apos;s server opens that page to read its title. The
