@@ -36,6 +36,28 @@ test.describe("profile", () => {
         await screenshot(page, testInfo, "profile");
     });
 
+    test("a search that finds nothing says so, and one click shows every tack again", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}?query=nothing-has-this-tag`);
+        await expect(page.getByText("No tacks match this search.")).toBeVisible();
+        await page.getByRole("link", { name: /^Show (all|the) \d+ tacks?$/ }).click();
+        await page.waitForURL(`/profile/${username}`);
+        await expect(page.locator(".tack").first()).toBeVisible();
+    });
+
+    test("a new account's profile says how to save a first link", async ({ browser }) => {
+        const newcomer = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const page = await newcomer.context.newPage();
+        await page.goto(`/profile/${newcomer.username}`);
+        await expect(page.getByText("No tacks yet")).toBeVisible();
+
+        const visitor = await (await browser.newContext()).newPage();
+        await visitor.goto(`/profile/${newcomer.username}`);
+        await expect(
+            visitor.getByText(`@${newcomer.username} hasn't tacked a link yet.`),
+        ).toBeVisible();
+    });
+
     test("only the owner gets edit and delete on their tacks", async ({ browser }) => {
         await createTack(context.request, { inputString: `${invalidUrl()} #owner-only` });
         const rowMenus = (page: Page) =>
