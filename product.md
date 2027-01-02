@@ -10,6 +10,16 @@ and keep your data: everything can be downloaded and imported again.
 
 Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
 
+### A deleted tack can be put back (2027-01-02)
+
+Delete works at once. The tack's row stays as "Deleted …" with an **Undo**, until the page is left
+or reloaded. Undo puts it back with its title, tags and date, as a new tack (its id changes).
+
+-   **Why:** on a phone the bin is next to edit, and one tap lost the tack.
+-   **Rejected:** asking first (one more tap every time, for a slip that's rare); an undo that runs
+    out after a few seconds (a race for anyone slow, or using a screen reader); keeping deleted
+    tacks on the server (a bin to look after, and deleted should mean deleted).
+
 ### An admin page shows how many people use tack (2027-01-01)
 
 `/admin` is for one account, the owner's, and `/admin/analytics` counts: all accounts, new ones and

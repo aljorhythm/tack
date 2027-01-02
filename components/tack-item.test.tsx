@@ -152,22 +152,68 @@ describe("tack item", () => {
         expect(signedIn.getByRole("button", { name: "Read text" })).toBeVisible();
     });
 
-    test("delete removes the tack from the list and deletes it", async () => {
+    test("delete deletes the tack and leaves an undo in its place, which puts it back as it was", async () => {
         jest.spyOn(api, "deleteMyTack").mockResolvedValue(true);
+        jest.spyOn(api, "importTacks").mockResolvedValue({ imported: 1, skipped: 0 });
         const tack: Tack = {
             url: "https://example.com/gone",
             userId: "",
             id: "t9",
             tags: ["x"],
-            created_at: new Date(),
+            created_at: new Date("2026-11-28T09:15:00.000Z"),
             title: "Going",
         };
-        const rendered = render(<TackItem tack={tack} canEdit />);
+        const onDelete = jest.fn();
+        const onRestore = jest.fn();
+        const rendered = render(
+            <TackItem tack={tack} canEdit onDelete={onDelete} onRestore={onRestore} />,
+        );
         await act(async () => {
             fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
         });
-        expect(rendered.queryByText("Going")).toBeNull();
         expect(api.deleteMyTack).toHaveBeenCalledWith("t9");
+        expect(onDelete).toHaveBeenCalledWith(tack);
+        expect(rendered.getByText("Deleted Going")).toBeVisible();
+        expect(rendered.queryByRole("link")).toBeNull();
+        const undo = rendered.getByRole("button", { name: "Undo deleting Going" });
+        // the bin that was pressed is gone: the keyboard goes on from here
+        expect(undo).toHaveFocus();
+
+        await act(async () => {
+            fireEvent.click(undo);
+        });
+        expect(api.importTacks).toHaveBeenCalledWith({
+            version: 1,
+            tacks: [
+                {
+                    url: "https://example.com/gone",
+                    tags: ["x"],
+                    title: "Going",
+                    created_at: "2026-11-28T09:15:00.000Z",
+                },
+            ],
+        });
+        expect(onRestore).toHaveBeenCalledWith(tack);
+        expect(undo).toBeDisabled();
+    });
+
+    test("there is nothing to undo until it's deleted; a tack with no title goes by its url", async () => {
+        let deleted: (done: boolean) => void = () => {};
+        jest.spyOn(api, "deleteMyTack").mockReturnValue(new Promise((r) => (deleted = r)));
+        const tack: Tack = {
+            url: "https://example.com/gone?utm=1",
+            userId: "",
+            id: "t9",
+            tags: [],
+            created_at: new Date(),
+            title: null,
+        };
+        const rendered = render(<TackItem tack={tack} canEdit />);
+        fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
+        expect(rendered.getByText("Deleting https://example.com/gone")).toBeVisible();
+        expect(rendered.queryByRole("button")).toBeNull();
+        await act(async () => deleted(true));
+        expect(rendered.getByText("Deleted https://example.com/gone")).toBeVisible();
     });
 
     describe("when the server refuses", () => {
@@ -197,6 +243,22 @@ describe("tack item", () => {
             expect(rendered.getByRole("status")).toHaveTextContent(
                 "Couldn't delete it: not logged in",
             );
+        });
+
+        test("an undo that fails says why, and can be tried again", async () => {
+            jest.spyOn(api, "deleteMyTack").mockResolvedValue(true);
+            jest.spyOn(api, "importTacks").mockRejectedValue(new Error("not logged in"));
+            const rendered = renderTack();
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: "Delete" }));
+            });
+            await act(async () => {
+                fireEvent.click(rendered.getByRole("button", { name: /^Undo/ }));
+            });
+            expect(rendered.getByRole("status")).toHaveTextContent(
+                "Couldn't undo it: not logged in",
+            );
+            expect(rendered.getByRole("button", { name: /^Undo/ })).toBeEnabled();
         });
 
         test("tags that aren't saved stay in the field, a half-typed one too, and it says why", async () => {

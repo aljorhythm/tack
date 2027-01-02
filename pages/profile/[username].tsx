@@ -1,6 +1,7 @@
 import type { NextPage } from "next";
+import { useState } from "react";
 import { useRouter } from "next/router";
-import TacksList from "../../components/tacks-list";
+import TacksList, { withDeleted } from "../../components/tacks-list";
 import Link from "next/link";
 import TagSidebar, { hasSearch } from "../../components/tag-sidebar";
 import { countTags } from "../../lib/tacks/tags";
@@ -40,6 +41,11 @@ const Profile: NextPage<Props> = ({
     isSignedIn,
 }: Props) => {
     const router = useRouter();
+    // deleted here, and not put back
+    const [deleted, setDeleted] = useState<Tack[]>([]);
+    const kept = tacks.filter(({ id }) => !deleted.some((tack) => tack.id === id));
+    // the server's count, less those deleted since it counted
+    const left = total - (tacks.length - kept.length);
     function tagOnClick(tag: string) {
         void router.push({
             pathname: `/profile/${user.username}`,
@@ -70,11 +76,11 @@ const Profile: NextPage<Props> = ({
                     </h1>
                     <p className="profile-summary text-xs text-zinc-500">
                         {query === null ? (
-                            `${total} ${total === 1 ? "tack" : "tacks"}`
+                            `${left} ${left === 1 ? "tack" : "tacks"}`
                         ) : (
                             <>
                                 <span className="mr-2">
-                                    showing {tacks.length} of {total}
+                                    showing {kept.length} of {left}
                                 </span>
                                 {search && !isEmptySearch(search) ? (
                                     <SearchSummary search={search} onRemove={removeFromSearch} />
@@ -97,7 +103,7 @@ const Profile: NextPage<Props> = ({
                 </div>
 
                 <CopyButton
-                    text={tacks.map(({ title, url }) => `${title}\n${url}`).join("\n\n")}
+                    text={kept.map(({ title, url }) => `${title}\n${url}`).join("\n\n")}
                     name="Copy list of titles and urls"
                     label="Copy list"
                 />
@@ -111,9 +117,14 @@ const Profile: NextPage<Props> = ({
             <div className="min-w-0 md:col-start-2">
                 <TacksList
                     tagOnClick={tagOnClick}
-                    tacks={tacks}
+                    tacks={withDeleted(tacks, deleted)}
                     canEdit={isOwner}
                     canReadText={isSignedIn}
+                    onDelete={(tack) => setDeleted((others) => [...others, tack])}
+                    onRestore={({ id }) => {
+                        setDeleted((others) => others.filter((tack) => tack.id !== id));
+                        void router.replace(router.asPath, undefined, { scroll: false });
+                    }}
                 />
             </div>
         </div>

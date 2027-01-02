@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { useEffect, useRef, useState } from "react";
 import type { Tack } from "../lib/tacks/tack";
+import { ARCHIVE_VERSION } from "../lib/tacks/archive";
 import api from "../lib/client/api";
 import PillTagsInput, { withPending } from "./pill-tags-input";
 import { typedIn } from "./typed-in";
@@ -190,11 +191,48 @@ function DeleteIcon() {
     );
 }
 
+// null: not deleted
+type Deletion = "deleting" | "deleted" | "restoring" | null;
+
+// What's left of a deleted tack: the way back. It has no time limit; it goes with the page.
+function DeletedRow({
+    name,
+    deletion,
+    onUndo,
+}: {
+    name: string;
+    deletion: Deletion;
+    onUndo: () => void;
+}) {
+    return (
+        <div className="flex min-h-14 items-center justify-between gap-3 border-b border-zinc-100 py-2.5 text-sm text-zinc-500">
+            <p className="min-w-0 truncate">
+                {deletion === "deleting" ? "Deleting" : "Deleted"} {name}
+            </p>
+            {deletion === "deleting" ? null : (
+                <button
+                    type="button"
+                    // the bin that was pressed is gone: the keyboard goes on from here
+                    autoFocus
+                    aria-label={`Undo deleting ${name}`}
+                    disabled={deletion === "restoring"}
+                    onClick={onUndo}
+                    className="h-8 shrink-0 rounded-md border border-zinc-200 bg-white px-3 text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-50"
+                >
+                    Undo
+                </button>
+            )}
+        </div>
+    );
+}
+
 export default function TackItem({
     tack: tackArg,
     tagOnClick,
     canEdit = false,
     canReadText = false,
+    onDelete,
+    onRestore,
 }: {
     tack: Tack;
     tagOnClick?: ((tag: string) => void) | undefined;
@@ -202,13 +240,17 @@ export default function TackItem({
     canEdit?: boolean;
     // someone is signed in: reading a tack's text needs a login (/api/tack/[id]/text)
     canReadText?: boolean;
+    // it's deleted: its row stays, with an undo, until the page has its tacks again
+    onDelete?: ((tack: Tack) => void) | undefined;
+    // it was put back, as a new tack: the page has to get its tacks again to show it
+    onRestore?: ((tack: Tack) => void) | undefined;
 }) {
     const [toast] = useToast();
     const [tack, setTack] = useState<Tack>(tackArg);
     const [isViewing, setViewing] = useState(false);
     const [isViewingUrllToText, setViewingUrlToText] = useState(false);
     const [isEditing, setEditing] = useState(false);
-    const [isDeleted, setIsDeleted] = useState(false);
+    const [deletion, setDeletion] = useState<Deletion>(null);
     // undefined: not fetched yet; null: fetched, but no text could be read
     const [urlToText, setUrlToText] = useState<string | null | undefined>(undefined);
     const [isReading, setReading] = useState(false);
@@ -228,12 +270,31 @@ export default function TackItem({
 
     async function deleteTack() {
         // gone at once; back if it couldn't be deleted
-        setIsDeleted(true);
+        setDeletion("deleting");
         try {
             await api.deleteMyTack(tack.id);
+            setDeletion("deleted");
+            onDelete?.(tack);
         } catch (e) {
-            setIsDeleted(false);
+            setDeletion(null);
             toast(`Couldn't delete it: ${errorMessage(e)}`, 5000);
+        }
+    }
+
+    // Puts it back by importing it, which keeps its title, tags and date.
+    async function undoDelete() {
+        setDeletion("restoring");
+        try {
+            const { url, tags, title } = tack;
+            const created_at = new Date(tack.created_at).toISOString();
+            await api.importTacks({
+                version: ARCHIVE_VERSION,
+                tacks: [{ url, tags, title, created_at }],
+            });
+            onRestore?.(tack);
+        } catch (e) {
+            setDeletion("deleted");
+            toast(`Couldn't undo it: ${errorMessage(e)}`, 5000);
         }
     }
 
@@ -277,8 +338,8 @@ export default function TackItem({
     const created = formatTackDate(tack.created_at);
     const url = presentUrl(tack.url);
 
-    return isDeleted ? (
-        <></>
+    return deletion ? (
+        <DeletedRow name={tack.title || url} deletion={deletion} onUndo={() => void undoDelete()} />
     ) : (
         <div className="border-b border-zinc-100 py-2.5">
             <div className="flex items-start gap-3">
