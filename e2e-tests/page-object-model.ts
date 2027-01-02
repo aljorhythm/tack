@@ -19,7 +19,7 @@ export default class PageObjectModel {
         await page.locator('[placeholder="Username"]').fill(username);
         await page.locator('[placeholder="•••••••••"]').fill(password);
 
-        await page.locator("main >> text=Sign Up").click();
+        await page.getByRole("main").getByRole("button", { name: "Sign Up" }).click();
         await page.waitForURL("/login");
     }
 
