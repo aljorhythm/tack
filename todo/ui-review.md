@@ -23,23 +23,9 @@ easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
 -   **A tack's title isn't a link;** only the small grey address under it is. Make the title the
     link.
--   **Two date lines and four icons per tack** make a phone show five tacks. Put the date on the
-    tags' line, and keep the icons to Preview, Edit and Delete (below).
+-   **The date's own line** makes a phone show five tacks. Put the date on the tags' line.
 -   **A tack with no title** has a gap where the title goes: show its address there.
 -   **Words:** "Login", "Log in", "Sign Up", "Sign up": one spelling each.
-
-## 3. A preview for each tack
-
-There is one already: the magnifier opens the site in a frame under the tack. It reads as "search",
-and many sites refuse frames, so it's often blank. Next to it, "Read text" shows the page's text.
-
--   **Do:** one **Preview** button with an eye, in place of the two. It shows the page's text, with
-    a link to open the site. No blank frames.
--   **Don't, for now:** a picture or summary on every tack. It means fetching and keeping an image
-    per link, or telling every site that you're looking at your list, and a phone would show two
-    tacks instead of five.
--   **To settle first:** reading text needs a login, so a visitor to a profile would have no
-    preview.
 
 ## Not worth doing
 
@@ -48,5 +34,5 @@ and many sites refuse frames, so it's often blank. Next to it, "Read text" shows
 
 ## How to do it
 
-One PR for 1; 2 and 3 after the owner has picked. The header that shows "Login" for a moment is its
-own item: [header-flashes-logged-out](header-flashes-logged-out.md).
+One PR for 1; 2 after the owner has picked. The header that shows "Login" for a moment is its own
+item: [header-flashes-logged-out](header-flashes-logged-out.md).

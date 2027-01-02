@@ -17,7 +17,7 @@ test.describe("profile", () => {
         const details = await e2eTestHelper.newContextSignUpAndLogin(browser);
         username = details.username;
         context = details.context;
-        // the tack the edit, preview, read text and open tests use
+        // the tack the edit, preview and open tests use
         await createTack(context.request, { inputString: `${site.url} #hello #there` });
     });
 
@@ -139,22 +139,22 @@ test.describe("profile", () => {
         expect(spill).toBeLessThanOrEqual(0);
     });
 
-    test("read text shows only to signed-in viewers (the text endpoint needs a login)", async ({
+    test("the preview shows only to signed-in viewers (the text endpoint needs a login)", async ({
         browser,
     }) => {
-        await createTack(context.request, { inputString: `${invalidUrl()} #read-text` });
-        const readButtons = (page: Page) =>
-            page.locator(".tack").getByRole("button", { name: "Read text" });
+        await createTack(context.request, { inputString: `${invalidUrl()} #for-preview` });
+        const previewButtons = (page: Page) =>
+            page.locator(".tack").getByRole("button", { name: "Preview", exact: true });
 
         const visitor = await (await browser.newContext()).newPage();
         await visitor.goto(`/profile/${username}`);
         await expect(visitor.locator(".tack").first()).toBeVisible();
-        await expect(readButtons(visitor)).toHaveCount(0);
+        await expect(previewButtons(visitor)).toHaveCount(0);
 
         const other = await e2eTestHelper.newContextSignUpAndLogin(browser);
         const otherPage = await other.context.newPage();
         await otherPage.goto(`/profile/${username}`);
-        await expect(readButtons(otherPage).first()).toBeVisible();
+        await expect(previewButtons(otherPage).first()).toBeVisible();
     });
 
     test("should be able to edit tack", async () => {
@@ -238,27 +238,7 @@ test.describe("profile", () => {
         await expect(editTags.locator(".tag-pill")).toHaveText(["third"]);
     });
 
-    test("should be able to see iframe of target website after clicking preview", async () => {
-        const page = await context.newPage();
-        await page.goto(`/profile/${username}`);
-
-        const { url } = site;
-        const tack = await page.locator(`.tack:has-text("${url}")`);
-
-        const iframe = tack.locator("iframe");
-        await expect(iframe).toBeHidden();
-
-        // open
-        await tack.getByRole("button", { name: "Preview site" }).click();
-        await expect(iframe).toBeVisible();
-        await expect(iframe).toHaveAttribute("src", url);
-
-        // close
-        await tack.getByRole("button", { name: "Preview site" }).click();
-        await expect(iframe).toBeHidden();
-    });
-
-    test("should be able to see text of target website after clicking read text", async () => {
+    test("preview shows the page's text, and again closes it", async () => {
         const page = await context.newPage();
         await page.goto(`/profile/${username}`);
 
@@ -267,10 +247,14 @@ test.describe("profile", () => {
         await expect(tack.locator(".url-to-text")).toBeHidden();
 
         // open
-        await tack.getByRole("button", { name: "Read text" }).click();
+        await tack.getByRole("button", { name: "Preview", exact: true }).click();
 
         await expect(tack.locator(".url-to-text")).toBeVisible();
         await expect.poll(() => tack.locator(".url-to-text").textContent()).toBe(text);
+
+        // close
+        await tack.getByRole("button", { name: "Preview", exact: true }).click();
+        await expect(tack.locator(".url-to-text")).toBeHidden();
     });
 
     test("should open website in new tab when url is clicked", async () => {

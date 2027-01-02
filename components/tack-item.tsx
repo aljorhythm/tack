@@ -46,61 +46,38 @@ function hostOf(url: string): string {
     }
 }
 
-function CloseIcon() {
-    return (
-        <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="pointer-events-none"
-        >
-            <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-    );
-}
-
-// A panel under a row (preview, text): a header with the site, open in new tab and close.
-function Panel({
-    label,
+// Under a row: the start of the page's text, and the way to the site.
+function PreviewPanel({
     url,
     onClose,
     children,
 }: {
-    label: string;
     url: string;
     onClose: () => void;
     children: React.ReactNode;
 }) {
     return (
         <section
-            aria-label={label}
+            aria-label="Preview"
             className="mt-2 overflow-hidden rounded-md border border-zinc-200 bg-white"
         >
-            <div className="flex h-8 items-center gap-3 border-b border-zinc-100 bg-zinc-50 pl-3 pr-1 text-xs">
-                <span className="font-semibold text-zinc-700">{label}</span>
-                <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-500">
-                    {hostOf(url)}
-                </span>
+            <div className="flex h-9 items-center gap-1 border-b border-zinc-100 pl-4 pr-2 text-xs">
+                <span className="min-w-0 flex-1 truncate text-zinc-500">{hostOf(url)}</span>
                 <a
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="shrink-0 text-orange-800 hover:underline"
+                    className="shrink-0 rounded px-2 py-1.5 font-medium text-orange-800 hover:underline"
                 >
-                    Open in new tab
+                    Open site <span aria-hidden="true">↗</span>
                 </a>
                 <button
                     type="button"
-                    aria-label={`Close ${label.toLowerCase()}`}
+                    aria-label="Close preview"
                     onClick={onClose}
-                    className="grid h-6 w-6 shrink-0 place-items-center rounded text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
+                    className="shrink-0 rounded px-2 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 >
-                    <CloseIcon />
+                    Close
                 </button>
             </div>
             {children}
@@ -127,27 +104,8 @@ function PreviewIcon() {
             aria-hidden="true"
             className="pointer-events-none"
         >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-        </svg>
-    );
-}
-
-function ReadIcon() {
-    return (
-        <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="pointer-events-none"
-        >
-            <path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" />
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
         </svg>
     );
 }
@@ -247,12 +205,11 @@ export default function TackItem({
 }) {
     const [toast] = useToast();
     const [tack, setTack] = useState<Tack>(tackArg);
-    const [isViewing, setViewing] = useState(false);
-    const [isViewingUrllToText, setViewingUrlToText] = useState(false);
+    const [isPreviewing, setPreviewing] = useState(false);
     const [isEditing, setEditing] = useState(false);
     const [deletion, setDeletion] = useState<Deletion>(null);
     // undefined: not fetched yet; null: fetched, but no text could be read
-    const [urlToText, setUrlToText] = useState<string | null | undefined>(undefined);
+    const [text, setText] = useState<string | null | undefined>(undefined);
     const [isReading, setReading] = useState(false);
     const [editTags, setEditTags] = useState<string[]>(tack.tags);
     // the page refetched it (e.g. tacking its url again added tags): show the new one
@@ -333,19 +290,19 @@ export default function TackItem({
         setEditing(false);
     }
 
-    async function toggleSetViewingUrlToText() {
-        setViewingUrlToText(!isViewingUrllToText);
+    async function togglePreview() {
+        setPreviewing(!isPreviewing);
 
-        if (urlToText !== undefined || isReading) {
+        if (text !== undefined || isReading) {
             return;
         }
 
         setReading(true);
         try {
             const text = await api.getTackText(tack.id);
-            setUrlToText(text?.trim() ? text.trim() : null);
+            setText(text?.trim() ? text.trim() : null);
         } catch {
-            setUrlToText(null);
+            setText(null);
         }
         setReading(false);
     }
@@ -447,28 +404,18 @@ export default function TackItem({
                         hidden: isEditing,
                     })}
                 >
-                    <button
-                        type="button"
-                        aria-label="Preview site"
-                        aria-pressed={isViewing}
-                        className={classNames(iconButton, {
-                            "bg-zinc-100 text-zinc-900": isViewing,
-                        })}
-                        onClick={() => setViewing(!isViewing)}
-                    >
-                        <PreviewIcon />
-                    </button>
                     {canReadText ? (
                         <button
                             type="button"
-                            aria-label="Read text"
-                            aria-pressed={isViewingUrllToText}
+                            aria-label="Preview"
+                            title="Preview"
+                            aria-pressed={isPreviewing}
                             className={classNames(iconButton, {
-                                "bg-zinc-100 text-zinc-900": isViewingUrllToText,
+                                "bg-zinc-100 text-zinc-900": isPreviewing,
                             })}
-                            onClick={() => void toggleSetViewingUrlToText()}
+                            onClick={() => void togglePreview()}
                         >
-                            <ReadIcon />
+                            <PreviewIcon />
                         </button>
                     ) : (
                         <></>
@@ -501,40 +448,30 @@ export default function TackItem({
                 </div>
             </div>
 
-            {isViewing ? (
-                <Panel label="Preview" url={tack.url} onClose={() => setViewing(false)}>
-                    <iframe
-                        className="h-80 w-full sm:h-[28rem]"
-                        src={tack.url}
-                        title={`Preview of ${hostOf(tack.url)}`}
-                        // the site can run, but not navigate tack's own tab
-                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                        referrerPolicy="no-referrer"
-                    />
-                    <p className="border-t border-zinc-100 px-3 py-1.5 text-[11px] text-zinc-500">
-                        Blank? Some sites don&apos;t allow previews: open it in a new tab.
-                    </p>
-                </Panel>
-            ) : (
-                <></>
-            )}
-
-            {isViewingUrllToText ? (
-                <Panel label="Text" url={tack.url} onClose={() => setViewingUrlToText(false)}>
+            {isPreviewing ? (
+                <PreviewPanel url={tack.url} onClose={() => setPreviewing(false)}>
                     <div className="max-h-[28rem] overflow-auto px-4 py-3">
-                        {urlToText === undefined ? (
+                        {text === undefined ? (
                             <p className="text-sm text-zinc-500">Reading the page…</p>
-                        ) : urlToText === null ? (
+                        ) : text === null ? (
                             <p className="text-sm text-zinc-500">
-                                No text could be read from this page.
+                                No text could be read from this page.{" "}
+                                <a
+                                    href={tack.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-orange-800 underline"
+                                >
+                                    Open the site to read it
+                                </a>
                             </p>
                         ) : (
                             <div className="url-to-text max-w-prose whitespace-pre-line text-sm leading-relaxed text-zinc-700">
-                                {urlToText}
+                                {text}
                             </div>
                         )}
                     </div>
-                </Panel>
+                </PreviewPanel>
             ) : (
                 <></>
             )}

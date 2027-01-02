@@ -20,6 +20,21 @@ or reloaded. Undo puts it back with its title, tags and date, as a new tack (its
     out after a few seconds (a race for anyone slow, or using a screen reader); keeping deleted
     tacks on the server (a bin to look after, and deleted should mean deleted).
 
+### One Preview per tack: the page's text, fetched when asked (2027-01-02)
+
+The eye on a tack opens the page's text under it, with a link to the site. It replaces two buttons:
+a frame with the site in it, and "Read text". A visitor who isn't signed in has only the link.
+
+-   **Not a crawler:** one page, only when a signed-in person presses Preview, and the text isn't
+    kept. tack follows no links and fetches nothing in the background. Saving a link also fetches
+    its page once, for the title.
+-   **Why not the frame:** many sites refuse to be framed, so it was often blank.
+-   **The cost, accepted:** a page that needs its scripts to show anything has no text to read. Then
+    the preview says so and links to the site.
+-   **Rejected:** a picture or a summary on every tack (fetching and keeping something for every
+    link, and fewer tacks on a screen); previews for visitors (anyone could make tack's server fetch
+    pages).
+
 ### An admin page shows how many people use tack (2027-01-01)
 
 `/admin` is for one account, the owner's, and `/admin/analytics` counts: all accounts, new ones and
