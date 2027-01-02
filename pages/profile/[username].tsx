@@ -2,6 +2,7 @@ import type { NextPage } from "next";
 import { useState } from "react";
 import { useRouter } from "next/router";
 import TacksList, { withDeleted } from "../../components/tacks-list";
+import NoTacks from "../../components/no-tacks";
 import Link from "next/link";
 import TagSidebar, { hasSearch } from "../../components/tag-sidebar";
 import { countTags } from "../../lib/tacks/tags";
@@ -115,6 +116,9 @@ const Profile: NextPage<Props> = ({
                 className="md:sticky md:top-4 md:col-start-1 md:row-span-2 md:row-start-1 md:self-start"
             />
             <div className="min-w-0 md:col-start-2">
+                {tacks.length === 0 && (
+                    <NoTacks username={user.username} total={total} isOwner={isOwner} />
+                )}
                 <TacksList
                     tagOnClick={tagOnClick}
                     tacks={withDeleted(tacks, deleted)}
