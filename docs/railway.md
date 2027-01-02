@@ -20,14 +20,14 @@ changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sh
 ## Settings
 
 The project `tack` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
-that name: it's how tack knows it's prod) and its one service `tack`, at
-https://tack-production.up.railway.app. Its pages are under
+that name: it's how tack knows it's prod) and its one service `tack`, at https://tagpin.app (and, as
+before, https://tack-production.up.railway.app). Its pages are under
 `https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
 
 | Where                | Setting            | Value                                            |
 | -------------------- | ------------------ | ------------------------------------------------ |
 | Settings, Source     | Repo and branch    | `aljorhythm/tack`, `main`                        |
-| Settings, Networking | Public address     | Generate Domain                                  |
+| Settings, Networking | Public addresses   | `tagpin.app` (below), and Railway's own          |
 | Settings, Deploy     | Pre-deploy command | `node scripts/pre-deploy.mts`                    |
 | Settings, Deploy     | Healthcheck path   | `/api/health`                                    |
 | Settings, Deploy     | Serverless         | off: the first visit after a quiet spell can 502 |
@@ -63,7 +63,7 @@ workspace.
 **In GitHub:** the repo variable `PROD_URL`, the public address. `main.yml` does nothing without it.
 
 ```bash
-gh variable set PROD_URL --repo aljorhythm/tack --body https://tack-production.up.railway.app
+gh variable set PROD_URL --repo aljorhythm/tack --body https://tagpin.app
 ```
 
 ## Making the project (done 2026-12-30, with the CLI)
@@ -117,6 +117,43 @@ Two mistakes from the move, to avoid the next time a deployment changes address 
 
 Seen on 2026-12-30: the pre-deploy command runs as written, and Railway's proxy keeps the headers a
 login needs. Not yet seen: a failed pre-deploy leaving the old build serving, as it should.
+
+## The domain, tagpin.app (2027-01-02)
+
+Bought at Porkbun, on the owner's account. What was done, in order:
+
+1. **Before:** no DNS records at Porkbun (its DNS is run by Cloudflare), and its name servers
+   refused to answer for the domain, so a lookup failed (`SERVFAIL`). Railway's service had one
+   address, `tack-production.up.railway.app`.
+2. **The code first:** sign-in allows both addresses
+   ([#318](https://github.com/aljorhythm/tack/pull/318), `lib/identity/allowed-hosts.ts`), deployed
+   before the domain was added.
+3. **Railway:** the service's Settings, Networking, **Custom Domain**: `tagpin.app`, port 8080 (the
+   one it detected). It answered with the two records below. The old address stays beside it.
+4. **Porkbun:** Domain Management, the domain's **DNS**, **Add record**, twice, each with the TTL it
+   offers (600). Both answered in public DNS within a minute:
+
+    | Type    | Host              | Value                                                      |
+    | ------- | ----------------- | ---------------------------------------------------------- |
+    | `ALIAS` | (blank: the root) | `7s2na506.up.railway.app`                                  |
+    | `TXT`   | `_railway-verify` | `railway-verify=…`, the text Railway shows for this domain |
+
+    Railway asks for a `CNAME` at the root. A root can't have one, so Porkbun's `ALIAS` does its
+    job.
+
+5. **Checked:** Railway verified the domain and had its certificate within two minutes. Then the
+   deploy's checks passed at the new address, `http://` redirects to `https://`, and Google sign-in
+   starts at both addresses, each to come back to itself:
+
+    ```bash
+    node scripts/check-deployment.mts https://tagpin.app --database tack --wait 0
+    railway domain status tagpin.app --service tack   # the records, and the certificate
+    ```
+
+6. **Google:** the new redirect url on the sign-in client, and the consent screen's name, home page
+   and privacy policy ([google-sign-in.md](google-sign-in.md)).
+7. **GitHub:** `PROD_URL` set to `https://tagpin.app` (the command above), so `main.yml` checks each
+   deploy there.
 
 ## Going back, and redeploying
 

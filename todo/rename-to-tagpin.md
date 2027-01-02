@@ -1,6 +1,6 @@
 ---
 status: now # now | next | later
-owner: Approve each console step, in your browser: DNS, Railway, Google (step 3), then the accounts (step 6)
+owner: Approve each console step, in your browser: Google (step 3), then the accounts (step 6)
 ---
 
 # Rename tack to tagpin
