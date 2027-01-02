@@ -2,7 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 import e2eTestHelper from "../test-helpers/e2e-user";
 import sites from "../test-helpers/test-sites";
-import { createTack, createTacks, invalidUrl } from "../test-helpers/tacks";
+import { createTack, createTacks, importTackFrom, invalidUrl } from "../test-helpers/tacks";
 import { faker } from "@faker-js/faker";
 import log from "../log";
 import { screenshot } from "../test-helpers/screenshot";
@@ -55,6 +55,49 @@ test.describe("profile", () => {
         await otherPage.goto(`/profile/${username}`);
         await expect(otherPage.locator(".tack").first()).toBeVisible();
         await expect(rowMenus(otherPage)).toHaveCount(0);
+    });
+
+    test("a deleted tack can be put back with its tags and date, and the count follows", async ({
+        browser,
+    }) => {
+        const own = await e2eTestHelper.newContextSignUpAndLogin(browser);
+        const savedAt = new Date("2026-03-04T12:00:00.000Z");
+        const url = invalidUrl();
+        await importTackFrom(own.context.request, { url, tags: ["kept-tag"], savedAt });
+        await createTack(own.context.request, { inputString: `${invalidUrl()} #other` });
+        const page = await own.context.newPage();
+        await page.goto(`/profile/${own.username}`);
+        const summary = page.locator(".profile-summary");
+        await expect(summary).toHaveText("2 tacks");
+
+        const tack = page.locator(".tack").filter({ hasText: url });
+        await tack.getByRole("button", { name: "Delete" }).click();
+        await expect(summary).toHaveText("1 tack");
+        await page.getByRole("button", { name: /^Undo deleting/ }).click();
+        await expect(summary).toHaveText("2 tacks");
+        await expect(tack.locator(".tag")).toHaveText(["kept-tag"]);
+        await expect(tack.locator(".created-at")).toHaveText("4 Mar 2026");
+
+        // undoing one leaves the other's undo, though the list was fetched again
+        const other = page.locator(".tack").filter({ hasText: "other" });
+        await other.getByRole("button", { name: "Delete" }).click();
+        await expect(summary).toHaveText("1 tack");
+        await tack.getByRole("button", { name: "Delete" }).click();
+        await expect(summary).toHaveText("0 tacks");
+        const undos = page.getByRole("button", { name: /^Undo deleting/ });
+        await expect(undos).toHaveCount(2);
+        await undos.first().click();
+        await expect(summary).toHaveText("1 tack");
+        await expect(undos).toHaveCount(1);
+        await undos.click();
+        await expect(summary).toHaveText("2 tacks");
+
+        // without the undo it's gone for good
+        await tack.getByRole("button", { name: "Delete" }).click();
+        await expect(page.getByRole("button", { name: /^Undo deleting/ })).toBeVisible();
+        await page.reload();
+        await expect(summary).toHaveText("1 tack");
+        await expect(tack).toHaveCount(0);
     });
 
     test("read text shows only to signed-in viewers (the text endpoint needs a login)", async ({
