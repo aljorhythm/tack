@@ -51,11 +51,11 @@ HEADED=1 tagpin-e2e               # watch the browser
 
 ## Secrets
 
-Secrets live in Doppler project `tack`; secrets shared with other projects, like Cloudinary (the
+Secrets live in Doppler project `tagpin`; secrets shared with other projects, like Cloudinary (the
 `gather-evidence` fallback), live once in project `shared` and are referenced from `tack`. Local
 development needs none. Once per machine: `doppler login`. Every Doppler call goes through
 `tagpin-doppler <config>` ([`scripts/doppler.mts`](scripts/doppler.mts), copied from devtools),
-which always names project `tack` and ignores the machine's defaults; `tagpin-secrets-check` lists
+which always names project `tagpin` and ignores the machine's defaults; `tagpin-secrets-check` lists
 which keys are present (names only). Prod secrets are for CI only. The `tagpin-secrets` skill has
 the rules.
 

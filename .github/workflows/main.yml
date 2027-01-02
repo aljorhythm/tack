@@ -54,7 +54,7 @@ jobs:
             pull-requests: read # its `scope` job asks for this, and a caller has to grant it
         uses: ./.github/workflows/pr.yml
 
-    # Prod's variables come from Doppler tack/prd, the only place to change them (docs/railway.md).
+    # Prod's variables come from Doppler tagpin/prd, the only place to change them (docs/railway.md).
     # It copies the ones the app needs to Railway, if they differ, then deploys this commit with
     # them. To redeploy, or after changing one in Doppler, run this workflow by hand ("Run workflow"):
     # that deploys main without running the tests.
@@ -66,7 +66,7 @@ jobs:
             'workflow_dispatch') }}
         timeout-minutes: 10
         runs-on: ubuntu-latest
-        # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
+        # Limited to main; holds DOPPLER_TOKEN (Doppler tagpin/prd).
         environment: Production
         env:
             # the service's ID (not a secret), so that renaming it in Railway doesn't stop deploys
@@ -86,10 +86,10 @@ jobs:
               run: |
                   keys=(MONGODB_URI AUTH_TOKEN_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET)
                   for key in "${keys[@]}"; do
-                      if [ -z "${!key:-}" ]; then echo "::error::$key is missing from Doppler tack/prd"; exit 1; fi
+                      if [ -z "${!key:-}" ]; then echo "::error::$key is missing from Doppler tagpin/prd"; exit 1; fi
                   done
                   # the app runs without it, with no admin
-                  if [ -n "${ADMIN_EMAIL:-}" ]; then keys+=(ADMIN_EMAIL); else echo "::warning::ADMIN_EMAIL isn't in Doppler tack/prd: if Railway has none either, nobody can open /admin"; fi
+                  if [ -n "${ADMIN_EMAIL:-}" ]; then keys+=(ADMIN_EMAIL); else echo "::warning::ADMIN_EMAIL isn't in Doppler tagpin/prd: if Railway has none either, nobody can open /admin"; fi
                   current=$(railway variable list --service "$SERVICE" --kv)
                   for key in "${keys[@]}"; do
                       want=${!key}

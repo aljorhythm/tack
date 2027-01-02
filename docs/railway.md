@@ -37,7 +37,7 @@ Leave **PR environments** off. If one is ever made it uses the database `tack-pr
 (`lib/shared/hosted-as.ts`).
 
 **Variables:** `MONGODB_URI`, `AUTH_TOKEN_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and,
-if there's an admin, `ADMIN_EMAIL`. **Never edit them in Railway.** Doppler `tack/prd` holds them,
+if there's an admin, `ADMIN_EMAIL`. **Never edit them in Railway.** Doppler `tagpin/prd` holds them,
 and `main.yml`'s `deploy` job copies them to Railway before each deploy, setting only what differs.
 To redeploy, or after changing one in Doppler, run `main.yml` by hand
 (`gh workflow run main.yml --repo aljorhythm/tagpin`): it deploys `main` without running the tests,
@@ -54,11 +54,11 @@ so check that `main`'s last run is green first.
     copy: to have no admin, delete it in Railway too.
 -   `MONGODB_URI` uses a database user of its own, made in Atlas for Railway on 2026-12-30.
 
-**The token:** `RAILWAY_TOKEN` in Doppler `tack/prd` is a **project token** for tack's `production`,
-made at `/settings/tokens` above. It reaches that environment and nothing else, which is why the
-workflow names no project or environment. Not yat6's `RAILWAY_TOKEN` (its own project only), nor the
-workspace token `RAILWAY_API_TOKEN` in Doppler `owner/prd`, which reaches every project in the
-workspace.
+**The token:** `RAILWAY_TOKEN` in Doppler `tagpin/prd` is a **project token** for tack's
+`production`, made at `/settings/tokens` above. It reaches that environment and nothing else, which
+is why the workflow names no project or environment. Not yat6's `RAILWAY_TOKEN` (its own project
+only), nor the workspace token `RAILWAY_API_TOKEN` in Doppler `owner/prd`, which reaches every
+project in the workspace.
 
 **In GitHub:** the repo variable `PROD_URL`, the public address. `main.yml` does nothing without it.
 
@@ -90,7 +90,7 @@ The API listed no deploy trigger for the service, and indeed a push doesn't depl
 1. Merge the pull request that adds this page **before** making the Railway service: code from
    before it doesn't know Railway's `production` is prod, and would leave password sign-up open.
 2. Copy `MONGODB_URI` and `AUTH_TOKEN_SECRET` from the Vercel project's settings to Doppler
-   `tack/prd`. If Vercel won't show the secret, make a new one (`openssl rand -hex 32`): it logs
+   `tagpin/prd`. If Vercel won't show the secret, make a new one (`openssl rand -hex 32`): it logs
    everyone out.
 3. On Railway's Hobby plan, make a project from the GitHub repo, with the settings and variables
    above. The first deploy fails if it starts before they're in: deploy again.
@@ -111,7 +111,7 @@ Two mistakes from the move, to avoid the next time a deployment changes address 
 -   **The checks compare only the database's name.** Prod's first `MONGODB_URI` in Doppler was the
     preview cluster's, and every check passed, as the database is named `tack` on both. Prod ran on
     preview data for its first hour (2026-12-30) until the owner saw it. The preview URI is now in
-    `tack/stg`.
+    `tagpin/stg`.
 -   **"Prod runs this commit" is true before a redeploy is up.** A redeploy for a changed variable
     has the same commit, so `main.yml`'s check passed against the old build.
 

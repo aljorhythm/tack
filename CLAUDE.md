@@ -48,7 +48,7 @@ Follow the `dev-loop` skill. For this repo:
     through pm2 (`tagpin-up`), and is paused (`tagpin-pause`) once you've looked or collected the
     evidence.
 -   **Secrets** live in Doppler (`tagpin-secrets` skill). Never print, log, commit or store a value;
-    check presence by name (`tagpin-secrets-check`). CI reads its secrets from Doppler `tack/prd`;
+    check presence by name (`tagpin-secrets-check`). CI reads its secrets from Doppler `tagpin/prd`;
     GitHub holds only `DOPPLER_TOKEN`. Add or rotate a CI secret in Doppler, never in GitHub.
 -   **No prod access from local** (a laptop or a cloud session), unless it's super urgent and the
     user says so for that task. Prod checks and fixes go through a CI workflow on `main` that the
