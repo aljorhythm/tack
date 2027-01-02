@@ -1,6 +1,6 @@
 // Is this deployment of tack working? About a dozen requests that only read, and make no account:
 // scripts/pre-deploy.mts runs it on each new build before the build is live; main.yml on prod's public
-// address after; tack-e2e on the local build, so a change that breaks a check shows on its PR. Why:
+// address after; tagpin-e2e on the local build, so a change that breaks a check shows on its PR. Why:
 // docs/adr/0005-lean-deploys-on-railway.md.
 //
 //   node scripts/check-deployment.mts <url> [--sha <commit>] [--database <name>] [--google] [--wait <seconds>]

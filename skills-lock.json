@@ -77,18 +77,18 @@
       "source": "aljorhythm/devtools",
       "sourceType": "github"
     },
-    "tack-preview": {
-      "computedHash": "a5590127d7e446051cc8667c257bdf6e80b95892ed3021245438d676c73ce795",
+    "tagpin-preview": {
+      "computedHash": "ad267c912a9773c88c8d750439cc7c90f9e585f064b715d00cd71cf9c1d3c42d",
       "source": "./skills",
       "sourceType": "local"
     },
-    "tack-secrets": {
-      "computedHash": "0ef0ddd63c059f5e527c6bfed78c5cc4f16d6e0b2d7fb2adb7e1fd6571118dd3",
+    "tagpin-secrets": {
+      "computedHash": "53012e55b491b8f611ddf7ae9642692d0edf915283f4a62de23bdcd3b7069932",
       "source": "./skills",
       "sourceType": "local"
     },
-    "tack-tdd": {
-      "computedHash": "d854f945f62cbb089b55aea9c5fceca0b50410d737d32ec5c6962a8869a721a7",
+    "tagpin-tdd": {
+      "computedHash": "8342e5c91526820914eb149e6a9d206165823b6cb0e9895d642740e4aa9c8177",
       "source": "./skills",
       "sourceType": "local"
     }

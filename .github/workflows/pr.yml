@@ -1,7 +1,7 @@
 name: PR checks
 
 # Every pull request: format, typecheck, unit tests, then the API and browser tests against a local
-# production build with a local MongoDB (tack-e2e). Needs no secrets.
+# production build with a local MongoDB (tagpin-e2e). Needs no secrets.
 # main.yml calls this workflow too, before it deploys: one definition of "all the tests". Called from
 # there, nothing is docs only (main.yml has already decided that), so every job runs.
 # A docs-only PR (every changed file is *.md, or under todo/ or docs/) runs documentation checks
@@ -70,10 +70,10 @@ jobs:
               with:
                   path: ~/.cache/mongodb-binaries
                   key: mongodb-binaries-${{ runner.os }}-6.0.14
-            # tack-install minus the browser download: the image already has them. A docs-only PR
+            # tagpin-install minus the browser download: the image already has them. A docs-only PR
             # needs it too, for the prettier version the lock file pins.
             - run: npm ci
-            # every PR, on its changed Markdown; a code PR's Markdown is also checked by tack-format-check
+            # every PR, on its changed Markdown; a code PR's Markdown is also checked by tagpin-format-check
             - name: Documentation checks
               if: github.event_name == 'pull_request'
               run: |
@@ -87,11 +87,11 @@ jobs:
                       npx prettier --check "${md[@]}"
                   fi
             - if: env.DOCS_ONLY != 'true'
-              run: source commands.sh && tack-format-check
+              run: source commands.sh && tagpin-format-check
             - if: env.DOCS_ONLY != 'true'
-              run: source commands.sh && tack-check
+              run: source commands.sh && tagpin-check
             - if: env.DOCS_ONLY != 'true'
-              run: source commands.sh && tack-e2e
+              run: source commands.sh && tagpin-e2e
             # every run, not only failures: the screenshots of the main screens (test-helpers/screenshot.ts) are
             # in it, from this commit, for each device
             - uses: actions/upload-artifact@v7
@@ -118,7 +118,7 @@ jobs:
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-            - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" -t tack .
+            - run: docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$GITHUB_SHA" -t tagpin .
             - name: Settings like prod's, none of them real
               run: |
                   {
@@ -131,17 +131,17 @@ jobs:
                   } > "$RUNNER_TEMP/settings"
             - name: The checks before going live
               run:
-                  docker run --rm --network host --env-file "$RUNNER_TEMP/settings" tack node
+                  docker run --rm --network host --env-file "$RUNNER_TEMP/settings" tagpin node
                   scripts/pre-deploy.mts
             - name: They refuse a build that can't reach its database
               run: |
-                  if docker run --rm --network host --env-file "$RUNNER_TEMP/settings" -e MONGODB_URI="mongodb://localhost:1/?serverSelectionTimeoutMS=500" tack node scripts/pre-deploy.mts; then
+                  if docker run --rm --network host --env-file "$RUNNER_TEMP/settings" -e MONGODB_URI="mongodb://localhost:1/?serverSelectionTimeoutMS=500" tagpin node scripts/pre-deploy.mts; then
                       echo "it passed without a database" >&2
                       exit 1
                   fi
             - name: It starts as Railway starts it, on the port it's given
               run: |
-                  docker run -d --name tack --network host --env-file "$RUNNER_TEMP/settings" -e PORT=8080 tack
+                  docker run -d --name tagpin --network host --env-file "$RUNNER_TEMP/settings" -e PORT=8080 tagpin
                   node scripts/check-deployment.mts http://localhost:8080 --sha "$GITHUB_SHA" --database tack --google
-                  docker logs tack
-                  time docker stop tack
+                  docker logs tagpin
+                  time docker stop tagpin

@@ -1,12 +1,12 @@
 ---
-name: tack-tdd
+name: tagpin-tdd
 description:
-    Test-driven development the tack way — failing test first, smallest change to pass, then
-    refactor — and which test level to use (unit, API, browser). Use for any code change in tack
+    Test-driven development the tagpin way — failing test first, smallest change to pass, then
+    refactor — and which test level to use (unit, API, browser). Use for any code change in tagpin
     (features, fixes, refactors, removals), or when deciding where a test belongs.
 ---
 
-# tack TDD
+# tagpin TDD
 
 Every change starts with a test that fails for the right reason. Keep everything simple. The test
 levels, commands and practices are in [development.md](../../development.md).
@@ -32,21 +32,21 @@ unit test and keep API and browser tests to the main path, one failure and the a
 
 ## The loop
 
-1. **Red:** write one test that states the behaviour in tack's words (tack, tag, query, profile,
+1. **Red:** write one test that states the behaviour in the code's words (tack, tag, query, profile,
    owner). Run it and **see it fail**, and check the failure is the one you expect, not an import
    error or typo.
-    - Unit, one file: `tack-test archive`; on every save: `tack-watch`.
-    - API or browser, one file, against a running app (`tack-dev` in the background; the first hit
+    - Unit, one file: `tagpin-test archive`; on every save: `tagpin-watch`.
+    - API or browser, one file, against a running app (`tagpin-dev` in the background; the first hit
       of each page compiles, so rerun once if a test times out cold):
       `TEST_HOST=http://localhost:3100 npx playwright test api-tests/archive.spec.ts`.
 2. **Green:** the smallest change that passes. No options, parameters or abstractions the test
    doesn't need.
 3. **Refactor** with the tests green. Delete what is no longer used.
 4. **Check** before calling anything done, and quote the results:
-    - `tack-check` (typecheck + lint + unit tests at 100% coverage: it lists any file below, with
+    - `tagpin-check` (typecheck + lint + unit tests at 100% coverage: it lists any file below, with
       the uncovered lines; cover them with tests, don't exclude them).
-    - `tack-e2e` when an endpoint or page changed. It runs on a production build; that is the result
-      that counts.
+    - `tagpin-e2e` when an endpoint or page changed. It runs on a production build; that is the
+      result that counts.
 
 One behaviour per cycle. Don't write a batch of tests up front.
 

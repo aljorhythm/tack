@@ -135,7 +135,7 @@ dist
 *.temp
 *.out
 
-# installed agent skills — restored from skills-lock.json by `tack-skills-install`
+# installed agent skills — restored from skills-lock.json by `tagpin-skills-install`
 .claude/skills/
 .agents/
 
@@ -145,7 +145,7 @@ dist
 # local dev database (scripts/dev.mjs)
 .dev-db/
 
-# local screenshots (tack-screenshot)
+# local screenshots (tagpin-screenshot)
 screenshots/
 
 # git worktrees made by Claude Code agents (isolated parallel work)

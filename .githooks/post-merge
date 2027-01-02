@@ -1,3 +1,3 @@
 #!/bin/sh
-# runs scripts/post-merge.mts, copied from devtools' shared/: after a pull that changes skills-lock.json, tack-skills-install
-exec node "$(git rev-parse --show-toplevel)/scripts/post-merge.mts" --app tack
+# runs scripts/post-merge.mts, copied from devtools' shared/: after a pull that changes skills-lock.json, tagpin-skills-install
+exec node "$(git rev-parse --show-toplevel)/scripts/post-merge.mts" --app tagpin

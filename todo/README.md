@@ -14,8 +14,8 @@ status: next # now | next | later
 The details: what, why, what's known so far.
 ```
 
--   **See the list:** `tack-todo` (grouped by status). `tack-todo done` lists finished items from
-    git history, with the commit that finished each.
+-   **See the list:** `tagpin-todo` (grouped by status). `tagpin-todo done` lists finished items
+    from git history, with the commit that finished each.
 -   **Add an item:** a new file, named for the item in kebab-case.
 -   **Finish an item:** delete its file in the PR that finishes it. There is no Done list: git
     history is the record.

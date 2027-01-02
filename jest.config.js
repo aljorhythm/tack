@@ -22,7 +22,7 @@ const customJestConfig = {
     },
     modulePathIgnorePatterns: ["e2e-tests", "api-tests", "<rootDir>/.claude/"],
     setupFilesAfterEnv: ["./jest.setup.js"],
-    // tack-coverage: measure every source file, not only the ones the tests load
+    // tagpin-coverage: measure every source file, not only the ones the tests load
     collectCoverageFrom: [
         "lib/**/*.{ts,tsx}",
         "components/**/*.{ts,tsx}",
@@ -35,14 +35,14 @@ const customJestConfig = {
         // Routes: Next serves them, and they only parse a request, call the user and shape the
         // response. The API and browser tests cover them; rules they need live in lib/.
         "!pages/**",
-        // MongoDB persistence: the API tests run it against a real database (tack-e2e).
+        // MongoDB persistence: the API tests run it against a real database (tagpin-e2e).
         "!lib/**/*-repository.ts",
         "!lib/shared/mongodb.ts",
         // Better Auth's setup and its login-link endpoint: the API tests run them against a real
-        // database (tack-e2e)
+        // database (tagpin-e2e)
         "!lib/identity/auth.ts",
     ],
-    // tack-check runs with coverage: a change below 100% fails it, locally and in CI
+    // tagpin-check runs with coverage: a change below 100% fails it, locally and in CI
     coverageThreshold: {
         global: { statements: 100, branches: 100, functions: 100, lines: 100 },
     },

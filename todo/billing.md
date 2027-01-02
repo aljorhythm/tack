@@ -26,7 +26,7 @@ The mechanism:
 -   **Settings shows** the plan, each limit with its usage, and the way to pay or manage it.
 -   **The provider** sends webhooks: verified, idempotent, and only ever setting an account's plan.
     Payment is on the provider's pages (Checkout, and its customer portal to cancel or change card),
-    so card details never touch tack. Its keys live in Doppler (`tack-secrets`). A test double
+    so card details never touch tack. Its keys live in Doppler (`tagpin-secrets`). A test double
     stands in for it in the tests (no internet in tests).
 
 **Provider: Stripe, with Managed Payments** (researched 2026-12-23, not yet signed up). Managed

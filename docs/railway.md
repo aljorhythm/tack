@@ -47,10 +47,10 @@ check that `main`'s last run is green first.
     (product.md, 2026-12-23). Any long random string, kept the same: changing it logs everyone out
     and ends every such token. Made on 2026-12-30 for the move, as the one Vercel had wasn't kept;
     to make a new one without seeing it:
-    `openssl rand -hex 32 | tr -d '\n' | tack-doppler prd secrets set AUTH_TOKEN_SECRET --silent`.
+    `openssl rand -hex 32 | tr -d '\n' | tagpin-doppler prd secrets set AUTH_TOKEN_SECRET --silent`.
 -   `ADMIN_EMAIL` is the Google account that may open `/admin`, and nobody can without it. It asks
     for the value, so it isn't in your shell's history:
-    `tack-doppler prd secrets set ADMIN_EMAIL --silent`. Taking it out of Doppler leaves Railway's
+    `tagpin-doppler prd secrets set ADMIN_EMAIL --silent`. Taking it out of Doppler leaves Railway's
     copy: to have no admin, delete it in Railway too.
 -   `MONGODB_URI` uses a database user of its own, made in Atlas for Railway on 2026-12-30.
 

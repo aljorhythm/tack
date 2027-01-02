@@ -1,14 +1,13 @@
 # Development
 
 How we build tagpin. Read this before changing code. People and agents read "tagpin" and "pin"; the
-code, routes, scopes, MCP tool names, commands and data keep the older "tack"
-([product.md](product.md)): write new words on a page, in an answer or in a tool's description with
-the new ones.
+code, routes, scopes, MCP tool names and data keep the older "tack" ([product.md](product.md)):
+write new words on a page, in an answer or in a tool's description with the new ones.
 
 ## Setup
 
 All everyday commands are shell functions in [`commands.sh`](commands.sh). **Source it** (add the
-line to `~/.zshrc` to always have them), then run them from any directory. `tack-help` lists them
+line to `~/.zshrc` to always have them), then run them from any directory. `tagpin-help` lists them
 all:
 
 ```sh
@@ -16,28 +15,28 @@ source ~/tack/commands.sh
 ```
 
 ```sh
-tack-install          # first time: dependencies, Playwright browsers, agent skills, git hooks
-tack-watch            # TDD loop (unit tests on save)
-tack-check            # typecheck + lint + unit tests at 100% coverage — must pass before every commit
-tack-coverage         # unit tests + coverage (files below 100% listed; report in coverage/)
-tack-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
-                      # tack-check and tack-e2e wait for a slot shared by every session on the machine (scripts/heavy.mts,
+tagpin-install          # first time: dependencies, Playwright browsers, agent skills, git hooks
+tagpin-watch            # TDD loop (unit tests on save)
+tagpin-check            # typecheck + lint + unit tests at 100% coverage — must pass before every commit
+tagpin-coverage         # unit tests + coverage (files below 100% listed; report in coverage/)
+tagpin-e2e              # build, start on port 3100 with a local db, API + browser tests, stop
+                      # tagpin-check and tagpin-e2e wait for a slot shared by every session on the machine (scripts/heavy.mts,
                       # HEAVY_SLOTS, default 2), so several sessions' checks take turns instead of running it out of memory
-tack-dev              # app + local MongoDB → http://localhost:3100
-tack-explore          # try it yourself: build, start, seed, open logged in as demo (Ctrl-C stops)
-tack-up               # the production build in the background under pm2, healthy before it returns
-tack-pause            # stop it but keep it in pm2 (port, memory and CPU free); tack-resume starts it again
-tack-status           # what pm2 is running; tack-logs: its last lines; tack-down: remove it
-tack-seed             # demo user (demo@example.com / DemoPass123) + tacks in the running app
-tack-open             # your browser, logged in as demo by a login link (local or a preview)
-tack-screenshot       # desktop + phone screenshots as demo → screenshots/
-tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --attach command
+tagpin-dev              # app + local MongoDB → http://localhost:3100
+tagpin-explore          # try it yourself: build, start, seed, open logged in as demo (Ctrl-C stops)
+tagpin-up               # the production build in the background under pm2, healthy before it returns
+tagpin-pause            # stop it but keep it in pm2 (port, memory and CPU free); tagpin-resume starts it again
+tagpin-status           # what pm2 is running; tagpin-logs: its last lines; tagpin-down: remove it
+tagpin-seed             # demo user (demo@example.com / DemoPass123) + tacks in the running app
+tagpin-open             # your browser, logged in as demo by a login link (local or a preview)
+tagpin-screenshot       # desktop + phone screenshots as demo → screenshots/
+tagpin-evidence         # screenshots → Markdown for the PR + the gh pr edit --attach command
 ```
 
 -   **Node 24** (`.nvmrc`). Commands run on it through mise, whatever your shell's default Node is.
--   **No secrets needed locally.** `tack-dev` and `tack-e2e` start a local MongoDB 6.0 (data in
+-   **No secrets needed locally.** `tagpin-dev` and `tagpin-e2e` start a local MongoDB 6.0 (data in
     `.dev-db/`) and use a dev-only `AUTH_TOKEN_SECRET`. Real secrets live in Doppler; see the
-    `tack-secrets` skill.
+    `tagpin-secrets` skill.
 -   **Stack:** Next.js 16 (pages router, Turbopack, API routes with `next-connect`), React 19,
     TypeScript 5.9, MongoDB driver 7, Tailwind 3.
 -   **Type-only imports use `import type`** (`verbatimModuleSyntax` is on): Turbopack loads every
@@ -55,7 +54,7 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
     `identity`) keeps its types, rules and persistence together and imports only `shared/`, never
     another subdomain. Anything that joins them (e.g. adding a tack fetches the page's title) goes
     in `lib/app/`.
--   **Check `tack-dev` as well as the build:** some Next errors (e.g. a `<Link>` with an `<a>`
+-   **Check `tagpin-dev` as well as the build:** some Next errors (e.g. a `<Link>` with an `<a>`
     child) only show in development.
 
 ## Practices
@@ -63,8 +62,8 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 | Practice                      | What it means here                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Keep it simple**            | Build only what is needed now. No speculative options, layers or config. Delete what isn't used.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tack-tdd` skill).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **100% unit coverage**        | `tack-check` fails below 100% statements, branches, functions and lines, locally and in CI. New code comes with unit tests that keep it there. Only routes (`pages/`) and MongoDB persistence (`*-repository.ts`, `shared/mongodb.ts`) are left out, in `jest.config.js`, because the API and browser tests cover them; no `istanbul ignore`.                                                                                                                                                                                                                                                                                                     |
+| **TDD**                       | Write a failing test, watch it fail, make it pass, then refactor. Every change starts with a test (see the `tagpin-tdd` skill).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **100% unit coverage**        | `tagpin-check` fails below 100% statements, branches, functions and lines, locally and in CI. New code comes with unit tests that keep it there. Only routes (`pages/`) and MongoDB persistence (`*-repository.ts`, `shared/mongodb.ts`) are left out, in `jest.config.js`, because the API and browser tests cover them; no `istanbul ignore`.                                                                                                                                                                                                                                                                                                   |
 | **Pure rules, thin handlers** | Put rules in pure functions that unit tests can reach without a database (e.g. `lib/tacks/archive.ts`, `tags.ts`). API handlers only parse the request, call the user, and shape the response.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | **Scope by user**             | Every read or write of a user's tacks filters by `userId` in persistence. Ownership is checked on the server (`req.user`, `isOwner`), never only by hiding a button. Handlers that need a user are wrapped in `withUser` (`lib/web/request.ts`), which answers 401 when logged out.                                                                                                                                                                                                                                                                                                                                                               |
 | **Parse, don't validate**     | Turn untrusted input (request bodies and query, uploaded files) into typed data once, where it comes in, and use only that: `TACK_INPUT.parse(req.body)`, `parseArchive`. A parser returns the data or throws; it never returns a flag or null for the caller to check, so no `safeParse` and `.success`. A `ZodError` is a 400 that says what's wrong (`tackNextConnect`), not a 500. Don't `as`-cast outside data. JSON read back (`response.json()`, `JSON.parse`) is outside data too: parse it with the schema next to its type (`TACK_JSON`, `USER`), the one the server's docs use; lint's no-unsafe rules stop `any` reaching typed code. |
@@ -73,35 +72,36 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 
 ## Testing
 
-| Level    | Where                                            | Runs with                 | What                                                                                                                                            |
-| -------- | ------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit     | `**/*.test.ts(x)` next to the code (Jest, jsdom) | `tack-test`, `tack-watch` | Pure rules (tags, archive format) and React components with Testing Library. `fetch` is mocked globally (`jest.setup.js`).                      |
-| External | `**/*.test.external.ts` (Jest, node)             | `tack-test-external`      | Title and text fetching against real websites. Network-dependent by design; not part of `tack-check`.                                           |
-| API      | `api-tests/*.spec.ts` (Playwright `request`)     | `tack-e2e`                | HTTP endpoints against a running app and real MongoDB. Each test signs up its own user (`test-helpers/api-user.ts`), so tests never share data. |
-| Browser  | `e2e-tests/*.spec.ts` (Playwright)               | `tack-e2e`                | User journeys in Chromium (desktop), Pixel 4 and iPhone 11 (WebKit). `test-helpers/e2e-user.ts` gives a logged-in browser context.              |
+| Level    | Where                                            | Runs with                     | What                                                                                                                                            |
+| -------- | ------------------------------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit     | `**/*.test.ts(x)` next to the code (Jest, jsdom) | `tagpin-test`, `tagpin-watch` | Pure rules (tags, archive format) and React components with Testing Library. `fetch` is mocked globally (`jest.setup.js`).                      |
+| External | `**/*.test.external.ts` (Jest, node)             | `tagpin-test-external`        | Title and text fetching against real websites. Network-dependent by design; not part of `tagpin-check`.                                         |
+| API      | `api-tests/*.spec.ts` (Playwright `request`)     | `tagpin-e2e`                  | HTTP endpoints against a running app and real MongoDB. Each test signs up its own user (`test-helpers/api-user.ts`), so tests never share data. |
+| Browser  | `e2e-tests/*.spec.ts` (Playwright)               | `tagpin-e2e`                  | User journeys in Chromium (desktop), Pixel 4 and iPhone 11 (WebKit). `test-helpers/e2e-user.ts` gives a logged-in browser context.              |
 
--   **Run API and browser tests against a production build** (`tack-e2e` does this). Against
-    `tack-dev` each page compiles on first hit and tests time out: 31 failures in 42 min, against 78
-    passes in 1.4 min on a build.
+-   **Run API and browser tests against a production build** (`tagpin-e2e` does this). Against
+    `tagpin-dev` each page compiles on first hit and tests time out: 31 failures in 42 min, against
+    78 passes in 1.4 min on a build.
 -   **A deploy doesn't repeat the PR's tests.** They ran on the same code. It runs
     `scripts/check-deployment.mts` instead, a dozen requests that only read: on each new build
-    before it's live, and on prod after. `tack-e2e` runs the same checks on the local build. Add one
-    when something can break only where the app is deployed; it must be safe to ask of prod, whose
-    database a new build already uses. Why: [ADR 0005](docs/adr/0005-lean-deploys-on-railway.md).
--   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
+    before it's live, and on prod after. `tagpin-e2e` runs the same checks on the local build. Add
+    one when something can break only where the app is deployed; it must be safe to ask of prod,
+    whose database a new build already uses. Why:
+    [ADR 0005](docs/adr/0005-lean-deploys-on-railway.md).
+-   **Watch a browser test:** `HEADED=1 tagpin-e2e`. Run one file against a running app:
     `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
 -   **No internet in tests.** Pages a test tacks for their title or text are served by the app
     itself from `public/test-sites/` (`test-helpers/test-sites.ts`), so the server fetches from its
     own host. Other test tacks use `.invalid` urls (`invalidUrl()` in `test-helpers/tacks.ts`),
     which fail instantly. Only `*.test.external.ts` reaches real websites, on purpose.
--   **Google is faked in tests:** `tack-e2e` starts the app with `FAKE_GOOGLE=1`, which loads
+-   **Google is faked in tests:** `tagpin-e2e` starts the app with `FAKE_GOOGLE=1`, which loads
     `test-helpers/fake-google.mjs` into the server to answer its one call to Google, and the specs
     play Google's page (`test-helpers/google.ts`). To look at it by hand, start the app the same
     way; the real one needs [a client](docs/google-sign-in.md).
 -   **Known flake:** under heavy machine load, WebKit (iPhone 11) browser tests can time out waiting
     for an element. Rerun the failing file before suspecting the change.
--   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tack-check`,
-    `tack-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
+-   **CI:** every PR runs `.github/workflows/pr.yml` (install, format check, `tagpin-check`,
+    `tagpin-e2e` on a clean machine with a local MongoDB); a docs-only PR (only `*.md`, `todo/`,
     `docs/`) runs documentation checks (`scripts/doc-check.mts`, prettier) instead of the code
     checks. It also builds the image Railway will, and runs a deploy's checks in it. **Pushes to
     `main` deploy to prod** unless only docs or agent tooling changed: `main.yml` runs all of
@@ -134,7 +134,7 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 
 **Screenshots in PRs:** every PR that changes what the app shows includes desktop and phone
 screenshots in its description, from the local app with demo data, never a real account
-(`tack-evidence`, see the `tack-preview` skill). They go under the PR template's **Evidence**
+(`tagpin-evidence`, see the `tagpin-preview` skill). They go under the PR template's **Evidence**
 section; the
 [`gather-evidence`](https://github.com/aljorhythm/devtools/blob/master/skills/gather-evidence/SKILL.md)
 skill has how to attach them.
@@ -185,7 +185,7 @@ api-tests/            API tests (Playwright)
 e2e-tests/            browser tests (Playwright)
 scripts/              with-dev-db.mjs (local MongoDB for dev and e2e), doc-check.mts (docs checks) and change-scope.mts (does a push deploy?), copied from devtools
 skills/               source of our own agent skills
-commands.sh           everyday commands as tack-* shell functions (source it)
+commands.sh           everyday commands as tagpin-* shell functions (source it)
 ```
 
 ## Common changes
@@ -209,14 +209,14 @@ and installed at project level, like dependencies and a lock file:
 -   **Committed:** `skills-lock.json`, which pins every skill (third-party ones to an exact commit),
     and `skills/`, the source of our own skills.
 -   **Git-ignored:** `.claude/skills/` (links) and `.agents/skills/` (the installed copies).
-    `npx skills install --frozen-lockfile` (`tack-skills-install`, also part of `tack-install`)
+    `npx skills install --frozen-lockfile` (`tagpin-skills-install`, also part of `tagpin-install`)
     restores them.
 
 ```sh
-tack-skills            # what's installed
-tack-skills-install    # restore from skills-lock.json (fresh clone)
-tack-skills-own        # re-copy our own skills after editing skills/
-tack-skills-update     # newer third-party versions
+tagpin-skills            # what's installed
+tagpin-skills-install    # restore from skills-lock.json (fresh clone)
+tagpin-skills-own        # re-copy our own skills after editing skills/
+tagpin-skills-update     # newer third-party versions
 npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skill
 ```
 
@@ -224,9 +224,9 @@ npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skil
 
 | Skill               | Source                     | Why we use it                                                                                                                   |
 | ------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `tack-preview`      | `./skills` (ours)          | Run the app with demo data, take desktop + phone screenshots, put them in the PR.                                               |
-| `tack-tdd`          | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                                                      |
-| `tack-secrets`      | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.                                      |
+| `tagpin-preview`    | `./skills` (ours)          | Run the app with demo data, take desktop + phone screenshots, put them in the PR.                                               |
+| `tagpin-tdd`        | `./skills` (ours)          | Our TDD loop and which test level to pick.                                                                                      |
+| `tagpin-secrets`    | `./skills` (ours)          | Secrets in Doppler (`tack`, cross-project ones in `shared`); never print or store a value.                                      |
 | `ship-changes`      | `aljorhythm/devtools`      | Commit, push and open the PR to repo conventions (GitHub via `gh`).                                                             |
 | `gather-evidence`   | `aljorhythm/devtools`      | Screenshot the page and attach it to the PR as inline evidence.                                                                 |
 | `exploratory-farm`  | `aljorhythm/devtools`      | One agent plays several users in a deployed app to find race bugs. Run it when a change touches what users share, not every PR. |
@@ -237,8 +237,8 @@ npx skills add <owner/repo> -s <skill> -a claude-code   # add a third-party skil
 | `playwright-cli`    | `microsoft/playwright-cli` | Drive a real browser to look at the app interactively. Automated checks live in `e2e-tests/`.                                   |
 
 Our own skills are **copied** on install, so after editing `skills/<name>/SKILL.md` run
-`tack-skills-own` and commit `skills-lock.json` (its hash changes). Third-party skills run with full
-agent permissions: read a skill before adding it.
+`tagpin-skills-own` and commit `skills-lock.json` (its hash changes). Third-party skills run with
+full agent permissions: read a skill before adding it.
 
 ### Considered, not installed
 

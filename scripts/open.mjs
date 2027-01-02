@@ -1,4 +1,4 @@
-// Opens tack in your own browser, logged in as the demo user, with the app's own "Log in on another
+// Opens tagpin in your own browser, logged in as the demo user, with the app's own "Log in on another
 // device" link: no dev-only sign-in in the app. Local apps only, never prod.
 //
 //   node scripts/open.mjs [baseUrl] [path]      baseUrl defaults to http://localhost:${PORT:-3100}
