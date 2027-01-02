@@ -49,16 +49,16 @@ describe("search_tacks", () => {
     test("says how many more there are than it shows", async () => {
         user.getMyTacks.mockResolvedValue([tack(), tack(), tack()]);
         const found = words(await searchTacks(user, { limit: 2 }));
-        expect(found).toContain("The newest 2 of 3 tacks");
+        expect(found).toContain("The newest 2 of 3 pins");
         expect(found.match(/id: /g)).toHaveLength(2);
     });
 
     test("a blank query is the newest tacks, and nothing found says so", async () => {
         user.getMyTacks.mockResolvedValue([]);
-        expect(words(await searchTacks(user, { query: " ", limit: 20 }))).toBe("No tacks yet.");
+        expect(words(await searchTacks(user, { query: " ", limit: 20 }))).toBe("No pins yet.");
         expect(user.getMyTacks).toHaveBeenCalledWith(null);
         expect(words(await searchTacks(user, { query: "later", limit: 20 }))).toContain(
-            'No tacks match "later"',
+            'No pins match "later"',
         );
     });
 });
@@ -85,7 +85,7 @@ describe("read_tack", () => {
         user.getTack.mockResolvedValue(null);
         const refused = await readTack(user, id, ownOrigin);
         expect(refused).toMatchObject({ isError: true });
-        expect(words(refused)).toContain("none of your tacks has the id");
+        expect(words(refused)).toContain("none of your pins has the id");
         expect(user.getTackText).not.toHaveBeenCalled();
     });
 
@@ -125,7 +125,7 @@ describe("save_link", () => {
             user.addTack.mockResolvedValue({ id, alreadySaved: { addedTags } });
             return words(await saveLink(user, { url, tags: ["react"] }, ownOrigin));
         };
-        const already = `It was saved already, so there's no new tack. id: ${id}.`;
+        const already = `It was saved already, so there's no new pin. id: ${id}.`;
         expect(await again(["react"])).toBe(`${already} Added to its tags: react.`);
         expect(await again([])).toBe(already);
     });
@@ -144,7 +144,7 @@ describe("edit_tags", () => {
         user.getTack.mockResolvedValue(null);
         const refused = await editTags(user, { id, tags: ["done"] });
         expect(refused).toMatchObject({ isError: true });
-        expect(words(refused)).toContain("none of your tacks has the id");
+        expect(words(refused)).toContain("none of your pins has the id");
         expect(user.editTags).not.toHaveBeenCalled();
     });
 });
@@ -215,7 +215,7 @@ describe("the server", () => {
         const error = new Error("mongodb://secret-host refused");
         user.getMyPopularTags.mockRejectedValue(error);
         const answer = await send("tools/call", { name: "list_tags", arguments: {} });
-        expect(answer).toContain("Something broke in tack");
+        expect(answer).toContain("Something broke in tagpin");
         expect(answer).not.toContain("secret-host");
         expect(logError).toHaveBeenCalledWith(error);
     });

@@ -25,6 +25,17 @@ test("the sitemap lists home, the docs and the privacy policy", async ({ request
     }
 });
 
+test("people read tagpin and pins, not the old name", async ({ request }) => {
+    for (const path of ["/", "/privacy", "/login", "/signup"]) {
+        const html = await (await request.get(path)).text();
+        const words = html
+            .replace(/<script[\s\S]*?<\/script>/g, "")
+            .replace(/<(?!meta)[^>]*>/g, " ");
+        expect(words, path).toMatch(/tagpin/);
+        expect(words, path).not.toMatch(/\btack/i);
+    }
+});
+
 test("every page says what tack is, and links to the API description, the docs and llms.txt", async ({
     request,
 }) => {

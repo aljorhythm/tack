@@ -14,12 +14,12 @@ describe("ApiReference", () => {
 
     test("what one takes and answers, how to call it, and when it's refused", () => {
         const rename = within(
-            renderAll().getByRole("region", { name: "Rename a tag on all your tacks" }),
+            renderAll().getByRole("region", { name: "Rename a tag on all your pins" }),
         );
         expect(rename.getByText("/api/user/tags")).toBeVisible();
         expect(rename.getByText(/Scope: tacks:write; a key without it gets 403/)).toBeVisible();
         expect(rename.getByText("from")).toBeVisible();
-        expect(rename.getByText("how many tacks changed")).toBeVisible();
+        expect(rename.getByText("how many pins changed")).toBeVisible();
         expect(rename.getByText(/^curl -X PATCH/)).toBeVisible();
         expect(rename.getByText("400")).toBeVisible();
     });

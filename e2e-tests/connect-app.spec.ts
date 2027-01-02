@@ -63,10 +63,10 @@ test("someone logged out connects an app: log in, allow it, and it uses tack as 
     await page.waitForURL(/\/oauth\/authorize\?/);
 
     const main = page.locator("main");
-    await expect(main.getByRole("heading", { name: "Connect Test agent to tack" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Connect Test agent to tagpin" })).toBeVisible();
     await expect(main).toContainText(`@${username}`);
-    await expect(main).toContainText("Read tacks and tags");
-    await expect(main).toContainText("Add and change tacks");
+    await expect(main).toContainText("Read pins and tags");
+    await expect(main).toContainText("Add and change pins");
     await expect(main).toContainText("an app on this computer");
     await screenshot(page, testInfo, "connect-app");
     await main.getByRole("button", { name: "Connect" }).click();
@@ -119,8 +119,8 @@ test("saying no goes back to the app without a code", async ({ page, request, ba
 
     await answerFor(page);
     await page.goto(present(app.asked[0]).href);
-    await expect(page.locator("main")).toContainText("Read tacks and tags");
-    await expect(page.locator("main")).not.toContainText("Add and change tacks");
+    await expect(page.locator("main")).toContainText("Read pins and tags");
+    await expect(page.locator("main")).not.toContainText("Add and change pins");
     await page.getByRole("button", { name: "Cancel" }).click();
     await page.waitForURL(`${CALLBACK}**`);
     const back = new URL(page.url()).searchParams;

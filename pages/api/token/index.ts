@@ -18,7 +18,7 @@ export default async function handler(
 ) {
     // a page on another site can't log you in to an account of its choosing
     if (fromAnotherSite(req.headers)) {
-        res.status(403).json(refusal("not from tack"));
+        res.status(403).json(refusal("not from tagpin"));
         return;
     }
     const { email, password } = BODY_FIELDS.parse(req.body);

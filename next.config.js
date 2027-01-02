@@ -28,9 +28,15 @@ const nextConfig = {
                 destination: "/api/skill/discovery",
             },
             {
-                source: "/.well-known/agent-skills/tack/SKILL.md",
-                destination: "/api/skill/tack",
+                source: "/.well-known/agent-skills/tagpin/SKILL.md",
+                destination: "/api/skill/tagpin",
             },
+            // and where it was when the product was called tack, for agents that installed it then
+            {
+                source: "/.well-known/agent-skills/tack/SKILL.md",
+                destination: "/api/skill/tagpin",
+            },
+            { source: "/api/skill/tack", destination: "/api/skill/tagpin" },
         ];
     },
     // On every page and API answer (api-tests/security-headers.spec.ts): no other site may show tack

@@ -19,7 +19,7 @@ test("a login posted from another site is refused, and sets no session", async (
         headers: ANOTHER_SITE,
     });
     expect(response.status()).toBe(403);
-    expect(await response.json()).toEqual(refusal("not from tack"));
+    expect(await response.json()).toEqual(refusal("not from tagpin"));
     expect(response.headers()["set-cookie"]).toBeUndefined();
 });
 

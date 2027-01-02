@@ -62,7 +62,7 @@ export function forbidden({ needs }: Endpoint): Refusal | null {
 
 // What requests are parsed with: the messages are what a refused one is told.
 export const TACK_PATH = z.object({
-    id: z.string().regex(/^[0-9a-f]{24}$/i, "a tack's id is 24 letters and digits"),
+    id: z.string().regex(/^[0-9a-f]{24}$/i, "a pin's id is 24 letters and digits"),
 });
 export const TACK_INPUT = z.object({
     inputString: z
@@ -76,9 +76,9 @@ export const TAGS_INPUT = z.object({
 
 const badId = {
     status: 400,
-    when: "the id can't be a tack's",
+    when: "the id can't be a pin's",
     schema: error,
-    example: refusal("id: a tack's id is 24 letters and digits"),
+    example: refusal("id: a pin's id is 24 letters and digits"),
 };
 
 const tack = z.strictObject(TACK_JSON.shape);
@@ -119,7 +119,7 @@ export const ENDPOINTS: Endpoint[] = [
         path: "/api/token",
         summary: "Log in",
         details:
-            "Answers a token: send it in a `token` header. It ends after 7 days unused, or when you log out. A login sent from a page on another site (an `Origin` that isn't tack's) is refused with 403; scripts send none. After 10 wrong passwords for an account (100 from one address), logging in from there answers 429 with `Retry-After` (seconds) for up to 15 minutes, even with the right password.",
+            "Answers a token: send it in a `token` header. It ends after 7 days unused, or when you log out. A login sent from a page on another site (an `Origin` that isn't tagpin's) is refused with 403; scripts send none. After 10 wrong passwords for an account (100 from one address), logging in from there answers 429 with `Retry-After` (seconds) for up to 15 minutes, even with the right password.",
         needs: null,
         body: {
             schema: z.strictObject({ email: z.string(), password: z.string() }),
@@ -136,7 +136,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "POST",
         path: "/api/tack",
-        summary: "Tack a url",
+        summary: "Pin a url",
         details:
             "The url, then its tags, separated by spaces. A url you already have keeps its tags and gets the new ones.",
         needs: "tacks:write",
@@ -158,7 +158,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "GET",
         path: "/api/tack/tacks",
-        summary: "List or search your tacks",
+        summary: "List or search your pins",
         details: "Newest first. Without a query, all of them.",
         needs: "tacks:read",
         query: {
@@ -171,7 +171,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "GET",
         path: "/api/user/tack/{id}",
-        summary: "Get one of your tacks",
+        summary: "Get one of your pins",
         needs: "tacks:read",
         answer: { schema: tack, example: exampleTack },
         refusal: badId,
@@ -179,7 +179,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "PATCH",
         path: "/api/user/tack/{id}",
-        summary: "Replace a tack's tags",
+        summary: "Replace a pin's tags",
         details: "Answers whether anything changed.",
         needs: "tacks:write",
         body: {
@@ -189,7 +189,7 @@ export const ENDPOINTS: Endpoint[] = [
         answer: { schema: CHANGED, example: true },
         refusal: {
             status: 400,
-            when: "the tags are missing, or the id can't be a tack's",
+            when: "the tags are missing, or the id can't be a pin's",
             schema: error,
             example: refusal("tagsString: send all its tags, as text"),
         },
@@ -197,7 +197,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "DELETE",
         path: "/api/user/tack/{id}",
-        summary: "Delete a tack",
+        summary: "Delete a pin",
         details: "Answers whether it was there to delete.",
         needs: "tacks:delete",
         answer: { schema: CHANGED, example: true },
@@ -206,7 +206,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "GET",
         path: "/api/tack/{id}/text",
-        summary: "Read the text of a tack's page",
+        summary: "Read the text of a pin's page",
         details: "Fetched from the website when you ask.",
         needs: "tacks:read",
         answer: {
@@ -229,7 +229,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "PATCH",
         path: "/api/user/tags",
-        summary: "Rename a tag on all your tacks",
+        summary: "Rename a tag on all your pins",
         details: "If you already have the new name, the two become one.",
         needs: "tacks:write",
         body: {
@@ -250,7 +250,7 @@ export const ENDPOINTS: Endpoint[] = [
     {
         method: "GET",
         path: "/api/user/export",
-        summary: "Download all your tacks",
+        summary: "Download all your pins",
         needs: "tacks:read",
         answer: { schema: archive, example: exampleArchive },
     },
@@ -259,7 +259,7 @@ export const ENDPOINTS: Endpoint[] = [
         path: "/api/user/import",
         summary: "Import a download",
         details:
-            "Into any account. Tacks it already has (same url and time) are skipped, so importing twice is safe. At most 4 MB.",
+            "Into any account. Pins it already has (same url and time) are skipped, so importing twice is safe. At most 4 MB.",
         needs: "tacks:write",
         body: { schema: archive, example: exampleArchive },
         answer: {
@@ -268,7 +268,7 @@ export const ENDPOINTS: Endpoint[] = [
         },
         refusal: {
             status: 400,
-            when: "the file isn't a tack download",
+            when: "the file isn't a tagpin download",
             schema: error,
             example: refusal("tacks must be a list"),
         },
@@ -367,6 +367,6 @@ export const NOT_DOCUMENTED = [
     "/api/oauth/token",
     "/api/openapi", // this, as OpenAPI
     "/api/skill/discovery", // the skill for agents, at /.well-known/agent-skills
-    "/api/skill/tack",
+    "/api/skill/tagpin",
     "/api/user/username", // after a first sign-in with Google
 ];

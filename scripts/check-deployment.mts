@@ -91,7 +91,7 @@ const checks: [string, () => Promise<void>][] = [
     [
         "the home page, its security headers, and a script it loads",
         async () => {
-            const { headers, text } = await page("/", "tack");
+            const { headers, text } = await page("/", "tagpin");
             expect("X-Frame-Options", headers.get("x-frame-options"), "DENY");
             expect("X-Content-Type-Options", headers.get("x-content-type-options"), "nosniff");
             const script = /<script[^>]+src="(\/_next\/static\/[^"]+\.js)"/.exec(text)?.[1];

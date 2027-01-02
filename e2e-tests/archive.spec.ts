@@ -20,7 +20,7 @@ test.describe("export and import tacks", () => {
             sourcePage.waitForEvent("download"),
             sourcePage.locator(".export-tacks").click(),
         ]);
-        expect(download.suggestedFilename()).toMatch(/^tack-export-.+\.json$/);
+        expect(download.suggestedFilename()).toMatch(/^tagpin-export-.+\.json$/);
         const path = present(await download.path());
         const archive = ARCHIVE.parse(JSON.parse(await readFile(path, "utf8")));
         expect(archive.tacks.length).toBe(2);
@@ -29,9 +29,9 @@ test.describe("export and import tacks", () => {
         const targetPage = await target.context.newPage();
         await targetPage.goto("/settings");
         await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
-        await expect(targetPage.locator("text=imported 2 tacks")).toBeVisible();
+        await expect(targetPage.locator("text=imported 2 pins")).toBeVisible();
         await targetPage.locator(".import-tacks input[type=file]").setInputFiles(path);
-        await expect(targetPage.locator("text=imported 0 tacks, 2 already there")).toBeVisible();
+        await expect(targetPage.locator("text=imported 0 pins, 2 already there")).toBeVisible();
 
         await targetPage.goto(`/profile/${target.username}`);
         for (const url of urls) {

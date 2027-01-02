@@ -11,9 +11,9 @@ const site = sites[0];
 // One field: it searches by tags until it gets a url, which it tacks.
 const FIELD = "Search tags or paste a url";
 const field = (page: Page) => page.locator("nav").getByPlaceholder(FIELD);
-const urlField = (page: Page) => page.locator("nav").getByRole("textbox", { name: "Url to tack" });
+const urlField = (page: Page) => page.locator("nav").getByRole("textbox", { name: "Url to pin" });
 const tagsField = (page: Page) => page.locator("nav").getByPlaceholder("tags");
-const button = (page: Page, name: "search" | "tack") =>
+const button = (page: Page, name: "search" | "pin") =>
     page.locator("nav").getByRole("button", { name, exact: true });
 
 // a paste, as the browser sends it (reading the real clipboard needs permissions not every browser
@@ -64,7 +64,7 @@ test.describe("navbar", () => {
 
         const { url, title } = site;
         await field(page).fill(`${url} #hello #there`);
-        await button(page, "tack").click();
+        await button(page, "pin").click();
 
         await page.waitForURL(`/profile/${username}`);
 
@@ -84,7 +84,7 @@ test.describe("navbar", () => {
         await field(page).click();
         await page.keyboard.type(`${url} #Pill-One pill-two # pill-two pill-three `, { delay: 30 });
         await expect(urlField(page)).toHaveValue(url);
-        await expect(button(page, "tack")).toBeVisible();
+        await expect(button(page, "pin")).toBeVisible();
         await expect(page.locator("nav .tack-hint")).toBeVisible();
         await expect(page.locator("nav .tag-pill")).toHaveText([
             "pill-one",
@@ -99,7 +99,7 @@ test.describe("navbar", () => {
         // ← moves between pills
         await page.keyboard.press("ArrowLeft");
         await expect(page.locator("nav .tag-pill[data-highlighted]")).toHaveText("pill-one");
-        await button(page, "tack").click();
+        await button(page, "pin").click();
 
         await page.waitForURL(`/profile/${username}`);
         const tack = page.locator(`.tack:has-text("${url}")`);
@@ -131,7 +131,7 @@ test.describe("navbar", () => {
 
         await field(page).click();
         await paste(page, invalidUrl());
-        await expect(button(page, "tack")).toBeVisible();
+        await expect(button(page, "pin")).toBeVisible();
         await page.keyboard.press("Escape");
         await expect(field(page)).toBeFocused();
         await expect(urlField(page)).toHaveCount(0);
@@ -153,12 +153,12 @@ test.describe("navbar", () => {
         const url = invalidUrl();
 
         await field(page).fill(`${url} #first`);
-        await button(page, "tack").click();
+        await button(page, "pin").click();
         await page.waitForURL(`/profile/${username}`);
         await expect(page.locator(`.tack:has-text("${url}")`)).toHaveCount(1);
 
         await field(page).fill(`${url} #first #second`);
-        await button(page, "tack").click();
+        await button(page, "pin").click();
         await expect(page.getByRole("status")).toHaveText("Already saved: added second");
         // the toast stays clear of the field, so you can type the next one
         const toastBox = await page.getByRole("status").boundingBox();
@@ -176,16 +176,16 @@ test.describe("navbar", () => {
         await page.route("**/api/tack", (route) => route.fulfill({ status: 500, body: "no" }));
 
         await field(page).fill(`${url} #first`);
-        await button(page, "tack").click();
+        await button(page, "pin").click();
         await expect(page.getByRole("status")).toHaveText(
-            "Couldn't tack it: the server had a problem",
+            "Couldn't pin it: the server had a problem",
         );
         await expect(urlField(page)).toHaveValue(url);
         await expect(page.locator("nav .tag-pill")).toHaveText(["first"]);
         await screenshot(page, testInfo, "tack-failed");
 
         await page.unroute("**/api/tack");
-        await button(page, "tack").click();
+        await button(page, "pin").click();
         await page.waitForURL(`/profile/${username}`);
         await expect(page.locator(`.tack:has-text("${url}")`)).toHaveCount(1);
     });
@@ -247,7 +247,7 @@ test.describe("navbar", () => {
         // big enough to tap
         for (const target of [
             page.locator("nav .nav-input-box"),
-            button(page, "tack"),
+            button(page, "pin"),
             page.locator("nav").getByRole("button", { name: "Search instead" }),
         ]) {
             const box = present(await target.boundingBox());
@@ -259,7 +259,7 @@ test.describe("navbar", () => {
     test("the logo goes home, which is your tacks", async () => {
         const page = await context.newPage();
         await page.goto(`/${faker.word.sample()}`);
-        await page.locator('nav >> :text("Tack")').click();
+        await page.locator('nav >> :text("tagpin")').click();
         await page.waitForURL(`/profile/${username}`);
     });
 });

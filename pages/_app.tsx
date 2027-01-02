@@ -29,7 +29,7 @@ function MyApp({ Component, pageProps, router }: AppProps) {
                     {/* what tack is, and where agents find its API and docs; a page can say more */}
                     <meta
                         name="description"
-                        content="tack saves links with tags: tack a url with a few tags, find links again by their tags, and keep your data."
+                        content="tagpin saves links with tags: pin a url with a few tags, find links again by their tags, and keep your data."
                         key="description"
                     />
                     <link rel="service-desc" href="/api/openapi" type="application/json" />

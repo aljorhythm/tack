@@ -17,9 +17,9 @@ export default function NoTacks({
     if (total > 0) {
         return (
             <div className="py-10 text-center text-sm text-zinc-600">
-                <p role="status">No tacks match this search.</p>
+                <p role="status">No pins match this search.</p>
                 <Link href={`/profile/${username}`} className={`mt-2 inline-block py-2 ${link}`}>
-                    {total === 1 ? "Show the 1 tack" : `Show all ${total} tacks`}
+                    {total === 1 ? "Show the 1 pin" : `Show all ${total} pins`}
                 </Link>
             </div>
         );
@@ -27,19 +27,19 @@ export default function NoTacks({
     if (!isOwner) {
         return (
             <p className="py-10 text-center text-sm text-zinc-600">
-                @{username} hasn&apos;t tacked a link yet.
+                @{username} hasn&apos;t pinned a link yet.
             </p>
         );
     }
     return (
         <div className="mx-auto max-w-sm py-10 text-center text-sm leading-relaxed text-zinc-600">
-            <h2 className="text-base font-semibold text-zinc-900">No tacks yet</h2>
+            <h2 className="text-base font-semibold text-zinc-900">No pins yet</h2>
             <p className="mt-2">
                 Paste a url into the field at the top, type its tags with a space after each, and
                 press Enter.
             </p>
             <Link href="/docs#tacking" className={`mt-2 inline-block py-2 ${link}`}>
-                How tacking works
+                How pinning works
             </Link>
         </div>
     );

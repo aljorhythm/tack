@@ -47,7 +47,7 @@ describe("TagTile", () => {
         const { rendered, field } = renderTile();
         fireEvent.change(field, { target: { value: "#Git-Flow" } });
         expect(rendered.getByRole("button", { name: "Merge into git-flow" })).toBeEnabled();
-        expect(rendered.getByText(/its tacks and these join as one tag/)).toBeVisible();
+        expect(rendered.getByText(/its pins and these join as one tag/)).toBeVisible();
     });
 
     test("Enter on the same name, or on a name that isn't a tag, renames nothing", () => {

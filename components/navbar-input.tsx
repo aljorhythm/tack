@@ -173,7 +173,7 @@ export default function NavbarInput({ username }: { username: string }) {
     async function addTack() {
         // a tag still being typed counts too (Ark owns what's typed)
         const tags = withPending(pills, typedIn(tagsRef));
-        setLoadingText("tacking...");
+        setLoadingText("pinning...");
         try {
             const input = toInputString({ text: url, pills: tags });
             const { id, alreadySaved } = await api.addTack(input);
@@ -188,7 +188,7 @@ export default function NavbarInput({ username }: { username: string }) {
             // the url and tags stay, to try again
             setPills(tags);
             focusNext.current = tagsRef;
-            toast(`Couldn't tack it: ${errorMessage(e)}`, 5000);
+            toast(`Couldn't pin it: ${errorMessage(e)}`, 5000);
         }
         setLoadingText(null);
     }
@@ -287,7 +287,7 @@ export default function NavbarInput({ username }: { username: string }) {
                         autoComplete="off"
                         spellCheck={false}
                         enterKeyHint="go"
-                        aria-label="Url to tack"
+                        aria-label="Url to pin"
                         aria-describedby={hintId}
                         // grows with the url, so the tags follow right after it; at most part
                         // of the field, so the tags always show. Outside the tags' scrolling,
@@ -337,18 +337,18 @@ export default function NavbarInput({ username }: { username: string }) {
                 className="h-10 min-w-[4.5rem] shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 onClick={() => (tacking ? void addTack() : runSearch())}
             >
-                {tacking ? "tack" : "search"}
+                {tacking ? "pin" : "search"}
             </button>
 
             {tacking ? (
                 // over the page, under the field, so it doesn't move anything
                 <p className="tack-hint pointer-events-none absolute left-0 top-full z-30 mt-1.5 max-w-full truncate rounded bg-zinc-900/95 px-2 py-1 text-[11px] text-zinc-400 shadow">
                     <span id={hintId} className="hidden md:inline">
-                        <kbd className={kbd}>Enter</kbd> tacks this url ·{" "}
+                        <kbd className={kbd}>Enter</kbd> pins this url ·{" "}
                         <kbd className={kbd}>Esc</kbd> to search instead
                     </span>
                     <span className="md:hidden">
-                        Tap <b className="font-semibold text-orange-400">tack</b> to save it ·{" "}
+                        Tap <b className="font-semibold text-orange-400">pin</b> to save it ·{" "}
                         <b className="font-semibold text-zinc-200">×</b> to search instead
                     </span>
                 </p>

@@ -77,7 +77,7 @@ const Profile: NextPage<Props> = ({
                     </h1>
                     <p className="profile-summary text-xs text-zinc-500">
                         {query === null ? (
-                            `${left} ${left === 1 ? "tack" : "tacks"}`
+                            `${left} ${left === 1 ? "pin" : "pins"}`
                         ) : (
                             <>
                                 <span className="mr-2">

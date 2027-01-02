@@ -92,7 +92,7 @@ test("an agent sees only its owner's tacks", async ({ request, baseURL }) => {
     expect((await call(client, "search_tacks")).text).not.toContain(id);
     const read = await call(client, "read_tack", { id });
     expect(read.isError).toBe(true);
-    expect(read.text).toContain("none of your tacks has the id");
+    expect(read.text).toContain("none of your pins has the id");
     await client.close();
 });
 
@@ -150,7 +150,7 @@ test("a key that only writes gets only the tools that write, for its owner's tac
     expect(tools.map(({ name }) => name).sort()).toEqual(["edit_tags", "save_link"]);
     const edit = await call(client, "edit_tags", { id, tags: ["theirs"] });
     expect(edit.isError).toBe(true);
-    expect(edit.text).toContain("none of your tacks has the id");
+    expect(edit.text).toContain("none of your pins has the id");
     await client.close();
 
     const mine = await request.get(`/api/user/tack/${id}`, { headers: { token: owner.token } });

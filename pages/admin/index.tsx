@@ -16,7 +16,9 @@ export default function Admin() {
             </header>
             <section className="flex items-center justify-between gap-3 border-b border-zinc-200 py-3">
                 <div className="min-w-0">
-                    <h2 className="text-sm font-medium text-zinc-900">How many people use tack</h2>
+                    <h2 className="text-sm font-medium text-zinc-900">
+                        How many people use tagpin
+                    </h2>
                     <p className="text-xs text-zinc-500">New and active accounts, as counts</p>
                 </div>
                 <Link

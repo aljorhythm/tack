@@ -51,7 +51,7 @@ export default function Navbar() {
                 href="/"
                 className="font-mono text-lg font-medium text-zinc-50 hover:text-white md:justify-self-start"
             >
-                tack<span className="text-orange-400">_</span>
+                tagpin<span className="text-orange-400">_</span>
             </Link>
             <div className="order-last w-full md:order-none">
                 {isLoggedIn ? <NavbarInput username={user?.username || ""} /> : <></>}

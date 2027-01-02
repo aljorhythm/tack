@@ -205,8 +205,9 @@ describe("authorized()", () => {
     });
 });
 
-test("what tack says of itself: the same address throughout", () => {
+test("what tack says of itself: its name, and the same address throughout", () => {
     expect(resourceMetadata(origin)).toMatchObject({
+        resource_name: "tagpin",
         resource: `${origin}/api/mcp`,
         authorization_servers: [serverMetadata(origin).issuer],
     });
