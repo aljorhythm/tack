@@ -66,10 +66,9 @@ tag the list starts from the most used again. With 20 tags or fewer nothing chan
 ### tack hosts the skill for using it (2026-12-28)
 
 An agent that runs commands can install a skill for using tack straight from the site:
-`npx skills add https://tack-production.up.railway.app`. It's found at the address the draft
-standard names, `/.well-known/agent-skills/index.json`, and says how to save, search, read and tag
-with an API key. Where tack is already connected over MCP, it tells the agent to use those tools
-instead.
+`npx skills add https://tagpin.app`. It's found at the address the draft standard names,
+`/.well-known/agent-skills/index.json`, and says how to save, search, read and tag with an API key.
+Where tack is already connected over MCP, it tells the agent to use those tools instead.
 
 -   **Why:** one address to remember, and the skill ships with the API it describes. The unit tests
     fail if it names an endpoint or a scope tack doesn't have.
