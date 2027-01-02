@@ -28,6 +28,8 @@ const customJestConfig = {
         "components/**/*.{ts,tsx}",
         "pages/**/*.{ts,tsx}",
         "log.ts",
+        // the Chrome extension's rules; its popup is run by e2e-tests/extension.spec.ts
+        "extension/pin.js",
         "!**/*.test.{ts,tsx}",
         "!**/*.test.external.ts",
         "!lib/page-content/sites-data.ts", // data for the external tests
