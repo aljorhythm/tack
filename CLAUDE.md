@@ -1,10 +1,12 @@
-# tack — agent guide
+# tagpin — agent guide
 
-tack saves links with tags (Next.js 16 pages router, React 19, MongoDB). Read
-[development.md](development.md) before changing code: it has the practices, test levels, vocabulary
-and layout. Work items live in [todo/](todo/README.md), one file each (`tack-todo` lists them);
-product decisions (e.g. tags have no spaces) in [product.md](product.md): check it before reopening
-one. Technical decisions are recorded in [docs/adr/](docs/adr/README.md).
+tagpin, at https://tagpin.app, saves links with tags. It was called tack until January 2027:
+**people and agents read "tagpin" and "pin"; the code, routes, scopes, MCP tool names, commands and
+data say "tack"** ([product.md](product.md)). It's Next.js 16 (pages router), React 19 and MongoDB.
+Read [development.md](development.md) before changing code: it has the practices, test levels,
+vocabulary and layout. Work items live in [todo/](todo/README.md), one file each (`tack-todo` lists
+them); product decisions (e.g. tags have no spaces) in [product.md](product.md): check it before
+reopening one. Technical decisions are recorded in [docs/adr/](docs/adr/README.md).
 
 **Collaborating with aljorhythm's playbook?** Read its
 [Contributing](https://github.com/aljorhythm/aljorhythm-playbook#contributing) section first: your
@@ -24,7 +26,7 @@ makefile).
 
 ## Development cycle
 
-Follow the `dev-loop` skill. For tack:
+Follow the `dev-loop` skill. For this repo:
 
 -   **Commands:** `tack-todo` (work items), `tack-check` (typecheck + lint + unit tests at 100%
     coverage: new code comes with unit tests that keep it there), `tack-e2e`, `tack-format-check`
@@ -49,14 +51,14 @@ Follow the `dev-loop` skill. For tack:
     GitHub holds only `DOPPLER_TOKEN`. Add or rotate a CI secret in Doppler, never in GitHub.
 -   **No prod access from local** (a laptop or a cloud session), unless it's super urgent and the
     user says so for that task. Prod checks and fixes go through a CI workflow on `main` that the
-    user runs; it prints counts and ids, never emails, tokens or tack contents. A prod write is the
+    user runs; it prints counts and ids, never emails, tokens or what's saved. A prod write is the
     user's call.
 -   **No internet in tests:** use `test-helpers/test-sites.ts` pages or `invalidUrl()`.
 -   **Screenshots:** of the deployed app too, for debugging and observing it. PR screenshots are
     visible to anyone who can see the repo (everyone: it's public), so only demo or test data goes
     there, never a real account.
--   **Port 3000 may belong to another project.** tack uses 3100 (`PORT` to change); don't kill what
-    you didn't start.
+-   **Port 3000 may belong to another project.** tagpin uses 3100 (`PORT` to change); don't kill
+    what you didn't start.
 -   **Our own skills** are in `skills/`: after editing one, run `tack-skills-own` and commit
     `skills-lock.json`. Never edit the installed copies in `.claude/skills/`.
 

@@ -1,14 +1,29 @@
 # Product
 
-What tack is and the product decisions behind it. How it's built is in
+What tagpin is and the product decisions behind it. How it's built is in
 [development.md](development.md); work items are in [todo/](todo/README.md).
 
-tack saves links with tags. You tack a url with a few tags, find links again by filtering on tags,
+tagpin saves links with tags. You pin a url with a few tags, find links again by filtering on tags,
 and keep your data: everything can be downloaded and imported again.
 
 ## Decisions
 
-Newest first. Each says what was decided, when, and why, so it isn't reopened by accident.
+Newest first. Each says what was decided, when, and why, so it isn't reopened by accident. Those
+before 2027-01-02 call the product tack and a saved link a tack, as it was then.
+
+### tack is now tagpin, and a saved link is a pin (2027-01-02)
+
+The product's name is tagpin, at [tagpin.app](https://tagpin.app). You pin a link, and have pins.
+
+-   **Why:** "tack" said aloud sounds like "tech", so it was hard to pass on, and every ending of it
+    worth having was taken. "tagpin" says what it does, and nothing else found uses the name.
+-   **Still tack, in names programs use:** the routes, scopes, MCP tool names, `TACK_TOKEN`, keys'
+    `tack_` prefix, the downloaded file's fields and the database. Renaming them breaks every API
+    client and connected agent for no one's gain. The docs say that a pin has its older name there.
+-   **The old address keeps working,** `tack-production.up.railway.app`: an app connected there is
+    tied to it.
+-   **Against it, and accepted:** two syllables where one was preferred, and "pin" brings Pinterest
+    to mind. The names turned down are in [tack #312](https://github.com/aljorhythm/tack/pull/312).
 
 ### A deleted tack can be put back (2027-01-02)
 

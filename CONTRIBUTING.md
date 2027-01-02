@@ -1,6 +1,6 @@
-# Contributing to tack
+# Contributing to tagpin
 
-Thanks for looking at tack. It's a small project that one person reviews, so these few rules keep
+Thanks for looking at tagpin. It's a small project that one person reviews, so these few rules keep
 your time and theirs from being wasted. They're for contributors from outside the project.
 
 ## Ask first

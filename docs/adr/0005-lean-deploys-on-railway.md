@@ -52,7 +52,7 @@ Considered:
 -   Signing in through the real proxy is only tried by hand, or by the checks' few questions. If
     something slips through, add a check.
 -   The address changes: `tack.vercel.app` is Vercel's. A domain of our own would end that
-    ([production-domain.md](../../todo/production-domain.md)).
+    ([railway.md](../railway.md#the-domain-tagpinapp-2027-01-02)).
 -   One server means one place: a crash is an outage until Railway restarts it.
 -   `tack-preview` (ADR 0003) is unused for now. Any Railway environment but `production` would
     still use it.

@@ -1,4 +1,4 @@
-# How tack runs on Railway
+# How tagpin runs on Railway
 
 One service, built from the [Dockerfile](../Dockerfile), always on. Why:
 [ADR 0005](adr/0005-lean-deploys-on-railway.md).
@@ -15,13 +15,13 @@ changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sh
    there and checks it. If a check fails, the deploy stops and the old build goes on serving;
 3. starts the new build, waits for `/api/health` to answer, and sends visitors to it.
 
-`main.yml` ("prod runs main") waits for that and checks tack from outside.
+`main.yml` ("prod runs main") waits for that and checks tagpin from outside.
 
 ## Settings
 
 The project `tack` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
-that name: it's how tack knows it's prod) and its one service `tack`, at https://tagpin.app (and, as
-before, https://tack-production.up.railway.app). Its pages are under
+that name: it's how the app knows it's prod) and its one service `tack`, at https://tagpin.app (and,
+as before, https://tack-production.up.railway.app). Its pages are under
 `https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
 
 | Where                | Setting            | Value                                            |
@@ -163,7 +163,7 @@ commit on `main`.
 
 ## Cost
 
-$5 a month, with $5 of use included. Memory is most of it: tack used 130 MB idle and 410 MB at most
-under the whole test suite, about $2 to $4 a month at $10 per GB. Past $5 the extra is billed. Set
-an email alert on the workspace's Usage page. A hard limit (at least $10) takes tack offline when
-it's reached.
+$5 a month, with $5 of use included. Memory is most of it: the app used 130 MB idle and 410 MB at
+most under the whole test suite, about $2 to $4 a month at $10 per GB. Past $5 the extra is billed.
+Set an email alert on the workspace's Usage page. A hard limit (at least $10) takes tagpin offline
+when it's reached.

@@ -1,4 +1,4 @@
-# North star: tack
+# North star: tagpin
 
 First draft, 2027-01-02, for the owner to correct: what this repo is for, and what comes first.
 Every session reads it. This file is the repo's own: change it here, by a PR, when the direction
@@ -30,10 +30,8 @@ changes.
 In order. An item leaves this list when its file is deleted; whoever finishes one promotes the next.
 
 1. [Rename tack to tagpin](todo/rename-to-tagpin.md): the name people will be told. The owner's.
-2. [tack on its own domain](todo/production-domain.md): an address that stays, before more people
-   connect.
-3. [UI review: what to fix, worst first](todo/ui-review.md): what gets in a new person's way.
-4. [A Chrome extension: tack the page you're on](todo/chrome-extension.md): saving where people
+2. [UI review: what to fix, worst first](todo/ui-review.md): what gets in a new person's way.
+3. [A Chrome extension: tack the page you're on](todo/chrome-extension.md): saving where people
    already are.
-5. [Billing: plans with limits](todo/billing.md): the path to a first payment. Waits on the owner's
+4. [Billing: plans with limits](todo/billing.md): the path to a first payment. Waits on the owner's
    price.

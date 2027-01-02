@@ -1,8 +1,11 @@
 [![CI](https://github.com/aljorhythm/tack/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/aljorhythm/tack/actions/workflows/main.yml)
 
-# Product
+# tagpin
 
-What tack is and the product decisions behind it: [product.md](product.md).
+Saves links with tags, so you can find them again: [tagpin.app](https://tagpin.app). It was called
+tack until January 2027, and the code, the API and the commands still use that name.
+
+What it is and the product decisions behind it: [product.md](product.md).
 
 # Technology
 

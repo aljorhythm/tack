@@ -1,6 +1,6 @@
 ---
 status: now # now | next | later
-owner: Approve each console step, in your browser: Google (step 3), then the accounts (step 6)
+owner: Approve each account's rename (step 6), in your browser
 ---
 
 # Rename tack to tagpin
@@ -49,19 +49,18 @@ It says what the product does (tag a link, pin it), is easy to say and spell, an
 Each step is a PR or an owner action. The earlier ones are what people see or what's hard to undo.
 
 1.  **Done (2027-01-02): buy the domain.** `tagpin.app` is on the owner's Porkbun account, paid
-    until 2028-01-02, with auto-renew on. Slice 1 of [production-domain.md](production-domain.md).
+    until 2028-01-02, with auto-renew on.
 2.  **Done: rename what people see.** Pages, messages, the API's descriptions, what the MCP server
     and the skill say, and `public/`. The skill is at `/.well-known/agent-skills/tagpin/SKILL.md`,
     and its old address answers too. Still tack on purpose: routes, scopes, tool names,
     `TACK_TOKEN`, keys' `tack_` prefix, the downloaded file's `tacks` field and the `/docs#tacking`
     link, which people already use; and the address and the GitHub links, until steps 3 and 6.
-3.  **Move production to the domain:** the rest of [production-domain.md](production-domain.md):
-    DNS, Railway's custom domain, `PUBLIC_URL`, Google sign-in's redirect and branding (the consent
-    screen shows the app's name), and production checked there. Railway's address keeps working for
-    connectors added with it.
-4.  **The docs:** `README.md`, `product.md` (a decision: the rename and why), `CLAUDE.md`,
-    `development.md`, `CONTRIBUTING.md`, `docs/`. Leave the ADRs and other records as they are: they
-    describe what was true then.
+3.  **Done (2027-01-02): production is at tagpin.app.** Each step is in
+    [railway.md](../docs/railway.md). The owner signed in there with Google. Claude and an API key
+    at the new address are the owner's to try:
+    [after-the-move-to-railway.md](after-the-move-to-railway.md).
+4.  **Done: the docs,** with the decision in [product.md](../product.md). The ADRs and older
+    decisions keep the name that was true then.
 5.  **The developer tools, in one PR:** `package.json`'s name, `commands.sh`'s `tack-*` functions,
     the `tack-secrets`, `tack-preview` and `tack-tdd` skills, `.githooks`, the CI workflows,
     `Dockerfile` and `ecosystem.config.cjs`.

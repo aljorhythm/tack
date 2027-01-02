@@ -1,6 +1,9 @@
 # Development
 
-How we build tack. Read this before changing code.
+How we build tagpin. Read this before changing code. People and agents read "tagpin" and "pin"; the
+code, routes, scopes, MCP tool names, commands and data keep the older "tack"
+([product.md](product.md)): write new words on a page, in an answer or in a tool's description with
+the new ones.
 
 ## Setup
 
@@ -83,7 +86,7 @@ tack-evidence         # screenshots → Markdown for the PR + the gh pr edit --a
 -   **A deploy doesn't repeat the PR's tests.** They ran on the same code. It runs
     `scripts/check-deployment.mts` instead, a dozen requests that only read: on each new build
     before it's live, and on prod after. `tack-e2e` runs the same checks on the local build. Add one
-    when something can break only where tack is deployed; it must be safe to ask of prod, whose
+    when something can break only where the app is deployed; it must be safe to ask of prod, whose
     database a new build already uses. Why: [ADR 0005](docs/adr/0005-lean-deploys-on-railway.md).
 -   **Watch a browser test:** `HEADED=1 tack-e2e`. Run one file against a running app:
     `TEST_HOST=http://localhost:3100 npx playwright test e2e-tests/archive.spec.ts`.
@@ -145,7 +148,7 @@ test when a reviewer would want to see that screen; not every flow needs one.
 
 | Term                | Meaning                                                                                                                                                                                                                                                   |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tack**            | A saved link: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                                                                                                                                |
+| **Tack**            | A saved link, which people see as a **pin**: `url`, `tags`, `title` (fetched when added; may be `null`), `created_at`, owned by one user.                                                                                                                 |
 | **Tag**             | A lowercase word without a leading `#`. Typed as `#One` or `one`, stored as `one`.                                                                                                                                                                        |
 | **Tack input**      | In the navbar field: a url (`http(s)://`) then tags, `https://example.com #reading #later`. Without a url, the field searches.                                                                                                                            |
 | **Query**           | Tags, words (`word:practical`), sites (`site:martinfowler.com`), when they were saved (`saved:week`) and `is:untagged`, combined with and (space), or (`\|`), not (`-`) and parentheses (`lib/tacks/tag-query.ts`); the search box builds one from pills. |
