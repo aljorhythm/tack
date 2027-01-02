@@ -10,4 +10,4 @@ Disallow: /explore
 Disallow: /login
 Disallow: /signup
 
-Sitemap: https://tack-production.up.railway.app/sitemap.xml
+Sitemap: https://tagpin.app/sitemap.xml
