@@ -1,6 +1,7 @@
 import { UserClass, findUserById } from "../../../lib/app/user";
-import { startUrl, webhookSecret } from "../../../lib/identity/telegram";
+import { startUrl } from "../../../lib/identity/telegram";
 import { createTelegramCode, disconnectTelegram } from "../../../lib/identity/telegram-repository";
+import { webhookSecret } from "../../../lib/identity/telegram-webhook";
 import { refusal } from "../../../lib/shared/error-message";
 import type { TelegramLink } from "../../../lib/web/login-link";
 import { tackNextConnect, withUser } from "../../../lib/web/request";

@@ -90,6 +90,8 @@ jobs:
                   done
                   # the app runs without it, with no admin
                   if [ -n "${ADMIN_EMAIL:-}" ]; then keys+=(ADMIN_EMAIL); else echo "::warning::ADMIN_EMAIL isn't in Doppler tagpin/prd: if Railway has none either, nobody can open /admin"; fi
+                  # and with no Telegram bot
+                  if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then keys+=(TELEGRAM_BOT_TOKEN); else echo "::warning::TELEGRAM_BOT_TOKEN isn't in Doppler tagpin/prd: if Railway has none either, the Telegram bot is off"; fi
                   current=$(railway variable list --service "$SERVICE" --kv)
                   for key in "${keys[@]}"; do
                       want=${!key}
@@ -118,3 +120,27 @@ jobs:
               run:
                   node scripts/check-deployment.mts "$PROD_URL" --sha "$GITHUB_SHA" --database tack
                   --google --wait 1200
+
+    # Once prod runs this commit: where Telegram posts what people send the bot. The same each time,
+    # unless the address or the bot's token changed.
+    telegram:
+        needs: check
+        if: ${{ !cancelled() && needs.check.result == 'success' }}
+        timeout-minutes: 5
+        runs-on: ubuntu-latest
+        # Limited to main; holds DOPPLER_TOKEN (Doppler tagpin/prd).
+        environment: Production
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+            - name: Secrets from Doppler
+              uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+              with:
+                  doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+                  inject-env-vars: true
+            - name: Tell Telegram where the bot is
+              env:
+                  PROD_URL: ${{ vars.PROD_URL }}
+              run: node scripts/telegram-webhook.mts "$PROD_URL"

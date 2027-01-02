@@ -1,19 +1,13 @@
-import { createHash, timingSafeEqual } from "crypto";
+import { timingSafeEqual } from "crypto";
 import * as z from "zod";
 import { hostedAs } from "../shared/hosted-as";
+import { webhookSecret } from "./telegram-webhook";
 
 // The Telegram bot: what it's sent, and how someone's Telegram is connected to their account.
 
 export type TelegramAccount = { id: number; name: string };
 
 type Env = Record<string, string | undefined>;
-
-// What Telegram sends with each message, so that we know it's Telegram: made from the bot's token,
-// so there's one secret to keep. Null without a token: the bot is off.
-export function webhookSecret(env: Env = process.env): string | null {
-    const token = env.TELEGRAM_BOT_TOKEN;
-    return token ? createHash("sha256").update(token).digest("hex") : null;
-}
 
 export function isFromTelegram(sent: unknown, env: Env = process.env): boolean {
     const secret = webhookSecret(env);

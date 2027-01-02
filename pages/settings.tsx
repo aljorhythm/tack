@@ -12,7 +12,7 @@ import ApiKeys from "../components/api-keys";
 import TelegramConnection from "../components/telegram-connection";
 import type { ApiKey } from "../lib/identity/api-key";
 import { listApiKeys } from "../lib/identity/api-key-repository";
-import { webhookSecret } from "../lib/identity/telegram";
+import { webhookSecret } from "../lib/identity/telegram-webhook";
 import { telegramNameOf } from "../lib/identity/telegram-repository";
 import { useToast } from "../components/toast";
 import api from "../lib/client/api";

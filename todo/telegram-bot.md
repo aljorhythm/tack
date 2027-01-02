@@ -1,6 +1,6 @@
 ---
 status: now # now | next | later
-owner: Create the Telegram bot with BotFather, and put its token in Doppler
+owner: Connect Telegram in settings on tagpin.app, and share a page to the bot from an iPhone
 ---
 
 # A Telegram bot: send it a link, and it's pinned
@@ -17,15 +17,11 @@ press Start. Nothing to paste. The code works once and for a few minutes, like "
 device" ([login-link.ts](../lib/identity/login-link.ts)): its 43 base64url characters fit Telegram's
 limit of 64 ([deep links](https://core.telegram.org/bots/features#deep-linking)).
 
-**Slices, a PR each:**
-
-1.  **Connect and disconnect,** in settings. The bot answers Start with who you're connected as, and
-    anyone not connected with how to.
-2.  **Send a link, with tags after it: it's pinned.** The same rules as the site's box
-    (`user.addTack`). The bot says what it pinned, or why it couldn't.
-3.  **The privacy page says so,** before anyone else is told about the bot: Telegram can read what
-    you send a bot (its chats aren't end-to-end encrypted), and what tagpin keeps (the Telegram
-    account's id).
+**Built** (2027-01-02): connecting in settings
+([#345](https://github.com/aljorhythm/tagpin/pull/345)), pinning
+([#348](https://github.com/aljorhythm/tagpin/pull/348)), the privacy page
+([#350](https://github.com/aljorhythm/tagpin/pull/350)), and switching it on
+([#351](https://github.com/aljorhythm/tagpin/pull/351)). **Left:** trying it with the real bot.
 
 **Later, if it's used:** your popular tags as buttons under "Pinned"; send a tag to find your pins.
 
@@ -34,11 +30,9 @@ process to run. It sends a secret we choose in the `X-Telegram-Bot-Api-Secret-To
 ([setWebhook](https://core.telegram.org/bots/api#setwebhook)): refuse anything without it. Tests
 never call Telegram: they post what it would send, and read the answer.
 
-**Check first:** on an iPhone, what arrives when a link is shared with a comment typed in the share
-sheet: one message or two, and in which order. Slice 2 depends on it.
-
-**The owner's:** create the bot with [BotFather](https://t.me/BotFather) (a name and a username
-ending in `bot`), and put its token in Doppler. An agent gives the command and never sees the value.
+**What an iPhone sends** when a page is shared with a comment: two messages in the same second, the
+page and then the comment (seen with the preview bot, 2027-01-02). So words by themselves are tags
+for the link just before them.
 
 **Not chosen:** an iOS Shortcut is fewer taps and needs no Telegram, but setting it up means pasting
 an API key. An app of our own: closed PR #4.
