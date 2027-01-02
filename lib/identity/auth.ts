@@ -7,6 +7,7 @@ import validator from "validator";
 import * as z from "zod";
 import { hostedAs } from "../shared/hosted-as";
 import { database } from "../shared/mongodb";
+import { allowedHosts } from "./allowed-hosts";
 import { googleClient, withUsername } from "./google";
 import { hashPassword, isPasswordOf } from "./password-hash";
 import { consumeLoginCode, endLoginCodes } from "./login-link-repository";
@@ -71,15 +72,7 @@ function makeAuth() {
         logger: {
             log: (level, message) => (level === "error" ? logError : log)(`[auth] ${message}`),
         },
-        // where tack is served: its public address, which Railway names, and a local server. Requests
-        // from any other host are refused.
-        baseURL: {
-            allowedHosts: [
-                ...(process.env.RAILWAY_PUBLIC_DOMAIN ? [process.env.RAILWAY_PUBLIC_DOMAIN] : []),
-                "localhost:*",
-                "127.0.0.1:*",
-            ],
-        },
+        baseURL: { allowedHosts: allowedHosts(process.env) },
         basePath: "/api/auth",
         // Secure cookies on Railway (https); a local production build runs on plain http, where
         // WebKit refuses them
