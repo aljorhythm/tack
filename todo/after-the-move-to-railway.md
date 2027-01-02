@@ -9,7 +9,7 @@ tack has run on Railway since 2026-12-30, and at https://tagpin.app since 2027-0
 ([railway.md](../docs/railway.md)). The move itself is done: `main.yml` deploys there and passes,
 the owner has signed in, and the docs name the new address. These are left, and each needs the
 owner's own logins. An agent gives the command or the page, and never asks for a value, prints one,
-or runs a command that reads Doppler `tack/prd`.
+or runs a command that reads Doppler `tagpin/prd`.
 
 -   **Try it as a user:** open your profile, save a tack, and use "Log in on another device".
 -   **Connect Claude** at `https://tagpin.app/api/mcp`, and use `https://tagpin.app` in anything
@@ -24,7 +24,7 @@ or runs a command that reads Doppler `tack/prd`.
 -   **Run the database check once more:** `gh workflow run db-check.yml --repo aljorhythm/tagpin`.
     It last ran on 2026-12-30 at 09:41 UTC, which may have been before it read `MONGODB_URI` from
     Doppler.
--   **Delete `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`** from Doppler `tack/prd`.
+-   **Delete `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`** from Doppler `tagpin/prd`.
 -   **Keep Vercel's Atlas integration,** and so the Vercel project, until Atlas's Network Access has
     a `0.0.0.0/0` entry of its own: the one there is the integration's, and Railway reaches the
     database through it ([railway.md](../docs/railway.md#moving-from-vercel-once)).

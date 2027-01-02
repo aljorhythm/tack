@@ -14,7 +14,7 @@ jobs:
     check:
         timeout-minutes: 10
         runs-on: ubuntu-latest
-        # Limited to main; holds DOPPLER_TOKEN (Doppler tack/prd).
+        # Limited to main; holds DOPPLER_TOKEN (Doppler tagpin/prd).
         environment: Production
 
         steps:

@@ -95,16 +95,16 @@ tagpin-evidence() (                                                             
   node .claude/skills/gather-evidence/scripts/evidence-markdown.mts "tagpin {name} (demo data)" <<< "$files"
 )
 
-# ── secrets (Doppler project tack: configs dev, stg, prd; see the tagpin-secrets skill) ───────────────────────
+# ── secrets (Doppler project tagpin: configs dev, stg, prd; see the tagpin-secrets skill) ───────────────────────
 # Every Doppler call goes through tagpin-doppler (scripts/doppler.mts, copied from devtools): it always names the project and config and ignores
 # the machine's defaults (DOPPLER_* variables, a `doppler setup` for this folder or for /), so the same command reaches
 # the same secrets in any checkout or session worktree. One-time per machine: doppler login.
-tagpin-doppler() { node "$TAGPIN_ROOT/scripts/doppler.mts" --app tack --configs dev,stg,prd "$@"; }          # <dev|stg|prd> <doppler args> [-- cmd]
+tagpin-doppler() { node "$TAGPIN_ROOT/scripts/doppler.mts" --app tagpin --configs dev,stg,prd "$@"; }          # <dev|stg|prd> <doppler args> [-- cmd]
 tagpin-secrets-check() (                                                             # which keys are present? (never prints values)
   cd "$TAGPIN_ROOT" || exit 1
-  # tack/dev only: prod secrets are for CI (tagpin-secrets skill)
-  tagpin-doppler dev run -- true 2>/dev/null || { echo "can't read Doppler tack/dev: run doppler login, or ask for access to project tack" >&2; exit 1; }
-  echo "tack/dev:"
+  # tagpin/dev only: prod secrets are for CI (tagpin-secrets skill)
+  tagpin-doppler dev run -- true 2>/dev/null || { echo "can't read Doppler tagpin/dev: run doppler login, or ask for access to project tagpin" >&2; exit 1; }
+  echo "tagpin/dev:"
   tagpin-doppler dev run -- bash -c 'for k in "$@"; do
       [[ -n "${!k:-}" && "${!k}" != *"\${"* ]] && echo "ok       $k" || { echo "missing  $k"; missing=1; }; done; exit ${missing:-0}' _ \
     CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET
@@ -150,8 +150,8 @@ tagpin commands (source commands.sh to get them; each still answers to its old t
 
   PRs       tagpin-evidence [path ...]   seed + screenshots → Markdown for the PR + the gh pr edit --attach command
 
-  secrets   Doppler project tack, configs dev | stg | prd; one-time per machine: doppler login. Never prints a value.
-            tagpin-secrets-check    the Cloudinary keys (gather-evidence's fallback) present in tack/dev?
+  secrets   Doppler project tagpin, configs dev | stg | prd; one-time per machine: doppler login. Never prints a value.
+            tagpin-secrets-check    the Cloudinary keys (gather-evidence's fallback) present in tagpin/dev?
             tagpin-doppler <config> <args> [-- cmd]   any other doppler call, always tack/<config>, never the machine's
                                     defaults          e.g. tagpin-doppler dev secrets --only-names
 

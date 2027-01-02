@@ -1,7 +1,7 @@
 ---
 name: tagpin-secrets
 description:
-    Where tagpin's secrets live (Doppler project `tack`) and how to use them without ever printing
+    Where tagpin's secrets live (Doppler project `tagpin`) and how to use them without ever printing
     or storing a value — link a checkout, check which keys are present, run a command with secrets
     injected, add or rotate a key. Prod secrets are for CI only. Use when a command or skill needs a
     secret (Cloudinary for gather-evidence's fallback), when a task seems to need prod access, when
@@ -10,7 +10,7 @@ description:
 
 # tagpin secrets — Doppler
 
-All of tagpin's secrets live in **Doppler project `tack`**, never in the repo, `.env` files, shell
+All of tagpin's secrets live in **Doppler project `tagpin`**, never in the repo, `.env` files, shell
 profiles or chat. A command gets them only while it runs, through
 `tagpin-doppler <config> run -- <cmd>`.
 
@@ -30,7 +30,7 @@ cleanup) runs in CI: a workflow on `main` in the Production environment, run by 
 prints counts and ids, never emails, tokens or what's saved. A prod write is the user's call.
 
 **References, not copies.** Secrets used by more than one project live once in **Doppler project
-`shared`** (config `dev`), and each project references them: `tack/dev` has
+`shared`** (config `dev`), and each project references them: `tagpin/dev` has
 `CLOUDINARY_API_KEY = ${shared.dev.CLOUDINARY_API_KEY}`. Rotating a key in `shared` updates every
 project that points at it. Put a new cross-project secret in `shared` and reference it; keep
 tack-only secrets (the prod database) in `tack`.
@@ -40,7 +40,7 @@ tack-only secrets (the prod database) in `tack`.
 ```bash
 brew install dopplerhq/cli/doppler     # if `doppler --version` fails
 doppler login
-source commands.sh && tagpin-secrets-check   # names only: ok / missing per key in tack/dev
+source commands.sh && tagpin-secrets-check   # names only: ok / missing per key in tagpin/dev
 ```
 
 ## Use a secret
@@ -52,11 +52,11 @@ tagpin-doppler dev secrets --only-names                                         
 ```
 
 **Always `tagpin-doppler <config>`, never bare `doppler`.** It runs `scripts/doppler.mts` (copied
-from devtools, never edited here), which names `--project tack --config <config>` on every call and
-ignores the machine's defaults (`DOPPLER_*` variables, a `doppler setup` for a folder or for `/`). A
-session worktree is a new folder that no `doppler setup` linked, so a bare `doppler run` there
-reaches whatever the machine defaults to, and keys that exist look missing. _(Source: yat6-me, a
-cloud session defaulted to another project, 2026-12-13; carried to tack, 2026-12-20.)_
+from devtools, never edited here), which names `--project tagpin --config <config>` on every call
+and ignores the machine's defaults (`DOPPLER_*` variables, a `doppler setup` for a folder or for
+`/`). A session worktree is a new folder that no `doppler setup` linked, so a bare `doppler run`
+there reaches whatever the machine defaults to, and keys that exist look missing. _(Source: yat6-me,
+a cloud session defaulted to another project, 2026-12-13; carried to tack, 2026-12-20.)_
 
 ## Rules
 
@@ -81,9 +81,9 @@ cloud session defaulted to another project, 2026-12-13; carried to tack, 2026-12
 ## Troubleshooting
 
 -   **`You must provide a token` / `Unable to get token`:** not logged in; run `doppler login`.
--   **`tagpin-secrets-check` says missing:** the key isn't in `tack/dev` yet; ask the user to add it
-    (see Rules).
--   **`tagpin-secrets-check` says it can't read `tack/dev`:** not logged in, or your Doppler user
+-   **`tagpin-secrets-check` says missing:** the key isn't in `tagpin/dev` yet; ask the user to add
+    it (see Rules).
+-   **`tagpin-secrets-check` says it can't read `tagpin/dev`:** not logged in, or your Doppler user
     has no access to the project.
 -   **A reference shows up as literal `${...}`:** the referenced project or key doesn't exist, or
     your Doppler user can't read it.

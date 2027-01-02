@@ -10,7 +10,7 @@ import { MongoClient } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
-    console.error("MONGODB_URI is empty. From CI: is it in Doppler tack/prd?");
+    console.error("MONGODB_URI is empty. From CI: is it in Doppler tagpin/prd?");
     process.exit(1);
 }
 

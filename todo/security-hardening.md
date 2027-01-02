@@ -23,7 +23,7 @@ An audit of auth and the API (2026-12-21) against a local production build, addi
 
 Left:
 
--   **Doppler `tack/prd` is readable by a personal Doppler login:** limit it to the CI service
+-   **Doppler `tagpin/prd` is readable by a personal Doppler login:** limit it to the CI service
     token, to back up the no-local-prod rule (`tagpin-secrets` skill). The user does this in
     Doppler.
 

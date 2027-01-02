@@ -1,6 +1,6 @@
 ---
 status: now # now | next | later
-owner: Approve each account's rename (step 6), in your browser
+owner: Merge the PRs in the playbook and devtools (step 7)
 ---
 
 # Rename tack to tagpin
@@ -67,12 +67,12 @@ Each step is a PR or an owner action. The earlier ones are what people see or wh
 6.  **The accounts, each the owner's to approve:**
     -   **Done (2027-01-02): the GitHub repo** is `aljorhythm/tagpin`. GitHub redirects the old URLs
         and clones. In a checkout: `git remote set-url origin git@github.com:aljorhythm/tagpin.git`.
-    -   The Doppler project `tack`, and the CI service token that reads it.
+    -   **Done (2027-01-02): the Doppler project** is `tagpin`, and its old name no longer answers.
+        CI's token is the same one.
     -   **Done (2027-01-02): the Railway project's and service's names.** `main.yml` names the
         service by its id.
-    -   **The old address, `tack-production.up.railway.app`,** isn't needed any more (the owner,
-        2027-01-02), and sign-in no longer answers there. Left: delete it in Railway, then its
-        redirect url and authorised domain at Google.
+    -   **Done (2027-01-02): the old address,** `tack-production.up.railway.app`, is deleted in
+        Railway and removed from Google's client and branding.
     -   **Done (2027-01-02): the Google OAuth client's name.**
 7.  **Outside this repo, as PRs there:**
     -   Playbook: `prefix: "tagpin"` for this app in `conform.config.ts`, in the PR that moves its
