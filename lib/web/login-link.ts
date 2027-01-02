@@ -17,6 +17,10 @@ export function requestOrigin(headers: IncomingHttpHeaders): string {
     return `${proto}://${host}`;
 }
 
+// "Connect Telegram": the link that opens the bot, and whose Start connects that Telegram to you.
+export const TELEGRAM_LINK = z.object({ url: z.string() });
+export type TelegramLink = z.infer<typeof TELEGRAM_LINK>;
+
 export function loginLinkUrl(origin: string, code: string): string {
     return `${origin}/login/link?code=${encodeURIComponent(code)}`;
 }

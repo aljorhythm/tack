@@ -14,6 +14,10 @@ export type DbTack = {
     tags: Array<string>;
     created_at: Date;
     title: string | null;
+    // while it has no title: how often it was asked for since it was saved, and when to ask again
+    // (missing: not asked again yet; null: given up)
+    title_attempts?: number;
+    title_retry_at?: Date | null;
 };
 
 let collection: Collection<DbTack> | null;
@@ -41,6 +45,7 @@ export async function createTackIndexes(db: Db): Promise<void> {
     try {
         await tacks.createIndex({ userId: 1, created_at: -1, _id: -1 });
         await tacks.createIndex({ created_at: 1, userId: 1 });
+        await tacks.createIndex({ title: 1, _id: -1 }); // the ones without a title
     } catch (e) {
         logError(`no index on tacks: ${e instanceof MongoServerError ? e.codeName : String(e)}`);
     }
@@ -92,6 +97,45 @@ export async function updateTack(
 ): Promise<number> {
     const result = await (await tacksCollection()).updateOne(filter, update);
     return result.modifiedCount;
+}
+
+// The newest tack without a title whose turn it is, as tried once more. It's put off at once, so that
+// two servers (during a deploy) don't both ask, and a server that stops halfway loses nothing.
+export async function claimTackWithoutTitle(
+    now: Date,
+): Promise<{ id: string; url: string; attempts: number } | null> {
+    const claimed = await (
+        await tacksCollection()
+    ).findOneAndUpdate(
+        {
+            title: null,
+            $or: [{ title_retry_at: { $exists: false } }, { title_retry_at: { $lte: now } }],
+        },
+        {
+            $inc: { title_attempts: 1 },
+            $set: { title_retry_at: new Date(now.getTime() + 5 * 60 * 1000) },
+        },
+        { sort: { _id: -1 }, returnDocument: "after" },
+    );
+    return claimed
+        ? { id: claimed._id.toString(), url: claimed.url, attempts: claimed.title_attempts ?? 1 }
+        : null;
+}
+
+export async function setTitle(id: string, title: string): Promise<void> {
+    await (
+        await tacksCollection()
+    ).updateOne(
+        { _id: new ObjectId(id), title: null },
+        { $set: { title }, $unset: { title_attempts: "", title_retry_at: "" } },
+    );
+}
+
+// When to ask for its title again; null: never.
+export async function retryTitleAt(id: string, at: Date | null): Promise<void> {
+    await (
+        await tacksCollection()
+    ).updateOne({ _id: new ObjectId(id) }, { $set: { title_retry_at: at } });
 }
 
 // Renames a tag on all of a user's tacks (merging where a tack has both); returns how many changed.

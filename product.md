@@ -36,6 +36,19 @@ or reloaded. Undo puts it back with its title, tags and date, as a new tack (its
     out after a few seconds (a race for anyone slow, or using a screen reader); keeping deleted
     tacks on the server (a bin to look after, and deleted should mean deleted).
 
+### On a phone, you pin by sending a link to a Telegram bot (2027-01-02)
+
+You connect your Telegram once, from settings: the button opens the bot with a code that works once,
+for 10 minutes, and pressing Start sends it back. Production's bot is `@tagpin_bot`; anywhere else
+it's `@tagpin_preview_bot`.
+
+-   **Why:** an iPhone's Chrome has no extensions, and Safari's come inside an App Store app.
+    Telegram is an app many people have already, and it's in the share sheet.
+-   **A connected Telegram stays with its account** until it's disconnected there, so a link someone
+    else sends you can't move your pins to their account.
+-   **Off without the bot's token:** settings then doesn't show it.
+-   **Rejected:** an app of our own; an iOS Shortcut (setting it up means pasting an API key).
+
 ### The Chrome extension uses your login, and asks Chrome for little (2027-01-02)
 
 A toolbar button pins the page you're on, with tags. The extension is for people, so they log in as
@@ -59,14 +72,27 @@ The eye on a tack opens the page's text under it, with a link to the site. It re
 a frame with the site in it, and "Read text". A visitor who isn't signed in has only the link.
 
 -   **Not a crawler:** one page, only when a signed-in person presses Preview, and the text isn't
-    kept. tack follows no links and fetches nothing in the background. Saving a link also fetches
-    its page once, for the title.
+    kept. tack follows no links. Saving a link also fetches its page, for the title, and that's the
+    only thing fetched in the background: again later, when it couldn't be read.
 -   **Why not the frame:** many sites refuse to be framed, so it was often blank.
 -   **The cost, accepted:** a page that needs its scripts to show anything has no text to read. Then
     the preview says so and links to the site.
 -   **Rejected:** a picture or a summary on every tack (fetching and keeping something for every
     link, and fewer tacks on a screen); previews for visitors (anyone could make tack's server fetch
     pages).
+
+### A missing title is asked for again, by itself (2027-01-02)
+
+A title that can't be read while you save a link is asked for again in the background: after a
+minute or so, then less and less often, eight times over eleven days. The pin is there at once and
+gets its title later. The same goes for imported pins without a title, and for the ones saved before
+this.
+
+-   **Why:** a site that was slow or down for a moment left a pin without a title for good, and a
+    third of the biggest account had none.
+-   **Gentle:** one page at a time, newest pins first, ten a minute at most.
+-   **Rejected:** a job of its own to run it (another thing to pay for and watch: the one server is
+    always on); trying for ever (some links are dead).
 
 ### An admin page shows how many people use tack (2027-01-01)
 

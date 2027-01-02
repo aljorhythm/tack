@@ -20,7 +20,7 @@ const testIgnore = ["pages/**", "__tests__/**"];
 const phoneTestIgnore = [
     ...testIgnore,
     "**/favicon.spec.ts",
-    "**/tacks.spec.ts",
+    "**/error-pages.spec.ts",
     "**/extension.spec.ts",
     "**/page-titles.spec.ts",
 ];

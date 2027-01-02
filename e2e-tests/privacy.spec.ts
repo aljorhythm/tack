@@ -15,3 +15,11 @@ test("the privacy policy is linked from every page, and read without an account"
     expect(overflow).toBeLessThanOrEqual(0);
     await screenshot(page, testInfo, "privacy");
 });
+
+test("it says what connecting Telegram gives tagpin, and Telegram", async ({ page }) => {
+    await page.goto("/privacy");
+    await expect(page.getByRole("listitem").filter({ hasText: "Telegram" })).toContainText(
+        "Disconnecting it in settings removes them.",
+    );
+    await expect(page.getByText("Telegram can read what you send a bot")).toBeVisible();
+});

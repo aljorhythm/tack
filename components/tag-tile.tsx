@@ -106,7 +106,7 @@ export default function TagTile({ tag, count, username, otherTags, onRenamed }: 
                 className="popular-tag flex h-9 min-w-0 flex-1 items-center justify-between gap-3 rounded border border-zinc-200 bg-white px-3 hover:border-orange-200 hover:bg-orange-50"
             >
                 <span className="tag truncate font-mono text-[13px] text-zinc-800">{tag}</span>
-                <span className="count shrink-0 font-mono text-xs tabular-nums text-zinc-400">
+                <span className="count shrink-0 font-mono text-xs tabular-nums text-zinc-500">
                     {count}
                 </span>
             </Link>
@@ -115,7 +115,7 @@ export default function TagTile({ tag, count, username, otherTags, onRenamed }: 
                 aria-label={`Rename ${tag}`}
                 title={`Rename ${tag}, or merge it into another tag`}
                 onClick={() => setEditing(true)}
-                className="grid h-9 w-8 shrink-0 place-items-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+                className="grid h-9 w-8 shrink-0 place-items-center rounded text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
             >
                 <EditIcon />
             </button>

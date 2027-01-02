@@ -176,7 +176,7 @@ export default function TagSidebar({
                             <span className="tag-name font-mono text-[13px]">{row.tag}</span>{" "}
                             <span
                                 className={`tag-count font-mono text-xs tabular-nums ${
-                                    row.active ? "text-orange-700" : "text-zinc-400"
+                                    row.active ? "text-orange-700" : "text-zinc-500"
                                 }`}
                             >
                                 {row.count}

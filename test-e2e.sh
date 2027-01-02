@@ -20,7 +20,8 @@ if [ -z "$HOST" ]; then
     npm run build || exit 1
     # started directly (not via npm), so $! is the wrapper itself: stopping it stops next and the
     # database it started, and nothing else (other sessions run their own servers)
-    FAKE_GOOGLE=1 node scripts/with-dev-db.mjs next start -p "$PORT" &
+    # missing titles are asked for again every second, of the app's own test pages too
+    FAKE_GOOGLE=1 TITLE_RETRY_SECONDS=1 TITLE_RETRY_OWN_ORIGIN="$HOST" node scripts/with-dev-db.mjs next start -p "$PORT" &
     SERVER_PID=$!
 fi
 

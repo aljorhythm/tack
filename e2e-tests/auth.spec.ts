@@ -53,7 +53,7 @@ test.describe("auth with no signup", () => {
         await page.locator('[placeholder="Username"]').fill(username);
         await page.locator('[placeholder="Email"]').fill("");
         await page.locator('[placeholder="•••••••••"]').fill("");
-        await page.locator("main >> text=Sign Up").click();
+        await page.getByRole("main").getByRole("button", { name: "Sign Up" }).click();
         await expect(page.locator("main >> .error-message")).toHaveText(
             "password must be at least 8 characters long, contain 1 lowercase, 1 uppercase and 1 digit. invalid email.",
         );
@@ -75,7 +75,7 @@ test.describe.serial("auth with sign up", () => {
         await page.locator('[placeholder="Email"]').fill(email);
         await page.locator('[placeholder="•••••••••"]').fill(password);
 
-        await page.locator("main >> text=Sign Up").click();
+        await page.getByRole("main").getByRole("button", { name: "Sign Up" }).click();
 
         await page.waitForURL("/login");
         await page.locator('[placeholder="Email"]').fill(email);

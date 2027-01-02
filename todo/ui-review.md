@@ -1,5 +1,6 @@
 ---
 status: next # now | next | later
+owner: Pick which of the nicer ones to do
 ---
 
 # UI review: what to fix, worst first
@@ -9,14 +10,7 @@ and 390 px wide (sign-in, a profile, settings, docs and tags at 320 too), with d
 accessibility checks. The lists work well: dense and readable. What was broken, and what made it
 easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
-## 1. Missing for everyone, quick to add
-
--   **404 and 500 pages** are the framework's own: white, another font, no way back.
--   **Contrast:** the sidebar's tag counts (`zinc-400`) are too faint.
--   **Keyboard:** the docs' code blocks scroll sideways but can't be reached with Tab.
--   **Headings:** sign-in and sign-up have none.
-
-## 2. Nicer
+## Nicer
 
 -   **A tack's title isn't a link;** only the small grey address under it is. Make the title the
     link.
@@ -31,5 +25,5 @@ easy to lose work or get stuck, is fixed (January 2027); this is the rest.
 
 ## How to do it
 
-Small PRs for 1, one behaviour each; 2 after the owner has picked. The header that shows "Login" for
-a moment is its own item: [header-flashes-logged-out](header-flashes-logged-out.md).
+Small PRs, one behaviour each, after the owner has picked. The header that shows "Login" for a
+moment is its own item: [header-flashes-logged-out](header-flashes-logged-out.md).

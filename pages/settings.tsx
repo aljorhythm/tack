@@ -9,18 +9,27 @@ import NotLoggedInUserClass from "../lib/app/visitor";
 import useSessionUser from "../lib/client/useSessionUser";
 import LoginLinkButton from "../components/login-link-button";
 import ApiKeys from "../components/api-keys";
+import TelegramConnection from "../components/telegram-connection";
 import type { ApiKey } from "../lib/identity/api-key";
 import { listApiKeys } from "../lib/identity/api-key-repository";
+import { webhookSecret } from "../lib/identity/telegram";
+import { telegramNameOf } from "../lib/identity/telegram-repository";
 import { useToast } from "../components/toast";
 import api from "../lib/client/api";
 import { errorMessage } from "../lib/shared/error-message";
 import type { TackServerSidePropsContext } from "../lib/web/request";
 import { getTackServerSideProps } from "../lib/web/request";
 
-type Props = { username: string; keys: ApiKey[]; admin: boolean };
+type Props = {
+    username: string;
+    keys: ApiKey[];
+    admin: boolean;
+    // whose Telegram is connected; null where the bot is off
+    telegram: { name: string | null } | null;
+};
 
 // Your name in the header opens this: what you do now and then with your account.
-export default function Settings({ username, keys, admin }: Props) {
+export default function Settings({ username, keys, admin, telegram }: Props) {
     const [, , , , logout] = useSessionUser();
     const [toast] = useToast();
 
@@ -89,6 +98,7 @@ export default function Settings({ username, keys, admin }: Props) {
                     Docs
                 </Link>
             </Row>
+            {telegram && <TelegramConnection name={telegram.name} />}
             <ApiKeys keys={keys} />
             <Row
                 title="Log in on another device"
@@ -135,8 +145,12 @@ export const getServerSideProps = getTackServerSideProps(
         if (!user?.username) {
             return { redirect: { destination: "/login", permanent: false } };
         }
-        const [keys, admin] = await Promise.all([listApiKeys(user.id), isAdmin(context.user)]);
-        return { props: { username: user.username, keys, admin } };
+        const [keys, admin, telegram] = await Promise.all([
+            listApiKeys(user.id),
+            isAdmin(context.user),
+            webhookSecret() ? telegramNameOf(user.id).then((name) => ({ name })) : null,
+        ]);
+        return { props: { username: user.username, keys, admin, telegram } };
     },
     findUserById,
     NotLoggedInUserClass,

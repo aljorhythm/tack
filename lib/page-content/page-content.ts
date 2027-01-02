@@ -31,6 +31,8 @@ type FetchOptions = {
 };
 
 const MAX_REDIRECTS = 5;
+// a link can be to a film or a disk image: stop reading, as no page is this long
+const MAX_BYTES = 10 * 1024 * 1024;
 
 // The html of the page at `url` (https:// when it has no scheme), or null if it can't be fetched
 // in time. Only from a public address, or from tack's own origin: a tack can't make the server read
@@ -58,6 +60,7 @@ async function fetchPage(
                 responseType: "text",
                 transitional: { clarifyTimeoutError: true },
                 maxRedirects: 0,
+                maxContentLength: MAX_BYTES,
                 validateStatus: () => true,
                 proxy: false,
                 ...(own ? {} : { lookup: lookupPublic }),
