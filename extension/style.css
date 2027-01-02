@@ -1,0 +1,98 @@
+/* tagpin's look (its zinc and orange), without the app's Tailwind: nothing here is built. */
+* {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+body {
+    margin: 0;
+    background: #fafaf9;
+    color: #18181b;
+    font: 14px/1.5 system-ui, sans-serif;
+}
+.popup {
+    width: 320px;
+    padding: 16px;
+}
+h1 {
+    margin: 0 0 4px;
+    font-size: 16px;
+}
+p {
+    margin: 0 0 12px;
+}
+#title,
+#url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#title {
+    margin: 0;
+    font-weight: 600;
+}
+#url {
+    color: #71717a;
+    font-size: 12px;
+}
+label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+input {
+    width: 100%;
+    height: 40px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+button {
+    font: inherit;
+    cursor: pointer;
+}
+.main {
+    display: block;
+    width: 100%;
+    height: 40px;
+    border: 0;
+    border-radius: 6px;
+    background: #ea580c;
+    color: #09090b;
+    font-weight: 600;
+}
+.main:hover {
+    background: #f97316;
+}
+button:disabled {
+    opacity: 0.5;
+}
+input:focus {
+    border-color: #f97316;
+    outline: 1px solid #f97316;
+}
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #f97316;
+    outline-offset: 2px;
+}
+a {
+    color: #9a3412;
+}
+a.main {
+    color: #09090b;
+    line-height: 40px;
+    text-align: center;
+    text-decoration: none;
+}
+[role="alert"] {
+    color: #b91c1c;
+}
+[role="status"] {
+    font-weight: 600;
+}
