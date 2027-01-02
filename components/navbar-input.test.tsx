@@ -428,6 +428,24 @@ describe("the navbar field: search by tags, or tack a url", () => {
         );
     });
 
+    test("search: what you searched for stays in the field, without waiting for the page", async () => {
+        const user = userEvent.setup();
+        const rendered = await renderField("demo");
+        await user.type(field(rendered), "testing react{Enter}");
+        expect(mockPush).toHaveBeenCalledTimes(1);
+        expect(pillText(rendered)).toEqual(["testing", "react"]);
+        expect(field(rendered)).toHaveValue("");
+    });
+
+    test("search: with the button, a word still being typed becomes a pill too", async () => {
+        const user = userEvent.setup();
+        const rendered = await renderField("demo");
+        await user.type(field(rendered), "testing react");
+        await user.click(rendered.getByRole("button", { name: "search" }));
+        expect(pillText(rendered)).toEqual(["testing", "react"]);
+        expect(field(rendered)).toHaveValue("");
+    });
+
     test("space or comma in an empty search field does nothing (no stray spaces)", async () => {
         const user = userEvent.setup();
         const rendered = await renderField();

@@ -125,6 +125,25 @@ test.describe("search with and/or pills", () => {
         await expect(shownUrls(page)).toHaveCount(1);
     });
 
+    test("what you searched for stays in the field, also when you search it again", async () => {
+        const page = await context.newPage();
+        await page.goto(`/profile/${username}`);
+        const field = page.locator("nav").getByPlaceholder("Search tags or paste a url");
+        const search = page.locator("nav").getByRole("button", { name: "search" });
+        await field.fill("docs");
+        await search.click();
+        await expect(shownUrls(page)).toHaveCount(1);
+        await expect.poll(() => shownPills(page)).toEqual(["docs"]);
+        await expect(field).toHaveValue("");
+
+        const searched = page.waitForResponse((response) => response.url().includes("query=docs"));
+        await search.click();
+        await searched;
+        await expect(shownUrls(page)).toHaveCount(1);
+        expect(await shownPills(page)).toEqual(["docs"]);
+        await page.close();
+    });
+
     test("a word none of your tags match is searched for in titles and urls", async ({
         browser,
     }) => {

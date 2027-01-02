@@ -81,6 +81,8 @@ export default function NavbarInput({ username }: { username: string }) {
     // tags; a query the boxes can't hold (typed in the url) starts empty. Kept while tacking, so
     // going back to searching finds it as it was.
     const [search, setSearch] = useState<TagSearch>(searchFromQuery(routeQuery) ?? emptySearch());
+    // searches made with the button: each starts the field afresh, as what was typed is a pill now
+    const [buttonSearches, setButtonSearches] = useState(0);
     // my tags with counts, for the search suggestions
     const [myTags, setMyTags] = useState<PopularTag[]>([]);
     useEffect(() => {
@@ -202,7 +204,17 @@ export default function NavbarInput({ username }: { username: string }) {
             { pathname: `/profile/[username]`, query: query },
             { pathname: `/profile/${username}`, query: query },
         );
-        reset();
+        // shown at once; searching the same again doesn't change the address, so nothing would refill it
+        setSearch(tags);
+    }
+
+    function onButton() {
+        if (tacking) {
+            void addTack();
+            return;
+        }
+        runSearch();
+        setButtonSearches(buttonSearches + 1);
     }
 
     // url field: Enter tacks; Escape searches instead; space or Tab after the url moves on to the
@@ -323,6 +335,7 @@ export default function NavbarInput({ username }: { username: string }) {
             ) : (
                 <div className="contents" onChange={onSearchChange} onPaste={onSearchPaste}>
                     <TagSearchInput
+                        key={buttonSearches}
                         value={search}
                         onChange={setSearch}
                         tags={myTags}
@@ -335,7 +348,7 @@ export default function NavbarInput({ username }: { username: string }) {
             <button
                 type="button"
                 className="h-10 min-w-[4.5rem] shrink-0 rounded-md bg-orange-600 px-4 text-sm font-semibold text-zinc-950 hover:bg-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                onClick={() => (tacking ? void addTack() : runSearch())}
+                onClick={onButton}
             >
                 {tacking ? "pin" : "search"}
             </button>
