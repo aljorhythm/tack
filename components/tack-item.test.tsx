@@ -104,6 +104,45 @@ describe("tack item", () => {
         expect(spyEditMyTag).toHaveBeenCalledTimes(2);
     });
 
+    test.each(["Escape", "the cancel button"])(
+        "%s leaves editing without saving, and goes back to the edit button",
+        async (how) => {
+            const edit = jest.spyOn(api, "editMyTack");
+            const tack: Tack = {
+                url: "https://example.com",
+                userId: "",
+                id: "t1",
+                tags: ["one"],
+                created_at: new Date(),
+                title: null,
+            };
+            const rendered = render(<TackItem tack={tack} canEdit />);
+            fireEvent.click(rendered.getByRole("button", { name: "Edit tags" }));
+            fireEvent.click(rendered.getByRole("button", { name: "Remove tag one" }));
+            const input = await rendered.findByPlaceholderText("tags");
+            fireEvent.change(input, { target: { value: "half" } });
+            expect(present(rendered.container.querySelector("[aria-label=Delete]")).parentElement)
+                // the bin isn't beside the field
+                .toHaveClass("hidden");
+
+            if (how === "Escape") {
+                fireEvent.keyDown(input, { key: "Escape" });
+            } else {
+                fireEvent.click(rendered.getByRole("button", { name: "cancel" }));
+            }
+            expect(edit).not.toHaveBeenCalled();
+            expect(rendered.getByRole("button", { name: "one" })).toBeVisible();
+            const button = rendered.getByRole("button", { name: "Edit tags" });
+            expect(button).toHaveFocus();
+
+            // editing again starts from the saved tags
+            fireEvent.click(button);
+            const pills = rendered.container.querySelectorAll(".edit-tags .tag-pill");
+            expect(Array.from(pills).map((pill) => pill.textContent)).toEqual(["one"]);
+            expect(rendered.getByPlaceholderText("tags")).toHaveValue("");
+        },
+    );
+
     test("tags show without # in their text, and edit and delete show without a menu", async () => {
         const tack: Tack = {
             url: "https://example.invalid/",

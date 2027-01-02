@@ -264,8 +264,17 @@ export default function TackItem({
     }
     const editInput = useRef<HTMLInputElement | null>(null);
 
+    const editButton = useRef<HTMLButtonElement | null>(null);
+    const isCancelled = useRef(false);
+
     useEffect(() => {
-        isEditing && editInput.current?.focus();
+        if (isEditing) {
+            editInput.current?.focus();
+        } else if (isCancelled.current) {
+            // the field is gone: the keyboard goes on from the button that opened it
+            isCancelled.current = false;
+            editButton.current?.focus();
+        }
     }, [isEditing]);
 
     async function deleteTack() {
@@ -318,6 +327,12 @@ export default function TackItem({
         }
     }
 
+    // startEdit sets the tags again, so what was typed is gone
+    function cancelEdit() {
+        isCancelled.current = true;
+        setEditing(false);
+    }
+
     async function toggleSetViewingUrlToText() {
         setViewingUrlToText(!isViewingUrllToText);
 
@@ -343,7 +358,14 @@ export default function TackItem({
     ) : (
         <div className="border-b border-zinc-100 py-2.5">
             <div className="flex items-start gap-3">
-                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_6rem] sm:items-center">
+                <div
+                    className={classNames(
+                        "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1.5 sm:items-center",
+                        isEditing
+                            ? "sm:grid-cols-2"
+                            : "sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_6rem]",
+                    )}
+                >
                     <div className="min-w-0">
                         <div className="title truncate text-sm font-medium text-zinc-900">
                             {tack.title}
@@ -360,8 +382,8 @@ export default function TackItem({
                     </div>
 
                     {isEditing ? (
-                        <div className="edit-tags flex min-w-0 items-center gap-2 sm:col-span-2">
-                            <div className="flex h-8 min-w-0 flex-1 items-center overflow-x-auto rounded-md border border-zinc-300 bg-white px-2 [scrollbar-width:none] focus-within:border-orange-500">
+                        <div className="edit-tags flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                            <div className="flex h-8 min-w-0 flex-1 basis-full items-center overflow-x-auto sm:basis-0 rounded-md border border-zinc-300 bg-white px-2 [scrollbar-width:none] focus-within:border-orange-500">
                                 <PillTagsInput
                                     tone="light"
                                     value={editTags}
@@ -372,6 +394,8 @@ export default function TackItem({
                                     onInputKeyDown={(event) => {
                                         if (event.key === "Enter") {
                                             void save();
+                                        } else if (event.key === "Escape") {
+                                            cancelEdit();
                                         }
                                     }}
                                 />
@@ -381,6 +405,13 @@ export default function TackItem({
                                 onClick={() => void save()}
                             >
                                 save
+                            </button>
+                            <button
+                                type="button"
+                                className="h-8 rounded-md px-2 text-xs text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                                onClick={cancelEdit}
+                            >
+                                cancel
                             </button>
                         </div>
                     ) : (
@@ -409,7 +440,13 @@ export default function TackItem({
                     )}
                 </div>
 
-                <div className="relative flex shrink-0 items-center gap-0.5">
+                {/* out of the way while editing: the field needs the room */}
+                <div
+                    className={classNames("relative shrink-0 items-center gap-0.5", {
+                        flex: !isEditing,
+                        hidden: isEditing,
+                    })}
+                >
                     <button
                         type="button"
                         aria-label="Preview site"
@@ -438,19 +475,16 @@ export default function TackItem({
                     )}
                     {canEdit ? (
                         <>
-                            {isEditing ? (
-                                <></>
-                            ) : (
-                                <button
-                                    type="button"
-                                    aria-label="Edit tags"
-                                    title="Edit tags"
-                                    className={iconButton}
-                                    onClick={startEdit}
-                                >
-                                    <EditIcon />
-                                </button>
-                            )}
+                            <button
+                                ref={editButton}
+                                type="button"
+                                aria-label="Edit tags"
+                                title="Edit tags"
+                                className={iconButton}
+                                onClick={startEdit}
+                            >
+                                <EditIcon />
+                            </button>
                             <button
                                 type="button"
                                 aria-label="Delete"
