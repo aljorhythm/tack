@@ -21,8 +21,7 @@ changed since the commit prod runs (`scripts/change-scope.mts` decides, from `sh
 
 The project `tagpin` (id `6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`), its environment `production` (keep
 that name: it's how the app knows it's prod) and its one service `tagpin` (`main.yml` deploys it by
-its id, `aa96ddf7-4eba-4450-b15a-b95efed9874b`), at https://tagpin.app (and, as before,
-https://tack-production.up.railway.app). Its pages are under
+its id, `aa96ddf7-4eba-4450-b15a-b95efed9874b`), at https://tagpin.app. Its pages are under
 `https://railway.com/project/6e4399b1-24ee-4db8-ad95-76cdcc4c62b3`, e.g. `/settings/tokens`.
 
 | Where                | Setting            | Value                                            |
@@ -160,6 +159,9 @@ Bought at Porkbun, on the owner's account. What was done, in order:
    at Porkbun (`google-site-verification=…`, TTL 600). Keep the record: without it the proof lapses.
    Google's consent screen needs it before it shows the app's name
    ([google-sign-in.md](google-sign-in.md)).
+9. **The old address is given up:** the owner decided the same day that nothing needs it. First the
+   code, so that sign-in answers at `tagpin.app` only, then the address itself in Railway's
+   Settings, Networking, and last its redirect url and authorised domain at Google.
 
 ## Going back, and redeploying
 

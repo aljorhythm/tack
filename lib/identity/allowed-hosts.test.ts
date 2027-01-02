@@ -1,14 +1,13 @@
 import { allowedHosts } from "./allowed-hosts";
 
 const local = ["localhost:*", "127.0.0.1:*"];
-const railway = "tack-production.up.railway.app";
 
 describe("the hosts people can sign in at", () => {
-    test.each(["tagpin.app", railway])(
-        "prod: the domain and Railway's address, when Railway names %s",
+    test.each(["tagpin.app", "tack-production.up.railway.app"])(
+        "prod: only the domain, even when Railway names %s",
         (named) => {
             const env = { RAILWAY_ENVIRONMENT_NAME: "production", RAILWAY_PUBLIC_DOMAIN: named };
-            expect(allowedHosts(env)).toEqual(["tagpin.app", railway, ...local]);
+            expect(allowedHosts(env)).toEqual(["tagpin.app", ...local]);
         },
     );
 

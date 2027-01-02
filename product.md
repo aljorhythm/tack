@@ -20,8 +20,9 @@ The product's name is tagpin, at [tagpin.app](https://tagpin.app). You pin a lin
 -   **Still tack, in names programs use:** the routes, scopes, MCP tool names, `TACK_TOKEN`, keys'
     `tack_` prefix, the downloaded file's fields and the database. Renaming them breaks every API
     client and connected agent for no one's gain. The docs say that a pin has its older name there.
--   **The old address keeps working,** `tack-production.up.railway.app`: an app connected there is
-    tied to it.
+-   **One address:** the old one, `tack-production.up.railway.app`, is given up (the owner, the same
+    day). An app connected there has to be connected again at `tagpin.app`; API keys stay the same
+    and only need the new address.
 -   **Against it, and accepted:** two syllables where one was preferred, and "pin" brings Pinterest
     to mind. The names turned down are in [tack #312](https://github.com/aljorhythm/tack/pull/312).
 
