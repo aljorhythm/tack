@@ -1,13 +1,13 @@
 ---
-status: next # now | next | later
-owner: Confirm the name and the domain, then approve the purchase
+status: now # now | next | later
+owner: Approve each console step, in your browser: DNS, Railway, Google (step 3), then the accounts (step 6)
 ---
 
 # Rename tack to tagpin
 
 "tack" said aloud sounds like "tech", so it's hard to pass on by word of mouth, and it's a common
-word: every ending worth having is taken. The owner is considering renaming the product before more
-people connect to it. This item is the name and the order of the rename. The choose-domain item in
+word: every ending worth having is taken. The product is renamed before more people connect to it.
+This item is the name and the order of the rename. The choose-domain item in
 [PR #307](https://github.com/aljorhythm/tack/pull/307) asked only for a domain; this replaces that
 question with a new name.
 
@@ -17,7 +17,7 @@ It says what the product does (tag a link, pin it), is easy to say and spell, an
 "tech".
 
 -   **Domains, checked with Porkbun's API on 2027-01-02:**
-    -   `tagpin.app` is free: $10.81 the first year, then $14.93 a year.
+    -   `tagpin.app` was free (bought since): $10.81 the first year, then $14.93 a year.
     -   `tagpin.dev` is free: $10.81 the first year, then $12.87 a year.
     -   `tagpin.com` is taken.
 -   **Who else uses it, searched on 2027-01-02:** no app, extension or trademark named tagpin.
@@ -35,22 +35,21 @@ It says what the product does (tag a link, pin it), is easy to say and spell, an
     -   `pinit` is also Pinterest's old button. `tagit` is already the name of a Chrome bookmarks
         extension.
 
-## Decide first (the owner)
+## Decided (the owner, 2027-01-02)
 
-1.  **The name:** tagpin, or another.
-2.  **The domain:** `tagpin.app` or `tagpin.dev`. Both are https-only, which suits the host.
-3.  **Is a saved link still "a tack"?** It is now, in the UI, the API (`/api/tack`), the MCP tools
-    (`search_tacks`, `add_tack`) and the data (the `tacks` collection). A "pin" fits the new name.
-    Recommended: change the words people see, and keep the names in the code, the routes and the
-    data. Renaming those breaks every API client and connected agent, and migrates data for no one's
-    gain.
+1.  **The name:** tagpin.
+2.  **The domain:** `tagpin.app`. It's https-only, which suits the host.
+3.  **A saved link is "a pin"** in the words people and agents read: you pin a link, and have pins.
+    The names in the code, the routes (`/api/tack`), the MCP tools (`search_tacks`, `add_tack`) and
+    the data (the `tacks` collection) stay. Renaming those breaks every API client and connected
+    agent, and migrates data for no one's gain.
 
 ## The order
 
 Each step is a PR or an owner action. The earlier ones are what people see or what's hard to undo.
 
-1.  **Buy the domain** (the owner approves; the Porkbun account has prepaid credit). It's cheap, and
-    it secures the name. Slice 1 of [production-domain.md](production-domain.md).
+1.  **Done (2027-01-02): buy the domain.** `tagpin.app` is on the owner's Porkbun account, paid
+    until 2028-01-02, with auto-renew on. Slice 1 of [production-domain.md](production-domain.md).
 2.  **Rename what people see, in one PR:**
     -   The app's words in `components/`, `pages/` and `lib/page-content/`: the navbar's "tack"
         button, page titles, empty states, error messages ("Something broke in tack").
