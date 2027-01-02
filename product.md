@@ -45,8 +45,11 @@ to log in. API keys are for agents and scripts.
 -   **It pins as whoever is logged in** to tagpin in that browser. Logging out there stops it.
 -   **It can reach tagpin.app only,** and reads the address and title of the tab you're on when you
     press its button. It can't read pages or your history, and it stores nothing.
--   **No build step:** `extension/` is plain files Chrome loads as they are, so what's reviewed is
-    what runs.
+-   **Tags are typed as on the site:** it's the same tags field, the component itself, so the two
+    can't drift apart. It doesn't suggest tags, as the site doesn't when you pin.
+-   **A small build for that** (`tagpin-extension`) puts the field in the extension; the rest is
+    plain files. It replaces "no build step", decided earlier the same day: a second tags field
+    written by hand would have been a copy to keep the same.
 -   **Rejected:** pasting an API key into the extension (a chore for a person, and a secret to
     keep), and a sign-in of its own (a second login to do and to end).
 

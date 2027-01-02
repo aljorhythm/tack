@@ -1,4 +1,7 @@
-/* tagpin's look (its zinc and orange), without the app's Tailwind: nothing here is built. */
+/* tagpin's look (its zinc and orange). The tags field brings its own, in tags-field.css. */
+:root {
+    --font-mono: ui-monospace, monospace;
+}
 * {
     box-sizing: border-box;
 }
@@ -36,23 +39,26 @@ p {
     color: #71717a;
     font-size: 12px;
 }
-label {
-    display: block;
-    margin-bottom: 4px;
-    font-weight: 500;
-}
-input {
-    width: 100%;
+/* as the box around the tags on the site: one line, that scrolls */
+#tags {
+    display: flex;
     height: 40px;
     margin-bottom: 12px;
-    padding: 0 12px;
+    padding: 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
     border: 1px solid #d4d4d8;
     border-radius: 6px;
     background: #fff;
-    color: inherit;
-    font: inherit;
+}
+#tags:focus-within {
+    border-color: #f97316;
 }
 button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
     font: inherit;
     cursor: pointer;
 }
@@ -71,10 +77,6 @@ button {
 }
 button:disabled {
     opacity: 0.5;
-}
-input:focus {
-    border-color: #f97316;
-    outline: 1px solid #f97316;
 }
 button:focus-visible,
 a:focus-visible {

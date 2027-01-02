@@ -1,4 +1,5 @@
 import { canPin, loggedOut, pin, SERVER } from "./pin.js";
+import { tagsField } from "./tags-field.js"; // built from tags-field.tsx
 
 const $ = (id) => document.getElementById(id);
 const show = (id) => {
@@ -7,6 +8,8 @@ const show = (id) => {
     }
 };
 const send = (url, init) => fetch(url, init);
+
+const field = tagsField($("tags"), () => $("pin").requestSubmit());
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
@@ -20,7 +23,7 @@ $("pin").addEventListener("submit", async (event) => {
     const button = $("pin").querySelector("[type=submit]");
     button.disabled = true;
     $("refused").hidden = true;
-    const result = await pin({ url: tab.url, tags: $("tags").value }, send);
+    const result = await pin({ url: tab.url, tags: field.tags() }, send);
     button.disabled = false;
     if (result.pinned) {
         show("pinned");
@@ -40,7 +43,7 @@ if (!canPin(tab?.url)) {
     $("title").textContent = tab.title || tab.url;
     $("url").textContent = tab.url;
     show("pin");
-    $("tags").focus();
+    field.focus();
     // asked while the form already shows, so that it opens at once
     if (await loggedOut(send)) {
         show("logged-out");
